@@ -263,7 +263,7 @@ One operating model, used to test the method the data allow. The presentations a
 
 #### Session 1. The prior
 
-Vignette 5 is `Rmd/prior.Rmd`. Worked example: blue shark, the FishLife mean for *Prionace glauca* in `data/lhs.RData`. They change the marked block and render the file again. The assessment benchmark on the slide, $F_{MSY}$ about 0.18, is not this prior. The prior the file prints is about $r = 0.038$ and $F_{MSY} = 0.033$.
+Vignette 5 is `Rmd/04_prior.Rmd`. Worked example: blue shark, the FishLife mean for *Prionace glauca* in `data/lhs.RData`. They change the marked block and render the file again. The assessment benchmark on the slide, $F_{MSY}$ about 0.18, is not this prior. The prior the file prints is about $r = 0.038$ and $F_{MSY} = 0.033$.
 
 **Slides.** A Schaefer production model gives $B_{MSY} = K/2$ and $F_{MSY} = r/2$. Steepness and natural mortality move that shape. FishLife supplies $r$, $M$ and steepness, shrunk toward genus or family when the species has no data, with a CV. The productivity score in the 2018 risk assessment is this prior expressed as a rank. The assessment benchmarks are blue shark $F_{MSY}$ about 0.18 and shortfin mako about 0.03. For mako the FishLife mean is already about 0.03. For blue shark the prior and the assessment benchmark differ, and the prior is what this session records.
 
@@ -275,7 +275,7 @@ Vignette 5 is `Rmd/prior.Rmd`. Worked example: blue shark, the FishLife mean for
 
 #### The production curve
 
-The same session, after the prior. Managers move the sliders in `shiny/production`. Scientists change the marked block in `Rmd/production.Rmd` and render it. Both read `shiny/production/presets.csv`. A new stock or RFMO is a row in that file.
+The same session, after the prior. Managers move the sliders in `shiny/production`. Scientists change the marked block in `Rmd/05_production.Rmd` and render it. Both read `shiny/production/presets.csv`. A new stock or RFMO is a row in that file.
 
 **Slides.** The peak of the curve is MSY. $B_{MSY}$ is the biomass at the peak. $F_{MSY}$ is MSY divided by $B_{MSY}$. Shape 2 is Schaefer: the peak is at half of $K$, and $F_{MSY} = r/2$. The trajectory and the Kobe plot use those two reference points. The path is the production model run for 40 years while $F/F_{MSY}$ rises to the marked value. It is not the assessment's historical series.
 
@@ -303,13 +303,13 @@ Each person replicates the track named in session 2. The other track is demonstr
 
 Vignette 6, for catch and an index. Fit JABBA to data sampled from the blue shark assessment. Diagnostics and the terminal-year cloud. The blue shark SS3 run is the known truth. Catch, an index, and a short length series are sampled from it, including a version that drops dead discards.
 
-Vignette 7, for lengths. `Rmd/flicc-bsh-io.Rmd`: length comps from SS3 via `sstruth::ssLen()`, FLicc fit ([user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html)). Selectivity, current $F$ and SPR. The Kobe lines stay blank. A short length series is the coastal case.
+Vignette 7, for lengths. `Rmd/09_flicc-bsh-io.Rmd`: length comps from SS3 via `sstruth::ssLen()`, FLicc fit ([user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html)). Selectivity, current $F$ and SPR. The Kobe lines stay blank. A short length series is the coastal case.
 
 When the timetable runs a full **Uncertainty and Diagnostics** day (Day 4), open with the three-strand vignettes before the fit track:
 
-- `Rmd/diags-3strands.Rmd` — Internal / External / Robustness. Marked block selects a worked example from `C:/work/papers/04_ideas/3diags` (cephalopod depletion, mesopelagic, Nephrops UWTV) or an IOTC shark (`blue_shark`, `shortfin_mako`, `oceanic_whitetip`). They leave with a scored checklist for their stock.
+- `Rmd/10_diags-3strands.Rmd` — Internal / External / Robustness. Marked block selects a worked example from `C:/work/papers/04_ideas/3diags` (cephalopod depletion, mesopelagic, Nephrops UWTV) or an IOTC shark (`blue_shark`, `shortfin_mako`, `oceanic_whitetip`). They leave with a scored checklist for their stock.
 
-- `Rmd/diags-peelback.Rmd` — retrospective vs hindcast vs backtest. Same source paper. They leave with which peel-back would move the advice.
+- `Rmd/11_diags-peelback.Rmd` — retrospective vs hindcast vs backtest. Same source paper. They leave with which peel-back would move the advice.
 
 - Theory. Diagnostics that are allowed to change the advice: conflicting CPUE, the choice of catch history, and a retrospective pattern. Organise them as Internal (fit and peels), External (hindcast and independent scale), and Robustness (ensemble / catch-series alternatives). Blue shark and oceanic whitetip are the real examples. Current status is the cloud of terminal-year points. For shortfin mako that cloud crosses both axes, which is why the advice uses the weight of evidence as well as the median.
 
@@ -345,13 +345,13 @@ Manager sessions 1 to 4 are Shiny apps. Parameters are on the screen, and the co
 2.  The four quadrants, and the action each implies. Manager session 2. Worked example: blue shark. Swap-in: their quadrant and the action in one sentence.
 3.  Rebuild a strategy matrix. The risk tolerance is an input. Manager session 3. Worked example: shortfin mako. Swap-in: their risk tolerance and the catch that meets it, where a matrix exists.
 4.  Draft the advice paragraph from a status table, including the monitoring the measure needs. Manager session 4. Worked example: oceanic whitetip. Swap-in: their paragraph.
-5.  Life history to an $r$ prior and $F_{MSY}$, with the CV shown, and the matching productivity score from the risk assessment. Scientist session 1. R Markdown `Rmd/prior.Rmd`, then `Rmd/production.Rmd` for the curve, the trajectory, and the Kobe plot. Worked example: blue shark. Swap-in: their life history, or the genus, then their $r$, $K$, and shape.
+5.  Life history to an $r$ prior and $F_{MSY}$, with the CV shown, and the matching productivity score from the risk assessment. Scientist session 1. R Markdown `Rmd/04_prior.Rmd`, then `Rmd/05_production.Rmd` for the curve, the trajectory, and the Kobe plot. Worked example: blue shark. Swap-in: their life history, or the genus, then their $r$, $K$, and shape.
 6.  Fit JABBA to data sampled from the blue shark assessment. Diagnostics and the terminal-year cloud. Scientist session 3, catch-and-index track. Swap-in: their catch and index.
-7.  FLicc on lengths from the blue shark SS3 run (`Rmd/flicc-bsh-io.Rmd`). Extract with `sstruth::ssLen()`, fit following the [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html). Selectivity, current $F$ and SPR. The Kobe lines stay blank. Scientist session 3, length track. Swap-in: their `ss3_dir` / fleet / sex, or their own length table in the same `len, year, data, qname` shape.
+7.  FLicc on lengths from the blue shark SS3 run (`Rmd/09_flicc-bsh-io.Rmd`). Extract with `sstruth::ssLen()`, fit following the [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html). Selectivity, current $F$ and SPR. The Kobe lines stay blank. Scientist session 3, length track. Swap-in: their `ss3_dir` / fleet / sex, or their own length table in the same `len, year, data, qname` shape.
 8.  Catch multipliers to a strategy matrix. Scientist session 4. Worked example: shortfin mako. Swap-in: their fitted object and a stated risk tolerance.
 9.  Fit the same estimators to the simulated data and score what is recovered. Close of scientist Day 2. The check on the method. Their series are kept out of this file.
-10. Three-strand diagnostics checklist. Scientist Day 4. R Markdown `Rmd/diags-3strands.Rmd`. Worked examples from `3diags` (cephalopod, mesopelagic, Nephrops) plus IOTC sharks. Swap-in: pass / partial / fail / missing on each strand for their stock.
-11. Peel-back diagnostics. Scientist Day 4. R Markdown `Rmd/diags-peelback.Rmd`. Retrospective, hindcast, backtest. Swap-in: which procedure would move their advice.
+10. Three-strand diagnostics checklist. Scientist Day 4. R Markdown `Rmd/10_diags-3strands.Rmd`. Worked examples from `3diags` (cephalopod, mesopelagic, Nephrops) plus IOTC sharks. Swap-in: pass / partial / fail / missing on each strand for their stock.
+11. Peel-back diagnostics. Scientist Day 4. R Markdown `Rmd/11_diags-peelback.Rmd`. Retrospective, hindcast, backtest. Swap-in: which procedure would move their advice.
 
 ## Roles
 
