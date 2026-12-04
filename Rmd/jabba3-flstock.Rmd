@@ -1,0 +1,519 @@
+---
+title: "JABBA3 from an FLStock"
+subtitle: "Catch, ExpBio and SSB from an FLStock; fit, diags, trends, status, forecast, Kobe and K2SM."
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+# Purpose
+
+One end-to-end biomass-dynamic path that starts from an **`FLStock`**:
+
+1. **`flstock_indices()`** — build two biomass indices from the stock: **ExpBio** (exploitable) and **SSB**  
+2. **`flstock2jabba()`** — catch + those indices → JABBA3 data  
+3. Priors / model, **PMPD**, then fit  
+4. Diagnostics, trends, status, forecasts, Kobe, K2SM  
+
+The indices are **model-derived** (from the same `FLStock`), not survey CPUE. That is intentional for this notebook: JABBA is asked to recover a biomass-dynamic story from catch plus ExpBio and SSB. Survey CPUE belongs in `jabba3-bsh-io.Rmd` / `diags-bsh-io.Rmd`.
+
+The PMPD run keeps catch and priors but switches off the index likelihoods (Kell et al. 2025; JABBA3 guide ch. 12e).
+
+Guide: [JABBA3 user guide](file:///C:/work/flr/02_others/JABBA3/inst/guide/JABBA3_user_guide.html).
+
+# 1. Inputs
+
+```{r inputs}
+# --- stock ---
+stock_id <- "bsh-io"
+data_dir <- file.path("..", "data", "bsh-io")
+# data_dir <- "C:/work/courses/iwt/mine/data/bsh-io"
+
+# --- indices built from the FLStock ---
+# ExpBio = sum_a N_a W_a sel_a ; SSB = ssb(stock)
+index_names <- c("ExpBio", "SSB")
+index_se    <- 0.20   # log-scale SE stored on each FLIndexBiomass (known CV)
+
+# --- 2017 JABBA priors (Schaefer) ---
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+r_prior   <- c(0.267, cv2lsd(0.075))
+K_prior   <- c(600000, cv2lsd(2.0))
+psi_prior <- c(1.0, cv2lsd(0.25))
+shape     <- "schaefer"
+sdb_prior <- "igamma"
+se_min    <- 0.05     # small floor; index SE already set on the FLIndices
+start_pe  <- "index"
+
+# --- fit / forecast ---
+ndraws   <- 400L
+nyears   <- 10L
+n_catch  <- 11L   # catch grid 0…MSY for K2SM
+run_id   <- paste(stock_id, "FLStock ExpBio+SSB")
+
+# --- PMPD (prior predictive / post-model pre-data) ---
+run_pmpd    <- TRUE
+# Default for prior.only is NUTS (slow). Use "rtmb" for a fast course knit;
+# set pmpd_engine <- "nuts" and optionally pmpd_nuts for a fuller sample.
+pmpd_engine <- "rtmb"
+pmpd_nuts   <- list(chains = 2, iter = 1000, warmup = 500)
+```
+
+# 2. Setup
+
+```{r setup, message=FALSE}
+if (!requireNamespace("JABBA3", quietly = TRUE))
+  stop("Install JABBA3 — see mine/Rmd/install-packages.Rmd")
+if (!requireNamespace("FLCore", quietly = TRUE))
+  stop("Install FLCore")
+if (!requireNamespace("tidyr", quietly = TRUE))
+  stop("Install tidyr for the Kobe II heatmaps")
+
+library(JABBA3)
+library(FLCore)
+library(ggplot2)
+library(tidyr)
+
+candidates <- c(
+  data_dir,
+  file.path("..", "data", stock_id),
+  file.path("data", stock_id),
+  file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id)
+)
+data_dir <- candidates[file.exists(file.path(candidates, "fls.RData"))][1]
+if (is.na(data_dir))
+  stop("fls.RData not found. Set data_dir to the stock folder.")
+
+# Installed JABBA3 may lack percent= / jbplot_kobematrix
+.k2sm_pct <- function(proj, what = "green") {
+  args <- names(formals(jb3_kobematrix))
+  if ("percent" %in% args) {
+    return(jb3_kobematrix(proj, what = what, percent = TRUE))
+  }
+  m <- jb3_kobematrix(proj, what = what)
+  yrs <- setdiff(names(m), "scenario")
+  m[yrs] <- lapply(m[yrs], function(v) round(100 * as.numeric(v)))
+  m
+}
+
+.plot_k2sm <- function(m, title = NULL) {
+  long <- tidyr::pivot_longer(m, -scenario, names_to = "year", values_to = "pct")
+  long$year <- factor(long$year, levels = setdiff(names(m), "scenario"))
+  long$scenario <- factor(long$scenario, levels = rev(unique(m$scenario)))
+  ggplot(long, aes(year, scenario, fill = pct)) +
+    geom_tile(colour = "white") +
+    geom_text(aes(label = pct), size = 2.6) +
+    scale_fill_gradientn(
+      colours = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
+      limits = c(0, 100), name = "P(green) %") +
+    theme_minimal(10) +
+    labs(x = "Year", y = NULL, title = title)
+}
+```
+
+# 3. Helpers — indices and JABBA data from an FLStock
+
+**ExpBio** is age-structured exploitable biomass $\sum_a N_a W_a s_a$ (`stock.n × stock.wt × catch.sel`), summed over age and unit. **SSB** is `ssb(stock)`, also collapsed over unit when needed. Both are wrapped as `FLIndexBiomass` with a constant log-scale SE (`index_se`).
+
+```{r flstock-helpers}
+#' Collapse an FLQuant over age and unit to a single biomass series.
+.flq_biomass <- function(q) {
+  if (dim(q)[1] > 1) q <- FLCore::quantSums(q)
+  if (dim(q)[3] > 1) q <- FLCore::unitSums(q)
+  q
+}
+
+#' FLQuant → FLIndexBiomass (trim to finite positive years; constant log SE).
+.flq2index <- function(q, name, se = 0.2) {
+  q <- .flq_biomass(q)
+  v <- as.numeric(q[1, ])
+  y <- as.numeric(dimnames(q)$year)
+  ok <- which(is.finite(v) & v > 0)
+  if (!length(ok)) stop("No finite positive values for index '", name, "'")
+  yr <- seq(min(y[ok]), max(y[ok]))
+  qq <- FLCore::FLQuant(
+    v[match(yr, y)],
+    dimnames = list(age = "all", year = yr),
+    units = FLCore::units(q)
+  )
+  fi <- FLCore::FLIndexBiomass(index = qq)
+  FLCore::index.var(fi) <- FLCore::FLQuant(se, dimnames = dimnames(qq))
+  FLCore::name(fi) <- name
+  fi
+}
+
+#' Build ExpBio and/or SSB indices from an FLStock.
+#'
+#' @param stock FLStock
+#' @param which character vector: any of "ExpBio", "SSB" (order kept)
+#' @param se log-scale observation SE for each index
+#' @return FLIndices
+flstock_indices <- function(stock, which = c("ExpBio", "SSB"), se = 0.2) {
+  if (!inherits(stock, "FLStock"))
+    stop("stock must be an FLStock")
+  which <- match.arg(which, several.ok = TRUE)
+  out <- list()
+  if ("ExpBio" %in% which) {
+    eb <- FLCore::stock.n(stock) * FLCore::stock.wt(stock) * FLCore::catch.sel(stock)
+    out$ExpBio <- .flq2index(eb, "ExpBio", se = se)
+  }
+  if ("SSB" %in% which) {
+    out$SSB <- .flq2index(FLCore::ssb(stock), "SSB", se = se)
+  }
+  FLCore::FLIndices(out[which])
+}
+
+#' Build a JABBA3 data object from an FLStock and abundance indices.
+#'
+#' @param stock FLStock
+#' @param indices FLIndices / FLIndexBiomass / data.frame, or NULL to build
+#'   ExpBio + SSB via flstock_indices()
+#' @param stock_id character label
+#' @param quant "catch" or "landings"
+#' @param index_se used only when indices are built from the stock
+#' @param which which stock-derived indices when indices is NULL
+#' @param se optional log-SE data.frame (data.frame indices only)
+#' @param ... passed to jb3_data()
+#' @return jb3data
+flstock2jabba <- function(stock, indices = NULL, stock_id = FLCore::name(stock),
+                          quant = c("catch", "landings"),
+                          index_se = 0.2, which = c("ExpBio", "SSB"),
+                          se = NULL, ...) {
+  if (!inherits(stock, "FLStock"))
+    stop("stock must be an FLStock")
+  quant <- match.arg(quant)
+  cq <- if (quant == "catch") FLCore::catch(stock) else FLCore::landings(stock)
+  cq <- .flq_biomass(cq)
+  if (is.null(indices))
+    indices <- flstock_indices(stock, which = which, se = index_se)
+  if (is.null(stock_id) || !nzchar(stock_id) || stock_id %in% c("NA", "na"))
+    stock_id <- "stock"
+  JABBA3::jb3_data(cq, indices, se = se, stock = stock_id, ...)
+}
+```
+
+# 4. Load stock and build ExpBio + SSB
+
+```{r load, message=FALSE, fig.width=8, fig.height=4}
+load(file.path(data_dir, "fls.RData"))  # fls = FLStock
+# optional SS3 score table (same folder)
+kb <- ref <- NULL
+jabba_path <- file.path(data_dir, "jabba_inputs.RData")
+if (file.exists(jabba_path)) {
+  load(jabba_path)  # may define catch, cpue, kb, ref
+}
+
+stk <- fls
+FLCore::name(stk) <- stock_id
+
+idx <- flstock_indices(stk, which = index_names, se = index_se)
+
+# quick look at the two series (scaled to mean 1 for the plot)
+idx_df <- do.call(rbind, lapply(names(idx), function(nm) {
+  q <- FLCore::index(idx[[nm]])
+  data.frame(
+    year = as.numeric(dimnames(q)$year),
+    index = nm,
+    value = as.numeric(q) / mean(as.numeric(q), na.rm = TRUE)
+  )
+}))
+ggplot(idx_df, aes(year, value, colour = index)) +
+  geom_line(linewidth = 0.8) +
+  theme_minimal(10) +
+  labs(x = "Year", y = "Index (mean = 1)", colour = NULL,
+       title = paste("FLStock-derived indices —", stock_id))
+
+cq <- .flq_biomass(catch(stk))
+knitr::kable(
+  data.frame(
+    Item = c(
+      "Folder", "FLStock", "Ages", "Years", "Units",
+      "Catch (first / last)", "Indices", "Index SE (log)"
+    ),
+    Value = c(
+      normalizePath(data_dir, winslash = "/", mustWork = FALSE),
+      FLCore::name(stk),
+      paste(dims(stk)$min, dims(stk)$max, sep = "–"),
+      paste(dims(stk)$minyear, dims(stk)$maxyear, sep = "–"),
+      dims(stk)$unit,
+      sprintf("%.0f / %.0f t",
+              as.numeric(cq[, 1]), as.numeric(cq[, dims(cq)$year])),
+      paste(names(idx), collapse = ", "),
+      as.character(index_se)
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+```
+
+# 5. Create the JABBA object
+
+```{r data, fig.width=8, fig.height=4.5, message=FALSE}
+d <- flstock2jabba(
+  stk,
+  indices = idx,
+  stock_id = stock_id
+)
+# equivalent: flstock2jabba(stk, stock_id = stock_id, index_se = index_se)
+d
+jbplot_data(d)
+```
+
+# 6. Priors and model
+
+Same priors and process-error settings for the PMPD and the data fit.
+
+```{r priors-model, message=FALSE}
+pr <- jb3_priors(
+  d,
+  r = r_prior,
+  K = K_prior,
+  bkinit = psi_prior,
+  sdb = sdb_prior
+)
+m <- jb3_model(shape = shape, se.min = se_min, start = start_pe)
+pr
+```
+
+# 7. Post-model pre-data (prior predictive)
+
+`prior.only = TRUE` keeps the catch and the production model, but turns off the likelihood of the indices (and any auxiliary series). The run is what the **model + priors + catch** imply before ExpBio/SSB update the states. Compare the terminal cell and the width of $B/B_{MSY}$ with the data fit in the next section.
+
+```{r pmpd, message=FALSE, fig.width=9, fig.height=5}
+if (!isTRUE(run_pmpd)) {
+  message("run_pmpd is FALSE — skipped.")
+  fit_pmpd <- NULL
+} else {
+  fit_pmpd <- jabba3(
+    d, pr, m,
+    prior.only = TRUE,
+    engine = pmpd_engine,
+    nuts = if (identical(pmpd_engine, "nuts")) pmpd_nuts else NULL,
+    ndraws = ndraws,
+    osa = FALSE,
+    run = paste(run_id, "PMPD")
+  )
+  fit_pmpd
+
+  print(jbplot_trj(fit_pmpd, type = c("B/Bmsy", "F/Fmsy")) +
+          ggtitle(paste("PMPD (prior only) —", stock_id)))
+  print(jbplot_kobe(fit_pmpd) +
+          ggtitle(paste("PMPD Kobe —", stock_id)))
+}
+```
+
+# 8. Fit to the indices
+
+```{r fit, message=FALSE}
+fit <- jabba3(d, pr, m, ndraws = ndraws, run = run_id)
+fit
+```
+
+# 9. Prior vs posterior
+
+How far ExpBio and SSB pull the trajectories and the terminal status away from the PMPD.
+
+```{r prior-vs-post, fig.width=9, fig.height=6.5, message=FALSE}
+if (is.null(fit_pmpd)) {
+  message("No PMPD run — skipped prior-vs-posterior plot.")
+} else {
+  print(jbplot_priorpost_trj(
+    list(`PMPD (prior only)` = fit_pmpd, `Data fit` = fit),
+    type = c("B/Bmsy", "F/Fmsy"),
+    pars = c("r", "K", "B/Bmsy", "F/Fmsy"),
+    ndraws = ndraws
+  ))
+}
+```
+
+# 10. Diagnostics
+
+```{r diags, fig.width=8, fig.height=4, message=FALSE}
+jbplot_residuals(fit, type = "ordinary")
+jbplot_stdresiduals(fit)
+jbplot_fits(fit)
+jbplot_priorpost(fit)
+```
+
+# 11. Historical trends
+
+Absolute biomass, fishing mortality, and catch.
+
+```{r trends-abs, fig.width=9, fig.height=6, message=FALSE}
+jbplot_trj(fit, type = c("B", "F", "Catch"))
+```
+
+# 12. Trends relative to reference points
+
+```{r trends-rel, fig.width=9, fig.height=5, message=FALSE}
+jbplot_trj(fit, type = c("B/Bmsy", "F/Fmsy"))
+jbplot_advice(fit)
+```
+
+# 13. Current status
+
+```{r status}
+# installed JABBA3: fit$ts$quant (not quantity); estimates in $pars / $refpts
+.ts_col <- function(fit) {
+  if ("quant" %in% names(fit$ts)) "quant" else "quantity"
+}
+qty <- function(fit, q) {
+  col <- .ts_col(fit)
+  x <- fit$ts[fit$ts[[col]] == q & is.finite(fit$ts$est), ]
+  x[nrow(x), , drop = FALSE]
+}
+b_end <- qty(fit, "B/Bmsy")
+f_end <- qty(fit, "F/Fmsy")
+
+cell_of <- function(b, f) {
+  if (!is.finite(b) || !is.finite(f)) return("unknown")
+  if (b >= 1 && f <= 1) "green"
+  else if (b >= 1 && f > 1) "subject to overfishing"
+  else if (b < 1 && f <= 1) "overfished"
+  else "overfished and subject to overfishing"
+}
+
+est_of <- function(fit, nm) {
+  for (slot in c("pars", "refpts", "est")) {
+    e <- fit[[slot]]
+    if (is.null(e)) next
+    if (is.data.frame(e) && "par" %in% names(e) && nm %in% e$par)
+      return(e$est[match(nm, e$par)])
+    if (!is.null(rownames(e)) && nm %in% rownames(e))
+      return(as.numeric(e[nm, "est"]))
+  }
+  NA_real_
+}
+
+if (!is.null(fit_pmpd)) {
+  b_pmpd <- qty(fit_pmpd, "B/Bmsy")
+  f_pmpd <- qty(fit_pmpd, "F/Fmsy")
+} else {
+  b_pmpd <- f_pmpd <- data.frame(year = NA, est = NA_real_)
+}
+
+status_df <- data.frame(
+  Source = c("PMPD (prior only)", "JABBA3 (ExpBio + SSB)"),
+  Year = c(b_pmpd$year, b_end$year),
+  `B/Bmsy` = c(b_pmpd$est, b_end$est),
+  `F/Fmsy` = c(f_pmpd$est, f_end$est),
+  Cell = c(cell_of(b_pmpd$est, f_pmpd$est), cell_of(b_end$est, f_end$est)),
+  check.names = FALSE
+)
+if (!is.null(kb) && nrow(kb)) {
+  ss3_end <- kb[nrow(kb), ]
+  status_df <- rbind(
+    status_df,
+    data.frame(
+      Source = "SS3 (jabba_inputs Kobe)",
+      Year = ss3_end$year,
+      `B/Bmsy` = ss3_end$stock,
+      `F/Fmsy` = ss3_end$harvest,
+      Cell = cell_of(ss3_end$stock, ss3_end$harvest),
+      check.names = FALSE
+    )
+  )
+}
+knitr::kable(status_df, digits = 2)
+
+knitr::kable(
+  data.frame(
+    Quantity = c("K (t)", "r", "Bmsy (t)", "Fmsy", "MSY (t)"),
+    Estimate = c(
+      est_of(fit, "K"), est_of(fit, "r"),
+      est_of(fit, "Bmsy"), est_of(fit, "Fmsy"), est_of(fit, "MSY")
+    )
+  ),
+  digits = 3
+)
+```
+
+# 14. Forecasts
+
+Constant-$F$ projections at $F = 0$ and $F = F_{MSY}$.
+
+```{r forecast, fig.width=9, fig.height=5, message=FALSE}
+proj_f <- jb3_project(
+  fit,
+  fmsy = c(`F=0` = 0, `F=Fmsy` = 1),
+  nyears = nyears,
+  ndraws = ndraws,
+  procerr = "ar1"
+)
+jbplot_projection(proj_f) +
+  ggtitle(paste("Projections F=0 vs F=Fmsy —", stock_id))
+```
+
+# 15. Kobe phase plot
+
+```{r kobe, fig.width=7, fig.height=6, message=FALSE}
+jbplot_kobe(fit) + ggtitle(paste("JABBA3 Kobe —", stock_id))
+```
+
+# 16. Kobe II strategy matrix
+
+## 16.1 F scenarios
+
+```{r k2sm-f, fig.width=8, fig.height=3.5, message=FALSE}
+km_f <- .k2sm_pct(proj_f, what = "green")
+knitr::kable(km_f, digits = 0,
+             caption = "Kobe II P(green) — F scenarios (% of draws)")
+.plot_k2sm(km_f, title = paste("Kobe II (F = 0, F = Fmsy) —", stock_id))
+```
+
+## 16.2 Constant catch from 0 to MSY
+
+```{r k2sm-catch, fig.width=9, fig.height=6, message=FALSE}
+msy_hat <- est_of(fit, "MSY")
+if (!is.finite(msy_hat) || msy_hat <= 0)
+  stop("MSY not found in fit")
+
+catch_grid <- msy_hat * seq(0, 1, length.out = n_catch)
+names(catch_grid) <- sprintf("%.0f", catch_grid)
+
+knitr::kable(
+  data.frame(
+    Item = c("MSY (JABBA)", "N catch levels", "Catch min", "Catch max"),
+    Value = c(
+      sprintf("%.0f t", msy_hat),
+      n_catch,
+      sprintf("%.0f t", min(catch_grid)),
+      sprintf("%.0f t", max(catch_grid))
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+
+proj_c <- jb3_project(
+  fit,
+  catch = catch_grid,
+  nyears = nyears,
+  ndraws = ndraws,
+  procerr = "ar1"
+)
+km_c <- .k2sm_pct(proj_c, what = "green")
+knitr::kable(km_c, digits = 0,
+             caption = "Kobe II P(green) — catch 0…MSY (% of draws)")
+.plot_k2sm(km_c, title = paste("Kobe II (catch 0–MSY) —", stock_id))
+jbplot_projection(proj_c) +
+  ggtitle(paste("Catch projections 0–MSY —", stock_id))
+```
+
+# 17. Your stock
+
+Copy this file. Change only what follows.
+
+1. **`stock_id` / `data_dir`** — folder with `fls.RData`, or load your own `stk`.  
+2. **`index_names` / `index_se`** — default `c("ExpBio","SSB")`; drop one name to fit a single index.  
+3. **`r_prior` / `K_prior` / `psi_prior` / `shape`** — from the stock’s assessment write-up when you can.  
+4. **`ndraws` / `nyears` / `n_catch`** — draws and projection grid.  
+5. **`run_pmpd` / `pmpd_engine`** — leave on for the prior predictive check; use `"nuts"` for a fuller PMPD sample.
+
+Objects to keep: `stk`, `idx`, `d`, `pr`, `fit_pmpd`, `fit`, `proj_f`, `proj_c`.
+
+## Checks
+
+- ExpBio and SSB are from the **same** stock that supplies catch — this is a recovery / consistency exercise, not a survey CPUE assessment.  
+- With informative biomass indices, the data fit should sit close to the FLStock depletion story; PMPD (catch + priors only) should be wider.  
+- If `catch.sel` is missing or flat, ExpBio collapses toward total biomass — check the index plot before fitting.  
+- For real CPUE, use `jabba3-bsh-io.Rmd` instead.

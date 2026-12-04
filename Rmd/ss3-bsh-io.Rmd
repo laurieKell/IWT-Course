@@ -1,0 +1,191 @@
+---
+title: "SS3 extract — Indian Ocean blue shark"
+subtitle: "One working example. Change the marked block for another stock."
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+# Purpose
+
+SS3 is not re-fitted here. A finished SS3 folder is read once. The objects below are what the other notebooks and Shiny demos use: time series, equilibrium curves, CPUE diagnostics, Kobe track, length comps, and an `FLStock`.
+
+This file is the worked example. For another stock, change only the marked block. The steps after that stay the same.
+
+# 1. Inputs
+
+```{r inputs}
+# --- stock and paths ---
+stock_id <- "bsh-io"
+ss3_dir  <- file.path("..", "..", "ss3", "bsh-io")
+# ss3_dir <- "C:/work/courses/iwt/ss3/bsh-io"
+# ss3_dir <- "P:/zbook/datasets/ss3/bsh-io"
+```
+
+# 2. Setup
+
+```{r setup, message=FALSE}
+need <- c("FLCore", "ggplotFL", "r4ss", "ss3om", "sstruth", "FLRebuild",
+          "dplyr", "magrittr", "plyr")
+for (p in need) {
+  if (!requireNamespace(p, quietly = TRUE))
+    stop("Install ", p)
+}
+library(FLCore)
+library(ggplotFL)
+library(r4ss)
+library(ss3om)
+library(sstruth)
+library(FLRebuild)
+library(dplyr)
+library(magrittr)
+library(plyr)
+
+candidates <- c(
+  ss3_dir,
+  file.path("..", "..", "ss3", stock_id),
+  file.path("C:", "work", "courses", "iwt", "ss3", stock_id),
+  file.path("P:", "zbook", "datasets", "ss3", stock_id)
+)
+ss3_dir <- candidates[file.exists(file.path(candidates, "Report.sso"))][1]
+if (is.na(ss3_dir))
+  stop("Report.sso not found. Set ss3_dir to the SS3 folder.")
+```
+
+# 3. Read SS3
+
+```{r ss-output, message=FALSE}
+bshIO <- SS_output(
+  ss3_dir, verbose = FALSE, printstats = FALSE, covar = FALSE,
+  hidewarn = TRUE, NoCompOK = TRUE)
+
+knitr::kable(
+  data.frame(
+    Item = c("Folder", "Years", "Fleets", "End year"),
+    Value = c(
+      normalizePath(ss3_dir, winslash = "/", mustWork = FALSE),
+      paste(bshIO$startyr, bshIO$endyr, sep = "–"),
+      length(bshIO$FleetNames),
+      bshIO$endyr
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+```
+
+# 4. Equilibrium / dynamic-B0 curves
+
+```{r curveSS, message=FALSE, warning=FALSE}
+crv <- FLRebuild::curveSS(ss3_dir)
+knitr::kable(
+  data.frame(Object = "crv", Names = paste(names(crv), collapse = ", ")),
+  col.names = c("Object", "Contents")
+)
+```
+
+# 5. CPUE diagnostics
+
+Uses the local `diags` helper when available; otherwise builds the same residual table from `SS_output()$cpue`.
+
+```{r diags, message=FALSE}
+.diagUss <- function(x) {
+  if (requireNamespace("diags", quietly = TRUE) &&
+      exists(".diagUss", where = asNamespace("diags"), inherits = FALSE)) {
+    return(diags:::.diagUss(x))
+  }
+  cpue <- SS_output(
+    x, forecast = FALSE, covar = FALSE, verbose = FALSE,
+    printstats = FALSE, hidewarn = TRUE, NoCompOK = TRUE)$cpue
+  res <- subset(cpue, !is.na(Dev),
+                select = c(Fleet_name, Yr, Seas, Obs, Exp, Dev, SE))
+  names(res) <- c("name", "year", "season", "obs", "hat", "residual", "se")
+  res
+}
+
+u <- .diagUss(ss3_dir)
+
+knitr::kable(
+  data.frame(
+    Item = c("CPUE rows", "Indices"),
+    Value = c(nrow(u), paste(unique(u$name), collapse = ", "))
+  ),
+  col.names = c("Item", "Value")
+)
+
+ggplot(u, aes(year, residual, col = name)) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  geom_line() +
+  theme_minimal(10) +
+  labs(x = "Year", y = "log residual", col = "Index",
+       title = "CPUE fits")
+```
+
+# 6. Kobe track
+
+Prefer the `Kobe` table from `SS_output` when present; otherwise build $B/B_{MSY}$ from `derived_quants`.
+
+```{r kobe, message=FALSE, fig.width=8, fig.height=4}
+if (!is.null(bshIO$Kobe) && nrow(bshIO$Kobe)) {
+  kb <- bshIO$Kobe
+  if (!"year" %in% names(kb) && "Yr" %in% names(kb)) kb$year <- kb$Yr
+  if (!"stock" %in% names(kb) && "B.Bmsy" %in% names(kb)) kb$stock <- kb$B.Bmsy
+  if (!"harvest" %in% names(kb) && "F.Fmsy" %in% names(kb)) kb$harvest <- kb$F.Fmsy
+} else {
+  dq <- bshIO$derived_quants
+  br <- dq[grepl("^Bratio_", dq$Label), ]
+  fr <- dq[grepl("^F_[0-9]{4}$", dq$Label), ]
+  fmsy <- dq$Value[match("Fstd_MSY", dq$Label)]
+  kb <- data.frame(
+    year = as.integer(sub("^Bratio_", "", br$Label)),
+    stock = br$Value,
+    harvest = fr$Value[match(as.integer(sub("^Bratio_", "", br$Label)),
+                             as.integer(sub("^F_", "", fr$Label)))] / fmsy
+  )
+}
+
+knitr::kable(tail(kb[, intersect(names(kb), c("year", "stock", "harvest"))], 5),
+             digits = 3)
+
+ggplot(kb, aes(year, stock)) +
+  geom_hline(yintercept = 1, linetype = 2) +
+  geom_line() +
+  theme_minimal(10) +
+  labs(x = "Year", y = expression(B / B[MSY]),
+       title = paste(stock_id, "SS3"))
+```
+
+# 7. Length comps and FLStock
+
+```{r stock, message=FALSE}
+lns <- sstruth::ssLen(ss3_dir)
+stk <- ss3om::readFLSss3(ss3_dir)
+
+d <- dims(stk)
+knitr::kable(
+  data.frame(
+    Item = c("Length object", "FLStock ages", "FLStock years"),
+    Value = c(
+      paste(names(lns), collapse = ", "),
+      paste(d$min, d$max, sep = "–"),
+      paste(d$minyear, d$maxyear, sep = "–")
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+
+plot(ssb(stk)) +
+  theme_minimal(10) +
+  labs(title = "SSB (FLStock)", x = "Year", y = "SSB")
+```
+
+# 8. Objects to keep
+
+| Object | Use |
+|:---|:---|
+| `bshIO` | Full `SS_output` list |
+| `crv` | `curveSS` equilibrium / dynamic-B0 pieces |
+| `u` | CPUE residual table |
+| `kb` | Kobe $B/B_{MSY}$ (and $F/F_{MSY}$ when present) |
+| `lns` | Length comps for FLicc |
+| `stk` | `FLStock` for FLR forecasts |

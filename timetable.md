@@ -1,6 +1,6 @@
 # Course
 
-Each day runs 09:00–17:00. Coffee is 15 minutes. Lunch is an hour.
+Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 
 **Half day sessions:** based on i) theory, ii) worked example, iii) application, e.g. to other RFMO stocks (prepared in advance) or participant case studies. In the latter case agree a single case study in advance so attendees can collaborate, then on final day let attendees apply methods to their own case studies.
 
@@ -44,10 +44,10 @@ Each day runs 09:00–17:00. Coffee is 15 minutes. Lunch is an hour.
 | 10:30–10:45 | Coffee                                                    |
 | 10:45–12:00 | Session 1. Kobe framework (status, forecast, uncertainty) |
 | 12:00–13:00 | Lunch                                                     |
-| 13:00–14:30 | Session 2. CITES & IUCN (local experts)                   |
-| 14:30–14:45 | Coffee                                                    |
-| 14:45–15:45 | Session 2.Framework comparison                            |
-| 15:45–17:00 | Wrap up                                                   |
+| 13:00–14:15 | Session 2. CITES & IUCN (local experts)                   |
+| 14:15–14:30 | Coffee                                                    |
+| 14:30–15:30 | Session 2. Framework comparison                           |
+| 15:30–16:00 | Wrap up                                                   |
 
 ### Day 2. From status to a measure
 
@@ -58,10 +58,10 @@ Each day runs 09:00–17:00. Coffee is 15 minutes. Lunch is an hour.
 | 10:30–10:45 | Coffee |
 | 10:45–12:00 | Session 3. Risk tolerance and catch advice |
 | 12:00–13:00 | Lunch |
-| 13:00–14:30 | Session 4. MCS |
-| 14:30–14:45 | Coffee |
-| 14:45–15:45 | Session 4. Stock-by-stock measures and monitoring requirements |
-| 15:45–17:00 | Close |
+| 13:00–14:15 | Session 4. MCS |
+| 14:15–14:30 | Coffee |
+| 14:30–15:30 | Session 4. Stock-by-stock measures and monitoring requirements |
+| 15:30–16:00 | Close |
 
 ## Course 2. Scientists
 
@@ -74,10 +74,10 @@ Each day runs 09:00–17:00. Coffee is 15 minutes. Lunch is an hour.
 | 10:30–10:45 | Coffee |
 | 10:45–12:00 | Session 1. Priors, ERA/PSA, and the production functions & reference points |
 | 12:00–13:00 | Lunch |
-| 13:00–14:30 | Session 2. JABBA defaults — fit, plot, summarise |
-| 14:30–14:45 | Coffee |
-| 14:45–15:45 | Session 2. FLicc defaults — fit, plot, summarise |
-| 15:45–17:00 | Wrap up |
+| 13:00–14:15 | Session 2. JABBA defaults — fit, plot, summarise |
+| 14:15–14:30 | Coffee |
+| 14:30–15:30 | Session 2. FLicc defaults — fit, plot, summarise |
+| 15:30–16:00 | Wrap up |
 
 ### Day 4. Diagnostics, truth check, Kobe and forecasts
 
@@ -88,10 +88,10 @@ Each day runs 09:00–17:00. Coffee is 15 minutes. Lunch is an hour.
 | 10:30–10:45 | Coffee                                    |
 | 10:45–12:00 | Session 3. Compare JABBA/FLicc to SS3     |
 | 12:00–13:00 | Lunch                                     |
-| 13:00–14:30 | Session 4. Kobe — current state           |
-| 14:30–14:45 | Coffee                                    |
-| 14:45–15:30 | Session 4. Forecasts and advice.          |
-| 15:30–17:00 | Close                                     |
+| 13:00–14:15 | Session 4. Kobe — current state           |
+| 14:15–14:30 | Coffee                                    |
+| 14:30–15:30 | Session 4. Forecasts and advice           |
+| 15:30–16:00 | Close                                     |
 
 ### Day 5. Free form (managers and scientists together)
 

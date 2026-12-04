@@ -1,0 +1,331 @@
+---
+title: "Three-strand diagnostics — FLicc on Indian Ocean blue shark"
+subtitle: "Internal, External, and Robustness for a length-based fit. Patterned on C:/work/papers/10_scrs/3diags and the FLicc guide summary."
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+# Purpose
+
+Same three strands as Kell & Cardinale (SCRS/2026/142), applied to **FLicc** on IOTC blue shark lengths. Companion to `flicc-bsh-io.Rmd` (fit) and `diags-bsh-io.Rmd` (SS3 / JABBA).
+
+| Strand | Question | Tools used here |
+|:---|:---|:---|
+| **Internal** | Does the fit converge and describe the compositions? | `flicc_convergence`, `plot_len`, `plot_sel`, `resid_flicc`, `plot_resid_*`, `ppc_flicc` |
+| **External** | Do indicators and SS3 agree on the story? | `lbi_flicc` / `plot_lbi`, SS3 $B/B_{MSY}$ and $F/F_{MSY}$, L∞ vs largest fish |
+| **Robustness** | Does advice flip under selectivity / structure? | `dome_sens_flicc`, logistic vs dome `ensemble_flicc` |
+
+FLicc does **not** write a Kobe point. Status is SPR (and $F$), scored against SS3 as External context only.
+
+Guide checklist: [FLicc summary of checks](file:///C:/work/flr/02_others/FLicc/inst/guide/chapters/19_summary.Rmd).
+
+# 1. Inputs
+
+```{r inputs}
+# --- stock ---
+stock_id <- "bsh-io"
+cache    <- file.path("..", "data", "bsh-io", "flicc_inputs.RData")
+# cache  <- "C:/work/courses/iwt/mine/data/bsh-io/flicc_inputs.RData"
+
+# --- fit (match flicc-bsh-io.Rmd) ---
+sel_fun  <- "logistic"
+n_years  <- 10L
+ess_note <- 500L   # already baked into the cache compositions
+
+# --- robustness grid ---
+run_dome_sens <- TRUE
+dome_rsd <- NULL   # NULL → c(1000, 0.6 * Linf); else numeric vector of dome SDs
+run_ensemble  <- TRUE
+```
+
+# 2. Setup
+
+```{r setup, message=FALSE}
+need <- c("FLCore", "FLicc", "ggplot2")
+for (p in need) {
+  if (!requireNamespace(p, quietly = TRUE))
+    stop("Install ", p, " — see mine/Rmd/install-packages.Rmd")
+}
+library(FLCore)
+library(FLicc)
+library(ggplot2)
+
+cache_candidates <- c(
+  cache,
+  file.path("..", "data", stock_id, "flicc_inputs.RData"),
+  file.path("data", stock_id, "flicc_inputs.RData"),
+  file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id, "flicc_inputs.RData")
+)
+cache_path <- cache_candidates[file.exists(cache_candidates)][1]
+if (is.na(cache_path))
+  stop("flicc_inputs.RData not found. Knit flicc-bsh-io.Rmd with rebuild, or set cache.")
+
+.theme <- theme_minimal(11)
+```
+
+# 3. Load lengths and life history
+
+Uses the course cache (`lfd_df`, `lh_df`, `meta`, optional `ss3_b` / `ss3_f`). Rebuild from SS3 in `flicc-bsh-io.Rmd` if you need another fleet or window.
+
+```{r load, message=FALSE, fig.width=8, fig.height=4.5}
+load(cache_path)
+
+lhpar <- FLPar(
+  linf = lh_df$value[lh_df$param == "linf"],
+  k    = lh_df$value[lh_df$param == "k"],
+  M    = lh_df$value[lh_df$param == "M"],
+  L50  = lh_df$value[lh_df$param == "L50"],
+  a    = lh_df$value[lh_df$param == "a"],
+  b    = lh_df$value[lh_df$param == "b"]
+)
+
+lfd <- FLQuantLen(lfd_long_to_wide(lfd_df), unit = "cm", midL = isTRUE(meta$midL))
+stklen <- stocklen(lfd, lhpar, m_model = "constant")
+
+yrs <- as.numeric(dimnames(lfd[[1]])$year)
+years_fit <- if (!is.null(meta$years_fit)) {
+  meta$years_fit
+} else {
+  yrs[yrs >= max(yrs) - (n_years - 1)]
+}
+
+knitr::kable(
+  data.frame(
+    Item = c("Cache", "Fleet", "Sex", "Years in LFD", "Years fitted", "Linf (cm)", "L50 (cm)"),
+    Value = c(
+      normalizePath(cache_path, winslash = "/", mustWork = FALSE),
+      paste0(meta$fleet, " (", meta$fleet_name, ")"),
+      meta$sex,
+      paste(range(lfd_df$year), collapse = "–"),
+      paste(range(years_fit), collapse = "–"),
+      sprintf("%.1f", as.numeric(lhpar["linf"])),
+      sprintf("%.1f", as.numeric(lhpar["L50"]))
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+
+plot_lfd(lfd, type = "relmax") +
+  ggtitle(paste("Length compositions —", stock_id)) + .theme
+```
+
+# 4. Base fit
+
+```{r fit, message=FALSE}
+fit <- fiticc(
+  lfd, stklen,
+  sel_fun = sel_fun,
+  catch_by_gear = 1,
+  years = years_fit,
+  settings = list(
+    CVL = 0.1,
+    obs_model = "dm",
+    dm_theta = "saturating",
+    maxsd = 3
+  ),
+  verbose = FALSE
+)
+
+spr_hat <- as.numeric(sprcur_flicc(fit))
+f_hat   <- as.numeric(fcur_flicc(fit))
+```
+
+# 5. Internal diagnostics
+
+## 5.1 Convergence
+
+```{r internal-conv}
+conv <- flicc_convergence(fit)
+knitr::kable(conv, caption = "flicc_convergence(fit)")
+```
+
+Overall `passed` must be `TRUE` / tier `ok` before reading SPR for advice discussions.
+
+## 5.2 Fit to compositions and selectivity
+
+```{r internal-fit, fig.width=8, fig.height=4.5, message=FALSE}
+plot_len(fit) + ggtitle(paste("Internal — length fit —", stock_id)) + .theme
+plot_sel(fit) + ggtitle(paste("Internal — selectivity —", stock_id)) + .theme
+plot_spr(fit, ci = TRUE) + ggtitle(paste("Internal — SPR —", stock_id)) + .theme
+```
+
+## 5.3 Residuals and posterior predictive
+
+```{r internal-resid, fig.width=9, fig.height=5, message=FALSE}
+res_osa <- resid_flicc(fit, type = "osa")
+plot_resid_bubble(res_osa, fit = fit, cohorts = TRUE) +
+  ggtitle(paste("Internal — OSA residual bubbles —", stock_id)) + .theme
+plot_resid_len(res_osa, pool_years = TRUE) +
+  ggtitle(paste("Internal — residuals by length —", stock_id)) + .theme
+plot_resid_qq(res_osa) +
+  ggtitle(paste("Internal — residual QQ —", stock_id)) + .theme
+ppc_flicc(fit, nsim = 200) +
+  ggtitle(paste("Internal — posterior predictive —", stock_id)) + .theme
+```
+
+Cohort stripes in the bubbles are expected for sharks; a **pile in the right-hand tail** or a failed overall convergence is the Internal red flag.
+
+# 6. External diagnostics
+
+## 6.1 Largest fish vs $L_{\infty}$
+
+```{r external-linf}
+Linf <- as.numeric(lhpar["linf"])
+Lmax_obs <- max(lfd_df$len[lfd_df$data > 0], na.rm = TRUE)
+pct_ge_linf <- 100 * sum(lfd_df$data[lfd_df$len >= Linf], na.rm = TRUE) /
+  sum(lfd_df$data, na.rm = TRUE)
+
+knitr::kable(
+  data.frame(
+    Item = c("Linf (input)", "Largest bin with fish", "% fish at/above Linf"),
+    Value = c(
+      sprintf("%.1f cm", Linf),
+      sprintf("%.1f cm", Lmax_obs),
+      sprintf("%.2f%%", pct_ge_linf)
+    )
+  ),
+  col.names = c("Item", "Value"),
+  caption = "External — growth envelope vs data"
+)
+```
+
+More than about 1% of fish at or above $L_{\infty}$ is an External flag (revisit $L_{\infty}$ or a tail cut).
+
+## 6.2 Length-based indicators
+
+```{r external-lbi, fig.width=9, fig.height=4.5, message=FALSE}
+lbi <- lbi_flicc(lfd, lhpar = lhpar)
+plot_lbi(lbi) +
+  ggtitle(paste("External — LBI traffic / trends —", stock_id)) + .theme
+```
+
+## 6.3 FLicc vs SS3 status
+
+SPR is not $B/B_{MSY}$. The table only asks whether the **direction** of the story agrees.
+
+```{r external-ss3}
+ss3_b <- if (exists("ss3_b")) ss3_b else NA_real_
+ss3_f <- if (exists("ss3_f")) ss3_f else NA_real_
+
+knitr::kable(
+  data.frame(
+    Source = c("FLicc (this fit)", "SS3 (cached terminal)"),
+    Quantity = c("SPR / F", "B/Bmsy / F/Fmsy"),
+    Value = c(
+      sprintf("SPR=%.3f, F=%.3f", spr_hat, f_hat),
+      if (is.na(ss3_b)) "—" else sprintf("B/Bmsy=%.2f, F/Fmsy=%.2f", ss3_b, ss3_f)
+    )
+  ),
+  col.names = c("Source", "Scale", "Value"),
+  caption = "External — cross-framework context (different metrics)"
+)
+```
+
+# 7. Robustness diagnostics
+
+## 7.1 Dome sensitivity
+
+`dome_sens_flicc()` walks the descending limb of a dome from nearly logistic (`rsd` large) toward a tight dome. SPR should not flip for an unsupported dome on a longline.
+
+```{r robust-dome, fig.width=8, fig.height=4.5, message=FALSE}
+if (!isTRUE(run_dome_sens)) {
+  message("run_dome_sens is FALSE — skipped.")
+  dome <- NULL
+} else {
+  if (is.null(dome_rsd))
+    dome_rsd <- c(1000, 0.8 * Linf, 0.6 * Linf, 0.4 * Linf)
+  dome <- dome_sens_flicc(fit, gear = 1, rsd = dome_rsd)
+  if (!is.null(dome$table))
+    knitr::kable(dome$table, digits = 3,
+                 caption = "Dome sensitivity (rsd grid)")
+  print(plot_dome_sens(dome, what = "spr") +
+          ggtitle(paste("Robustness — dome sensitivity SPR —", stock_id)) + .theme)
+  print(plot_dome_sens(dome, what = "sel") +
+          ggtitle(paste("Robustness — dome selectivity curves —", stock_id)) + .theme)
+}
+```
+
+## 7.2 Logistic vs dome ensemble
+
+```{r robust-ensemble, fig.width=8, fig.height=4.5, message=FALSE}
+if (!isTRUE(run_ensemble)) {
+  message("run_ensemble is FALSE — skipped.")
+  ens <- NULL
+} else {
+  fit_dome <- fiticc(
+    lfd, stklen,
+    sel_fun = "dsnormal",
+    catch_by_gear = 1,
+    years = years_fit,
+    settings = list(
+      CVL = 0.1,
+      obs_model = "dm",
+      dm_theta = "saturating",
+      maxsd = 3
+    ),
+    verbose = FALSE
+  )
+  fits <- list(logistic = fit, dsnormal = fit_dome)
+  summ <- fits_summary(fits)
+  knitr::kable(summ, digits = 3,
+               caption = "Selectivity structural runs")
+
+  ok <- fits[vapply(fits, function(f) {
+    cc <- tryCatch(flicc_convergence(f), error = function(e) NULL)
+    if (is.null(cc)) return(FALSE)
+    if ("passed" %in% names(cc)) {
+      overall <- cc[nrow(cc), ]
+      return(isTRUE(overall$passed) || identical(as.character(overall$value), "ok"))
+    }
+    TRUE
+  }, logical(1))]
+
+  if (length(ok) >= 1) {
+    ens <- ensemble_flicc(ok, weights = "equal")
+    print(plot_ensemble_flicc(ens) +
+            ggtitle(paste("Robustness — selectivity ensemble —", stock_id)) + .theme)
+  } else {
+    ens <- NULL
+    message("No converged members for the ensemble.")
+  }
+}
+```
+
+If the dome fails to converge (common for asymptotic gears) and the logistic is stable, that is itself a Robustness result: do not force a dome.
+
+# 8. Scorecard
+
+```{r scorecard, echo=FALSE}
+overall_ok <- tryCatch({
+  cc <- flicc_convergence(fit)
+  isTRUE(cc$passed[nrow(cc)]) || identical(as.character(cc$value[nrow(cc)]), "ok")
+}, error = function(e) NA)
+
+knitr::kable(
+  data.frame(
+    Strand = c("Internal", "External", "Robustness"),
+    Check = c(
+      sprintf("Convergence overall ok=%s; SPR=%.3f; residual / PPC plots",
+              overall_ok, spr_hat),
+      sprintf("Lmax vs Linf (%% >= Linf = %.2f); LBI; SS3 B/Bmsy=%s",
+              pct_ge_linf,
+              if (is.na(ss3_b)) "—" else sprintf("%.2f", ss3_b)),
+      "Dome sensitivity grid; logistic vs dsnormal ensemble"
+    ),
+    Pass_or_note = c("", "", "")
+  ),
+  col.names = c("Strand", "What this knit showed", "Your note")
+)
+```
+
+# 9. Your stock
+
+1. Point **`cache`** at another `flicc_inputs.RData`, or rebuild via `flicc-bsh-io.Rmd`.  
+2. Change **`sel_fun`** / **`n_years`** only if the base fit in that vignette already used them.  
+3. Widen **`dome_rsd`** for a fuller Robustness grid (slower).  
+
+Objects to keep: `lfd`, `stklen`, `fit`, `res_osa`, `lbi`, `dome`, `ens`.
+
+Paper / package mirrors: `C:/work/papers/10_scrs/3diags`; FLicc guide ch. 08 (fitting / residuals), ch. 10 (ensembles), ch. 19 (checklist).

@@ -4,8 +4,22 @@
 .RData
 .Ruserdata
 
-# knitr
+# knitr / renders
 **/cache/
+Rmd/*_files/
+*.html
+
+# Never commit full SS3 trees or run outputs
+data/**/Report.sso
+data/**/CompReport.sso
+data/**/covar.sso
+data/**/*.ss_new
+data/**/ss3.*
+data/**/retrospectives/
+data/bsh-natl/
+data/bsh-satl/
+data/sma-natl/
+data/sma-satl/
 
 # OS / editor
 Thumbs.db
