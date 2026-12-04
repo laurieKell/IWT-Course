@@ -1,79 +1,98 @@
-# Course Timetable
+# Course
 
 Each day runs 09:00–17:00. Coffee is 15 minutes. Lunch is an hour.
 
-The general order is theory, example based on case studies, application to participant stocks
+**Half day sessions:** based on i) theory, ii) worked example, iii) application, e.g. to other RFMO stocks (prepared in advance) or participant case studies. In the latter case agree a single case study in advance so attendees can collaborate, then on final day let attendees apply methods to their own case studies.
 
-## Case Studies
+**Examples:** will be made available as R Markdown notebooks using [IOTC shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf), as the worked example. This stock is assessed using Stock Synthesis (SS3), use i) the input data to run data-limited (length based [FLicc](https://github.com/henning-Winker/FLIcc)) and data-moderate (biomass-based [JABBA3](https://github.com/Henning-Winker/JABBA3)) methods; ii) SS3 estimates as the “truth” to validate the simpler methods. The notebooks are the primary resource and will provide the basis of the presentations Shiny apps for managers, and code that scientists can run and adapt.
 
-Examples based on shark stocks assessed and managed by the IOTC. Participants are encourage to bring their own case studies so that approaches can be appied to stocks of interest.
+**Case studies:** IOTC shark stocks (and ICCAT blue shark as the methods check). Notes: [casestudies-iotc](casestudies-iotc.md). Participants are encouraged to bring their own stocks. Attendees can work with the prepared IOTC/ICCAT stocks or adapt the notebooks to their own case studies.
 
-## Thoughts
+# Outlines
 
-- Comparision of CITES/IUCN assessment requirements with those of IOTC.
+## Managers
 
-- PSA/ERA is linked to stock assessment, i.e. an ERA estimates $F_{MSY}$ based on life history characteristics, but does not provide estimates of state relative to reference points. Life histories are also used to develop priors in a stock assessment which can then be used to assess current state, and forecast responses to management.
+**Aims:** Interpretion of an IOTC executive summary, and then decide what actions to take, i.e. Monitoring, Control & Surveillance.
+
+1.  **IOTC Executive Summaries**
+2.  **Kobe advice framework** — status, reference points. forecasts, uncertainty.
+3.  **CITES & IUCN** — comparison with IOTC.
+4.  **ERA/PSA** — ranking v MSY reference points.
+5.  **Risk Tolerance** — link to precaution & advice
+6.  **Advice** — measure (e.g. retention bans) and monitoring required; stock-by-stock.
+
+## Scientists
+
+**Aims:** fit data-limited (length, [FLicc](https://github.com/henning-Winker/FLIcc)) and moderate assessment methods (biomass, [JABBA3](https://github.com/Henning-Winker/JABBA3)), validate against a data-rich assessment (SS3), and create status and a forecast summaries in the Kobe advice framework.
+
+1.  **Case studies:** — SS3 as operating model ("truth") — extract catch, CPUE and lengths; do not re-run SS3.
+2.  **Priors, ERA/PSA:** — use life history to derive $r$, $F_{MSY}$; qualititive (ranking) v qualitative (reference points).
+3.  **JABBA:** with defaults — fit, plot, summarise, diagnostics.
+4.  **FLicc:** with defaults — fit, plot, summarise, diagnostics.
+5.  **Sensitivities:** — to uncertainty about growth/maturity/m; Internal/External/Robustness.
+6.  **Diagnostics:** — Internal/External/Robustness.
+7.  **Validation:** — Use data-rich assessment as truth.
 
 ## Course 1. Managers
 
-### Day 1. Scientific Advice Frameworks
+### Day 1. Reading advice
 
-| Time        | Item                        |
-|:------------|:----------------------------|
-| 09:00–09:15 | Welcome.                    |
-| 09:15–10:30 | Session 1. Case Studies     |
-| 10:30–10:45 | Coffee                      |
-| 10:45–12:00 | Session 1. Kobe Framework   |
-| 12:00–13:00 | Lunch                       |
-| 13:00–14:30 | Session 2. CITES, IUCN, ... |
-| 14:30–14:45 | Coffee                      |
-| 14:45–15:45 | Session 2. Worked Example   |
-| 15:45–17:00 | Wrap up                     |
+| Time        | Item                                                      |
+|:------------|:----------------------------------------------------------|
+| 09:00–09:15 | Welcome                                                   |
+| 09:15–10:30 | Session 1. Case studies                                   |
+| 10:30–10:45 | Coffee                                                    |
+| 10:45–12:00 | Session 1. Kobe framework (status, forecast, uncertainty) |
+| 12:00–13:00 | Lunch                                                     |
+| 13:00–14:30 | Session 2. CITES & IUCN (local experts)                   |
+| 14:30–14:45 | Coffee                                                    |
+| 14:45–15:45 | Session 2.Framework comparison                            |
+| 15:45–17:00 | Wrap up                                                   |
 
-### Day 2. Management Objectives and Implementation
+### Day 2. From status to a measure
 
-| Time        | Item            |
-|:------------|:----------------|
-| 09:00–09:15 | Recap of Day 1. |
-| 09:15–10:30 | Session 3.      |
-| 10:30–10:45 | Coffee          |
-| 10:45–12:00 | Session 3.      |
-| 12:00–13:00 | Lunch           |
-| 13:00–14:30 | Session 4. .    |
-| 14:30–14:45 | Coffee          |
-| 14:45–15:45 | Session 4.      |
-| 15:45–17:00 | Close.          |
+| Time | Item |
+|:----------------------------------------------|:------------------------|
+| 09:00–09:15 | Recap |
+| 09:15–10:30 | Session 3. ERA/PSA ranking |
+| 10:30–10:45 | Coffee |
+| 10:45–12:00 | Session 3. Risk tolerance and catch advice |
+| 12:00–13:00 | Lunch |
+| 13:00–14:30 | Session 4. MCS |
+| 14:30–14:45 | Coffee |
+| 14:45–15:45 | Session 4. Stock-by-stock measures and monitoring requirements |
+| 15:45–17:00 | Close |
 
 ## Course 2. Scientists
 
-### Day 3. Scientific Advice Frameworks
+### Day 3. Priors, length and biomass methods
 
-| Time        | Item                         |
-|:------------|:-----------------------------|
-| 09:00–09:15 | Welcome.                     |
-| 09:15–10:30 | Session 1. Case Studies      |
-| 10:30–10:45 | Coffee                       |
-| 10:45–12:00 | Session 1. Advice Frameworks |
-| 12:00–13:00 | Lunch                        |
-| 13:00–14:30 | Session 2. Theory            |
-| 14:30–14:45 | Coffee                       |
-| 14:45–15:45 | Session 2. Worked Example    |
-| 15:45–17:00 | Wrap up                      |
+| Time | Item |
+|:---------------|:-------------------------------------------------------|
+| 09:00–09:15 | Welcome |
+| 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) |
+| 10:30–10:45 | Coffee |
+| 10:45–12:00 | Session 1. Priors, ERA/PSA, and the production functions & reference points |
+| 12:00–13:00 | Lunch |
+| 13:00–14:30 | Session 2. JABBA defaults — fit, plot, summarise |
+| 14:30–14:45 | Coffee |
+| 14:45–15:45 | Session 2. FLicc defaults — fit, plot, summarise |
+| 15:45–17:00 | Wrap up |
 
-### Day 4. Uncertainty and Diagnostics
+### Day 4. Diagnostics, truth check, Kobe and forecasts
 
-| Time        | Item                                                |
-|:------------|:----------------------------------------------------|
-| 09:00–09:15 | Recap. of Day 1.                                    |
-| 09:15–10:30 | Session 3. Fitting models to data                   |
-| 10:30–10:45 | Coffee                                              |
-| 10:45–12:00 | Session 3. Diagnostics                              |
-| 12:00–13:00 | Lunch                                               |
-| 13:00–14:30 | Session 4. Examples                                 |
-| 14:30–14:45 | Coffee                                              |
-| 14:45–15:30 | Session 4. Reference Points, forecasting and Advice |
-| 15:30–17:00 | Close.                                              |
+| Time        | Item                                      |
+|:------------|:------------------------------------------|
+| 09:00–09:15 | Recap                                     |
+| 09:15–10:30 | Session 3. Sensitivities and diagnostics  |
+| 10:30–10:45 | Coffee                                    |
+| 10:45–12:00 | Session 3. Compare JABBA/FLicc to SS3     |
+| 12:00–13:00 | Lunch                                     |
+| 13:00–14:30 | Session 4. Kobe — current state           |
+| 14:30–14:45 | Coffee                                    |
+| 14:45–15:30 | Session 4. Forecasts and advice.          |
+| 15:30–17:00 | Close                                     |
 
-### Day 5. Free Form
+### Day 5. Free form (managers and scientists together)
 
-Hopefully with both managers and scientists, who can discuss challenges and potential future directions. Potential also to start working on participants stocks.
+Other prepared stocks, participant cases, and discussion of what transfers to domestic assessments.
