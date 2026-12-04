@@ -3,6 +3,7 @@ title: "Three-strand diagnostics — FLicc on Indian Ocean blue shark"
 subtitle: "Internal, External, and Robustness for a length-based fit. Patterned on C:/work/papers/10_scrs/3diags and the FLicc guide summary."
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---

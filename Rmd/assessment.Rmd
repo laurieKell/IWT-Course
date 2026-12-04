@@ -3,6 +3,7 @@ title: "What an IOTC assessment involves"
 subtitle: "SS3 generates the data. JABBA and FLICC fit it."
 output:
   html_document:
+    code_folding: hide
     toc: true
 ---
 

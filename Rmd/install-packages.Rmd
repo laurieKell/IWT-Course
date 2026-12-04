@@ -3,6 +3,7 @@ title: "How to install the course packages"
 subtitle: "R libraries used by the IWT scientist / manager notebooks"
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---

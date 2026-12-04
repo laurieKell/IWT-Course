@@ -3,6 +3,7 @@ title: "Three-strand diagnostics"
 subtitle: "Scientist Day 4. Worked examples from Kell & Cardinale (2026)."
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---

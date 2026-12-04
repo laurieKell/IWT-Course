@@ -3,6 +3,7 @@ title: "JABBA3 on Indian Ocean blue shark"
 subtitle: "One working example. Change the marked block for another stock."
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---

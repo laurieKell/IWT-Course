@@ -3,6 +3,7 @@ title: "Peel-back diagnostics"
 subtitle: "Retrospective, hindcast, and backtest. Companion to three-strand diagnostics."
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---

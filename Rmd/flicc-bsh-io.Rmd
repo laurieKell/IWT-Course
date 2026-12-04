@@ -3,6 +3,7 @@ title: "FLicc on Indian Ocean blue shark lengths"
 subtitle: "SS3 length comps via sstruth::ssLen. Change the marked block for another stock."
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---

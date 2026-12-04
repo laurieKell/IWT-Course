@@ -3,6 +3,7 @@ title: "JABBA3 from an FLStock"
 subtitle: "Catch, ExpBio and SSB from an FLStock; fit, diags, trends, status, forecast, Kobe and K2SM."
 output:
   html_document:
+    code_folding: hide
     toc: true
     toc_depth: 2
 ---
