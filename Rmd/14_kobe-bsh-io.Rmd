@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 13_diags-flicc-bsh-io.Rmd](13_diags-flicc-bsh-io.Rmd) · **14_kobe-bsh-io.Rmd** · [15_forecast-mvln-bsh-io.Rmd →](15_forecast-mvln-bsh-io.Rmd)
+
+
 # Purpose
 
 A short set of **Kobe-type** figures used in the managers and scientists courses:

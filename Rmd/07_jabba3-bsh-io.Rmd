@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 06_ss3-bsh-io.Rmd](06_ss3-bsh-io.Rmd) · **07_jabba3-bsh-io.Rmd** · [08_jabba3-flstock.Rmd →](08_jabba3-flstock.Rmd)
+
+
 # Purpose
 
 SS3 is not run here. A finished SS3 folder supplies catch and CPUE. JABBA3 is fitted to those series. The SS3 Kobe point in the same folder is one score; the 2017 IOTC JABBA result is the other.

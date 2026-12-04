@@ -7,6 +7,9 @@ output:
     toc: false
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 03_lifeHistories.Rmd](03_lifeHistories.Rmd) · **04_prior.Rmd** · [05_production.Rmd →](05_production.Rmd)
+
+
 The decision this prior is allowed to support is a productivity benchmark. It does not set a catch limit.
 
 A Schaefer model gives $F_{MSY} = r/2$. The FishLife mean is already off that value, because steepness and natural mortality have moved the shape. The CV is not in `data/lhs.RData`. The value in the marked block is the one you set. A species row starts at 0.2. A genus row is wider.

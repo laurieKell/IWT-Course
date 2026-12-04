@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · ← · **01_install-packages.Rmd** · [02_assessment.Rmd →](02_assessment.Rmd)
+
+
 # Purpose
 
 Install what the course R Markdown files need. You only need a full install once. After that, open each notebook and knit.

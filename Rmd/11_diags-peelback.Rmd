@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 10_diags-3strands.Rmd](10_diags-3strands.Rmd) · **11_diags-peelback.Rmd** · [12_diags-bsh-io.Rmd →](12_diags-bsh-io.Rmd)
+
+
 # Purpose
 
 Three procedures all withhold recent data and re-run the assessment. They answer different questions. Mixing them up is a common review error.

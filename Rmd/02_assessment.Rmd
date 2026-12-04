@@ -7,6 +7,9 @@ output:
     toc: true
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 01_install-packages.Rmd](01_install-packages.Rmd) · **02_assessment.Rmd** · [03_lifeHistories.Rmd →](03_lifeHistories.Rmd)
+
+
 The class does not fit SS3. The 2025 blue shark assessment is the operating model, and its status is known. Catch, an index and lengths are sampled from that run. JABBA is fitted to the catch and the index. FLICC is fitted to the lengths. Each result is scored against the SS3 status it came from.
 
 The points below are the published IOTC summaries. They are the Kobe framework those fits are written in. Blue shark is the operating-model truth. Shortfin mako is a published JABBA assessment, so the ensemble cloud is visible. It is not a sample from the blue shark run. The other six sharks have no point: there is no catch, index or length series to draw.

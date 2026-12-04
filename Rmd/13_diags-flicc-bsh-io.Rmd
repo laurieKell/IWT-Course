@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 12_diags-bsh-io.Rmd](12_diags-bsh-io.Rmd) · **13_diags-flicc-bsh-io.Rmd** · [14_kobe-bsh-io.Rmd →](14_kobe-bsh-io.Rmd)
+
+
 # Purpose
 
 Same three strands as Kell & Cardinale (SCRS/2026/142), applied to **FLicc** on IOTC blue shark lengths. Companion to `09_flicc-bsh-io.Rmd` (fit) and `12_diags-bsh-io.Rmd` (SS3 / JABBA).

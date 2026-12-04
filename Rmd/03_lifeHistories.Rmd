@@ -20,6 +20,9 @@ editor_options:
   wrap: 72
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 02_assessment.Rmd](02_assessment.Rmd) · **03_lifeHistories.Rmd** · [04_prior.Rmd →](04_prior.Rmd)
+
+
 
 ```{r, eval=FALSE, echo=FALSE}
 setwd("C:/active/IWT")

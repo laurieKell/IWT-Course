@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 09_flicc-bsh-io.Rmd](09_flicc-bsh-io.Rmd) · **10_diags-3strands.Rmd** · [11_diags-peelback.Rmd →](11_diags-peelback.Rmd)
+
+
 # Purpose
 
 A converged, well-fitting assessment can still give biased status, fail out of sample, or change advice under a plausible alternative. Diagnostics are organised into three strands. Ideally every assessment shows evidence under each.

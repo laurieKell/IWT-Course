@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 07_jabba3-bsh-io.Rmd](07_jabba3-bsh-io.Rmd) · **08_jabba3-flstock.Rmd** · [09_flicc-bsh-io.Rmd →](09_flicc-bsh-io.Rmd)
+
+
 # Purpose
 
 One end-to-end biomass-dynamic path that starts from an **`FLStock`**:

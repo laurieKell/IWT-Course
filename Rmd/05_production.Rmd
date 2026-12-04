@@ -7,6 +7,9 @@ output:
     toc: false
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 04_prior.Rmd](04_prior.Rmd) · **05_production.Rmd** · [06_ss3-bsh-io.Rmd →](06_ss3-bsh-io.Rmd)
+
+
 This is the same model as the manager app `shiny/production`. There, the class moves sliders. Here the marked block is those sliders.
 
 The peak of the curve is MSY. $B_{MSY}$ is the biomass at the peak. $F_{MSY}$ is MSY divided by $B_{MSY}$. The trajectory and the Kobe plot are biomass and fishing mortality divided by those two. Shape 2 is Schaefer: the peak is at half of $K$, and $F_{MSY} = r/2$.

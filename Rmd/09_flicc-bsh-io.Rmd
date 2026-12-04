@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 08_jabba3-flstock.Rmd](08_jabba3-flstock.Rmd) · **09_flicc-bsh-io.Rmd** · [10_diags-3strands.Rmd →](10_diags-3strands.Rmd)
+
+
 # Purpose
 
 SS3 is not run here. A finished SS3 folder supplies length compositions through `sstruth::ssLen()`. FLicc is fitted to those lengths with life history taken from the same SS3 run. The product is selectivity, current $F$, and spawning potential (SPR). The Kobe lines stay blank.

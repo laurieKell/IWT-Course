@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 11_diags-peelback.Rmd](11_diags-peelback.Rmd) · **12_diags-bsh-io.Rmd** · [13_diags-flicc-bsh-io.Rmd →](13_diags-flicc-bsh-io.Rmd)
+
+
 # Purpose
 
 Same three strands as Kell & Cardinale (SCRS/2026/142; worked example in `C:/work/papers/10_scrs/3diags/Rmd/three-strand-diagnostics.Rmd`), applied to **IOTC blue shark** instead of North Atlantic mako.

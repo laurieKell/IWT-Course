@@ -8,6 +8,9 @@ output:
     toc_depth: 2
 ---
 
+**Nav:** [Course index](../README.md) · [Notebooks](INDEX.md) · [← 05_production.Rmd](05_production.Rmd) · **06_ss3-bsh-io.Rmd** · [07_jabba3-bsh-io.Rmd →](07_jabba3-bsh-io.Rmd)
+
+
 # Purpose
 
 SS3 is not re-fitted here. A finished SS3 folder is read once. The objects below are what the other notebooks and Shiny demos use: time series, equilibrium curves, CPUE diagnostics, Kobe track, length comps, and an `FLStock`.
