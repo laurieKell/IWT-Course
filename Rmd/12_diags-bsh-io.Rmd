@@ -50,7 +50,7 @@ covar_mvln  <- FALSE  # set TRUE if Report was run with hessian (heavier read)
 need <- c("r4ss", "ss3diags2", "FLRebuild", "FLCore", "ss3om", "ggplot2", "dplyr")
 for (p in need) {
   if (!requireNamespace(p, quietly = TRUE))
-    stop("Install ", p, " — see mine/Rmd/install-packages.Rmd")
+    stop("Install ", p, " — see mine/Rmd/01_install-packages.Rmd")
 }
 library(r4ss)
 library(ss3diags2)
@@ -71,7 +71,7 @@ if (is.na(ss3_dir))
 
 .theme <- theme_minimal(11)
 
-# FLStock → ExpBio / SSB indices (same helpers as jabba3-flstock.Rmd)
+# FLStock → ExpBio / SSB indices (same helpers as 08_jabba3-flstock.Rmd)
 .flq_biomass <- function(q) {
   if (dim(q)[1] > 1) q <- FLCore::quantSums(q)
   if (dim(q)[3] > 1) q <- FLCore::unitSums(q)
@@ -421,7 +421,7 @@ knitr::kable(
 1. Point **`ss3_dir`** at another finished SS3 folder.  
 2. Adjust **`indices_use`** / JABBA priors for the External cross-check.  
 3. Drop peels under `retrospectives/` if you want the Robustness peel panel.  
-4. Set **`covar_mvln = TRUE`** only when a hessian/`covar.sso` is available and you want an MVLN cloud (see `kobe-bsh-io.Rmd`).
+4. Set **`covar_mvln = TRUE`** only when a hessian/`covar.sso` is available and you want an MVLN cloud (see `14_kobe-bsh-io.Rmd`).
 
 Objects to keep: `rep`, `crv`, `runs_tbl`, `kb`, `stk`, `fit_j`.
 

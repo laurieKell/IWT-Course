@@ -17,7 +17,7 @@ One end-to-end biomass-dynamic path that starts from an **`FLStock`**:
 3. Priors / model, **PMPD**, then fit  
 4. Diagnostics, trends, status, forecasts, Kobe, K2SM  
 
-The indices are **model-derived** (from the same `FLStock`), not survey CPUE. That is intentional for this notebook: JABBA is asked to recover a biomass-dynamic story from catch plus ExpBio and SSB. Survey CPUE belongs in `jabba3-bsh-io.Rmd` / `diags-bsh-io.Rmd`.
+The indices are **model-derived** (from the same `FLStock`), not survey CPUE. That is intentional for this notebook: JABBA is asked to recover a biomass-dynamic story from catch plus ExpBio and SSB. Survey CPUE belongs in `07_jabba3-bsh-io.Rmd` / `12_diags-bsh-io.Rmd`.
 
 The PMPD run keeps catch and priors but switches off the index likelihoods (Kell et al. 2025; JABBA3 guide ch. 12e).
 
@@ -64,7 +64,7 @@ pmpd_nuts   <- list(chains = 2, iter = 1000, warmup = 500)
 
 ```{r setup, message=FALSE}
 if (!requireNamespace("JABBA3", quietly = TRUE))
-  stop("Install JABBA3 — see mine/Rmd/install-packages.Rmd")
+  stop("Install JABBA3 — see mine/Rmd/01_install-packages.Rmd")
 if (!requireNamespace("FLCore", quietly = TRUE))
   stop("Install FLCore")
 if (!requireNamespace("tidyr", quietly = TRUE))
@@ -517,4 +517,4 @@ Objects to keep: `stk`, `idx`, `d`, `pr`, `fit_pmpd`, `fit`, `proj_f`, `proj_c`.
 - ExpBio and SSB are from the **same** stock that supplies catch — this is a recovery / consistency exercise, not a survey CPUE assessment.  
 - With informative biomass indices, the data fit should sit close to the FLStock depletion story; PMPD (catch + priors only) should be wider.  
 - If `catch.sel` is missing or flat, ExpBio collapses toward total biomass — check the index plot before fitting.  
-- For real CPUE, use `jabba3-bsh-io.Rmd` instead.
+- For real CPUE, use `07_jabba3-bsh-io.Rmd` instead.

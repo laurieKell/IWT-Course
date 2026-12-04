@@ -89,7 +89,7 @@ remotes::install_local("C:/work/flr/01_lauriekell/sstruth", upgrade = "never")
 # 4. Optional extras (some notebooks only)
 
 ```{r optional, eval=FALSE}
-# life-history priors (prior.Rmd / lifeHistories.Rmd)
+# life-history priors (04_prior.Rmd / 03_lifeHistories.Rmd)
 install.packages("rfishbase")
 # FishLife / SPMpriors if used in your build of those notebooks:
 # remotes::install_github("James-Thorson-NOAA/FishLife")
@@ -102,15 +102,15 @@ install.packages("rfishbase")
 
 | Notebook | Main packages |
 |:---|:---|
-| `ss3-bsh-io.Rmd` | `r4ss`, `ss3om`, `sstruth`, `FLRebuild`, `FLCore`, `ggplotFL` |
-| `jabba3-bsh-io.Rmd` | `JABBA3` (+ `smry.RData`) |
-| `jabba3-flstock.Rmd` | `JABBA3`, `FLCore`, `tidyr`, `ggplot2` (+ `fls.RData`, `jabba_inputs.RData`) |
-| `diags-bsh-io.Rmd` | `r4ss`, `ss3diags2`, `FLRebuild`, `FLCore`, `ss3om`, `ggplot2`, `dplyr` (+ optional `JABBA3`) |
-| `diags-flicc-bsh-io.Rmd` | `FLicc`, `FLCore`, `ggplot2` (+ `flicc_inputs.RData`) |
-| `flicc-bsh-io.Rmd` | `FLicc`, `FLCore` |
-| `forecast-mvln-bsh-io.Rmd` | `JABBA3`, `r4ss`, `ss3diags2` |
-| `kobe-bsh-io.Rmd` | `JABBA3`, `r4ss`, `ss3diags2`, `ggplot2`, `tidyr` |
-| `prior.Rmd` / `production.Rmd` | base R + `lhs.RData` / `presets.csv` (minimal) |
+| `06_ss3-bsh-io.Rmd` | `r4ss`, `ss3om`, `sstruth`, `FLRebuild`, `FLCore`, `ggplotFL` |
+| `07_jabba3-bsh-io.Rmd` | `JABBA3` (+ `smry.RData`) |
+| `08_jabba3-flstock.Rmd` | `JABBA3`, `FLCore`, `tidyr`, `ggplot2` (+ `fls.RData`, `jabba_inputs.RData`) |
+| `12_diags-bsh-io.Rmd` | `r4ss`, `ss3diags2`, `FLRebuild`, `FLCore`, `ss3om`, `ggplot2`, `dplyr` (+ optional `JABBA3`) |
+| `13_diags-flicc-bsh-io.Rmd` | `FLicc`, `FLCore`, `ggplot2` (+ `flicc_inputs.RData`) |
+| `09_flicc-bsh-io.Rmd` | `FLicc`, `FLCore` |
+| `15_forecast-mvln-bsh-io.Rmd` | `JABBA3`, `r4ss`, `ss3diags2` |
+| `14_kobe-bsh-io.Rmd` | `JABBA3`, `r4ss`, `ss3diags2`, `ggplot2`, `tidyr` |
+| `04_prior.Rmd` / `05_production.Rmd` | base R + `lhs.RData` / `presets.csv` (minimal) |
 
 Managers’ Shiny apps need only `shiny` and `ggplot2`.
 
@@ -150,5 +150,5 @@ if (any(!status$Installed)) {
 
 - **Do not** put `install_*` calls inside every course notebook; keep installs here (or in `scripts/install-packages.R`).
 - Compiling **JABBA3** / **FLicc** needs a working C++ toolchain (Rtools on Windows).
-- If `jb3_kobematrix(..., percent = TRUE)` errors, your JABBA3 build is older than the docs — the course `kobe-bsh-io.Rmd` already uses a compatible helper.
+- If `jb3_kobematrix(..., percent = TRUE)` errors, your JABBA3 build is older than the docs — the course `14_kobe-bsh-io.Rmd` already uses a compatible helper.
 - Attendees do **not** need the full SS3 assessment trees; prepared `data/bsh-io/*.RData` is enough for most notebooks. Full `ss3/bsh-io` is only for extract / MVLN-from-Hessian steps.

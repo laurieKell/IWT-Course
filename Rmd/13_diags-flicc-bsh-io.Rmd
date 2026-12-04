@@ -10,7 +10,7 @@ output:
 
 # Purpose
 
-Same three strands as Kell & Cardinale (SCRS/2026/142), applied to **FLicc** on IOTC blue shark lengths. Companion to `flicc-bsh-io.Rmd` (fit) and `diags-bsh-io.Rmd` (SS3 / JABBA).
+Same three strands as Kell & Cardinale (SCRS/2026/142), applied to **FLicc** on IOTC blue shark lengths. Companion to `09_flicc-bsh-io.Rmd` (fit) and `12_diags-bsh-io.Rmd` (SS3 / JABBA).
 
 | Strand | Question | Tools used here |
 |:---|:---|:---|
@@ -30,7 +30,7 @@ stock_id <- "bsh-io"
 cache    <- file.path("..", "data", "bsh-io", "flicc_inputs.RData")
 # cache  <- "C:/work/courses/iwt/mine/data/bsh-io/flicc_inputs.RData"
 
-# --- fit (match flicc-bsh-io.Rmd) ---
+# --- fit (match 09_flicc-bsh-io.Rmd) ---
 sel_fun  <- "logistic"
 n_years  <- 10L
 ess_note <- 500L   # already baked into the cache compositions
@@ -47,7 +47,7 @@ run_ensemble  <- TRUE
 need <- c("FLCore", "FLicc", "ggplot2")
 for (p in need) {
   if (!requireNamespace(p, quietly = TRUE))
-    stop("Install ", p, " — see mine/Rmd/install-packages.Rmd")
+    stop("Install ", p, " — see mine/Rmd/01_install-packages.Rmd")
 }
 library(FLCore)
 library(FLicc)
@@ -61,14 +61,14 @@ cache_candidates <- c(
 )
 cache_path <- cache_candidates[file.exists(cache_candidates)][1]
 if (is.na(cache_path))
-  stop("flicc_inputs.RData not found. Knit flicc-bsh-io.Rmd with rebuild, or set cache.")
+  stop("flicc_inputs.RData not found. Knit 09_flicc-bsh-io.Rmd with rebuild, or set cache.")
 
 .theme <- theme_minimal(11)
 ```
 
 # 3. Load lengths and life history
 
-Uses the course cache (`lfd_df`, `lh_df`, `meta`, optional `ss3_b` / `ss3_f`). Rebuild from SS3 in `flicc-bsh-io.Rmd` if you need another fleet or window.
+Uses the course cache (`lfd_df`, `lh_df`, `meta`, optional `ss3_b` / `ss3_f`). Rebuild from SS3 in `09_flicc-bsh-io.Rmd` if you need another fleet or window.
 
 ```{r load, message=FALSE, fig.width=8, fig.height=4.5}
 load(cache_path)
@@ -323,7 +323,7 @@ knitr::kable(
 
 # 9. Your stock
 
-1. Point **`cache`** at another `flicc_inputs.RData`, or rebuild via `flicc-bsh-io.Rmd`.  
+1. Point **`cache`** at another `flicc_inputs.RData`, or rebuild via `09_flicc-bsh-io.Rmd`.  
 2. Change **`sel_fun`** / **`n_years`** only if the base fit in that vignette already used them.  
 3. Widen **`dome_rsd`** for a fuller Robustness grid (slower).  
 
