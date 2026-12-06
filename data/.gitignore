@@ -1,0 +1,8 @@
+# Track only SS3 input files in this tree (and this file).
+*
+!*/
+!.gitignore
+!**/control.ss
+!**/data.ss
+!**/forecast.ss
+!**/starter.ss

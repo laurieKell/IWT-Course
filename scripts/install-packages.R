@@ -51,6 +51,16 @@ if (dir.exists("C:/work/flr/00_flr/kobe") &&
   remotes::install_local("C:/work/flr/00_flr/kobe", upgrade = "never")
 }
 
+# Optional: rebuild data/lhs.RData (03_lifeHistories uses the prepared file by default)
+if (!requireNamespace("FishLife", quietly = TRUE)) {
+  message("Optional: installing FishLife (only needed to rebuild lhs.RData)")
+  remotes::install_github("James-Thorson-NOAA/FishLife", upgrade = "never")
+}
+if (!requireNamespace("kableExtra", quietly = TRUE))
+  install.packages("kableExtra")
+if (!requireNamespace("GGally", quietly = TRUE))
+  install.packages("GGally")
+
 pkgs <- c(
   "FLCore", "ggplotFL", "r4ss", "ss3om", "sstruth", "FLRebuild",
   "JABBA3", "FLicc", "ss3diags2", "dplyr", "tidyr", "ggplot2", "plyr"
