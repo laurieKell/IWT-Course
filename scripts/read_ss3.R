@@ -1,30 +1,29 @@
 # Read one or more SS3 folders into a named list of extracted objects.
 #
 #   source("C:/work/courses/iwt/mine/scripts/read_ss3.R")
-#   one  <- read_ss3("C:/work/courses/iwt/ss3/bsh-io")
-#   many <- read_ss3(c(bsh = ".../bsh-io", sma = ".../sma-io"))
+#   one =read_ss3("C:/work/courses/iwt/ss3/bsh-io")
+#   many=read_ss3(c(bsh = ".../bsh-io", sma = ".../sma-io"))
 #
 # Each stock element has: ssOut, crv, u, kb, lns, stk, meta
 # Missing optional pieces are NULL with a message (hard fail only if Report.sso absent).
 
-read_ss3_one <- function(ss3_dir,
-                         covar = FALSE,
-                         simplify_stock = TRUE,
-                         quiet = TRUE) {
-  ss3_dir <- normalizePath(ss3_dir, winslash = "/", mustWork = FALSE)
-  report <- file.path(ss3_dir, "Report.sso")
+readSS3Fn<-function(ss3_dir,covar          = FALSE,
+                          simplify_stock = TRUE,
+                          quiet          = TRUE) {
+  ss3_dir=normalizePath(ss3_dir, winslash = "/", mustWork = FALSE)
+  report=file.path(ss3_dir, "Report.sso")
   if (!file.exists(report))
     stop("Report.sso not found in: ", ss3_dir)
 
-  need <- c("r4ss")
-  miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+  need=c("r4ss")
+  miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
     stop("Install: ", paste(miss, collapse = ", "))
 
   if (!requireNamespace("r4ss", quietly = TRUE))
     stop("Package r4ss is required")
 
-  ssOut <- r4ss::SS_output(
+  ssOut=r4ss::SS_output(
     ss3_dir,
     verbose = !quiet,
     printstats = FALSE,
@@ -34,10 +33,10 @@ read_ss3_one <- function(ss3_dir,
   )
 
   # Equilibrium / dynamic pieces (optional)
-  crv <- NULL
+  crv=NULL
   if (requireNamespace("FLRebuild", quietly = TRUE) &&
       exists("curveSS", where = asNamespace("FLRebuild"), inherits = FALSE)) {
-    crv <- tryCatch(
+    crv=tryCatch(
       FLRebuild::curveSS(ss3_dir),
       error = function(e) {
         message("curveSS skipped: ", conditionMessage(e))
@@ -49,9 +48,9 @@ read_ss3_one <- function(ss3_dir,
   }
 
   # CPUE residual table (optional)
-  u <- NULL
+  u=NULL
   if (requireNamespace("diags", quietly = TRUE)) {
-    u <- tryCatch(
+    u=tryCatch(
       diags:::.diagUss(ss3_dir),
       error = function(e) {
         message(".diagUss skipped: ", conditionMessage(e))
@@ -60,14 +59,14 @@ read_ss3_one <- function(ss3_dir,
     )
   }
   if (is.null(u) && !is.null(ssOut$cpue) && nrow(ssOut$cpue)) {
-    u <- tryCatch({
-      cp <- ssOut$cpue
+    u=tryCatch({
+      cp=ssOut$cpue
       # best-effort residual column names across r4ss versions
-      yr <- if ("Yr" %in% names(cp)) cp$Yr else cp$year
-      nm <- if ("Fleet_name" %in% names(cp)) cp$Fleet_name else
+      yr=if ("Yr" %in% names(cp)) cp$Yr else cp$year
+      nm=if ("Fleet_name" %in% names(cp)) cp$Fleet_name else
             if ("Name" %in% names(cp)) cp$Name else as.character(cp$Fleet)
-      obs <- if ("Obs" %in% names(cp)) cp$Obs else cp$obs
-      exp <- if ("Exp" %in% names(cp)) cp$Exp else cp$exp
+      obs=if ("Obs" %in% names(cp)) cp$Obs else cp$obs
+      exp=if ("Exp" %in% names(cp)) cp$Exp else cp$exp
       data.frame(
         year = yr,
         name = nm,
@@ -84,18 +83,18 @@ read_ss3_one <- function(ss3_dir,
   }
 
   # Kobe track
-  kb <- NULL
+  kb=NULL
   if (!is.null(ssOut$Kobe) && is.data.frame(ssOut$Kobe) && nrow(ssOut$Kobe)) {
-    kb <- ssOut$Kobe
+    kb=ssOut$Kobe
     if (ncol(kb) >= 3)
-      names(kb)[1:3] <- c("year", "stock", "harvest")
+      names(kb)[1:3]=c("year", "stock", "harvest")
   } else if (!is.null(ssOut$derived_quants)) {
-    kb <- tryCatch({
-      dq <- ssOut$derived_quants
-      br <- dq[grepl("^Bratio_", dq$Label), ]
-      fr <- dq[grepl("^F_", dq$Label) & grepl("_", dq$Label), ]
+    kb=tryCatch({
+      dq=ssOut$derived_quants
+      br=dq[grepl("^Bratio_", dq$Label), ]
+      fr=dq[grepl("^F_", dq$Label) & grepl("_", dq$Label), ]
       # Prefer Spawner_report-style if Bratio present
-      years <- as.integer(sub("^Bratio_", "", br$Label))
+      years=as.integer(sub("^Bratio_", "", br$Label))
       data.frame(
         year = years,
         stock = br$Value,
@@ -109,10 +108,10 @@ read_ss3_one <- function(ss3_dir,
   }
 
   # Length comps (optional)
-  lns <- NULL
+  lns=NULL
   if (requireNamespace("sstruth", quietly = TRUE) &&
       exists("ssLen", where = asNamespace("sstruth"), inherits = FALSE)) {
-    lns <- tryCatch(
+    lns=tryCatch(
       sstruth::ssLen(ss3_dir),
       error = function(e) {
         message("ssLen skipped: ", conditionMessage(e))
@@ -124,13 +123,13 @@ read_ss3_one <- function(ss3_dir,
   }
 
   # FLStock (optional)
-  stk <- NULL
+  stk=NULL
   if (requireNamespace("ss3om", quietly = TRUE) &&
       exists("readFLSss3", where = asNamespace("ss3om"), inherits = FALSE)) {
-    stk <- tryCatch({
-      s <- ss3om::readFLSss3(ss3_dir)
+    stk=tryCatch({
+      s=ss3om::readFLSss3(ss3_dir)
       if (isTRUE(simplify_stock) && requireNamespace("FLCore", quietly = TRUE)) {
-        s <- tryCatch(FLCore::simplify(s), error = function(e) s)
+        s=tryCatch(FLCore::simplify(s), error = function(e) s)
       }
       s
     }, error = function(e) {
@@ -141,7 +140,7 @@ read_ss3_one <- function(ss3_dir,
     message("ss3om::readFLSss3 not available — stk = NULL")
   }
 
-  meta <- list(
+  meta=list(
     dir = ss3_dir,
     startyr = ssOut$startyr,
     endyr = ssOut$endyr,
@@ -172,39 +171,38 @@ read_ss3_one <- function(ss3_dir,
 #'   (objects: ssOut, crv, u, kb, lns, stk, meta).
 #' @return If length(ss3_dirs)==1 and `simplify_one=TRUE`, a single stock list;
 #'   otherwise a named list of stock lists.
-read_ss3 <- function(ss3_dirs,
-                     covar = FALSE,
-                     simplify_stock = TRUE,
-                     quiet = TRUE,
-                     save_to = NULL,
-                     simplify_one = TRUE) {
+readSS3<-function(ss3_dirs,covar          = FALSE,
+                           simplify_stock = TRUE,
+                           quiet          = TRUE,
+                           save_to        = NULL,
+                           simplify_one   = TRUE) {
   if (!length(ss3_dirs))
     stop("ss3_dirs is empty")
 
-  nms <- names(ss3_dirs)
-  if (is.null(nms)) nms <- rep("", length(ss3_dirs))
-  nms <- ifelse(nzchar(nms), nms, basename(normalizePath(ss3_dirs, winslash = "/", mustWork = FALSE)))
+  nms=names(ss3_dirs)
+  if (is.null(nms)) nms=rep("", length(ss3_dirs))
+  nms=ifelse(nzchar(nms), nms, basename(normalizePath(ss3_dirs, winslash = "/", mustWork = FALSE)))
   # unique names if duplicated basenames
   if (anyDuplicated(nms))
-    nms <- make.unique(nms, sep = "_")
-  names(ss3_dirs) <- nms
+    nms=make.unique(nms, sep = "_")
+  names(ss3_dirs)=nms
 
-  out <- lapply(ss3_dirs, function(d) {
-    read_ss3_one(
+  out=lapply(ss3_dirs, function(d) {
+    readSS3Fn(
       ss3_dir = d,
       covar = covar,
       simplify_stock = simplify_stock,
       quiet = quiet
     )
   })
-  names(out) <- nms
+  names(out)=nms
 
   if (!is.null(save_to)) {
     if (!dir.exists(save_to))
       dir.create(save_to, recursive = TRUE)
     for (nm in names(out)) {
-      e <- out[[nm]]
-      file <- file.path(save_to, paste0(nm, ".RData"))
+      e=out[[nm]]
+      file=file.path(save_to, paste0(nm, ".RData"))
       save(list = names(e), file = file, envir = list2env(e, parent = emptyenv()))
       message("Wrote ", normalizePath(file, winslash = "/"))
     }
@@ -212,5 +210,4 @@ read_ss3 <- function(ss3_dirs,
 
   if (isTRUE(simplify_one) && length(out) == 1L)
     return(out[[1L]])
-  out
-}
+  out}

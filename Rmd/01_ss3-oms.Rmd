@@ -36,7 +36,7 @@ simplify_one <- TRUE    # if only one dir, return that stock list (not list-of-o
 
 # 2. Read
 
-```{r read, message=TRUE, warning=FALSE}
+```{r read, message=TRUE, warnings=FALSE}
 src <- c(
   file.path("..", "scripts", "read_ss3.R"),
   file.path("scripts", "read_ss3.R"),
@@ -47,12 +47,11 @@ src <- src[file.exists(src)][1]
 if (is.na(src)) stop("scripts/read_ss3.R not found")
 source(src)
 
-ss <- read_ss3(
+ss=read_ss3(
   ss3_dirs,
   covar = covar,
   save_to = save_to,
-  simplify_one = simplify_one
-)
+  simplify_one = simplify_one)
 ```
 
 # 3. What you got
