@@ -65,7 +65,7 @@ stockID
 
 `readSS3()` on one folder returns that folder's object list. Indian Ocean blue shark is the example.
 
-```{r one-stock}
+```{r example-stock}
 ss <- readSS3(file.path("../data", "bsh-iotc"))
 names(ss)
 
