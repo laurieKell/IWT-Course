@@ -1,0 +1,381 @@
+---
+title: "Kobe advice for blue shark"
+subtitle: "Status, the phase plot, and catch relative to MSY"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/07_advice.Rmd", output = "scripts/07_advice.R")
+
+# working directory: scripts
+source("07_advice.R")
+```
+
+The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kb.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
+
+A share of outcomes in the quadrant needs posterior draws. This notebook does not launch an MCMC, and it does not set a TAC. The MVLN cloud and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Projections at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`. MSY is a benchmark: the Commission has not adopted reference points for these sharks.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Stocks
+
+```{r pkgs, message=FALSE, warning=FALSE}
+suppressPackageStartupMessages({
+  library(FLCore)
+  # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
+  suppressWarnings(library(FLBRP))
+  library(JABBA3)
+  library(ggplot2)
+})
+# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
+suppressWarnings(loadNamespace("icesdata"))
+```
+
+```{r stocks}
+
+if (is.null(grDevices::dev.list()))
+  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
+
+stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
+stockID <- stockID[!startsWith(stockID, "sma")]
+
+stock_lab <- c(
+  "bsh-iotc" = "Indian Ocean",
+  "bsh-natl" = "North Atlantic",
+  "bsh-satl" = "South Atlantic")
+lab_stock <- function(x)
+  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
+as_stock <- function(x) factor(x, levels = stockID)
+
+pal <- c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+theme_om <- function() {
+  theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      strip.background = element_rect(fill = "grey95", colour = NA),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+}
+
+read_piece <- function(id, file) {
+  p <- file.path("../data", id, "RData", paste0(file, ".rds"))
+  if (!file.exists(p)) return(NULL)
+  readRDS(p)
+}
+
+assess_year <- function(id) {
+  meta <- read_piece(id, "meta")
+  if (!is.null(meta) && is.finite(meta[["endyr"]]))
+    return(as.numeric(meta[["endyr"]]))
+  NA_real_
+}
+
+stack_rows <- function(xs) {
+  xs <- xs[!vapply(xs, is.null, logical(1))]
+  if (!length(xs)) return(NULL)
+  out <- do.call(rbind, xs)
+  rownames(out) <- NULL
+  out
+}
+
+quadrant <- function(b, f) {
+  if (!is.finite(b) || !is.finite(f)) return("unknown")
+  if (b >= 1 && f <= 1) "green"
+  else if (b >= 1 && f > 1) "subject to overfishing"
+  else if (b < 1 && f <= 1) "overfished"
+  else "overfished and subject to overfishing"
+}
+
+tonnes <- function(x)
+  format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+
+stockID
+```
+
+# Status
+
+SS3 $B/B_{MSY}$ is `kb$stock` and $F/F_{MSY}$ is `kb$harvest`. JABBA is refit at the mode on catch and exploitable biomass. The two tracks are not the same biomass. SS3 is the assessment Kobe series. JABBA is exploitable biomass.
+
+```{r status}
+cv <- list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+
+eb_curve <- function(eql) {
+  sel <- c(landings.sel(eql))
+  sel <- sel / max(sel)
+  n <- stock.n(eql)@.Data[, , 1, 1, 1, 1]
+  data.frame(
+    f = c(fbar(eql)),
+    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+}
+
+pella_r <- function(eql) {
+  curve <- eb_curve(eql)
+  rp <- refpts(eql)
+  fmsy <- c(rp["msy", "harvest"])
+  msy <- c(rp["msy", "yield"])
+  i <- which.min(abs(curve$f - fmsy))
+  eb0 <- curve$eb[which.min(curve$f)]
+  ebmsy <- curve$eb[i]
+  bmsyk <- ebmsy / eb0
+  r <- as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
+  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
+}
+
+fit_mode <- function(id) {
+  om <- readRDS(file.path("../om", paste0(id, ".rds")))
+  ref <- pella_r(om[["eql"]])
+  stk <- FLCore::simplify(om[["stk"]])
+  mf <- model.frame(
+    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+    drop = TRUE)
+  bk <- mf$ebiomass[which.min(mf$year)] / ref$K
+  se <- data.frame(year = mf$year, ebiomass = 0.2)
+  dat <- jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  pr <- jb3_priors(
+    dat,
+    r = c(ref$r, cv2lsd(cv$r)),
+    K = c(ref$K, cv2lsd(cv$K)),
+    bkinit = c(bk, cv2lsd(cv$bk)),
+    sdb = "igamma",
+    igamma = c(4, 0.01))
+  m <- jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
+  jabba3(dat, pr, m, ndraws = 0, osa = FALSE)
+}
+
+fits <- lapply(setNames(stockID, stockID), function(id) {
+  tryCatch(fit_mode(id), error = function(e) {
+    message(lab_stock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
+    NULL
+  })
+})
+
+mean_last <- function(year, value, n = 3) {
+  ok <- is.finite(year) & is.finite(value)
+  if (!any(ok)) return(NA_real_)
+  year <- year[ok]
+  value <- value[ok]
+  keep <- year %in% tail(sort(unique(year)), n)
+  mean(value[keep])
+}
+
+ss_track <- function(id) {
+  kb <- read_piece(id, "kb")
+  if (is.null(kb) || !all(c("year", "stock", "harvest") %in% names(kb))) {
+    message(lab_stock(id), ": no Kobe track (kb.rds). The SS3 trajectory is skipped for this stock.")
+    return(NULL)
+  }
+  ey <- assess_year(id)
+  if (is.finite(ey)) kb <- kb[kb$year <= ey, ]
+  data.frame(
+    year = kb$year, b = kb$stock, f = kb$harvest,
+    stock = id, source = "SS3", stringsAsFactors = FALSE)
+}
+
+jb_track <- function(id) {
+  fit <- fits[[id]]
+  if (is.null(fit)) return(NULL)
+  b <- fit$ts[fit$ts$quant == "B/Bmsy", ]
+  f <- fit$ts[fit$ts$quant == "F/Fmsy", ]
+  if (!nrow(b) || !nrow(f)) return(NULL)
+  data.frame(
+    year = b$year, b = b$est, f = f$est[match(b$year, f$year)],
+    stock = id, source = "JABBA", stringsAsFactors = FALSE)
+}
+
+track <- stack_rows(c(
+  lapply(stockID, ss_track),
+  lapply(stockID, jb_track)))
+
+if (is.null(track)) {
+  message("No status series is available. The phase plot is skipped.")
+} else {
+  track <- track[is.finite(track$b) & is.finite(track$f), ]
+  track$stock <- as_stock(track$stock)
+  track$source <- factor(track$source, levels = c("JABBA", "SS3"))
+}
+```
+
+# Phase plot
+
+The path is the point trajectory through the assessment end year in `meta.rds`. `kb.rds` continues past that year for some stocks; those later years are not the current point. The filled point is the end year. Quadrant colours are the Kobe key. There is no cloud and no percentage: both need posterior draws.
+
+```{r kobe, fig.width=9, fig.height=4.6}
+if (is.null(track) || !nrow(track)) {
+  message("No trajectory to plot.")
+} else {
+  xmax <- max(3, max(track$b) * 1.08)
+  ymax <- max(2.5, max(track$f) * 1.08)
+  zones <- data.frame(
+    xmin = c(0, 1, 0, 1),
+    xmax = c(1, xmax, 1, xmax),
+    ymin = c(1, 1, 0, 0),
+    ymax = c(ymax, ymax, 1, 1),
+    zone = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
+    stringsAsFactors = FALSE)
+  bg <- cbind(
+    zones[rep(seq_len(nrow(zones)), nlevels(track$stock)), ],
+    stock = rep(levels(track$stock), each = nrow(zones)))
+  bg$stock <- as_stock(bg$stock)
+  ends <- stack_rows(lapply(split(track, list(track$stock, track$source), drop = TRUE), function(d) {
+    d[which.max(d$year), ]
+  }))
+  ends$stock <- as_stock(ends$stock)
+  ends$source <- factor(ends$source, levels = c("JABBA", "SS3"))
+
+  print(
+    ggplot() +
+      geom_rect(
+        data = bg,
+        aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = zone),
+        inherit.aes = FALSE, colour = NA, alpha = 0.45) +
+      scale_fill_identity() +
+      geom_hline(yintercept = 1, linewidth = 0.3) +
+      geom_vline(xintercept = 1, linewidth = 0.3) +
+      geom_path(
+        data = track,
+        aes(b, f, colour = source, linetype = source),
+        linewidth = 0.7) +
+      geom_point(
+        data = ends,
+        aes(b, f, colour = source),
+        size = 2.6) +
+      facet_wrap(~stock, nrow = 1, labeller = as_labeller(lab_stock)) +
+      scale_colour_manual(values = c(JABBA = pal[["navy"]], SS3 = pal[["rust"]])) +
+      scale_linetype_manual(values = c(JABBA = "solid", SS3 = "dashed")) +
+      coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+      labs(
+        title = "Kobe trajectory",
+        subtitle = "Point estimate. The probability of the quadrant needs posterior draws.",
+        x = expression(B / B[MSY]), y = expression(F / F[MSY])) +
+      theme_om())
+}
+```
+
+# Catch relative to MSY
+
+Recent catch is the mean of the last three years. For SS3 that catch and MSY come from `crv.rds` (the `curveSS` yield and its MSY). For JABBA they come from the mode fit. Each ratio stays inside its own source. The ratio is the catch comparison these objects support. It is not a TAC.
+
+```{r catch, fig.width=9, fig.height=4.2}
+ss_catch <- function(id) {
+  crv <- read_piece(id, "crv")
+  if (!is.null(crv) && !is.null(crv$tseries) && !is.null(crv$refpts) &&
+      is.finite(crv$refpts$msy[1])) {
+    ts <- crv$tseries
+    return(data.frame(
+      stock = id, source = "SS3",
+      catch = mean_last(ts$year, ts$yield),
+      msy = crv$refpts$msy[1]))
+  }
+  om <- readRDS(file.path("../om", paste0(id, ".rds")))
+  mf <- model.frame(FLQuants(catch = catch(om[["stk"]])), drop = TRUE)
+  msy <- c(refpts(om[["eql"]])["msy", "yield"])
+  if (!is.finite(msy)) {
+    message(lab_stock(id), ": no SS3 MSY on disk. The SS3 catch comparison is skipped for this stock.")
+    return(NULL)
+  }
+  data.frame(stock = id, source = "SS3", catch = mean_last(mf$year, mf$catch), msy = msy)
+}
+
+jb_catch <- function(id) {
+  fit <- fits[[id]]
+  if (is.null(fit) || is.null(fit$refpts) || !"MSY" %in% rownames(fit$refpts)) {
+    message(lab_stock(id), ": no JABBA MSY. The JABBA catch comparison is skipped for this stock.")
+    return(NULL)
+  }
+  d <- fit$ts[fit$ts$quant == "Catch", ]
+  data.frame(
+    stock = id, source = "JABBA",
+    catch = mean_last(d$year, d$est),
+    msy = fit$refpts["MSY", "est"])
+}
+
+term <- function(id, source) {
+  if (is.null(track)) return(c(year = NA, b = NA, f = NA))
+  d <- track[track$stock == id & track$source == source, ]
+  if (!nrow(d)) return(c(year = NA, b = NA, f = NA))
+  e <- d[which.max(d$year), ]
+  c(year = e$year, b = e$b, f = e$f)
+}
+
+advice <- stack_rows(c(lapply(stockID, ss_catch), lapply(stockID, jb_catch)))
+
+if (is.null(advice)) {
+  message("No catch and MSY pair is available.")
+} else {
+  ends <- t(vapply(seq_len(nrow(advice)), function(i) {
+    term(advice$stock[i], advice$source[i])
+  }, numeric(3)))
+  advice$year <- ends[, 1]
+  advice$b <- ends[, 2]
+  advice$f <- ends[, 3]
+  advice$quad <- mapply(quadrant, advice$b, advice$f)
+  advice$ratio <- advice$catch / advice$msy
+
+  show <- data.frame(
+    Stock = lab_stock(advice$stock),
+    Source = advice$source,
+    Year = advice$year,
+    `B/Bmsy` = advice$b,
+    `F/Fmsy` = advice$f,
+    Quadrant = advice$quad,
+    `Recent catch` = advice$catch,
+    MSY = advice$msy,
+    `Catch/MSY` = advice$ratio,
+    check.names = FALSE)
+  print(knitr::kable(show, digits = c(0, 0, 0, 2, 2, 0, 0, 0, 2), row.names = FALSE))
+
+  long <- rbind(
+    data.frame(stock = advice$stock, source = advice$source,
+               what = "Recent catch", tonnes = advice$catch),
+    data.frame(stock = advice$stock, source = advice$source,
+               what = "MSY", tonnes = advice$msy))
+  long <- long[is.finite(long$tonnes), ]
+  long$stock <- as_stock(long$stock)
+  long$what <- factor(long$what, levels = c("Recent catch", "MSY"))
+  print(
+    ggplot(long, aes(source, tonnes, fill = what)) +
+      geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+      facet_wrap(~stock, nrow = 1, scales = "free_y",
+                 labeller = as_labeller(lab_stock)) +
+      scale_fill_manual(values = c(
+        "Recent catch" = pal[["navy"]], MSY = pal[["orange"]])) +
+      scale_y_continuous(labels = scales::label_comma(),
+                         expand = expansion(mult = c(0, 0.05))) +
+      labs(
+        title = "Recent catch and MSY",
+        subtitle = "Mean of the last three years, beside MSY from the same source.",
+        x = NULL, y = "Tonnes") +
+      theme_om())
+
+  say <- apply(advice, 1, function(row) {
+    ratio <- as.numeric(row[["ratio"]])
+    rel <- if (!is.finite(ratio)) "catch relative to MSY is not available"
+      else if (ratio < 1) sprintf("recent catch is %.0f%% of MSY", 100 * ratio)
+      else sprintf("recent catch is %.2f times MSY", ratio)
+    sprintf(
+      "%s, %s, %s: B/Bmsy = %.2f, F/Fmsy = %.2f, %s. %s (%s t against %s t).",
+      lab_stock(row[["stock"]]), row[["source"]], row[["year"]],
+      as.numeric(row[["b"]]), as.numeric(row[["f"]]), row[["quad"]],
+      rel, tonnes(as.numeric(row[["catch"]])), tonnes(as.numeric(row[["msy"]])))
+  })
+  cat(paste(say, collapse = "\n"), "\n", sep = "")
+  cat("These are point estimates. A probability for the quadrant needs posterior draws.\n")
+  cat("The comparison is recent catch against MSY. It is not a catch limit.\n")
+}
+```

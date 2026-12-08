@@ -1,0 +1,100 @@
+---
+title: "SS3 Stock Assessments"
+subtitle: "Read a fitted SS3 folder and save the objects for other notebooks to use"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Knit this notebook from `Rmd/`, or extract the script using `knitr::purl` and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../methods` resolve either way. Code is hidden; the `Codd` button at the top of the page, or `show/hide` open/close it.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/01_ss-out.Rmd", output = "scripts/01_ss-out.R")
+
+# working directory: scripts
+source("01_ss-out.R")
+```
+
+`readSS3()` reads a fitted folder with `Report.sso`. A missing optional piece is `NULL`. The hard stop is a missing `Report.sso`.
+
+| Object | Contents |
+|:---|:---|
+| `out` | `r4ss::SS_output()` |
+| `crv` | Production curve from `FLRebuild::curveSS()` |
+| `u` | CPUE residuals |
+| `kb` | Year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
+| `lns` | Length compositions from `sstruth::ssLen()` |
+| `stk` | `FLStock` from `ss3om::readFLSss3()`, after `simplify` |
+| `srr` | `FLSR` from `ss3om::readFLSRss3()` |
+| `meta` | Directory, years, fleet names |
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Folders
+
+Each stock is a directory under `data/` that contains `Report.sso`.
+
+```{r folders, message=FALSE, warning=FALSE}
+# Attach notes only (r4ss masks, tidyverse conflicts, FLCore startup).
+suppressPackageStartupMessages({
+  # plyr before tidyverse, so plyr does not warn that dplyr was loaded first.
+  library(plyr) # .diagUss() calls ddply; tidyverse does not provide it
+  library(r4ss)
+  library(tidyverse)
+  library(FLCore)
+})
+
+source("../methods/readSS3.R")
+
+stockID <- list.files("../data")
+stockID <- stockID[dir.exists(file.path("../data", stockID))]
+stockID <- stockID[file.exists(file.path("../data", stockID, "Report.sso"))]
+ssDirs <- file.path("../data", stockID)
+stockID
+```
+
+# One stock
+
+`readSS3()` on one folder returns that folder's object list. Indian Ocean blue shark is the example.
+
+```{r one-stock}
+ss <- readSS3(file.path("../data", "bsh-iotc"))
+names(ss)
+
+meta <- ss$meta
+knitr::kable(
+  data.frame(
+    Item = c("Stock", "Years", "Fleets", "Covariance"),
+    Value = c(
+      basename(meta$dir),
+      paste(meta$startyr, meta$endyr, sep = "–"),
+      meta$n_fleets,
+      if (isTRUE(meta$covar)) "yes" else "no")),
+  align = "lr",
+  col.names = c("Item", "Value"))
+knitr::kable(data.frame(Fleet = meta$fleets), col.names = "Fleet")
+
+head(ss$kb)
+```
+
+# Save every stock
+
+Each element is written to `data/<stock>/RData/<name>.rds`. `02_cond-om.Rmd` reads `stk.rds` and `srr.rds`. `04_jabba.Rmd` reads `kb.rds`.
+
+```{r save}
+for (ssDir in ssDirs) {
+  ss <- readSS3(ssDir)
+  out <- file.path("../data", basename(ssDir), "RData")
+  dir.create(out, showWarnings = FALSE)
+  for (nm in names(ss))
+    saveRDS(ss[[nm]], file.path(out, paste0(nm, ".rds")))
+}
+```

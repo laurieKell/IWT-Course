@@ -1,0 +1,421 @@
+---
+title: "Diagnostics for blue shark"
+subtitle: "Index residuals and process deviations, three stocks, one figure style"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/06_diags.Rmd", output = "scripts/06_diags.R")
+
+# working directory: scripts
+source("06_diags.R")
+```
+
+Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `u.rds`. The production residuals are `crv.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04_jabba.Rmd`.
+
+A hindcast, a posterior predictive check, and the probability of a Kobe quadrant need posterior draws or peeled fits. This page does not compute them. The three-strand checklist is `06.1_diags-3strands.Rmd`. Retrospective, hindcast, and backtest are `06.2_diags-peelback.Rmd`. Where an input file is missing, that panel is skipped.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Stocks
+
+```{r pkgs, message=FALSE, warning=FALSE}
+suppressPackageStartupMessages({
+  library(FLCore)
+  # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
+  suppressWarnings(library(FLBRP))
+  library(JABBA3)
+  library(ggplot2)
+})
+# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
+suppressWarnings(loadNamespace("icesdata"))
+```
+
+```{r stocks}
+
+if (is.null(grDevices::dev.list()))
+  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
+
+stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
+stockID <- stockID[!startsWith(stockID, "sma")]
+
+stock_lab <- c(
+  "bsh-iotc" = "Indian Ocean",
+  "bsh-natl" = "North Atlantic",
+  "bsh-satl" = "South Atlantic")
+lab_stock <- function(x)
+  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
+as_stock <- function(x) factor(x, levels = stockID)
+
+pal <- c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+theme_om <- function() {
+  theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      strip.background = element_rect(fill = "grey95", colour = NA),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+}
+
+read_piece <- function(id, file) {
+  p <- file.path("../data", id, "RData", paste0(file, ".rds"))
+  if (!file.exists(p)) return(NULL)
+  readRDS(p)
+}
+
+stack_rows <- function(xs) {
+  xs <- xs[!vapply(xs, is.null, logical(1))]
+  if (!length(xs)) return(NULL)
+  out <- do.call(rbind, xs)
+  rownames(out) <- NULL
+  out
+}
+
+stockID
+```
+
+# SS3 index residuals
+
+`u.rds` is the CPUE residual table written by `01_ss-out.Rmd`. If that file is missing, the notebook calls `diagUss` when the package exports it, and `.diagUss` otherwise.
+
+```{r ss-resid, fig.width=9, fig.height=7}
+diag_cpue <- function(dir) {
+  if (!requireNamespace("diags", quietly = TRUE)) return(NULL)
+  ns <- asNamespace("diags")
+  fn <- if (exists("diagUss", envir = ns, inherits = FALSE))
+    get("diagUss", envir = ns)
+  else if (exists(".diagUss", envir = ns, inherits = FALSE))
+    get(".diagUss", envir = ns)
+  else NULL
+  if (is.null(fn)) return(NULL)
+  if (!requireNamespace("plyr", quietly = TRUE)) return(NULL)
+  tryCatch(fn(dir), error = function(e) {
+    message("diagUss skipped: ", conditionMessage(e))
+    NULL
+  })
+}
+
+cpue_resid <- function(id) {
+  u <- read_piece(id, "u")
+  if (is.data.frame(u) && all(c("year", "residual") %in% names(u)))
+    return(u)
+  dir <- file.path("../data", id)
+  if (!file.exists(file.path(dir, "Report.sso"))) {
+    message(lab_stock(id), ": no CPUE residual table. That panel is skipped for this stock.")
+    return(NULL)
+  }
+  diag_cpue(dir)
+}
+
+runs_p <- function(x) {
+  s <- sign(x[is.finite(x)])
+  s <- s[s != 0]
+  n1 <- sum(s > 0)
+  n2 <- sum(s < 0)
+  n <- n1 + n2
+  if (n1 == 0 || n2 == 0 || n < 4) return(NA_real_)
+  R <- 1 + sum(s[-1] != s[-length(s)])
+  mu <- 2 * n1 * n2 / n + 1
+  v <- 2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1))
+  if (!is.finite(v) || v <= 0) return(NA_real_)
+  stats::pnorm((R - mu) / sqrt(v))
+}
+
+runs_basic <- function(u) {
+  do.call(rbind, lapply(split(u, u$name), function(d) {
+    d <- d[is.finite(d$residual), ]
+    p <- if (nrow(d) <= 3 || diff(range(d$year)) <= 3) NA_real_ else runs_p(d$residual)
+    data.frame(
+      index = d$name[1],
+      runs.p = p,
+      test = if (!is.finite(p)) "Excluded" else if (p < 0.05) "Failed" else "Passed",
+      stringsAsFactors = FALSE)
+  }))
+}
+
+runs_ss3 <- function(u) {
+  pieces <- lapply(split(u, u$name), function(d) {
+    d <- d[is.finite(d$residual), ]
+    d <- d[order(d$year), ]
+    if (!nrow(d)) return(NULL)
+    FLQuant(
+      d$residual,
+      dimnames = list(age = "all", year = as.character(d$year)),
+      units = "log residual")
+  })
+  pieces <- pieces[!vapply(pieces, is.null, logical(1))]
+  if (!length(pieces)) return(NULL)
+  tab <- as.data.frame(ss3diags2::ss3_runs(FLQuants(pieces)))
+  tab[, c("index", "runs.p", "test")]
+}
+
+runs_one <- function(id, u) {
+  if (is.null(u) || !nrow(u)) return(NULL)
+  if (!"name" %in% names(u)) u$name <- "index"
+  tab <- NULL
+  if (requireNamespace("ss3diags2", quietly = TRUE))
+    tab <- tryCatch(runs_ss3(u), error = function(e) NULL)
+  if (is.null(tab)) tab <- runs_basic(u)
+  tab$stock <- id
+  rownames(tab) <- NULL
+  tab
+}
+
+u_parts <- lapply(stockID, function(id) {
+  u <- cpue_resid(id)
+  if (is.null(u)) return(NULL)
+  u$stock <- id
+  u
+})
+u_all <- stack_rows(u_parts)
+
+if (is.null(u_all)) {
+  message("No CPUE residual table is on disk. The SS3 index residual panel is skipped.")
+} else {
+  u_all <- u_all[is.finite(u_all$residual), ]
+  u_all$stock <- as_stock(u_all$stock)
+  rmse <- 100 * sqrt(mean(u_all$residual^2))
+  print(
+    ggplot(u_all, aes(year, residual, group = name)) +
+      geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
+      geom_line(colour = pal[["navy"]], alpha = 0.45, linewidth = 0.4) +
+      geom_point(colour = pal[["navy"]], size = 0.9, alpha = 0.7) +
+      geom_smooth(
+        aes(group = 1), method = "loess", formula = y ~ x,
+        se = FALSE, colour = pal[["rust"]], linewidth = 0.8) +
+      facet_wrap(~stock, ncol = 1, scales = "free_y",
+                 labeller = as_labeller(lab_stock)) +
+      labs(
+        title = "SS3 index residuals",
+        subtitle = sprintf("All fleets in each panel. RMSE %.0f%%. Rust line is the loess mean.", rmse),
+        x = "Year", y = "log residual") +
+      theme_om())
+
+  run_tab <- stack_rows(lapply(split(u_all, u_all$stock), function(d) {
+    runs_one(as.character(d$stock[1]), d)
+  }))
+  if (is.null(run_tab)) {
+    message("Runs test skipped: the residual table could not be scored.")
+  } else {
+    run_tab$Stock <- lab_stock(run_tab$stock)
+    knitr::kable(
+      run_tab[c("Stock", "index", "runs.p", "test")],
+      digits = c(0, 0, 3, 0), row.names = FALSE,
+      col.names = c("Stock", "Index", "Runs p", "Test"),
+      caption = "Wald-Wolfowitz runs test (too few runs). Passed means p >= 0.05. ss3diags2::ss3_runs when that call succeeds.")
+  }
+}
+```
+
+A failed index is a red flag for that series. It is not, by itself, a failed assessment. No hindcast table is stored next to these extracts. A hindcast MASE needs peeled fits, so that check is skipped.
+
+# Production residuals
+
+`crv.rds` is `FLRebuild::curveSS`. The process residual is `pe` (log scale), or `pe2` when `pe` is absent. SSB and catch are scaled by the curve's $B_{MSY}$ and MSY.
+
+```{r production, fig.width=9, fig.height=6}
+prod_one <- function(id) {
+  crv <- read_piece(id, "crv")
+  if (is.null(crv) || is.null(crv$tseries) || is.null(crv$refpts)) {
+    message(lab_stock(id), ": no curveSS object. The production panel is skipped for this stock.")
+    return(NULL)
+  }
+  ts <- crv$tseries
+  ref <- crv$refpts
+  msy <- ref$msy[1]
+  bmsy <- ref$bmsy[1]
+  pe <- if ("pe" %in% names(ts) && any(is.finite(ts$pe))) ts$pe else ts$pe2
+  data.frame(
+    year = ts$year,
+    ssb_bmsy = if (is.finite(bmsy) && bmsy > 0) ts$ssb / bmsy else NA_real_,
+    catch_msy = if (is.finite(msy) && msy > 0) ts$yield / msy else NA_real_,
+    pe = pe,
+    stock = id,
+    stringsAsFactors = FALSE)
+}
+
+prod <- stack_rows(lapply(stockID, prod_one))
+
+if (is.null(prod)) {
+  message("No curveSS object is on disk. The production panel is skipped.")
+} else {
+  prod$stock <- as_stock(prod$stock)
+  scaled <- rbind(
+    data.frame(year = prod$year, stock = prod$stock, value = prod$ssb_bmsy, series = "SSB/Bmsy"),
+    data.frame(year = prod$year, stock = prod$stock, value = prod$catch_msy, series = "Catch/MSY"))
+  scaled <- scaled[is.finite(scaled$value), ]
+  if (!nrow(scaled)) {
+    message("curveSS reference points are missing, so the MSY-scaled series is skipped.")
+  } else {
+    print(
+      ggplot(scaled, aes(year, value, colour = series, linetype = series)) +
+        geom_hline(yintercept = 1, linewidth = 0.3, colour = "grey50") +
+        geom_line(linewidth = 0.7) +
+        facet_wrap(~stock, nrow = 1, labeller = as_labeller(lab_stock)) +
+        scale_colour_manual(values = c(
+          "SSB/Bmsy" = pal[["navy"]], "Catch/MSY" = pal[["rust"]])) +
+        scale_linetype_manual(values = c("SSB/Bmsy" = "solid", "Catch/MSY" = "dashed")) +
+        expand_limits(y = 0) +
+        labs(title = "SS3 production, scaled to the curveSS reference points",
+             x = "Year", y = NULL) +
+        theme_om())
+  }
+
+  pe <- prod[is.finite(prod$pe), ]
+  if (!nrow(pe)) {
+    message("curveSS has no process residual. That panel is skipped.")
+  } else {
+    print(
+      ggplot(pe, aes(year, pe)) +
+        geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
+        geom_line(colour = pal[["navy"]], linewidth = 0.6) +
+        geom_point(colour = pal[["navy"]], size = 1.1) +
+        facet_wrap(~stock, nrow = 1, labeller = as_labeller(lab_stock)) +
+        labs(title = "SS3 production process residual",
+             subtitle = "pe from curveSS. Unstructured scatter around zero is the robustness check on this object.",
+             x = "Year", y = "Process residual") +
+        theme_om())
+  }
+}
+```
+
+# JABBA mode
+
+Same exploitable-biomass fit as `04_jabba.Rmd`: Pella-Tomlinson priors from the operating-model equilibrium, `ndraws = 0`. One-step-ahead residuals are turned off. Ordinary log residuals of the index, and process deviations when JABBA returns them, are the mode diagnostics.
+
+```{r jabba-mode, fig.width=9, fig.height=4.5}
+cv <- list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+
+eb_curve <- function(eql) {
+  sel <- c(landings.sel(eql))
+  sel <- sel / max(sel)
+  n <- stock.n(eql)@.Data[, , 1, 1, 1, 1]
+  data.frame(
+    f = c(fbar(eql)),
+    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+}
+
+pella_r <- function(eql) {
+  curve <- eb_curve(eql)
+  rp <- refpts(eql)
+  fmsy <- c(rp["msy", "harvest"])
+  msy <- c(rp["msy", "yield"])
+  i <- which.min(abs(curve$f - fmsy))
+  eb0 <- curve$eb[which.min(curve$f)]
+  ebmsy <- curve$eb[i]
+  bmsyk <- ebmsy / eb0
+  r <- as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
+  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
+}
+
+fit_mode <- function(id) {
+  om <- readRDS(file.path("../om", paste0(id, ".rds")))
+  ref <- pella_r(om[["eql"]])
+  stk <- FLCore::simplify(om[["stk"]])
+  mf <- model.frame(
+    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+    drop = TRUE)
+  bk <- mf$ebiomass[which.min(mf$year)] / ref$K
+  se <- data.frame(year = mf$year, ebiomass = 0.2)
+  dat <- jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  pr <- jb3_priors(
+    dat,
+    r = c(ref$r, cv2lsd(cv$r)),
+    K = c(ref$K, cv2lsd(cv$K)),
+    bkinit = c(bk, cv2lsd(cv$bk)),
+    sdb = "igamma",
+    igamma = c(4, 0.01))
+  m <- jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
+  jabba3(dat, pr, m, ndraws = 0, osa = FALSE)
+}
+
+fits <- lapply(setNames(stockID, stockID), function(id) {
+  tryCatch(fit_mode(id), error = function(e) {
+    message(lab_stock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
+    NULL
+  })
+})
+
+resid_one <- function(id) {
+  fit <- fits[[id]]
+  if (is.null(fit) || is.null(fit$index) || !any(is.finite(fit$index$residual))) {
+    message(lab_stock(id), ": no JABBA index residual at the mode. That panel is skipped for this stock.")
+    return(NULL)
+  }
+  d <- fit$index
+  data.frame(year = d$year, residual = d$residual, stock = id)
+}
+
+dev_one <- function(id) {
+  fit <- fits[[id]]
+  if (is.null(fit)) return(NULL)
+  d <- fit$ts[fit$ts$quant == "Process deviation", ]
+  if (!nrow(d) || !any(is.finite(d$est))) {
+    message(lab_stock(id), ": JABBA did not return process deviations. That panel is skipped for this stock.")
+    return(NULL)
+  }
+  data.frame(year = d$year, dev = d$est, stock = id)
+}
+
+jb_res <- stack_rows(lapply(stockID, resid_one))
+if (is.null(jb_res)) {
+  message("No JABBA index residuals. That panel is skipped.")
+} else {
+  jb_res <- jb_res[is.finite(jb_res$residual), ]
+  jb_res$stock <- as_stock(jb_res$stock)
+  print(
+    ggplot(jb_res, aes(year, residual)) +
+      geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
+      geom_segment(aes(xend = year, yend = 0), colour = pal[["navy"]], linewidth = 0.4) +
+      geom_point(colour = pal[["navy"]], size = 1.4) +
+      facet_wrap(~stock, nrow = 1, labeller = as_labeller(lab_stock)) +
+      labs(
+        title = "JABBA index residuals",
+        subtitle = "Ordinary log residual of exploitable biomass. The fit is the mode (ndraws = 0), not a posterior.",
+        x = "Year", y = "log residual") +
+      theme_om())
+}
+
+jb_dev <- stack_rows(lapply(stockID, dev_one))
+if (is.null(jb_dev)) {
+  message("No JABBA process deviations. That panel is skipped.")
+} else {
+  jb_dev <- jb_dev[is.finite(jb_dev$dev), ]
+  jb_dev$stock <- as_stock(jb_dev$stock)
+  print(
+    ggplot(jb_dev, aes(year, dev)) +
+      geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
+      geom_line(colour = pal[["orange"]], linewidth = 0.6) +
+      geom_point(colour = pal[["orange"]], size = 1.1) +
+      facet_wrap(~stock, nrow = 1, labeller = as_labeller(lab_stock)) +
+      labs(
+        title = "JABBA process deviations",
+        subtitle = "Point estimates at the mode. A band around them needs posterior draws.",
+        x = "Year", y = "Process deviation") +
+      theme_om())
+}
+
+cat(
+  "The JABBA fit is the posterior mode (ndraws = 0, osa = FALSE).\n",
+  "Ordinary index residuals and process deviations are defined at that mode.\n",
+  "One-step-ahead residuals, a posterior predictive check, a hindcast MASE,\n",
+  "and the probability of a Kobe quadrant need either osa = TRUE or posterior draws.\n",
+  "They are not computed here.\n",
+  sep = "")
+```

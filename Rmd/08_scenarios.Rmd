@@ -1,0 +1,248 @@
+---
+title: "Blue shark scenarios"
+subtitle: "Indian Ocean, North Atlantic, and South Atlantic"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/08_scenarios.Rmd", output = "scripts/08_scenarios.R")
+
+# working directory: scripts
+source("08_scenarios.R")
+```
+
+The three blue shark stocks are the scenarios. Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`meta.rds`). Years in `kb.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04_jabba.Rmd`.
+
+Catch-multiplier projections are a different object. They need posterior draws, and none are saved for these stocks, so they are not run here.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.8)
+```
+
+# Scenarios
+
+```{r pkgs, message=FALSE, warning=FALSE}
+suppressPackageStartupMessages({
+  library(FLCore)
+  # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
+  suppressWarnings(library(FLBRP))
+  library(JABBA3)
+  library(ggplot2)
+})
+# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
+suppressWarnings(loadNamespace("icesdata"))
+```
+
+```{r scenarios, fig.width=9, fig.height=5.2}
+
+if (is.null(grDevices::dev.list()))
+  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
+
+stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
+stockID <- stockID[!startsWith(stockID, "sma")]
+
+stock_lab <- c(
+  "bsh-iotc" = "Indian Ocean",
+  "bsh-natl" = "North Atlantic",
+  "bsh-satl" = "South Atlantic")
+lab_stock <- function(x)
+  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
+
+pal <- c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+theme_om <- function() {
+  theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      strip.background = element_rect(fill = "grey95", colour = NA),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+}
+
+read_piece <- function(id, file) {
+  p <- file.path("../data", id, "RData", paste0(file, ".rds"))
+  if (!file.exists(p)) return(NULL)
+  readRDS(p)
+}
+
+assess_year <- function(id) {
+  meta <- read_piece(id, "meta")
+  if (!is.null(meta) && is.finite(meta[["endyr"]]))
+    return(as.numeric(meta[["endyr"]]))
+  NA_real_
+}
+
+stack_rows <- function(xs) {
+  xs <- xs[!vapply(xs, is.null, logical(1))]
+  if (!length(xs)) return(NULL)
+  out <- do.call(rbind, xs)
+  rownames(out) <- NULL
+  out
+}
+
+cv <- list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+
+eb_curve <- function(eql) {
+  sel <- c(landings.sel(eql))
+  sel <- sel / max(sel)
+  n <- stock.n(eql)@.Data[, , 1, 1, 1, 1]
+  data.frame(
+    f = c(fbar(eql)),
+    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+}
+
+pella_r <- function(eql) {
+  curve <- eb_curve(eql)
+  rp <- refpts(eql)
+  fmsy <- c(rp["msy", "harvest"])
+  msy <- c(rp["msy", "yield"])
+  i <- which.min(abs(curve$f - fmsy))
+  eb0 <- curve$eb[which.min(curve$f)]
+  ebmsy <- curve$eb[i]
+  bmsyk <- ebmsy / eb0
+  r <- as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
+  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
+}
+
+fit_mode <- function(id, ref, stk) {
+  mf <- model.frame(
+    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+    drop = TRUE)
+  bk <- mf$ebiomass[which.min(mf$year)] / ref$K
+  se <- data.frame(year = mf$year, ebiomass = 0.2)
+  dat <- jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  pr <- jb3_priors(
+    dat,
+    r = c(ref$r, cv2lsd(cv$r)),
+    K = c(ref$K, cv2lsd(cv$K)),
+    bkinit = c(bk, cv2lsd(cv$bk)),
+    sdb = "igamma",
+    igamma = c(4, 0.01))
+  m <- jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
+  jabba3(dat, pr, m, ndraws = 0, osa = FALSE)
+}
+
+term_kb <- function(id) {
+  kb <- read_piece(id, "kb")
+  if (is.null(kb) || !all(c("stock", "harvest") %in% names(kb))) {
+    message(lab_stock(id), ": no kb.rds, so SS3 B/Bmsy and F/Fmsy are left blank.")
+    return(c(b = NA_real_, f = NA_real_))
+  }
+  ey <- assess_year(id)
+  e <- if (is.finite(ey)) kb[kb$year == ey, ] else kb[which.max(kb$year), ]
+  if (!nrow(e)) e <- kb[which.max(kb$year), ]
+  e <- e[nrow(e), ]
+  c(b = e$stock, f = e$harvest)
+}
+
+term_jb <- function(fit) {
+  if (is.null(fit)) return(c(b = NA_real_, f = NA_real_))
+  b <- fit$ts[fit$ts$quant == "B/Bmsy", ]
+  f <- fit$ts[fit$ts$quant == "F/Fmsy", ]
+  if (!nrow(b) || !nrow(f)) return(c(b = NA_real_, f = NA_real_))
+  y <- max(b$year[is.finite(b$est)])
+  c(b = b$est[b$year == y], f = f$est[f$year == y])
+}
+
+one_scenario <- function(id) {
+  om_path <- file.path("../om", paste0(id, ".rds"))
+  if (!file.exists(om_path)) {
+    message(lab_stock(id), ": no operating model. This stock is skipped.")
+    return(NULL)
+  }
+  om <- readRDS(om_path)
+  ref <- tryCatch(pella_r(om[["eql"]]), error = function(e) {
+    message(lab_stock(id), ": equilibrium reference points skipped: ", conditionMessage(e))
+    NULL
+  })
+  if (is.null(ref)) return(NULL)
+  kb <- term_kb(id)
+  om_row <- data.frame(
+    stock = id, source = "Conditioned OM",
+    r = ref$r, K = ref$K, BmsyK = ref$BmsyK,
+    BBmsy = unname(kb["b"]), FFmsy = unname(kb["f"]), MSY = ref$MSY,
+    stringsAsFactors = FALSE)
+
+  fit <- tryCatch(
+    fit_mode(id, ref, FLCore::simplify(om[["stk"]])),
+    error = function(e) {
+      message(lab_stock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
+      NULL
+    })
+  if (is.null(fit)) return(om_row)
+  jb <- term_jb(fit)
+  jb_row <- data.frame(
+    stock = id, source = "JABBA",
+    r = fit$pars["r", "est"],
+    K = fit$pars["K", "est"],
+    BmsyK = fit$refpts["BmsyK", "est"],
+    BBmsy = unname(jb["b"]),
+    FFmsy = unname(jb["f"]),
+    MSY = fit$refpts["MSY", "est"],
+    stringsAsFactors = FALSE)
+  rbind(om_row, jb_row)
+}
+
+tab <- stack_rows(lapply(stockID, one_scenario))
+
+if (is.null(tab)) {
+  message("No scenario table could be built.")
+} else {
+  show <- data.frame(
+    Stock = lab_stock(tab$stock),
+    Source = tab$source,
+    r = tab$r,
+    K = tab$K,
+    `Bmsy/K` = tab$BmsyK,
+    `B/Bmsy` = tab$BBmsy,
+    `F/Fmsy` = tab$FFmsy,
+    MSY = tab$MSY,
+    check.names = FALSE)
+  print(knitr::kable(show, digits = c(0, 0, 3, 0, 3, 2, 2, 0), row.names = FALSE))
+
+  qty <- c("r", "K", "Bmsy/K", "B/Bmsy", "F/Fmsy", "MSY")
+  long <- rbind(
+    data.frame(stock = tab$stock, source = tab$source, quant = "r", value = tab$r),
+    data.frame(stock = tab$stock, source = tab$source, quant = "K", value = tab$K),
+    data.frame(stock = tab$stock, source = tab$source, quant = "Bmsy/K", value = tab$BmsyK),
+    data.frame(stock = tab$stock, source = tab$source, quant = "B/Bmsy", value = tab$BBmsy),
+    data.frame(stock = tab$stock, source = tab$source, quant = "F/Fmsy", value = tab$FFmsy),
+    data.frame(stock = tab$stock, source = tab$source, quant = "MSY", value = tab$MSY))
+  long <- long[is.finite(long$value), ]
+  long$stock <- factor(lab_stock(long$stock), levels = lab_stock(stockID))
+  long$source <- factor(long$source, levels = c("Conditioned OM", "JABBA"))
+  long$quant <- factor(long$quant, levels = qty)
+
+  print(
+    ggplot(long, aes(value, stock, colour = source, shape = source)) +
+      geom_point(size = 2.8) +
+      facet_wrap(~quant, scales = "free_x", nrow = 2) +
+      scale_colour_manual(values = c(
+        "Conditioned OM" = pal[["rust"]], JABBA = pal[["navy"]])) +
+      scale_shape_manual(values = c("Conditioned OM" = 16, JABBA = 17)) +
+      scale_x_continuous(labels = function(x) {
+        if (!length(x) || max(abs(x), na.rm = TRUE) < 50)
+          scales::label_number(accuracy = 0.01)(x)
+        else
+          scales::label_comma()(x)
+      }) +
+      labs(
+        title = "Three stocks",
+        subtitle = "OM r, K, Bmsy/K and MSY are the exploitable-biomass equilibrium. OM B/Bmsy and F/Fmsy are the SS3 assessment end year.",
+        x = NULL, y = NULL) +
+      theme_om())
+}
+```

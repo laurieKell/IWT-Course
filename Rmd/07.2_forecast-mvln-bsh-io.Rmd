@@ -1,0 +1,254 @@
+---
+title: "Forecasts and MVLN — Indian Ocean blue shark"
+subtitle: "F = 0 and F = FMSY with JABBA3; MVLN status cloud from SS3. Change the marked block for another stock."
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Sub-document of `07_advice.Rmd`. The Kobe phase plot, the MVLN cloud, and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/07.2_forecast-mvln-bsh-io.Rmd", output = "scripts/07.2_forecast-mvln-bsh-io.R")
+
+# working directory: scripts
+source("07.2_forecast-mvln-bsh-io.R")
+```
+
+
+
+# Purpose
+
+Two uncertainty products for the scientist track:
+
+1. **JABBA3 projections** at $F = 0$ and $F = F_{MSY}$, with process error and posterior (or pseudo-posterior) draws.
+2. **MVLN** on the SS3 asymptotic covariance (`ss3diags2::ss3mvln`) for the historical status cloud (and SS3 forecast years when present).
+
+SS3 is not re-fitted. Catch and CPUE come from the prepared `smry.RData` (or an SS3 folder). The SS3 report needs `CoVar` for the MVLN block.
+
+This file is the worked example. For another stock, change only the marked block. The steps after that stay the same.
+
+Guide: [JABBA3 projections](file:///C:/work/flr/02_others/JABBA3/inst/guide/JABBA3_user_guide.html); MVLN as in `ss3diags2::ss3mvln` / SSdeltaMVLN.
+
+# 1. Inputs
+
+```{r inputs}
+# --- stock and paths ---
+stock_id <- "bsh-io"
+ss3_dir  <- file.path("..", "..", "ss3", "bsh-io")
+data_dir <- file.path("..", "data", "bsh-io")
+# ss3_dir  <- "C:/work/courses/iwt/ss3/bsh-io"
+# data_dir <- "C:/work/courses/iwt/mine/data/bsh-io"
+
+# --- 2017 JABBA base CPUE ---
+indices <- c("S2_JPN_LATE", "S3_EU_POR", "S7_REUNION")
+
+# --- 2017 JABBA priors (Schaefer) ---
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+r_prior   <- c(0.267, cv2lsd(0.075))
+K_prior   <- c(600000, cv2lsd(2.0))
+psi_prior <- c(1.0, cv2lsd(0.25))
+shape     <- "schaefer"
+sdb_prior <- "igamma"
+se_min    <- 0.25
+start_pe  <- "index"
+
+# --- forecast / MVLN ---
+nyears <- 10L
+ndraws <- 500L          # raise for final runs
+f_scen <- c(`F=0` = 0, `F=Fmsy` = 1)   # F/Fmsy multipliers
+run_mvln <- TRUE        # set FALSE to skip the SS3 MVLN block
+```
+
+# 2. Setup
+
+```{r setup, message=FALSE}
+if (!requireNamespace("JABBA3", quietly = TRUE))
+  stop("Install JABBA3")
+if (!requireNamespace("r4ss", quietly = TRUE))
+  stop("Install r4ss")
+library(JABBA3)
+library(r4ss)
+library(ggplot2)
+
+data_candidates <- c(
+  data_dir,
+  file.path("..", "data", stock_id),
+  file.path("data", stock_id),
+  file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id)
+)
+data_dir <- data_candidates[file.exists(file.path(data_candidates, "smry.RData"))][1]
+if (is.na(data_dir))
+  stop("smry.RData not found. Set data_dir.")
+
+ss3_candidates <- c(
+  ss3_dir,
+  file.path("..", "..", "ss3", stock_id),
+  file.path("C:", "work", "courses", "iwt", "ss3", stock_id),
+  file.path("P:", "zbook", "datasets", "ss3", stock_id)
+)
+ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][1]
+```
+
+# 3. Catch and CPUE from `smry.RData`
+
+```{r extract, message=FALSE}
+load(file.path(data_dir, "smry.RData"))
+
+ts <- smry$ts
+dg <- smry$dg
+
+catch <- data.frame(year = ts$year, catch = ts$catch)
+catch <- catch[catch$year >= 1950, ]
+
+years <- sort(unique(dg$year))
+available <- unique(as.character(dg$name))
+missing <- setdiff(indices, available)
+if (length(missing))
+  stop("Index not in smry$dg: ", paste(missing, collapse = ", "),
+       "\nAvailable: ", paste(available, collapse = ", "))
+
+cpue <- data.frame(year = years)
+for (nm in indices) {
+  sub <- dg[dg$name == nm, c("year", "obs")]
+  cpue[[nm]] <- sub$obs[match(years, sub$year)]
+}
+
+knitr::kable(
+  data.frame(
+    Item = c("Data folder", "Catch years", "Last catch", "Indices"),
+    Value = c(
+      normalizePath(data_dir, winslash = "/", mustWork = FALSE),
+      paste(min(catch$year), max(catch$year), sep = "–"),
+      sprintf("%.0f t (%s)", catch$catch[nrow(catch)], catch$year[nrow(catch)]),
+      paste(indices, collapse = ", ")
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+```
+
+# 4. Fit JABBA3
+
+```{r fit, message=FALSE}
+d <- jb3_data(catch, cpue, stock = stock_id)
+pr <- jb3_priors(
+  d,
+  r = r_prior,
+  K = K_prior,
+  bkinit = psi_prior,
+  sdb = sdb_prior)
+m <- jb3_model(shape = shape, se.min = se_min, start = start_pe)
+fit <- jabba3(d, pr, m, ndraws = ndraws, run = paste(stock_id, "forecast"))
+fit
+```
+
+# 5. Project $F = 0$ and $F = F_{MSY}$
+
+`fmsy` is a vector of $F/F_{MSY}$ multipliers. Uncertainty is the fit draws plus process error (`procerr = "ar1"`).
+
+```{r project, message=FALSE, fig.width=8, fig.height=5}
+proj <- jb3_project(
+  fit,
+  fmsy = f_scen,
+  nyears = nyears,
+  ndraws = ndraws,
+  procerr = "ar1")
+
+proj
+jbplot_projection(proj)
+```
+
+End-year medians by scenario:
+
+```{r project-table, echo=FALSE}
+end <- proj$ts[proj$ts$year == max(proj$ts$year) &
+                 proj$ts$quant %in% c("B/Bmsy", "F/Fmsy"), ]
+knitr::kable(end[, intersect(names(end),
+                             c("scenario", "quant", "year", "est", "med", "q50",
+                               "lci", "uci", "q05", "q95"))],
+             digits = 3)
+```
+
+# 6. MVLN status cloud from SS3
+
+Multivariate lognormal draws from the SS3 Hessian (`CoVar`). Joint trajectories: `method = "joint"`. `fwd = TRUE` adds SS3 forecast years when they are in the report.
+
+```{r mvln, message=FALSE, fig.width=7, fig.height=6}
+if (!isTRUE(run_mvln)) {
+  message("run_mvln is FALSE — skipped.")
+} else if (is.na(ss3_dir)) {
+  message("No Report.sso found — skipped MVLN.")
+} else if (!requireNamespace("ss3diags2", quietly = TRUE)) {
+  message("Install ss3diags2 for MVLN: ss3mvln(SS_output(..., covar=TRUE), ...)")
+} else {
+  library(ss3diags2)
+  if (requireNamespace("FLCore", quietly = TRUE))
+    library(FLCore)
+
+  rep <- SS_output(
+    ss3_dir, covar = TRUE, verbose = FALSE, printstats = FALSE,
+    hidewarn = TRUE, NoCompOK = TRUE)
+
+  if (is.null(rep$CoVar) || !nrow(rep$CoVar))
+    stop("CoVar missing in SS_output. Re-run SS3 with covariance, or point ss3_dir elsewhere.")
+
+  mv <- ss3mvln(rep, mc = ndraws, method = "joint", Fref = "MSY", fwd = TRUE)
+  mv
+
+  ey <- max(mv$mle$year)
+  kobe_draws <- mv$kb[mv$kb$year == ey, ]
+  stock_col <- if ("stock" %in% names(kobe_draws)) "stock" else "B/Btgt"
+  harv_col  <- if ("harvest" %in% names(kobe_draws)) "harvest" else "F/Ftgt"
+
+  knitr::kable(
+    data.frame(
+      Item = c("SS3 folder", "Terminal year", "Draws",
+               "Median B/Bmsy", "Median F/Fmsy"),
+      Value = c(
+        normalizePath(ss3_dir, winslash = "/", mustWork = FALSE),
+        ey,
+        nrow(kobe_draws),
+        sprintf("%.2f", median(kobe_draws[[stock_col]], na.rm = TRUE)),
+        sprintf("%.2f", median(kobe_draws[[harv_col]], na.rm = TRUE))
+      )
+    ),
+    col.names = c("Item", "Value")
+  )
+
+  ggplot(kobe_draws, aes(.data[[stock_col]], .data[[harv_col]])) +
+    geom_point(alpha = 0.25, size = 1) +
+    geom_hline(yintercept = 1, linetype = 2) +
+    geom_vline(xintercept = 1, linetype = 2) +
+    coord_cartesian(xlim = c(0, NA), ylim = c(0, NA)) +
+    theme_minimal(10) +
+    labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]),
+         title = paste("MVLN Kobe cloud,", ey))
+
+  if (exists("ss3stk", mode = "function")) {
+    stki <- ss3stk(mv)
+    knitr::kable(
+      data.frame(
+        Item = c("ss3stk iters", "Years"),
+        Value = c(
+          dims(stki)$iter,
+          paste(dims(stki)$minyear, dims(stki)$maxyear, sep = "–")
+        )
+      ),
+      col.names = c("Item", "Value")
+    )
+  }
+}
+```
+
+# 7. Objects to keep
+
+| Object | Use |
+|:---|:---|
+| `fit` | JABBA3 assessment fit |
+| `proj` | Stochastic projections at $F = 0$ and $F = F_{MSY}$ |
+| `mv` | MVLN list (`kb` draws, `mle`, `flqs`) when `run_mvln` succeeded |
+| `stki` | `FLStockR` with MVLN iterations (if `ss3stk` available) |

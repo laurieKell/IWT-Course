@@ -1,0 +1,361 @@
+---
+title: "JABBA3 with simulated lengths"
+subtitle: "Selex: length compositions set the selectivity, then the surplus-production fit"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Code is folded; the buttons at the top of the page open it.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/09_jabba-len.Rmd", output = "scripts/09_jabba-len.R")
+
+# working directory: scripts
+source("09_jabba-len.R")
+```
+
+The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population. The simulator is copied here so this file runs on its own. `05_flicc-sim.Rmd` fits FLicc to the same lengths.
+
+The fleet length sample is pooled over years. A log-linear catch curve is fitted to the right of the mode and extrapolated to shorter fish; selectivity is the composition divided by that curve. `SL50` and `SL95` are read off the ascending limb. If that limb does not decline, the same two parameters are read from the cumulative distribution up to the mode.
+
+`jb3_selex()` turns that logistic, plus the simulated growth, maturity and weight, into an EB/SB curve. `jb3_model(ebsb =)` fits the Selex model. The state is spawning biomass. Catch and the exploitable-biomass index are mapped through the curve.
+
+The $r$ prior and $B_{MSY}/K$ come from `jb3_asem_prior()` at the selectivity read from the lengths. $K$ is centred on the simulated unfished spawning biomass. $B_1/K$ is the simulated spawning biomass in the first year, divided by that $K$. The lognormal CVs are $r$ 0.25, $K$ 1 and $B_1/K$ 0.25. Process variance is the inverse-gamma with shape and rate `c(4, 0.01)`. The index log-SE is 0.2. `ndraws = 0` keeps the posterior mode. The shape is Pella.
+
+One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.1$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Weight is $10^{-5} L^{3}$. Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15. Apical $F$ rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the 2016–2020 length samples are an equilibrium catch. Each of those years is a sample of 500 fish. Catch and the index run from 1996 to 2020. The seed is 5.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Setup
+
+```{r pkgs, message=FALSE, warning=FALSE}
+suppressPackageStartupMessages({
+  library(FLCore)
+  # FLife loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
+  suppressWarnings(library(FLife))
+  library(JABBA3)
+  library(ggplot2)
+})
+
+pal <- c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+theme_om <- function() {
+  theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      strip.background = element_rect(fill = "grey95", colour = NA),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+}
+```
+
+# Simulated stock
+
+```{r simulate}
+# Same inputs and simulator as 05_flicc-sim.Rmd.
+sim_fishery <- function(seed = 5) {
+  set.seed(seed)
+  par <- c(
+    linf = 80, k = 0.25, t0 = -0.1, M = 0.3,
+    L50 = 45, L95 = 52, a = 1e-5, b = 3, s = 0.75,
+    SL50 = 35, SL95 = 46, CVL = 0.1,
+    amin = 0, amax = 15, ess = 500, bin = 2, lmax = 1.15,
+    R0 = 1000)
+  ages <- par["amin"]:par["amax"]
+  na <- length(ages)
+  lh <- FLPar(linf = par["linf"], k = par["k"], t0 = par["t0"])
+  L <- c(vonB(FLQuant(ages, dimnames = list(age = ages)), lh))
+  logistic <- function(x, x50, x95)
+    1 / (1 + exp(-log(19) * (x - x50) / (x95 - x50)))
+  mat <- logistic(L, par["L50"], par["L95"])
+  wt <- unname(par["a"] * L^par["b"])
+  ialk <- invALK(lh, model = vonbert, age = ages, cv = unname(par["CVL"]),
+                 lmax = unname(par["lmax"]), bin = unname(par["bin"]))
+  A <- as(ialk, "array")[, , 1]
+  lens <- as.numeric(dimnames(ialk)$len)
+  Slen <- logistic(lens, par["SL50"], par["SL95"])
+  use <- lens > 0 & lens < par["linf"]
+  A <- A[, use, drop = FALSE]
+  lens <- lens[use]
+  Slen <- Slen[use]
+  A <- A / rowSums(A)
+  sel <- pmax(as.numeric(A %*% Slen), 1e-8)
+  M <- unname(par["M"])
+  h <- unname(par["s"])
+  R0 <- unname(par["R0"])
+
+  numbers <- function(Fap, rec = 1) {
+    Z <- M + Fap * sel
+    N <- numeric(na)
+    N[1] <- rec
+    if (na > 1) for (a in 2:na) N[a] <- N[a - 1] * exp(-Z[a - 1])
+    N[na] <- N[na] / (1 - exp(-Z[na]))
+    N
+  }
+  sbpr <- function(Fap) sum(numbers(Fap) * wt * mat)
+  ypr <- function(Fap) {
+    Z <- M + Fap * sel
+    sum(numbers(Fap) * (Fap * sel) / Z * (1 - exp(-Z)) * wt)
+  }
+  rec_eq <- function(Fap) {
+    phi <- sbpr(Fap)
+    phi0 <- sbpr(0)
+    max((4 * h * phi - (1 - h) * phi0) / ((5 * h - 1) * phi), 0) * R0
+  }
+  Fg <- seq(0.02, 1.5, by = 0.02)
+  Yg <- vapply(Fg, function(Fap) rec_eq(Fap) * ypr(Fap), numeric(1))
+  Fmsy <- Fg[which.max(Yg)]
+  SBmsy <- rec_eq(Fmsy) * sbpr(Fmsy)
+  SB0 <- R0 * sbpr(0)
+
+  years <- 1990:2020
+  ny <- length(years)
+  Fap <- c(seq(0.10, 0.45, length.out = 15), rep(0.45, ny - 15))
+  N <- numbers(0, R0)
+  catch <- eb <- sb <- spr <- numeric(ny)
+  cn <- matrix(0, na, ny)
+  for (y in seq_len(ny)) {
+    sb[y] <- sum(N * wt * mat)
+    eb[y] <- sum(N * wt * sel)
+    spr[y] <- sbpr(Fap[y]) / sbpr(0)
+    Z <- M + Fap[y] * sel
+    C <- N * Fap[y] * sel / Z * (1 - exp(-Z))
+    cn[, y] <- C
+    catch[y] <- sum(C * wt)
+    Ns <- N * exp(-Z)
+    Nn <- numeric(na)
+    if (na > 1) Nn[2:na] <- Ns[1:(na - 1)]
+    Nn[na] <- Nn[na] + Ns[na]
+    Nn[1] <- 4 * h * sb[y] / (SB0 * (1 - h) + (5 * h - 1) * sb[y]) * R0
+    N <- Nn
+  }
+
+  len_yr <- 2016:2020
+  obs_yr <- 1996:2020
+  draws <- sapply(match(len_yr, years), function(y) {
+    p <- as.numeric(crossprod(cn[, y] / sel, sweep(A, 2, Slen, "*")))
+    rmultinom(1, unname(par["ess"]), p / sum(p))[, 1]
+  })
+  lfd_df <- data.frame(
+    len = rep(lens, times = length(len_yr)),
+    year = rep(len_yr, each = length(lens)),
+    data = as.numeric(draws),
+    qname = "Survey")
+  keep <- years %in% obs_yr
+  index <- eb * rlnorm(ny, -0.5 * 0.2^2, 0.2)
+  list(
+    par = par,
+    lfd_df = lfd_df,
+    catch = data.frame(year = years[keep], catch = catch[keep]),
+    index = data.frame(year = years[keep], ebiomass = index[keep]),
+    pop = data.frame(
+      year = years, F = Fap, catch = catch, eb = eb, sb = sb, spr = spr,
+      BK = sb / SB0, FFmsy = Fap / Fmsy, BBmsy = sb / SBmsy),
+    truth = c(
+      SL50 = unname(par["SL50"]), SL95 = unname(par["SL95"]),
+      F_terminal = tail(Fap, 1), SPR_terminal = tail(spr, 1),
+      SB0 = SB0, Fmsy = Fmsy, SBmsy = SBmsy,
+      BK_terminal = tail(sb, 1) / SB0,
+      FFmsy_terminal = tail(Fap, 1) / Fmsy,
+      BBmsy_terminal = tail(sb, 1) / SBmsy),
+    B1K = sb[keep][1] / SB0)
+}
+
+sim <- sim_fishery()
+```
+
+# Lengths to a Selex curve
+
+```{r lengths, fig.width=9, fig.height=5.5}
+cv <- list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+
+logistic_sel <- function(L, SL50, SL95)
+  1 / (1 + exp(-log(19) * (L - SL50) / (SL95 - SL50)))
+
+ogive_pars <- function(len, S, modeL) {
+  asc <- which(len <= modeL)
+  if (!length(asc)) asc <- 1L
+  La <- len[asc]
+  Sa <- cummax(pmin(pmax(S[asc], 0), 1))
+  at <- function(p) {
+    if (min(Sa) >= p) return(NA_real_)
+    if (max(Sa) < p) return(max(La))
+    stats::approx(Sa, La, xout = p, ties = mean)$y
+  }
+  SL50 <- at(0.5)
+  SL95 <- at(0.95)
+  bw <- stats::median(diff(La))
+  if (!is.finite(bw) || bw <= 0) bw <- 1
+  if (!is.finite(SL50)) SL50 <- min(La) - bw
+  if (!is.finite(SL95)) SL95 <- min(La)
+  if (SL95 <= SL50) SL95 <- SL50 + bw
+  c(SL50 = unname(SL50), SL95 = unname(SL95))
+}
+
+selpar_from_lfd <- function(len, count) {
+  o <- order(len)
+  len <- len[o]
+  count <- count[o]
+  prop <- count / sum(count)
+  im <- which.max(prop)
+  modeL <- len[im]
+  right <- which(len >= modeL & prop >= 0.15 * prop[im])
+  how <- "cumulative"
+  S <- rep(1, length(len))
+  if (length(right) >= 4 && length(unique(len[right])) >= 4) {
+    fit <- stats::lm(log(count[right]) ~ len[right])
+    slope <- unname(stats::coef(fit)[2])
+    if (is.finite(slope) && slope < 0) {
+      pred <- exp(stats::coef(fit)[1] + slope * len)
+      raw <- count / pred
+      near <- which(abs(len - modeL) <= max(diff(len), 1))
+      scale <- stats::median(raw[near])
+      if (is.finite(scale) && scale > 0) {
+        S <- pmin(pmax(raw / scale, 0), 1)
+        S[!is.finite(S)] <- 0
+        how <- "catch curve"
+      }
+    }
+  }
+  if (how == "cumulative") {
+    asc <- which(len <= modeL)
+    cum <- cumsum(count[asc])
+    S[asc] <- cum / max(cum)
+  }
+  pars <- ogive_pars(len, S, modeL)
+  list(SL50 = unname(pars["SL50"]), SL95 = unname(pars["SL95"]), how = how)
+}
+
+n <- tapply(sim$lfd_df$data, sim$lfd_df$len, sum)
+comp <- data.frame(len = as.numeric(names(n)), n = as.numeric(n))
+comp <- comp[order(comp$len), ]
+sl <- selpar_from_lfd(comp$len, comp$n)
+selpar <- list(Survey = c(SL50 = sl$SL50, SL95 = sl$SL95))
+
+lh <- sim$par[c("linf", "k", "t0", "a", "b", "M", "L50", "L95", "s")]
+lh["amax"] <- sim$par["amax"]
+sx <- jb3_selex(lh, selpar, amin = 0, amax = unname(sim$par["amax"]))
+pr <- jb3_asem_prior(lh, selpar, nsim = 1, state = "SB", amin = 0,
+                     amax = unname(sim$par["amax"]))
+
+se <- data.frame(year = sim$index$year, ebiomass = 0.2)
+dat <- jb3_data(sim$catch, sim$index, se, stock = "sim")
+pri <- jb3_priors(
+  dat,
+  r = c(unname(pr$r[1]), cv2lsd(cv$r)),
+  K = c(unname(sim$truth["SB0"]), cv2lsd(cv$K)),
+  bkinit = c(unname(sim$B1K), cv2lsd(cv$bk)),
+  sdb = "igamma",
+  igamma = c(4, 0.01))
+curve <- names(sx$ebsb)[1]
+model <- jb3_model(
+  shape = "pella", BmsyK = unname(pr$BmsyK), start = "index",
+  ebsb = sx, ebsb.index = curve, ebsb.catch = curve)
+
+prop <- comp$n / sum(comp$n)
+shown <- rbind(
+  data.frame(len = comp$len, value = prop, series = "Length composition"),
+  data.frame(
+    len = comp$len,
+    value = logistic_sel(comp$len, sl$SL50, sl$SL95),
+    series = "Selectivity"))
+shown$series <- factor(shown$series, levels = c("Length composition", "Selectivity"))
+
+ggplot(shown, aes(len, value, colour = series)) +
+  geom_line(linewidth = 0.6) +
+  geom_point(size = 1.1) +
+  facet_grid(series ~ ., scales = "free_y") +
+  scale_colour_manual(values = c(
+    "Length composition" = pal[["navy"]],
+    Selectivity = pal[["rust"]])) +
+  labs(title = "Length composition and the selectivity passed to JABBA",
+       x = "Length (cm)", y = NULL) +
+  theme_om()
+
+obs <- sim$pop[sim$pop$year %in% sim$catch$year, ]
+bio <- rbind(
+  data.frame(year = sim$catch$year, value = sim$catch$catch, series = "Catch"),
+  data.frame(year = sim$index$year, value = sim$index$ebiomass, series = "Index"),
+  data.frame(year = obs$year, value = obs$sb, series = "Spawning biomass"))
+bio$series <- factor(
+  bio$series, levels = c("Catch", "Index", "Spawning biomass"))
+
+ggplot(bio, aes(year, value, colour = series)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~ series, scales = "free_y", ncol = 1) +
+  scale_colour_manual(values = c(
+    Catch = pal[["navy"]],
+    Index = pal[["green"]],
+    "Spawning biomass" = pal[["orange"]])) +
+  expand_limits(y = 0) +
+  labs(title = "Catch, index and spawning biomass", x = "Year", y = "Weight") +
+  theme_om()
+
+knitr::kable(
+  data.frame(
+    Item = c("From", "SL50 (cm)", "SL95 (cm)", "r", "K", "Bmsy/K", "B1/K"),
+    Value = c(
+      sl$how,
+      sprintf("%.1f", sl$SL50),
+      sprintf("%.1f", sl$SL95),
+      sprintf("%.3f", unname(pr$r[1])),
+      sprintf("%.0f", unname(sim$truth["SB0"])),
+      sprintf("%.3f", unname(pr$BmsyK)),
+      sprintf("%.2f", unname(sim$B1K)))),
+  align = "lr", col.names = c("Item", "Value"))
+```
+
+# Fit
+
+`ndraws = 0` keeps the posterior mode. `osa = FALSE` skips the particle-filter residuals.
+
+```{r fit, fig.width=9, fig.height=7}
+quiet_na <- function(p) {
+  fix <- function(g) {
+    if (!inherits(g, "ggplot")) return(g)
+    g$layers <- lapply(g$layers, function(l) {
+      l$geom_params$na.rm <- TRUE
+      l
+    })
+    g
+  }
+  if (inherits(p, "patchwork") && length(p$patches$plots)) {
+    extra <- lapply(p$patches$plots, fix)
+    p <- fix(p)
+    p$patches$plots <- extra
+    return(p)
+  }
+  fix(p)
+}
+
+fit <- jabba3(dat, pri, model, ndraws = 0, osa = FALSE)
+print(quiet_na(plot(fit)) + ggplot2::labs(title = "Simulated stock"))
+
+last <- fit$ts[fit$ts$year == max(fit$ts$year), ]
+val <- function(q) last$est[last$quant == q]
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "SL50 (cm)", "SL95 (cm)", "B/K", "F/Fmsy", "B/Bmsy"),
+    Simulated = unname(c(
+      sim$truth["SL50"], sim$truth["SL95"],
+      sim$truth["BK_terminal"], sim$truth["FFmsy_terminal"],
+      sim$truth["BBmsy_terminal"])),
+    Fit = c(
+      sl$SL50, sl$SL95,
+      val("B/K"), val("F/Fmsy"), val("B/Bmsy"))),
+  digits = 3, align = "lrr", row.names = FALSE,
+  col.names = c("Quantity", "Simulated", "From lengths / fit"))
+```

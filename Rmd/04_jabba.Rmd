@@ -1,0 +1,225 @@
+---
+title: "JABBA3 for blue shark"
+subtitle: "Catch and exploitable biomass, with priors from the operating-model equilibrium"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../om` and `../data` resolve either way. Code is folded; the buttons at the top of the page open it.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/04_jabba.Rmd", output = "scripts/04_jabba.R")
+
+# working directory: scripts
+source("04_jabba.R")
+```
+
+Each blue shark operating model in `om/` supplies the catch, the exploitable-biomass index, and the equilibrium (`eql`). The fit reads those files.
+
+JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$ use that scale.
+
+| Prior | From `eql` |
+|:---|:---|
+| $K$ | Exploitable biomass at $F = 0$ |
+| $B_{MSY}/K$ | Exploitable biomass at the $F$ that maximises yield, divided by $K$ |
+| $r$ | $m \times \mathrm{MSY} / B_{MSY}$, with $m$ the Pella-Tomlinson shape for that $B_{MSY}/K$ |
+| $B_1/K$ | Exploitable biomass in the first index year, divided by $K$ |
+
+The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Operating models
+
+```{r pkgs, message=FALSE, warning=FALSE}
+suppressPackageStartupMessages({
+  library(FLCore)
+  # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
+  suppressWarnings(library(FLBRP))
+  library(JABBA3)
+  library(ggplot2)
+})
+# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
+suppressWarnings(loadNamespace("icesdata"))
+```
+
+```{r stocks}
+
+stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
+
+stock_lab <- c(
+  "bsh-iotc" = "Indian Ocean",
+  "bsh-natl" = "North Atlantic",
+  "bsh-satl" = "South Atlantic")
+lab_stock <- function(x)
+  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
+
+pal <- c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+theme_om <- function() {
+  theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      strip.background = element_rect(fill = "grey95", colour = NA),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+}
+
+stockID
+```
+
+# Priors
+
+```{r priors}
+cv <- list(r = 0.25, K = 1, bk = 0.25)
+
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+
+# ebiomass() is NaN on an FLBRP at F = 0. Numbers run along the F grid
+# and catch weight is one age vector, so the product is formed on the arrays.
+eb_curve <- function(eql) {
+  sel <- c(landings.sel(eql))
+  sel <- sel / max(sel)
+  n <- stock.n(eql)@.Data[, , 1, 1, 1, 1]
+  data.frame(
+    f = c(fbar(eql)),
+    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+}
+
+pella_r <- function(eql) {
+  curve <- eb_curve(eql)
+  rp <- refpts(eql)
+  fmsy <- c(rp["msy", "harvest"])
+  msy <- c(rp["msy", "yield"])
+  i <- which.min(abs(curve$f - fmsy))
+  eb0 <- curve$eb[which.min(curve$f)]
+  ebmsy <- curve$eb[i]
+  bmsyk <- ebmsy / eb0
+  r <- as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
+  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
+}
+
+prior_one <- function(id) {
+  om <- readRDS(file.path("../om", paste0(id, ".rds")))
+  ref <- pella_r(om$eql)
+
+  stk <- FLCore::simplify(om$stk)
+  mf <- model.frame(
+    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+    drop = TRUE)
+  bk <- mf$ebiomass[which.min(mf$year)] / ref$K
+
+  se <- data.frame(year = mf$year, ebiomass = 0.2)
+  dat <- jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  pr <- jb3_priors(
+    dat,
+    r = c(ref$r, cv2lsd(cv$r)),
+    K = c(ref$K, cv2lsd(cv$K)),
+    bkinit = c(bk, cv2lsd(cv$bk)),
+    sdb = "igamma",
+    igamma = c(4, 0.01))
+  m <- jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
+
+  list(
+    id = id, dat = dat, pr = pr, model = m,
+    tab = data.frame(
+      stock = id, r = ref$r, K = ref$K, BmsyK = ref$BmsyK,
+      B1K = bk, MSY = ref$MSY))
+}
+
+priors <- lapply(setNames(stockID, stockID), prior_one)
+tab <- do.call(rbind, lapply(priors, `[[`, "tab"))
+
+knitr::kable(
+  data.frame(
+    Stock = lab_stock(tab$stock),
+    r = tab$r,
+    K = tab$K,
+    `Bmsy/K` = tab$BmsyK,
+    `B1/K` = tab$B1K,
+    check.names = FALSE),
+  digits = c(0, 3, 0, 3, 2), row.names = FALSE)
+```
+
+# Fit
+
+`ndraws = 0` keeps the posterior mode.
+
+```{r fit, fig.width=9, fig.height=7}
+# Production curve is NaN at B = 0, and terminal surplus production is empty. na.rm drops those rows.
+quiet_na <- function(p) {
+  fix <- function(g) {
+    if (!inherits(g, "ggplot")) return(g)
+    g$layers <- lapply(g$layers, function(l) {
+      l$geom_params$na.rm <- TRUE
+      l
+    })
+    g
+  }
+  if (inherits(p, "patchwork") && length(p$patches$plots)) {
+    extra <- lapply(p$patches$plots, fix)
+    p <- fix(p)
+    p$patches$plots <- extra
+    return(p)
+  }
+  fix(p)
+}
+
+fits <- lapply(priors, function(p) {
+  fit <- jabba3(p$dat, p$pr, p$model, ndraws = 0)
+  print(quiet_na(plot(fit)) + labs(title = lab_stock(p$id)))
+  fit
+})
+```
+
+# Compare with SS3
+
+Navy is the JABBA mode. Rust is the SS3 $B/B_{MSY}$ and $F/F_{MSY}$ in `kb.rds`. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
+
+```{r compare, fig.width=9, fig.height=5.5}
+status_series <- function(year, b_over_bmsy, f_over_fmsy, stock) {
+  rbind(
+    data.frame(year = year, value = b_over_bmsy, quant = "B/Bmsy", stock = stock),
+    data.frame(year = year, value = f_over_fmsy, quant = "F/Fmsy", stock = stock))
+}
+
+one_ss <- function(id) {
+  kb <- readRDS(file.path("../data", id, "RData", "kb.rds"))
+  status_series(kb$year, kb$stock, kb$harvest, id)
+}
+
+one_jb <- function(id) {
+  ts <- subset(fits[[id]]$ts, quant %in% c("B/Bmsy", "F/Fmsy"))
+  data.frame(year = ts$year, value = ts$est, quant = ts$quant, stock = id)
+}
+
+bind_source <- function(fn, source)
+  cbind(do.call(rbind, lapply(stockID, fn)), source = source)
+
+cmp <- rbind(bind_source(one_jb, "JABBA"), bind_source(one_ss, "SS3"))
+cmp$stock <- factor(cmp$stock, levels = stockID)
+
+ggplot(cmp, aes(year, value, colour = source, linetype = source)) +
+  geom_hline(yintercept = 1, linewidth = 0.3, colour = "grey50") +
+  geom_line(linewidth = 0.7) +
+  facet_grid(quant ~ stock, scales = "free_y",
+             labeller = labeller(stock = lab_stock)) +
+  scale_colour_manual(values = c(JABBA = pal[["navy"]], SS3 = pal[["rust"]])) +
+  scale_linetype_manual(values = c(JABBA = "solid", SS3 = "dashed")) +
+  scale_x_continuous(breaks = seq(1950, 2020, 20)) +
+  expand_limits(y = 0) +
+  labs(title = "Status", x = "Year", y = NULL) +
+  theme_om()
+```

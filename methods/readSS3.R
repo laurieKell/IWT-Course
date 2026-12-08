@@ -7,13 +7,13 @@
 # Each stock element has: ssOut, crv, u, kb, lns, stk, meta
 # Missing optional pieces are NULL with a message (hard fail only if Report.sso absent).
 
-readSS3Fn<-function(ss3_dir,covar          = FALSE,
-                          simplify_stock = TRUE,
-                          quiet          = TRUE) {
-  ss3_dir=normalizePath(ss3_dir, winslash = "/", mustWork = FALSE)
-  report=file.path(ss3_dir, "Report.sso")
+readSS3Fn<-function(ss3Dir,covar          = FALSE,
+                           simplify_stock = TRUE,
+                           quiet          = TRUE) {
+  ss3Dir=normalizePath(ss3Dir, winslash="/", mustWork=FALSE)
+  report=file.path(ss3Dir, "Report.sso")
   if (!file.exists(report))
-    stop("Report.sso not found in: ", ss3_dir)
+    stop("Report.sso not found in: ", ss3Dir)
 
   need=c("r4ss")
   miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
@@ -24,7 +24,7 @@ readSS3Fn<-function(ss3_dir,covar          = FALSE,
     stop("Package r4ss is required")
 
   ssOut=r4ss::SS_output(
-    ss3_dir,
+    ss3Dir,
     verbose = !quiet,
     printstats = FALSE,
     covar = covar,
@@ -37,7 +37,7 @@ readSS3Fn<-function(ss3_dir,covar          = FALSE,
   if (requireNamespace("FLRebuild", quietly = TRUE) &&
       exists("curveSS", where = asNamespace("FLRebuild"), inherits = FALSE)) {
     crv=tryCatch(
-      FLRebuild::curveSS(ss3_dir),
+      FLRebuild::curveSS(ss3Dir),
       error = function(e) {
         message("curveSS skipped: ", conditionMessage(e))
         NULL
@@ -51,9 +51,9 @@ readSS3Fn<-function(ss3_dir,covar          = FALSE,
   u=NULL
   if (requireNamespace("diags", quietly = TRUE)) {
     u=tryCatch(
-      diags:::.diagUss(ss3_dir),
+      diags::diagUss(ss3Dir),
       error = function(e) {
-        message(".diagUss skipped: ", conditionMessage(e))
+        message("diagUss skipped: ", conditionMessage(e))
         NULL
       }
     )
@@ -112,7 +112,7 @@ readSS3Fn<-function(ss3_dir,covar          = FALSE,
   if (requireNamespace("sstruth", quietly = TRUE) &&
       exists("ssLen", where = asNamespace("sstruth"), inherits = FALSE)) {
     lns=tryCatch(
-      sstruth::ssLen(ss3_dir),
+      sstruth::ssLen(ss3Dir),
       error = function(e) {
         message("ssLen skipped: ", conditionMessage(e))
         NULL
@@ -127,7 +127,7 @@ readSS3Fn<-function(ss3_dir,covar          = FALSE,
   if (requireNamespace("ss3om", quietly = TRUE) &&
       exists("readFLSss3", where = asNamespace("ss3om"), inherits = FALSE)) {
     stk=tryCatch({
-      s=ss3om::readFLSss3(ss3_dir)
+      s=ss3om::readFLSss3(ss3Dir)
       if (isTRUE(simplify_stock) && requireNamespace("FLCore", quietly = TRUE)) {
         s=tryCatch(FLCore::simplify(s), error = function(e) s)
       }
@@ -140,61 +140,76 @@ readSS3Fn<-function(ss3_dir,covar          = FALSE,
     message("ss3om::readFLSss3 not available — stk = NULL")
   }
 
+  # FLSR (optional)
+  srr=NULL
+  if (requireNamespace("ss3om", quietly = TRUE) &&
+      exists("readFLSRss3", where = asNamespace("ss3om"), inherits = FALSE)) {
+    srr=tryCatch({
+      s=ss3om::readFLSRss3(ss3Dir)
+      s
+    }, error = function(e) {
+      message("readFLSRss3 skipped: ", conditionMessage(e))
+      NULL
+    })
+  } else {
+    message("ss3om::readFLSRss3 not available — stk = NULL")
+  }
+  
   meta=list(
-    dir = ss3_dir,
-    startyr = ssOut$startyr,
-    endyr = ssOut$endyr,
-    fleets = ssOut$FleetNames,
+    dir      = ss3Dir,
+    startyr  = ssOut$startyr,
+    endyr    = ssOut$endyr,
+    fleets   = ssOut$FleetNames,
     n_fleets = length(ssOut$FleetNames),
-    covar = covar
-  )
+    covar    = covar)
 
   list(
-    ssOut = ssOut,
-    crv = crv,
-    u = u,
-    kb = kb,
-    lns = lns,
-    stk = stk,
-    meta = meta
-  )
+    out   = ssOut,
+    crv   = crv,
+    u     = u,
+    kb    = kb,
+    lns   = lns,
+    stk   = stk,
+    srr   = srr,
+    meta  = meta)
+  
 }
 
 #' Read SS3 folder(s) into list(s) of extracted objects
 #'
-#' @param ss3_dirs Character vector of SS3 directories. May be named;
+#' @param ss3Dirs Character vector of SS3 directories. May be named;
 #'   names become list element names. Unnamed dirs use the folder basename.
 #' @param covar Passed to r4ss::SS_output (needed for MVLN later).
 #' @param simplify_stock Attempt FLCore::simplify on the FLStock.
 #' @param quiet Less r4ss console noise.
 #' @param save_to Optional directory; writes <name>.RData per stock
 #'   (objects: ssOut, crv, u, kb, lns, stk, meta).
-#' @return If length(ss3_dirs)==1 and `simplify_one=TRUE`, a single stock list;
+#' @return If length(ss3Dirs)==1 and `simplify_one=TRUE`, a single stock list;
 #'   otherwise a named list of stock lists.
-readSS3<-function(ss3_dirs,covar          = FALSE,
+readSS3<-function(ss3Dirs,covar          = FALSE,
                            simplify_stock = TRUE,
                            quiet          = TRUE,
                            save_to        = NULL,
                            simplify_one   = TRUE) {
-  if (!length(ss3_dirs))
-    stop("ss3_dirs is empty")
+  if (!length(ss3Dirs))
+    stop("ss3Dirs is empty")
 
-  nms=names(ss3_dirs)
-  if (is.null(nms)) nms=rep("", length(ss3_dirs))
-  nms=ifelse(nzchar(nms), nms, basename(normalizePath(ss3_dirs, winslash = "/", mustWork = FALSE)))
+  nms=names(ss3Dirs)
+  if (is.null(nms)) nms=rep("", length(ss3Dirs))
+  nms=ifelse(nzchar(nms), nms, basename(normalizePath(ss3Dirs, winslash = "/", mustWork = FALSE)))
   # unique names if duplicated basenames
   if (anyDuplicated(nms))
     nms=make.unique(nms, sep = "_")
-  names(ss3_dirs)=nms
+  names(ss3Dirs)=nms
 
-  out=lapply(ss3_dirs, function(d) {
-    readSS3Fn(
-      ss3_dir = d,
+  out=lapply(ss3Dirs, function(d) {
+    suppressWarnings(readSS3Fn(
+      ss3Dir = d,
       covar = covar,
       simplify_stock = simplify_stock,
       quiet = quiet
-    )
-  })
+    ))})
+  
   names(out)=nms
 
   if (!is.null(save_to)) {

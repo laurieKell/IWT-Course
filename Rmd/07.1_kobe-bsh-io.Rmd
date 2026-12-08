@@ -1,0 +1,337 @@
+---
+title: "Kobe plots — Indian Ocean blue shark"
+subtitle: "Phase plot, MVLN cloud, JABBA Kobe, and a Kobe II strategy matrix. Change the marked block for another stock."
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+Sub-document of `07_advice.Rmd`. That notebook is the point status. Forecasts at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`.
+
+```r
+# working directory: mine
+knitr::purl("Rmd/07.1_kobe-bsh-io.Rmd", output = "scripts/07.1_kobe-bsh-io.R")
+
+# working directory: scripts
+source("07.1_kobe-bsh-io.R")
+```
+
+
+# Purpose
+
+A short set of **Kobe-type** figures used in the managers and scientists courses:
+
+1. Phase plot with the SS3 trajectory  
+2. MVLN uncertainty cloud on the same axes  
+3. JABBA3 Kobe (fit to catch and CPUE from the same stock)  
+4. Kobe II strategy matrices from $F = 0$ / $F = F_{MSY}$ and from constant-catch grids $0,\ldots,\mathrm{MSY}$
+
+SS3 is not re-fitted. For another stock, change only the marked block.
+
+# 1. Inputs
+
+```{r inputs}
+# --- stock and paths ---
+stock_id <- "bsh-io"
+ss3_dir  <- file.path("..", "..", "ss3", "bsh-io")
+data_dir <- file.path("..", "data", "bsh-io")
+# ss3_dir  <- "C:/work/courses/iwt/ss3/bsh-io"
+# data_dir <- "C:/work/courses/iwt/mine/data/bsh-io"
+
+# --- JABBA (2017 IOTC base) ---
+indices <- c("S2_JPN_LATE", "S3_EU_POR", "S7_REUNION")
+cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+r_prior   <- c(0.267, cv2lsd(0.075))
+K_prior   <- c(600000, cv2lsd(2.0))
+psi_prior <- c(1.0, cv2lsd(0.25))
+
+# --- draws / projection length ---
+ndraws <- 400L
+nyears <- 10L
+# catch grid for K2SM: MSY * seq(0, 1, length.out = n_catch)
+n_catch <- 21L
+run_mvln <- TRUE
+run_jabba <- TRUE
+```
+
+# 2. Setup
+
+```{r setup, message=FALSE}
+library(ggplot2)
+if (!requireNamespace("tidyr", quietly = TRUE))
+  stop("Install tidyr for the Kobe II heatmaps")
+library(tidyr)
+
+data_candidates <- c(
+  data_dir,
+  file.path("..", "data", stock_id),
+  file.path("data", stock_id),
+  file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id)
+)
+data_dir <- data_candidates[file.exists(file.path(data_candidates, "smry.RData"))][1]
+if (is.na(data_dir)) stop("smry.RData not found. Set data_dir.")
+
+ss3_candidates <- c(
+  ss3_dir,
+  file.path("..", "..", "ss3", stock_id),
+  file.path("C:", "work", "courses", "iwt", "ss3", stock_id)
+)
+ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][1]
+
+.kobe_bg <- function(xmax = 3, ymax = 2.5) {
+  data.frame(
+    xmin = c(0, 1, 0, 1),
+    xmax = c(1, xmax, 1, xmax),
+    ymin = c(1, 1, 0, 0),
+    ymax = c(ymax, ymax, 1, 1),
+    fill = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f")
+  )
+}
+
+.kobe_base <- function(xmax = 3, ymax = 2.5) {
+  ggplot() +
+    geom_rect(
+      data = .kobe_bg(xmax, ymax),
+      aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+      fill = .kobe_bg(xmax, ymax)$fill, colour = NA, alpha = 0.55) +
+    geom_hline(yintercept = 1, linewidth = 0.4) +
+    geom_vline(xintercept = 1, linewidth = 0.4) +
+    coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+    theme_minimal(11) +
+    labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]))
+}
+
+# Installed JABBA3: jb3_kobematrix(proj, what = c("green","B","F"), digits = 2)
+# (no percent= / what="all" / jbplot_kobematrix in the installed build)
+.k2sm_pct <- function(proj, what = "green") {
+  m <- jb3_kobematrix(proj, what = what)
+  yrs <- setdiff(names(m), "scenario")
+  m[yrs] <- lapply(m[yrs], function(v) round(100 * as.numeric(v)))
+  m
+}
+
+.plot_k2sm <- function(m, title = NULL) {
+  long <- tidyr::pivot_longer(m, -scenario, names_to = "year", values_to = "pct")
+  long$year <- factor(long$year, levels = setdiff(names(m), "scenario"))
+  long$scenario <- factor(long$scenario, levels = rev(unique(m$scenario)))
+  ggplot(long, aes(year, scenario, fill = pct)) +
+    geom_tile(colour = "white") +
+    geom_text(aes(label = pct), size = 2.6) +
+    scale_fill_gradientn(
+      colours = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
+      limits = c(0, 100), name = "P(green) %") +
+    theme_minimal(10) +
+    labs(x = "Year", y = NULL, title = title)
+}
+```
+
+# 3. SS3 phase plot (trajectory)
+
+```{r ss3-phase, message=FALSE, fig.width=7, fig.height=6}
+load(file.path(data_dir, "smry.RData"))
+kb <- smry$kb
+# expect columns year, stock (B/Bmsy), harvest (F/Fmsy)
+stopifnot(all(c("year", "stock", "harvest") %in% names(kb)))
+
+xmax <- max(3, max(kb$stock, na.rm = TRUE) * 1.1)
+ymax <- max(2.5, max(kb$harvest, na.rm = TRUE) * 1.1)
+end <- kb[nrow(kb), ]
+
+.kobe_base(xmax, ymax) +
+  geom_path(data = kb, aes(stock, harvest), linewidth = 0.6, col = "grey20") +
+  geom_point(data = kb, aes(stock, harvest), size = 1.2, col = "grey20") +
+  geom_point(data = end, aes(stock, harvest), size = 3, col = "black") +
+  geom_text(data = end, aes(stock, harvest, label = year),
+            nudge_x = 0.08, nudge_y = 0.08, size = 3.2) +
+  labs(title = paste(stock_id, "— SS3 Kobe trajectory"))
+```
+
+```{r ss3-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Item = c("Terminal year", "B/Bmsy", "F/Fmsy", "Cell"),
+    Value = c(
+      end$year,
+      sprintf("%.2f", end$stock),
+      sprintf("%.2f", end$harvest),
+      if (end$stock >= 1 && end$harvest <= 1) "green"
+      else if (end$stock >= 1) "subject to overfishing"
+      else if (end$harvest <= 1) "overfished"
+      else "overfished and subject to overfishing"
+    )
+  ),
+  col.names = c("Item", "Value")
+)
+```
+
+# 4. MVLN uncertainty cloud
+
+Joint multivariate lognormal draws from the SS3 Hessian (`ss3diags2::ss3mvln`). Falls back to a message if the package or `CoVar` is missing.
+
+```{r mvln-cloud, message=FALSE, fig.width=7, fig.height=6}
+if (!isTRUE(run_mvln)) {
+  message("run_mvln is FALSE — skipped.")
+} else if (is.na(ss3_dir)) {
+  message("No Report.sso — skipped MVLN.")
+} else if (!requireNamespace("ss3diags2", quietly = TRUE) ||
+           !requireNamespace("r4ss", quietly = TRUE)) {
+  message("Need r4ss and ss3diags2 for the MVLN cloud.")
+} else {
+  suppressPackageStartupMessages({
+    library(r4ss)
+    library(ss3diags2)
+  })
+  rep <- SS_output(
+    ss3_dir, covar = TRUE, verbose = FALSE, printstats = FALSE,
+    hidewarn = TRUE, NoCompOK = TRUE)
+  if (is.null(rep$CoVar) || !nrow(rep$CoVar))
+    stop("CoVar missing. Point ss3_dir at an SS3 run with covariance.")
+
+  mv <- ss3mvln(rep, mc = ndraws, method = "joint", Fref = "MSY", fwd = FALSE)
+  ey <- max(mv$mle$year)
+  dr <- mv$kb[mv$kb$year == ey, ]
+  stock_col <- if ("stock" %in% names(dr)) "stock" else "B/Btgt"
+  harv_col  <- if ("harvest" %in% names(dr)) "harvest" else "F/Ftgt"
+
+  xmax <- max(3, quantile(dr[[stock_col]], 0.99, na.rm = TRUE) * 1.05)
+  ymax <- max(2.5, quantile(dr[[harv_col]], 0.99, na.rm = TRUE) * 1.05)
+  mle <- mv$mle[mv$mle$year == ey, ]
+
+  p_cloud <- .kobe_base(xmax, ymax) +
+    geom_point(data = dr, aes(.data[[stock_col]], .data[[harv_col]]),
+               alpha = 0.2, size = 0.9, col = "grey25") +
+    geom_point(data = mle, aes(stock, harvest), size = 3, col = "black") +
+    labs(title = paste("MVLN Kobe cloud,", ey))
+
+  if (exists("ss3plot_kobe", mode = "function") && exists("ss3stk", mode = "function")) {
+    if (requireNamespace("FLCore", quietly = TRUE)) library(FLCore)
+    stki <- ss3stk(mv)
+    print(ss3plot_kobe(stki) + ggtitle(paste("ss3plot_kobe —", stock_id)))
+    print(ss3plot_kobe(stki, lag = 1) +
+            ggtitle(paste("ss3plot_kobe lag=1 (F(y) vs B(y+1)) —", stock_id)))
+  }
+
+  print(p_cloud)
+}
+```
+
+# 5. JABBA3 Kobe
+
+Fit on the same catch and CPUE extract, then the package Kobe plot.
+
+```{r jabba-kobe, message=FALSE, fig.width=7, fig.height=6}
+if (!isTRUE(run_jabba)) {
+  message("run_jabba is FALSE — skipped.")
+} else if (!requireNamespace("JABBA3", quietly = TRUE)) {
+  message("Install JABBA3 for this panel.")
+} else {
+  suppressPackageStartupMessages(library(JABBA3))
+
+  ts <- smry$ts
+  dg <- smry$dg
+  catch <- data.frame(year = ts$year, catch = ts$catch)
+  catch <- catch[catch$year >= 1950, ]
+  years <- sort(unique(dg$year))
+  cpue <- data.frame(year = years)
+  for (nm in indices) {
+    sub <- dg[dg$name == nm, c("year", "obs")]
+    cpue[[nm]] <- sub$obs[match(years, sub$year)]
+  }
+
+  d <- jb3_data(catch, cpue, stock = stock_id)
+  pr <- jb3_priors(
+    d, r = r_prior, K = K_prior, bkinit = psi_prior, sdb = "igamma")
+  m <- jb3_model(shape = "schaefer", se.min = 0.25, start = "index")
+  fit <- jabba3(d, pr, m, ndraws = ndraws, run = paste(stock_id, "kobe"))
+
+  print(jbplot_kobe(fit) + ggtitle(paste("JABBA3 Kobe —", stock_id)))
+}
+```
+
+# 6. Kobe II strategy matrices
+
+Two projection sets:
+
+1. **F scenarios** — $F = 0$ and $F = F_{MSY}$  
+2. **Catch scenarios** — constant catch from $0$ to $\mathrm{MSY}$ in steps  
+   `MSY * seq(0, 1, length.out = 21)`
+
+## 6.1 F = 0 and F = FMSY
+
+```{r kobe-matrix-f, message=FALSE, fig.width=8, fig.height=3.5}
+if (!exists("fit")) {
+  message("No JABBA fit — skipped strategy matrix.")
+} else {
+  proj_f <- jb3_project(
+    fit,
+    fmsy = c(`F=0` = 0, `F=Fmsy` = 1),
+    nyears = nyears,
+    ndraws = ndraws,
+    procerr = "ar1")
+
+  km_f <- .k2sm_pct(proj_f, what = "green")
+  knitr::kable(km_f, digits = 0,
+               caption = "Kobe II P(green) — F scenarios (% of draws)")
+
+  print(.plot_k2sm(km_f, title = paste("Kobe II (F = 0, F = Fmsy) —", stock_id)))
+  print(jbplot_projection(proj_f) +
+          ggtitle(paste("Projections F=0 vs F=Fmsy —", stock_id)))
+}
+```
+
+## 6.2 Constant catch from 0 to MSY
+
+```{r kobe-matrix-catch, message=FALSE, fig.width=9, fig.height=6}
+if (!exists("fit")) {
+  message("No JABBA fit — skipped catch strategy matrix.")
+} else {
+  msy_hat <- fit$refpts$est[fit$refpts$par == "MSY"]
+  if (!is.finite(msy_hat) || msy_hat <= 0)
+    stop("MSY not found in fit$refpts")
+
+  catch_grid <- msy_hat * seq(0, 1, length.out = n_catch)
+  names(catch_grid) <- sprintf("%.0f", catch_grid)
+
+  knitr::kable(
+    data.frame(
+      Item = c("MSY (JABBA)", "N catch levels", "Catch min", "Catch max", "Step"),
+      Value = c(
+        sprintf("%.0f t", msy_hat),
+        n_catch,
+        sprintf("%.0f t", min(catch_grid)),
+        sprintf("%.0f t", max(catch_grid)),
+        sprintf("%.0f t", diff(catch_grid)[1])
+      )
+    ),
+    col.names = c("Item", "Value")
+  )
+
+  proj_c <- jb3_project(
+    fit,
+    catch = catch_grid,
+    nyears = nyears,
+    ndraws = ndraws,
+    procerr = "ar1")
+
+  km_c <- .k2sm_pct(proj_c, what = "green")
+  knitr::kable(km_c, digits = 0,
+               caption = "Kobe II P(green) — catch 0…MSY (% of draws)")
+
+  print(.plot_k2sm(km_c, title = paste("Kobe II (catch 0–MSY) —", stock_id)))
+  print(jbplot_projection(proj_c) +
+          ggtitle(paste("Catch projections 0–MSY —", stock_id)))
+}
+```
+
+# 7. What each plot is for
+
+| Plot | Audience | Question it answers |
+|:---|:---|:---|
+| SS3 trajectory | Both | Where has the stock been, and where is the terminal point? |
+| MVLN cloud | Scientists / advice | How wide is the terminal status under asymptotic uncertainty? |
+| `ss3plot_kobe` lag 0 / 1 | Scientists | Does pairing $F_y$ with $B_y$ or $B_{y+1}$ change the story? |
+| JABBA3 Kobe | Scientists | Same axes from a biomass-dynamic fit to catch and CPUE |
+| K2SM (F scenarios) | Managers | Under $F = 0$ or $F_{MSY}$, chance of the green cell over time |
+| K2SM (catch 0–MSY) | Managers | Which constant catch keeps a stated probability of green |

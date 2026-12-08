@@ -1,84 +1,49 @@
-# IWT Course
+# IWT course — instructor workspace (`mine/`)
 
-Attendee materials for the IOTC / IWT managers and scientists courses: case-study notes, SS3 operating-model inputs, extraction helpers, Shiny demos, and session packs around sharks and the Kobe advice framework.
+Working tree for the IOTC / IWT managers and scientists courses.  
+**Attendee GitHub repo** is built from this folder into `../course/` (remote: `laurieKell/IWT-Course`).
 
-Methods focus: **JABBA3** (biomass) and **FLicc** (length), with **SS3** as the data-rich “truth” (do not re-fit SS3 in class).
+## Layout
 
-## Navigate
-
-| Doc | What it is |
+| Path | Role |
 |:---|:---|
-| [course-outline.md](course-outline.md) | Aims and case-study stock summaries |
-| [timetable.md](timetable.md) | Day-by-day schedule (managers + scientists) |
-| [casestudies-iotc.md](casestudies-iotc.md) | IOTC shark case-study notes |
-| [Rmd/](Rmd/) | Worked notebooks (see below) |
-| [data/](data/) | SS3 **input** files only (`control.ss`, `data.ss`, `forecast.ss`, `starter.ss`) |
-| [scripts/](scripts/) | Installer and SS3 helpers |
-| [shiny/](shiny/) | Interactive demos |
-| [sessions/prior/](sessions/prior/) | Prior session slides (managers + scientists) |
+| `Rmd/` | Worked notebooks (source of truth) |
+| `data/` | Lean extracts for notebooks (`bsh-io/*.RData`) — **not** full SS3 trees |
+| `scripts/` | Installer, sync, SS3 helpers (instructor) |
+| `shiny/` | Interactive demos |
+| `docs/` | Instructor planning (PO, Indonesia spec, inventory) |
+| `refs/iotc/` | IOTC executive summaries / supporting PDFs |
+| `sessions/` | Slide decks |
+| `nicola/` | Collaborator materials |
+| `ATTENDEE.manifest` | Paths copied into `../course/` |
 
-## Getting started
+Full SS3 assessments live outside this tree: `../ss3/` (e.g. `bsh-io`).
 
-1. Clone this repository and open `IWT-Course.Rproj` in RStudio.
-2. Install packages once:
-   ```r
-   source("scripts/install-packages.R")
-   ```
-   or knit [Rmd/00_install-packages.Rmd](Rmd/00_install-packages.Rmd).
-3. For SS3 extraction you need a **full fitted SS3 folder** with `Report.sso` (not shipped here). Point the marked block in [Rmd/01_ss3-oms.Rmd](Rmd/01_ss3-oms.Rmd) at that folder, or run:
-   ```r
-   source("scripts/read_ss3.R")
-   ss <- read_ss3("path/to/ss3/folder")   # or several named dirs
-   ```
+## Notebook map (blue shark worked example)
 
-## Notebooks (current)
-
-| # | Notebook | Notes |
+| Notebook | Needs | Strand / topic |
 |:---|:---|:---|
-| 00 | [00_install-packages.Rmd](Rmd/00_install-packages.Rmd) | CRAN, FLR, JABBA3, FLicc, r4ss / helpers |
-| 01 | [01_ss3-oms.Rmd](Rmd/01_ss3-oms.Rmd) | Read one or more SS3 folders into a list (`ssOut`, `kb`, `stk`, …) |
+| `06_ss3-bsh-io.Rmd` | `../ss3/bsh-io` | Read SS3 once |
+| `07_jabba3-bsh-io.Rmd` | `data/bsh-io/smry.RData` | JABBA on survey CPUE |
+| `08_jabba3-flstock.Rmd` | `fls.RData` (+ optional score) | JABBA on ExpBio + SSB |
+| `09_flicc-bsh-io.Rmd` | `flicc_inputs.RData` | Length-based fit |
+| `12_diags-bsh-io.Rmd` | `../ss3/bsh-io` | 3diags for SS3 / JABBA |
+| `13_diags-flicc-bsh-io.Rmd` | `flicc_inputs.RData` | 3diags for FLicc |
+| `07_advice.Rmd` / `07.1_kobe-bsh-io.Rmd` / `07.2_forecast-mvln-bsh-io.Rmd` | `kb` (+ `smry` and SS3 for MVLN and K2SM) | Kobe / forecasts |
+| `06_diags.Rmd` / `06.1_diags-3strands.Rmd` / `06.2_diags-peelback.Rmd` | `u`, `crv` | Residuals and the three-strand / peel-back checklists |
+| `02_assessment` / `03_lifeHistories` / `04_prior` / `05_production` | varies | Supporting sessions |
 
-Further scientist notebooks (priors, JABBA3, FLicc, diagnostics, Kobe, forecasts) live in the instructor `mine` tree and will be added here after review.
+## Sync to attendee repo
 
-## Data
-
-Under [data/](data/), only the four SS3 input files per stock are tracked (see [data/.gitignore](data/.gitignore)):
-
-| Folder | Stock |
-|:---|:---|
-| `bsh-iotc` | Indian Ocean blue shark |
-| `bsh-natl` | North Atlantic blue shark |
-| `bsh-satl` | South Atlantic blue shark |
-| `sma-natl` | North Atlantic shortfin mako (Scenario 1 inputs) |
-| `sma-satl` | South Atlantic shortfin mako (s01 inputs) |
-
-These are **inputs**, not a runnable assessment: `Report.sso`, `ss3.exe`, and run outputs are not in the repo.
-
-## Scripts
-
-| Script | Use |
-|:---|:---|
-| [scripts/install-packages.R](scripts/install-packages.R) | One-shot package install |
-| [scripts/read_ss3.R](scripts/read_ss3.R) | `read_ss3(dirs)` → list(s) of extracted objects |
-| [scripts/prior-another-stock.R](scripts/prior-another-stock.R) | Standalone productivity prior for a second stock |
-
-## Shiny
-
-From the repo root:
-
-```r
-shiny::runApp("shiny/status-page")   # managers — Kobe / status
-shiny::runApp("shiny/production")  # production curve / trajectory
-shiny::runApp("shiny/prior")         # FishLife / typed FMSY prior interval
+```powershell
+powershell -File scripts/sync-to-course.ps1
+# preview: powershell -File scripts/sync-to-course.ps1 -DryRun
 ```
 
-## Session pack (prior)
+Edit `ATTENDEE.manifest` to control what is published. Keep it lean: RData extracts and Rmds only — never full SS3 folders.
 
-[sessions/prior/](sessions/prior/) — scientists and managers PowerPoints for the productivity-prior session. Shiny companion: `shiny/prior`.
+## Getting started (instructor)
 
-## What is not in this repo
-
-- Full SS3 assessment trees (`Report.sso`, binaries, peels)
-- Prepared JABBA/FLicc `RData` extracts (until re-published)
-- IOTC PDF packs and instructor PO / specification notes
-- Python helpers (`*.py` are gitignored)
+1. Install packages: `source("scripts/install-packages.R")`. The same steps are in the [course README](../course/README.md#getting-started).
+2. Open notebooks under `Rmd/`; paths resolve `../data/bsh-io` when knitting from `Rmd/`.
+3. For notebooks that need `Report.sso`, point at `C:/work/courses/iwt/ss3/bsh-io`.
