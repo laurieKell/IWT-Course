@@ -34,11 +34,10 @@ SS3 is not re-fitted. For another stock, change only the marked block.
 
 ```{r inputs}
 # --- stock and paths ---
-stock_id <- "bsh-io"
-ss3_dir  <- file.path("..", "..", "ss3", "bsh-io")
-data_dir <- file.path("..", "data", "bsh-io")
-# ss3_dir  <- "C:/work/courses/iwt/ss3/bsh-io"
-# data_dir <- "C:/work/courses/iwt/mine/data/bsh-io"
+# Extracts from 01_ss-out: data/<stock>/RData/{kb,u,stk,meta}.rds
+stock_id <- "bsh-iotc"
+data_dir <- file.path("..", "data", stock_id)
+ss3_dir  <- data_dir
 
 # --- JABBA (2017 IOTC base) ---
 indices <- c("S2_JPN_LATE", "S3_EU_POR", "S7_REUNION")
@@ -70,15 +69,22 @@ data_candidates <- c(
   file.path("data", stock_id),
   file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id)
 )
-data_dir <- data_candidates[file.exists(file.path(data_candidates, "smry.RData"))][1]
-if (is.na(data_dir)) stop("smry.RData not found. Set data_dir.")
+data_dir <- data_candidates[file.exists(file.path(data_candidates, "RData", "kb.rds"))][1]
+if (is.na(data_dir)) stop("RData/kb.rds not found. Set data_dir.")
 
 ss3_candidates <- c(
   ss3_dir,
+  data_dir,
   file.path("..", "..", "ss3", stock_id),
+  file.path("..", "..", "ss3", "bsh-io"),
   file.path("C:", "work", "courses", "iwt", "ss3", stock_id)
 )
 ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][1]
+
+kb <- readRDS(file.path(data_dir, "RData", "kb.rds"))
+meta <- readRDS(file.path(data_dir, "RData", "meta.rds"))
+kb <- kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
+u <- readRDS(file.path(data_dir, "RData", "u.rds"))
 
 .kobe_bg <- function(xmax = 3, ymax = 2.5) {
   data.frame(
@@ -130,9 +136,7 @@ ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][
 # 3. SS3 phase plot (trajectory)
 
 ```{r ss3-phase, message=FALSE, fig.width=7, fig.height=6}
-load(file.path(data_dir, "smry.RData"))
-kb <- smry$kb
-# expect columns year, stock (B/Bmsy), harvest (F/Fmsy)
+# kb.rds: year, stock (B/Bmsy), harvest (F/Fmsy), cut at the assessment end year
 stopifnot(all(c("year", "stock", "harvest") %in% names(kb)))
 
 xmax <- max(3, max(kb$stock, na.rm = TRUE) * 1.1)
@@ -227,12 +231,16 @@ if (!isTRUE(run_jabba)) {
 } else if (!requireNamespace("JABBA3", quietly = TRUE)) {
   message("Install JABBA3 for this panel.")
 } else {
-  suppressPackageStartupMessages(library(JABBA3))
+  suppressPackageStartupMessages({
+    library(JABBA3)
+    library(FLCore)
+  })
 
-  ts <- smry$ts
-  dg <- smry$dg
-  catch <- data.frame(year = ts$year, catch = ts$catch)
-  catch <- catch[catch$year >= 1950, ]
+  stk <- readRDS(file.path(data_dir, "RData", "stk.rds"))
+  cq <- as.data.frame(unitSums(catch(stk)))
+  catch <- data.frame(year = cq$year, catch = cq$data)
+  catch <- catch[catch$year >= meta$startyr & catch$year <= meta$endyr, ]
+  dg <- u
   years <- sort(unique(dg$year))
   cpue <- data.frame(year = years)
   for (nm in indices) {

@@ -37,11 +37,10 @@ Guide: [JABBA3 projections](file:///C:/work/flr/02_others/JABBA3/inst/guide/JABB
 
 ```{r inputs}
 # --- stock and paths ---
-stock_id <- "bsh-io"
-ss3_dir  <- file.path("..", "..", "ss3", "bsh-io")
-data_dir <- file.path("..", "data", "bsh-io")
-# ss3_dir  <- "C:/work/courses/iwt/ss3/bsh-io"
-# data_dir <- "C:/work/courses/iwt/mine/data/bsh-io"
+# Extracts from 01_ss-out: data/<stock>/RData/{stk,u,meta}.rds
+stock_id <- "bsh-iotc"
+data_dir <- file.path("..", "data", stock_id)
+ss3_dir  <- data_dir
 
 # --- 2017 JABBA base CPUE ---
 indices <- c("S2_JPN_LATE", "S3_EU_POR", "S7_REUNION")
@@ -80,35 +79,39 @@ data_candidates <- c(
   file.path("data", stock_id),
   file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id)
 )
-data_dir <- data_candidates[file.exists(file.path(data_candidates, "smry.RData"))][1]
+data_dir <- data_candidates[file.exists(file.path(data_candidates, "RData", "stk.rds"))][1]
 if (is.na(data_dir))
-  stop("smry.RData not found. Set data_dir.")
+  stop("RData/stk.rds not found. Set data_dir.")
 
 ss3_candidates <- c(
   ss3_dir,
+  data_dir,
   file.path("..", "..", "ss3", stock_id),
-  file.path("C:", "work", "courses", "iwt", "ss3", stock_id),
-  file.path("P:", "zbook", "datasets", "ss3", stock_id)
+  file.path("..", "..", "ss3", "bsh-io"),
+  file.path("C:", "work", "courses", "iwt", "ss3", stock_id)
 )
 ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][1]
 ```
 
-# 3. Catch and CPUE from `smry.RData`
+# 3. Catch and CPUE
+
+Catch is `stk.rds`. The indices are `u.rds` from `diagUss` (`name`, `year`, `obs`).
 
 ```{r extract, message=FALSE}
-load(file.path(data_dir, "smry.RData"))
+suppressPackageStartupMessages(library(FLCore))
+stk <- readRDS(file.path(data_dir, "RData", "stk.rds"))
+meta <- readRDS(file.path(data_dir, "RData", "meta.rds"))
+dg <- readRDS(file.path(data_dir, "RData", "u.rds"))
 
-ts <- smry$ts
-dg <- smry$dg
-
-catch <- data.frame(year = ts$year, catch = ts$catch)
-catch <- catch[catch$year >= 1950, ]
+cq <- as.data.frame(unitSums(catch(stk)))
+catch <- data.frame(year = cq$year, catch = cq$data)
+catch <- catch[catch$year >= meta$startyr & catch$year <= meta$endyr, ]
 
 years <- sort(unique(dg$year))
 available <- unique(as.character(dg$name))
 missing <- setdiff(indices, available)
 if (length(missing))
-  stop("Index not in smry$dg: ", paste(missing, collapse = ", "),
+    stop("Index not in u.rds: ", paste(missing, collapse = ", "),
        "\nAvailable: ", paste(available, collapse = ", "))
 
 cpue <- data.frame(year = years)
