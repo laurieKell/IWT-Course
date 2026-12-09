@@ -1,4 +1,4 @@
-# Track only SS3 input files in this tree (and this file).
+# Track SS3 inputs plus the report and covariance the notebooks read.
 *
 !*/
 !.gitignore
@@ -6,3 +6,5 @@
 !**/data.ss
 !**/forecast.ss
 !**/starter.ss
+!**/Report.sso
+!**/covar.sso

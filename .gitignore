@@ -7,8 +7,8 @@
 **/cache/
 Rmd/*_files/
 *.html
-# SS3 inputs under data/: see data/.gitignore
-# (only control.ss, data.ss, forecast.ss, starter.ss are tracked)
+# SS3 files under data/: see data/.gitignore
+# (control.ss, data.ss, forecast.ss, starter.ss, Report.sso, covar.sso)
 # Python
 *.py
 
