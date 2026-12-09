@@ -1,0 +1,64 @@
+Package: diags
+Version: 2.2.1
+Depends: R(>= 2.15.1),
+Suggests: methods, sstruth, RCurl, gam, GGally, knitr, corrplot,
+        rmarkdown, future, future.apply, jsonlite
+License: GPL-2
+Built: R 4.6.2; ; 2026-12-09 09:12:33 UTC; windows
+File: diags_2.2.1.zip
+
+Package: FLicc
+Version: 1.0.13
+Depends: FLCore (>= 2.6.16), ggplot2, ggplotFL, doFuture
+Imports: statmod, methods, TMB (>= 1.7.19), progressr, scales
+LinkingTo: TMB, RcppEigen
+Suggests: testthat, knitr, rmarkdown
+License: GPL (>= 3)
+Archs: x64
+Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-09 09:13:30 UTC; windows
+File: FLicc_1.0.13.zip
+
+Package: FLRebuild
+Version: 0.2.2
+Imports: FLCore (>= 2.6.0), FLBRP (>= 2.5.0), FLife (>= 3.0.0),
+        FLasher, methods, TMB (>= 1.7.19), ggplot2, ggplotFL, plyr,
+        dplyr, popbio, mpb, gsl, akima, data.table, deSolve, Rcpp
+LinkingTo: TMB, Rcpp, RcppEigen
+Suggests: testthat (>= 3.0.0), knitr (>= 1.30), rmarkdown (>= 2.0),
+        patchwork, icesdata, mvtnorm
+License: GPL (>= 2)
+Archs: x64
+Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-09 09:14:35 UTC; windows
+File: FLRebuild_0.2.2.zip
+
+Package: icesdata
+Version: 0.2.3
+Depends: R (>= 4.0.0), FLCore, FLBRP, methods
+Imports: dplyr, ggplot2, plyr, reshape, stats, utils, TMB
+LinkingTo: TMB, RcppEigen
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, tidyr, icesSAG, FLife
+License: MIT + file LICENSE
+Archs: x64
+Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-09 09:14:10 UTC; windows
+File: icesdata_0.2.3.zip
+
+Package: ss3diags2
+Version: 0.1.0.9000
+Depends: R (>= 4.1)
+Imports: FLCore (>= 2.6.20), data.table, ggplot2 (>= 3.4.0), grDevices,
+        methods, stats
+Suggests: knitr, rmarkdown, patchwork, MASS, mvtnorm, ss3diags, r4ss,
+        ggplotFL, FLRef, JABBA3, FLicc, testthat (>= 3.0.0)
+License: EUPL (>= 1.2)
+Built: R 4.6.2; ; 2026-12-09 09:12:55 UTC; windows
+File: ss3diags2_0.1.0.9000.zip
+
+Package: sstruth
+Version: 0.0.0.9000
+Depends: R (>= 4.0.0)
+Imports: diags, future, future.apply, ggplot2, methods, plyr, r4ss,
+        ss3om, stats
+Suggests: FCore, FLBRP, FLRebuild, FLasher, JABBA, knitr, rmarkdown
+License: MIT + file LICENSE
+Built: R 4.6.2; ; 2026-12-09 09:12:48 UTC; windows
+File: sstruth_0.0.0.9000.zip

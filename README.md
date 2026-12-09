@@ -1,49 +1,48 @@
-# IWT course — instructor workspace (`mine/`)
+# IWT course
 
-Working tree for the IOTC / IWT managers and scientists courses.  
-**Attendee GitHub repo** is built from this folder into `../course/` (remote: `laurieKell/IWT-Course`).
+Attendee materials for the IOTC managers and scientists courses. The worked example is blue shark: read a fitted SS3 assessment, condition an operating model, then fit JABBA3 and FLicc and put the result on a Kobe plot.
 
-## Layout
-
-| Path | Role |
+| | |
 |:---|:---|
-| `Rmd/` | Worked notebooks (source of truth) |
-| `data/` | Lean extracts for notebooks (`bsh-io/*.RData`) — **not** full SS3 trees |
-| `scripts/` | Installer, sync, SS3 helpers (instructor) |
-| `shiny/` | Interactive demos |
-| `docs/` | Instructor planning (PO, Indonesia spec, inventory) |
-| `refs/iotc/` | IOTC executive summaries / supporting PDFs |
-| `sessions/` | Slide decks |
-| `nicola/` | Collaborator materials |
-| `ATTENDEE.manifest` | Paths copied into `../course/` |
+| [Timetable](timetable.md) | Five days: managers, then scientists |
+| [Tutorial](tutorial.md) | Operating model, then a simulated length fit |
+| [References](references.md) | Software and papers |
+| [Outline](course-outline.md) | Aims and the IOTC shark summaries |
+| [Case studies](casestudies-iotc.md) | Stocks used in class |
 
-Full SS3 assessments live outside this tree: `../ss3/` (e.g. `bsh-io`).
+## Getting started
 
-## Notebook map (blue shark worked example)
+Open `IWT-Course.Rproj`. Knit the notebooks from `Rmd/`. From that folder the data path is `../data/<stock>`.
 
-| Notebook | Needs | Strand / topic |
-|:---|:---|:---|
-| `06_ss3-bsh-io.Rmd` | `../ss3/bsh-io` | Read SS3 once |
-| `07_jabba3-bsh-io.Rmd` | `data/bsh-io/smry.RData` | JABBA on survey CPUE |
-| `08_jabba3-flstock.Rmd` | `fls.RData` (+ optional score) | JABBA on ExpBio + SSB |
-| `09_flicc-bsh-io.Rmd` | `flicc_inputs.RData` | Length-based fit |
-| `12_diags-bsh-io.Rmd` | `../ss3/bsh-io` | 3diags for SS3 / JABBA |
-| `13_diags-flicc-bsh-io.Rmd` | `flicc_inputs.RData` | 3diags for FLicc |
-| `07_advice.Rmd` / `07.1_kobe-bsh-io.Rmd` / `07.2_forecast-mvln-bsh-io.Rmd` | `kb` (+ `smry` and SS3 for MVLN and K2SM) | Kobe / forecasts |
-| `06_diags.Rmd` / `06.1_diags-3strands.Rmd` / `06.2_diags-peelback.Rmd` | `u`, `crv` | Residuals and the three-strand / peel-back checklists |
-| `02_assessment` / `03_lifeHistories` / `04_prior` / `05_production` | varies | Supporting sessions |
+Each stock folder holds `Report.sso` and an `RData/` extract (`stk`, `u`, `kb`, `crv`, `lns`, `meta`).
 
-## Sync to attendee repo
+| Stock id | Stock |
+|:---|:---|
+| `bsh-iotc` | Indian Ocean blue shark |
+| `bsh-natl` | North Atlantic blue shark |
+| `bsh-satl` | South Atlantic blue shark |
+| `sma-natl` | North Atlantic shortfin mako |
+| `sma-satl` | South Atlantic shortfin mako |
 
-```powershell
-powershell -File scripts/sync-to-course.ps1
-# preview: powershell -File scripts/sync-to-course.ps1 -DryRun
-```
+The class path uses blue shark. `01` also reads shortfin mako. Later notebooks leave mako out.
 
-Edit `ATTENDEE.manifest` to control what is published. Keep it lean: RData extracts and Rmds only — never full SS3 folders.
+## Notebooks
 
-## Getting started (instructor)
+| Notebook | What it does |
+|:---|:---|
+| [01_ss-out](Rmd/01_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts |
+| [02_cond-om](Rmd/02_cond-om.Rmd) | Condition the blue shark operating models |
+| [03_bsh-prior](Rmd/03_bsh-prior.Rmd) | Life-history prior for \(r\) |
+| [04_jabba](Rmd/04_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |
+| [05_flicc-sim](Rmd/05_flicc-sim.Rmd) | Simulate lengths and fit FLicc |
+| [05.1_flicc-bsh-io](Rmd/05.1_flicc-bsh-io.Rmd) | FLicc on Indian Ocean blue shark lengths |
+| [06_diags](Rmd/06_diags.Rmd) | Index residuals and process deviations |
+| [06.1_diags-3strands](Rmd/06.1_diags-3strands.Rmd) | Three-strand diagnostic checklist |
+| [06.2_diags-peelback](Rmd/06.2_diags-peelback.Rmd) | Retrospective, hindcast, and backtest |
+| [07_advice](Rmd/07_advice.Rmd) | Kobe status, phase plot, catch relative to MSY |
+| [07.1_kobe-bsh-io](Rmd/07.1_kobe-bsh-io.Rmd) | MVLN cloud, JABBA Kobe, Kobe II strategy matrix |
+| [07.2_forecast-mvln-bsh-io](Rmd/07.2_forecast-mvln-bsh-io.Rmd) | Projections at \(F = 0\) and \(F = F_{MSY}\) |
+| [08_scenarios](Rmd/08_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
+| [09_jabba-len](Rmd/09_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
 
-1. Install packages: `source("scripts/install-packages.R")`. The same steps are in the [course README](../course/README.md#getting-started).
-2. Open notebooks under `Rmd/`; paths resolve `../data/bsh-io` when knitting from `Rmd/`.
-3. For notebooks that need `Report.sso`, point at `C:/work/courses/iwt/ss3/bsh-io`.
+`07.1` and `07.2` use the Indian Ocean extract, `data/bsh-iotc`.

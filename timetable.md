@@ -8,7 +8,7 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 
 **Case studies:** IOTC shark stocks (and ICCAT blue shark as the methods check). Notes: [casestudies-iotc](casestudies-iotc.md). Participants are encouraged to bring their own stocks. Attendees can work with the prepared IOTC/ICCAT stocks or adapt the notebooks to their own case studies.
 
-**Notebooks:** numbered under [Rmd/](Rmd/), starting at [02_assessment](Rmd/02_assessment.Rmd). Install packages from the [course README](../course/README.md#getting-started). Full list and class path: [README](README.md).
+**Notebooks:** numbered under [Rmd/](Rmd/), starting at [01_ss-out](Rmd/01_ss-out.Rmd). Open the project and knit from `Rmd/`, as in the [course README](README.md#getting-started). Full list: [README](README.md).
 
 # Outlines
 
@@ -71,14 +71,14 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 
 | Time | Item | Notebooks |
 |:---------------|:-------------------------------------------------------|:---|
-| 09:00–09:15 | Welcome | [Install](../course/README.md#getting-started) |
-| 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) | [02](Rmd/02_assessment.Rmd), [06](Rmd/06_ss3-bsh-io.Rmd) |
+| 09:00–09:15 | Welcome | [README](README.md#getting-started) |
+| 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) | [01](Rmd/01_ss-out.Rmd), [02](Rmd/02_cond-om.Rmd) |
 | 10:30–10:45 | Coffee | |
-| 10:45–12:00 | Session 1. Priors, ERA/PSA, and the production functions & reference points | [03](Rmd/03_lifeHistories.Rmd), [04](Rmd/04_prior.Rmd), [05](Rmd/05_production.Rmd) |
+| 10:45–12:00 | Session 1. Priors and reference points | [03](Rmd/03_bsh-prior.Rmd) |
 | 12:00–13:00 | Lunch | |
-| 13:00–14:15 | Session 2. JABBA defaults — fit, plot, summarise | [07](Rmd/07_jabba3-bsh-io.Rmd), [08](Rmd/08_jabba3-flstock.Rmd) |
+| 13:00–14:15 | Session 2. JABBA — fit, plot, summarise | [04](Rmd/04_jabba.Rmd) |
 | 14:15–14:30 | Coffee | |
-| 14:30–15:30 | Session 2. FLicc defaults — fit, plot, summarise | [09](Rmd/09_flicc-bsh-io.Rmd) |
+| 14:30–15:30 | Session 2. FLicc — fit, plot, summarise | [05](Rmd/05_flicc-sim.Rmd), [05.1](Rmd/05.1_flicc-bsh-io.Rmd) |
 | 15:30–16:00 | Wrap up | |
 
 ### Day 4. Diagnostics, truth check, Kobe and forecasts
@@ -86,9 +86,9 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 | Time        | Item                                      | Notebooks |
 |:------------|:------------------------------------------|:---|
 | 09:00–09:15 | Recap                                     | |
-| 09:15–10:30 | Session 3. Sensitivities and diagnostics  | [06.1](Rmd/06.1_diags-3strands.Rmd), [06.2](Rmd/06.2_diags-peelback.Rmd) |
+| 09:15–10:30 | Session 3. Sensitivities and diagnostics  | [06](Rmd/06_diags.Rmd), [06.1](Rmd/06.1_diags-3strands.Rmd), [06.2](Rmd/06.2_diags-peelback.Rmd) |
 | 10:30–10:45 | Coffee                                    | |
-| 10:45–12:00 | Session 3. Compare JABBA/FLicc to SS3     | [12](Rmd/12_diags-bsh-io.Rmd), [13](Rmd/13_diags-flicc-bsh-io.Rmd) |
+| 10:45–12:00 | Session 3. Compare the three oceans       | [08](Rmd/08_scenarios.Rmd), [09](Rmd/09_jabba-len.Rmd) |
 | 12:00–13:00 | Lunch                                     | |
 | 13:00–14:15 | Session 4. Kobe — current state           | [07](Rmd/07_advice.Rmd), [07.1](Rmd/07.1_kobe-bsh-io.Rmd) |
 | 14:15–14:30 | Coffee                                    | |
