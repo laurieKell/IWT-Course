@@ -8,6 +8,6 @@
 !**/starter.ss
 !**/Report.sso
 !**/covar.sso
-# 05.1 (FLicc on Indian Ocean blue shark) needs the length fit or its cached extract.
-!**/CompReport.sso
+# 05.1 (FLicc on Indian Ocean blue shark) reads this small cached extract.
+# CompReport.sso is large and stays out of git.
 !**/flicc_inputs.RData

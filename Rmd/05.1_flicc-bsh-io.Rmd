@@ -44,6 +44,8 @@ stock_id <- "bsh-iotc"
 cache    <- file.path("..", "data", stock_id, "flicc_inputs.RData")
 # Rebuild from SS3 only if cache is missing or rebuild <- TRUE:
 ss3_dir  <- file.path("..", "data", stock_id)
+# To build the cache, point ss3_dir at your SS3 run folder with CompReport.sso:
+# ss3_dir <- "path/to/ss3/bsh-io"
 
 # --- which composition ---
 fleet    <- 3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
@@ -102,7 +104,7 @@ have_cache <- !is.na(cache_path) && !isTRUE(rebuild)
 
 if (have_cache) {
   load(cache_path)
-  # objects: lfd_df, lh_df, meta, spr (cached), fcur (cached), ss3_b, ss3_f
+  # objects: lfd_df, lh_df, meta, ss3_b, ss3_f
 } else {
   if (!requireNamespace("sstruth", quietly = TRUE) ||
       !requireNamespace("r4ss", quietly = TRUE)) {
@@ -119,8 +121,8 @@ if (have_cache) {
   ss3_dir <- first_dir(ss3_candidates, "Report.sso")
   if (is.na(ss3_dir)) stop("Report.sso not found. Set ss3_dir.")
   if (!file.exists(file.path(ss3_dir, "CompReport.sso")))
-    stop("The length fit needs CompReport.sso in ", ss3_dir,
-         ", or the cached extract ", cache, ".")
+    stop("The length fit needs the cached extract ", cache,
+         ", or CompReport.sso in ss3_dir (", ss3_dir, ") to build it.")
 
   # r4ss alerts when warning.sso is empty; ssLen cannot pass warn = FALSE.
   lns <- suppressMessages(ssLen(ss3_dir))
@@ -185,6 +187,10 @@ if (have_cache) {
     ss3_b <- kb$stock[nrow(kb)]
     ss3_f <- kb$harvest[nrow(kb)]
   }
+  # Save the small extract so the class path does not need CompReport.sso.
+  meta$ss3_dir <- basename(ss3_dir)
+  save(lfd_df, lh_df, meta, ss3_b, ss3_f, file = cache)
+  message("Saved ", cache, " (", round(file.size(cache) / 1024), " KB). Commit this file.")
 }
 
 knitr::kable(
