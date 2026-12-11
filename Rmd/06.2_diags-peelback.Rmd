@@ -11,7 +11,7 @@ output:
 Sub-document of `06_diags.Rmd`. The three-strand checklist is `06.1_diags-3strands.Rmd`.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/06.2_diags-peelback.Rmd", output = "scripts/06.2_diags-peelback.R")
 
 # working directory: scripts
@@ -23,7 +23,7 @@ source("06.2_diags-peelback.R")
 
 Three procedures all withhold recent data and re-run the assessment. They answer different questions. Mixing them up is a common review error.
 
-Source: peel-back section of `C:/work/papers/04_ideas/3diags/3diagsV4.tex`.
+Source: peel-back section of the three-strand SCRS note (not included in this repository).
 
 | Procedure | Quantity scored | Reference | Failure mode |
 |:---|:---|:---|:---|

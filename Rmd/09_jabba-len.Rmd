@@ -11,7 +11,7 @@ output:
 Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Code is folded; the buttons at the top of the page open it.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/09_jabba-len.Rmd", output = "scripts/09_jabba-len.R")
 
 # working directory: scripts

@@ -8,3 +8,6 @@
 !**/starter.ss
 !**/Report.sso
 !**/covar.sso
+# 05.1 (FLicc on Indian Ocean blue shark) needs the length fit or its cached extract.
+!**/CompReport.sso
+!**/flicc_inputs.RData

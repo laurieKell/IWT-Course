@@ -12,9 +12,23 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
 ## Getting started
 
-Open `IWT-Course.Rproj`. Knit the notebooks from `Rmd/`. From that folder the data path is `../data/<stock>`.
+1. Install R 4.6 and RStudio.
+   - Windows: nothing else is needed; the course packages are bundled as binaries.
+   - macOS: also install the Xcode command line tools (`xcode-select --install`) and GSL (`brew install gsl`).
+   - Linux: also install a compiler and GSL (on Ubuntu, `sudo apt install build-essential libgsl-dev`).
+2. Clone or download this repository and open `IWT-Course.Rproj`.
+3. Install the packages once, from the R console:
 
-Each stock folder holds `Report.sso` and an `RData/` extract (`stk`, `u`, `kb`, `crv`, `lns`, `meta`).
+   ```r
+   source("scripts/pkgs.R")
+   ```
+
+   It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes.
+4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
+
+Run `01_ss-out` first. It reads each stock's `Report.sso` and writes the `RData/` extract (`stk`, `u`, `kb`, `crv`, `lns`, `meta`, `srr`) that the later notebooks read. `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read.
+
+`renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
 
 | Stock id | Stock |
 |:---|:---|

@@ -8,10 +8,10 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/03_bsh-prior.Rmd", output = "scripts/03_bsh-prior.R")
 
 # working directory: scripts

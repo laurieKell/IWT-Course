@@ -8,10 +8,10 @@ output:
     toc_depth: 2
 ---
 
-Knit this notebook from `Rmd/`, or extract the script using `knitr::purl` and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../methods` resolve either way. Code is hidden; the `Codd` button at the top of the page, or `show/hide` open/close it.
+Knit this notebook from `Rmd/`, or extract the script using `knitr::purl` and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../data` and `../methods` resolve either way. Code is hidden; the `Codd` button at the top of the page, or `show/hide` open/close it.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/01_ss-out.Rmd", output = "scripts/01_ss-out.R")
 
 # working directory: scripts

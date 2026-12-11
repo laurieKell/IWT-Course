@@ -11,7 +11,7 @@ output:
 Sub-document of `07_advice.Rmd`. That notebook is the point status. Forecasts at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/07.1_kobe-bsh-io.Rmd", output = "scripts/07.1_kobe-bsh-io.R")
 
 # working directory: scripts
@@ -66,18 +66,14 @@ library(tidyr)
 data_candidates <- c(
   data_dir,
   file.path("..", "data", stock_id),
-  file.path("data", stock_id),
-  file.path("C:", "work", "courses", "iwt", "mine", "data", stock_id)
+  file.path("data", stock_id)
 )
 data_dir <- data_candidates[file.exists(file.path(data_candidates, "RData", "kb.rds"))][1]
 if (is.na(data_dir)) stop("RData/kb.rds not found. Set data_dir.")
 
 ss3_candidates <- c(
   ss3_dir,
-  data_dir,
-  file.path("..", "..", "ss3", stock_id),
-  file.path("..", "..", "ss3", "bsh-io"),
-  file.path("C:", "work", "courses", "iwt", "ss3", stock_id)
+  data_dir
 )
 ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][1]
 

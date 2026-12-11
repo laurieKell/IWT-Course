@@ -8,10 +8,10 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../../ss3` resolve either way. Code is folded; the buttons at the top of the page open it.
+Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../data` resolves either way. Code is folded; the buttons at the top of the page open it.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/05.1_flicc-bsh-io.Rmd", output = "scripts/05.1_flicc-bsh-io.R")
 
 # working directory: scripts
@@ -39,12 +39,11 @@ This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females).
 
 ```{r inputs}
 # --- stock and paths ---
-stock_id <- "bsh-io"
+stock_id <- "bsh-iotc"
 # Prefer the cached extract (no SS3 read needed for the class path):
-cache    <- file.path("..", "data", "bsh-io", "flicc_inputs.RData")
+cache    <- file.path("..", "data", stock_id, "flicc_inputs.RData")
 # Rebuild from SS3 only if cache is missing or rebuild <- TRUE:
-ss3_dir  <- file.path("..", "..", "ss3", "bsh-io")
-# ss3_dir <- "C:/work/courses/iwt/ss3/bsh-io"
+ss3_dir  <- file.path("..", "data", stock_id)
 
 # --- which composition ---
 fleet    <- 3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
@@ -67,7 +66,7 @@ need <- c("FLCore", "FLicc")
 miss <- need[!suppressWarnings(vapply(need, requireNamespace, logical(1), quietly = TRUE))]
 if (length(miss))
   stop("Install ", paste(miss, collapse = ", "),
-       ". FLicc: remotes::install_local('C:/work/flr/02_others/FLicc')")
+       ". Run source(\"scripts/pkgs.R\") from the project folder.")
 suppressPackageStartupMessages({
   library(FLCore)
   # ggplotFL warns that FLCore::%+% replaces ggplot2::%+%.
@@ -88,8 +87,7 @@ first_dir <- function(dirs, file) {
 
 cache_candidates <- c(
   cache,
-  file.path("data", "bsh-io", "flicc_inputs.RData"),
-  file.path("..", "data", "bsh-io", "flicc_inputs.RData"))
+  file.path("data", stock_id, "flicc_inputs.RData"))
 cache_path <- first_hit(cache_candidates)
 ```
 
@@ -117,10 +115,12 @@ if (have_cache) {
 
   ss3_candidates <- c(
     ss3_dir,
-    file.path("P:", "zbook", "datasets", "ss3", stock_id),
     file.path("..", "data", stock_id))
   ss3_dir <- first_dir(ss3_candidates, "Report.sso")
   if (is.na(ss3_dir)) stop("Report.sso not found. Set ss3_dir.")
+  if (!file.exists(file.path(ss3_dir, "CompReport.sso")))
+    stop("The length fit needs CompReport.sso in ", ss3_dir,
+         ", or the cached extract ", cache, ".")
 
   # r4ss alerts when warning.sso is empty; ssLen cannot pass warn = FALSE.
   lns <- suppressMessages(ssLen(ss3_dir))

@@ -11,7 +11,7 @@ output:
 Sub-document of `06_diags.Rmd`. The blue shark residual figures are in that notebook. Peel-back (retrospective, hindcast, backtest) is `06.2_diags-peelback.Rmd`.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/06.1_diags-3strands.Rmd", output = "scripts/06.1_diags-3strands.R")
 
 # working directory: scripts
@@ -29,7 +29,7 @@ A converged, well-fitting assessment can still give biased status, fail out of s
 | **External** | Does it predict, or agree with, information that was not used in the fit? |
 | **Robustness** | Do management conclusions hold under pre-specified alternatives? |
 
-Source: `C:/work/papers/04_ideas/3diags` (SCRS note `3diagsV4.tex` and the journal draft in `3strands/`).
+Source: the three-strand SCRS note and journal draft (not included in this repository).
 
 This vignette is a checklist. Change the marked block, knit, and match the table for that example. Then score your own stock in the same three columns.
 

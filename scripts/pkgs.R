@@ -1,8 +1,13 @@
 # Install every package the notebooks load.
-# Windows, R 4.6. Public packages come from CRAN and r-universe.
-# diags, sstruth, ss3diags2, FLicc, icesdata, and FLRebuild are the
-# Windows binaries in bin/windows/contrib/4.6. FishLife is pure R;
-# this script downloads the pinned snapshot and installs it.
+# R 4.6. Public packages come from CRAN and r-universe.
+#
+# Windows: diags, sstruth, ss3diags2, FLicc, icesdata, and FLRebuild are
+# the Windows binaries in bin/windows/contrib/4.6, so no Rtools is needed.
+# macOS / Linux: the same six packages are built from GitHub at the commits
+# pinned in renv.lock. This needs a compiler (Xcode command line tools on
+# macOS; build-essential on Linux) and GSL (brew install gsl; libgsl-dev).
+#
+# FishLife is pure R; this script downloads the pinned snapshot and installs it.
 # CRAN r4ss 1.44.1 is a stub. The FLR universe is listed first and
 # supplies r4ss 1.56.0, which contains SS_output.
 
@@ -21,24 +26,76 @@ root <- local({
   stop("Open IWT-Course.Rproj and run source(\"scripts/pkgs.R\").")
 })
 
-options(repos = c(
-  IWT   = paste0("file:///", root),
+windows <- .Platform$OS.type == "windows"
+
+# Keep a CRAN mirror that is already set (for example Posit Package Manager
+# binaries on Linux); otherwise use the cloud mirror.
+cran <- getOption("repos")[["CRAN"]]
+if (is.null(cran) || is.na(cran) || cran == "@CRAN@")
+  cran <- "https://cloud.r-project.org"
+
+repos <- c(
   FLR   = "https://flr.r-universe.dev",
   JABBA = "https://henning-winker.r-universe.dev",
-  CRAN  = "https://cloud.r-project.org"
-))
+  CRAN  = cran
+)
+# The local repository only holds Windows binaries, so add it on Windows only.
+if (windows)
+  repos <- c(IWT = paste0("file:///", root), repos)
+options(repos = repos)
 
-if (.Platform$OS.type == "windows")
+if (windows)
   options(pkgType = "binary")
 
 install.packages(c(
   "tidyverse", "plyr", "scales", "knitr", "rmarkdown",
   "MASS", "patchwork", "shiny",
-  "mvtnorm", "shape", "sem", "ape",
+  "mvtnorm", "shape", "sem", "ape", "reshape2",
   "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
-  "r4ss", "JABBA3",
-  "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild"
+  "r4ss", "JABBA3"
 ))
+
+# Course packages that are not on CRAN or r-universe.
+# Windows: bundled binaries. Elsewhere: GitHub at the commits in renv.lock.
+course <- c(
+  diags     = "flr/diags@10b5ba2a278af4bd7b0867f6e0d4bae1bdaf4065",
+  sstruth   = "lauriekell/sstruth@32ecda023a13bce280265eb626765046578d3513",
+  ss3diags2 = "Henning-Winker/ss3diags2@fc23aed6e2c258844bc639c6591c8fced0b4ba5f",
+  FLicc     = "Henning-Winker/FLicc@78111a6e95e5e6f9af7911cf99e9b0769c0d3da8",
+  icesdata  = "flr/icesdata@c084fca84e86ec22f580cd747f91b974b18c6e3d",
+  FLRebuild = "lauriekell/FLRebuild@c636cfbd2c90af5aa3571cc13f364fd91c37c293"
+)
+
+# Elsewhere each one is downloaded as a source archive, which avoids the
+# GitHub API limit that a classroom sharing one network soon reaches.
+install_course <- function(pkg, ref) {
+  repo <- sub("@.*", "", ref)
+  sha  <- sub(".*@", "", ref)
+  tmp  <- tempfile(pkg)
+  dir.create(tmp)
+  tgz  <- file.path(tmp, paste0(pkg, ".tar.gz"))
+  download.file(sprintf("https://github.com/%s/archive/%s.tar.gz", repo, sha),
+                tgz, mode = "wb", quiet = TRUE)
+  untar(tgz, exdir = tmp)
+  src  <- list.dirs(tmp, recursive = FALSE)[1]
+  dcf  <- read.dcf(file.path(src, "DESCRIPTION"),
+                   fields = c("Depends", "Imports", "LinkingTo"))
+  deps <- unlist(strsplit(paste(dcf[!is.na(dcf)], collapse = ","), ","))
+  deps <- trimws(sub("\\(.*", "", deps))
+  base <- rownames(installed.packages(priority = "base"))
+  deps <- setdiff(deps[nzchar(deps)], c("R", base))
+  deps <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(deps))
+    install.packages(deps)
+  install.packages(src, repos = NULL, type = "source")
+}
+
+if (windows) {
+  install.packages(names(course))
+} else {
+  for (pkg in names(course))
+    install_course(pkg, course[[pkg]])
+}
 
 # Leave an existing rfishbase in place. Install it only when it is missing.
 if (!requireNamespace("rfishbase", quietly = TRUE))
@@ -53,3 +110,12 @@ if (!requireNamespace("FishLife", quietly = TRUE) ||
     type = "source"
   )
 }
+
+# Stop with a clear message if anything the notebooks load is still missing.
+need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
+          "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
+          names(course), "FishLife")
+miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss))
+  stop("These packages did not install: ", paste(miss, collapse = ", "))
+message("All course packages are installed.")
