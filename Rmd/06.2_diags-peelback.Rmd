@@ -8,7 +8,20 @@ output:
     toc_depth: 2
 ---
 
-Sub-document of `06_diags.Rmd`. The three-strand checklist is `06.1_diags-3strands.Rmd`.
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(knitr)})
+```
+
+# Folders
+
+Sub-document of `06_diags.Rmd`. The three-strand checklist is `06.1_diags-3strands.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -18,8 +31,20 @@ knitr::purl("Rmd/06.2_diags-peelback.Rmd", output = "scripts/06.2_diags-peelback
 source("06.2_diags-peelback.R")
 ```
 
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE)
+```
 
-# Purpose
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `procedure` | Selected peel-back story (set in the marked block) |
+| `catalogue` | List of procedures: label, strand, what to do, what not to confuse it with, MSE link, and what to leave with |
+| `ex` | The selected entry of `catalogue` |
+| `their_stock`, `have_*`, `which_moves_advice` | Your own case, scored for retrospective, hindcast and backtest |
+
+# Example: purpose
 
 Three procedures all withhold recent data and re-run the assessment. They answer different questions. Mixing them up is a common review error.
 
@@ -31,7 +56,7 @@ Source: peel-back section of the three-strand SCRS note (not included in this re
 | **Hindcast** | Observable indices / CPUE | Withheld observations | No prediction skill (External) |
 | **Backtest** | Full management strategy | Management objectives | Strategy fails closed-loop (Robustness of advice) |
 
-# Change this block
+# Example: change this block
 
 ```{r inputs}
 # Which peel-back story to walk:
@@ -130,7 +155,7 @@ if (!procedure %in% names(catalogue)) {
 ex <- catalogue[[procedure]]
 ```
 
-# 1. The procedure you selected
+# Example 1: the procedure you selected
 
 ```{r show, echo=FALSE}
 knitr::kable(
@@ -156,7 +181,7 @@ knitr::kable(data.frame(`Do not` = ex$not), col.names = "Do not")
 
 **MSE link.** `r ex$mse`
 
-# 2. Place each peel-back on the three strands
+# Example 2: place each peel-back on the three strands
 
 ```{r map, echo=FALSE}
 knitr::kable(
@@ -175,7 +200,7 @@ knitr::kable(
 
 Self-test (simulate from the fitted model, refit) stays under **Internal**. It is not a substitute for hindcast or backtest.
 
-# 3. Your case
+# Example 3: your case
 
 ```{r their-case}
 their_stock <- "type the stock name"
@@ -201,6 +226,6 @@ knitr::kable(
 )
 ```
 
-Knit once with `procedure <- "retrospective"`, once with `"hindcast"`, once with `"backtest"`. Then set `procedure` to `blue_shark` or `shortfin_mako` and fill section 3.
+Knit once with `procedure <- "retrospective"`, once with `"hindcast"`, once with `"backtest"`. Then set `procedure` to `blue_shark` or `shortfin_mako` and fill Example 3.
 
 Someone without a case uses `shortfin_mako`: retrospective often partial, hindcast often missing in the summary, backtest/projection present as the 10-year green probability at 1,217 t.

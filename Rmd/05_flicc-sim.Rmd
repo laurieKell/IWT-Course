@@ -8,29 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/05_flicc-sim.Rmd", output = "scripts/05_flicc-sim.R")
-
-# working directory: scripts
-source("05_flicc-sim.R")
-```
-
-The lengths are simulated. One stock is enough. The same simulator is copied in `09_jabba-len.Rmd`, which reads the lengths as a logistic selectivity for JABBA. The blue shark SS3 length example is `05.1_flicc-bsh-io.Rmd`.
-
-One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.1$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Weight is $10^{-5} L^{3}$. Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15. Apical $F$ rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the 2016–2020 length samples are an equilibrium catch. Each of those years is a sample of 500 fish. The seed is 5.
-
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
-# Setup
-
-```{r packages, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLife loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -40,13 +20,54 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 theme_set(theme_bw(base_size = 12))
+```
 
+# Folders
+
+The lengths are simulated, so nothing is read from or written to disk. The same simulator is copied in `09_jabba-len.Rmd`, which reads the lengths as a logistic selectivity for JABBA. The blue shark SS3 length example is `05.1_flicc-bsh-io.Rmd`.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`).
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/05_flicc-sim.Rmd", output = "scripts/05_flicc-sim.R")
+
+# working directory: scripts
+source("05_flicc-sim.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+```{r folders, message=FALSE, warning=FALSE}
+# No input files: lengths come from sim_fishery() below.
 pal <- c(
   navy = "#1b4f72", rust = "#b03a2e",
   orange = "#d4762c", green = "#1a7a4c")
 ```
 
-# Simulated lengths
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `sim_fishery()` | Simulator: von Bertalanffy growth, logistic selectivity, Baranov catch at age, multinomial length samples |
+| `sim` | Simulator output: `par`, `lfd_df`, `catch`, `index`, `pop`, `truth`, `B1K` |
+| `lfd` | Length frequencies as `FLQuantLen` |
+| `lhpar` | Fixed life history as `FLPar` |
+| `stklen` | `FLStockLen` from `stocklen()` |
+| `fit` | FLicc fit from `fiticc()` |
+| `sp` | Estimated selectivity parameters |
+| `est`, `cmp` | Estimated and simulated $F$ and SPR by year |
+| `curves` | Simulated and estimated selectivity at length |
+
+# Example: simulated lengths
+
+One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.1$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Weight is $10^{-5} L^{3}$. Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15. Apical $F$ rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the 2016–2020 length samples are an equilibrium catch. Each of those years is a sample of 500 fish. The seed is 5.
 
 `vonB` gives mean length at age. `invALK` spreads each age across lengths. Logistic selectivity is applied at length, the catch at age is Baranov, and each year is a multinomial sample. Life history is held fixed in the fit. FLicc estimates selectivity, $F$ and SPR.
 
@@ -176,7 +197,7 @@ knitr::kable(
   align = "lr", col.names = c("Parameter", "Value"))
 ```
 
-# Length frequencies
+# Example: length frequencies
 
 Bin labels from `invALK` are mid-points, so `midL = TRUE`.
 
@@ -191,7 +212,7 @@ stklen <- stocklen(lfd, lhpar, m_model = "constant")
 plot_lfd(lfd, type = "relmax")
 ```
 
-# Fit
+# Example: fit
 
 One Newton step and one start. Life history stays at the simulated values (`linf.sd` and `Mk.sd` left unset).
 
@@ -212,7 +233,7 @@ fit <- fiticc(
 flicc_convergence(fit)
 ```
 
-# Simulated and estimated
+# Example: simulated and estimated
 
 ```{r compare, fig.width=8, fig.height=4.2, message=FALSE}
 plot_len(fit, fitted_colour = pal[["navy"]])

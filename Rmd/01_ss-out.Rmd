@@ -1,6 +1,6 @@
 ---
 title: "SS3 Stock Assessments"
-subtitle: "Read a fitted SS3 folder and save the objects for other notebooks to use"
+subtitle: "Read fitted SS3 folders and save `R` objects for other notebooks"
 output:
   html_document:
     code_folding: hide
@@ -8,7 +8,25 @@ output:
     toc_depth: 2
 ---
 
-Knit this notebook from `Rmd/`, or extract the script using `knitr::purl` and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../data` and `../methods` resolve either way. Code is hidden; the `Codd` button at the top of the page, or `show/hide` open/close it.
+# Libraries and packages 
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(plyr)
+  library(r4ss)
+  library(tidyverse)
+  library(FLCore)})
+
+source("../methods/readSS3.R")
+```
+
+# Folders
+
+Each stock is found in a directory under `data/`,  and if it contains `Report.sso` is read in
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve. 
+
+All code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -17,8 +35,9 @@ knitr::purl("Rmd/01_ss-out.Rmd", output = "scripts/01_ss-out.R")
 # working directory: scripts
 source("01_ss-out.R")
 ```
+# R `objects`
 
-`readSS3()` reads a fitted folder with `Report.sso`. A missing optional piece is `NULL`. The hard stop is a missing `Report.sso`.
+`readSS3()` reads a fitted folder with `Report.sso`.
 
 | Object | Contents |
 |:---|:---|
@@ -38,63 +57,33 @@ knitr::opts_chunk$set(
   fig.width = 9, fig.height = 4.2)
 ```
 
-# Folders
 
-Each stock is a directory under `data/` that contains `Report.sso`.
-
-```{r folders, message=FALSE, warning=FALSE}
-# Attach notes only (r4ss masks, tidyverse conflicts, FLCore startup).
-suppressPackageStartupMessages({
-  # plyr before tidyverse, so plyr does not warn that dplyr was loaded first.
-  library(plyr) # .diagUss() calls ddply; tidyverse does not provide it
-  library(r4ss)
-  library(tidyverse)
-  library(FLCore)
-})
-
-source("../methods/readSS3.R")
-
-stockID <- list.files("../data")
-stockID <- stockID[dir.exists(file.path("../data", stockID))]
-stockID <- stockID[file.exists(file.path("../data", stockID, "Report.sso"))]
-ssDirs <- file.path("../data", stockID)
+```{r stocks, message=FALSE, warning=FALSE}
+stockID=list.files("../data")
+stockID=stockID[dir.exists(file.path("../data", stockID))]
+stockID=stockID[file.exists(file.path("../data", stockID, "Report.sso"))]
+ssDirs=file.path("../data", stockID)
 stockID
 ```
 
-# One stock
+# Example for a single stock
 
-`readSS3()` on one folder returns that folder's object list. Indian Ocean blue shark is the example.
+`readSS3()` run for one folder returns various `R` objects, using Indian Ocean blue shark as an the example.
 
 ```{r example-stock}
-ss <- readSS3(file.path("../data", "bsh-iotc"))
+ss=readSS3(file.path("../data", "bsh-iotc"))
 names(ss)
-
-meta <- ss$meta
-knitr::kable(
-  data.frame(
-    Item = c("Stock", "Years", "Fleets", "Covariance"),
-    Value = c(
-      basename(meta$dir),
-      paste(meta$startyr, meta$endyr, sep = "–"),
-      meta$n_fleets,
-      if (isTRUE(meta$covar)) "yes" else "no")),
-  align = "lr",
-  col.names = c("Item", "Value"))
-knitr::kable(data.frame(Fleet = meta$fleets), col.names = "Fleet")
-
-head(ss$kb)
 ```
 
-# Save every stock
+# Run for and save all stocks
 
-Each element is written to `data/<stock>/RData/<name>.rds`. `02_cond-om.Rmd` reads `stk.rds` and `srr.rds`. `04_jabba.Rmd` reads `kb.rds`.
+Each object is written to `data/<stock>/RData/<name>.rds`. `02_cond-om.Rmd` then reads the `FLR` objects stk.rds` and `srr.rds`; while  `04_jabba.Rmd` reads `kb.rds` time series of $B\B_{MSY}$ and $F\F_{MSY}$.
 
 ```{r save}
 for (ssDir in ssDirs) {
-  ss <- readSS3(ssDir)
-  out <- file.path("../data", basename(ssDir), "RData")
+  ss=readSS3(ssDir)
+  out=file.path("../data", basename(ssDir), "RData")
   dir.create(out, showWarnings = FALSE)
   for (nm in names(ss))
-    saveRDS(ss[[nm]], file.path(out, paste0(nm, ".rds")))
-}
+    saveRDS(ss[[nm]], file.path(out, paste0(nm, ".rds")))}
 ```

@@ -8,29 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/08_scenarios.Rmd", output = "scripts/08_scenarios.R")
-
-# working directory: scripts
-source("08_scenarios.R")
-```
-
-The three blue shark stocks are the scenarios. Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`meta.rds`). Years in `kb.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04_jabba.Rmd`.
-
-Catch-multiplier projections are a different object. They need posterior draws, and none are saved for these stocks, so they are not run here.
-
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.8)
-```
-
-# Scenarios
-
-```{r pkgs, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -42,11 +22,29 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-```{r scenarios, fig.width=9, fig.height=5.2}
+# Folders
 
-if (is.null(grDevices::dev.list()))
-  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
+This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and `meta.rds` and `kb.rds` under `data/<stock>/RData/`. Nothing is written; the scenario table and figure are shown in the notebook.
 
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/08_scenarios.Rmd", output = "scripts/08_scenarios.R")
+
+# working directory: scripts
+source("08_scenarios.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.8)
+```
+
+```{r folders, message=FALSE, warning=FALSE}
 stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 stockID <- stockID[!startsWith(stockID, "sma")]
 
@@ -76,6 +74,33 @@ read_piece <- function(id, file) {
   if (!file.exists(p)) return(NULL)
   readRDS(p)
 }
+
+stockID
+```
+
+# Objects
+
+The three blue shark stocks are the scenarios.
+
+| Object | Contents |
+|:---|:---|
+| `om/<stock>.rds` | Conditioned operating model, list(`stk`, `eql`, `sr`), from `02_cond-om.Rmd` |
+| `meta.rds` | SS3 assessment metadata, used for the end year |
+| `kb.rds` | SS3 $B/B_{MSY}$ and $F/F_{MSY}$ time series |
+| `ref` | $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass from the equilibrium curve (`pella_r()`) |
+| `fit` | JABBA posterior-mode fit for a stock (`fit_mode()`) |
+| `tab` | One row per stock and source (Conditioned OM, JABBA) with $r$, $K$, $B_{MSY}/K$, $B/B_{MSY}$, $F/F_{MSY}$ and MSY |
+
+# Example: scenario table and comparison
+
+Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`meta.rds`). Years in `kb.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04_jabba.Rmd`.
+
+Catch-multiplier projections are a different object. They need posterior draws, and none are saved for these stocks, so they are not run here.
+
+```{r scenarios, fig.width=9, fig.height=5.2}
+
+if (is.null(grDevices::dev.list()))
+  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
 
 assess_year <- function(id) {
   meta <- read_piece(id, "meta")

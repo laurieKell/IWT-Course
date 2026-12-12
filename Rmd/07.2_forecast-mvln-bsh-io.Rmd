@@ -8,7 +8,32 @@ output:
     toc_depth: 2
 ---
 
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  if (!requireNamespace("JABBA3", quietly = TRUE))
+    stop("Install JABBA3")
+  if (!requireNamespace("r4ss", quietly = TRUE))
+    stop("Install r4ss")
+  library(JABBA3)
+  library(r4ss)
+  library(ggplot2)
+  library(FLCore)
+  # Optional: the MVLN block checks for ss3diags2 and skips if absent.
+  if (requireNamespace("ss3diags2", quietly = TRUE))
+    library(ss3diags2)})
+```
+
+# Folders
+
 Sub-document of `07_advice.Rmd`. The Kobe phase plot, the MVLN cloud, and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`.
+
+This reads the SS3 extracts `stk.rds`, `meta.rds` and `u.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -18,22 +43,13 @@ knitr::purl("Rmd/07.2_forecast-mvln-bsh-io.Rmd", output = "scripts/07.2_forecast
 source("07.2_forecast-mvln-bsh-io.R")
 ```
 
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE)
+```
 
+## Change this block
 
-# Purpose
-
-Two uncertainty products for the scientist track:
-
-1. **JABBA3 projections** at $F = 0$ and $F = F_{MSY}$, with process error and posterior (or pseudo-posterior) draws.
-2. **MVLN** on the SS3 asymptotic covariance (`ss3diags2::ss3mvln`) for the historical status cloud (and SS3 forecast years when present).
-
-SS3 is not re-fitted. Catch and CPUE come from the prepared `smry.RData` (or an SS3 folder). The SS3 report needs `CoVar` for the MVLN block.
-
-This file is the worked example. For another stock, change only the marked block. The steps after that stay the same.
-
-Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guide` in the package); MVLN as in `ss3diags2::ss3mvln` / SSdeltaMVLN.
-
-# 1. Inputs
+This file is the worked example. For another stock, change only this block. The steps after that stay the same.
 
 ```{r inputs}
 # --- stock and paths ---
@@ -62,17 +78,7 @@ f_scen <- c(`F=0` = 0, `F=Fmsy` = 1)   # F/Fmsy multipliers
 run_mvln <- TRUE        # set FALSE to skip the SS3 MVLN block
 ```
 
-# 2. Setup
-
-```{r setup, message=FALSE}
-if (!requireNamespace("JABBA3", quietly = TRUE))
-  stop("Install JABBA3")
-if (!requireNamespace("r4ss", quietly = TRUE))
-  stop("Install r4ss")
-library(JABBA3)
-library(r4ss)
-library(ggplot2)
-
+```{r folders, message=FALSE}
 data_candidates <- c(
   data_dir,
   file.path("..", "data", stock_id),
@@ -89,12 +95,31 @@ ss3_candidates <- c(
 ss3_dir <- ss3_candidates[file.exists(file.path(ss3_candidates, "Report.sso"))][1]
 ```
 
-# 3. Catch and CPUE
+# Objects
+
+Two uncertainty products for the scientist track:
+
+1. **JABBA3 projections** at $F = 0$ and $F = F_{MSY}$, with process error and posterior (or pseudo-posterior) draws.
+2. **MVLN** on the SS3 asymptotic covariance (`ss3diags2::ss3mvln`) for the historical status cloud (and SS3 forecast years when present).
+
+SS3 is not re-fitted. Catch and CPUE come from the prepared `smry.RData` (or an SS3 folder). The SS3 report needs `CoVar` for the MVLN block.
+
+Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guide` in the package); MVLN as in `ss3diags2::ss3mvln` / SSdeltaMVLN.
+
+| Object | Contents |
+|:---|:---|
+| `stk` | `FLStock` from `stk.rds` (catch source) |
+| `catch`, `cpue` | Catch and CPUE tables passed to JABBA3 |
+| `fit` | JABBA3 assessment fit |
+| `proj` | Stochastic projections at $F = 0$ and $F = F_{MSY}$ |
+| `mv` | MVLN list (`kb` draws, `mle`, `flqs`) when `run_mvln` succeeded |
+| `stki` | `FLStockR` with MVLN iterations (if `ss3stk` available) |
+
+# Example: catch and CPUE
 
 Catch is `stk.rds`. The indices are `u.rds` from `diagUss` (`name`, `year`, `obs`).
 
 ```{r extract, message=FALSE}
-suppressPackageStartupMessages(library(FLCore))
 stk <- readRDS(file.path(data_dir, "RData", "stk.rds"))
 meta <- readRDS(file.path(data_dir, "RData", "meta.rds"))
 dg <- readRDS(file.path(data_dir, "RData", "u.rds"))
@@ -130,7 +155,7 @@ knitr::kable(
 )
 ```
 
-# 4. Fit JABBA3
+# Example: fit JABBA3
 
 ```{r fit, message=FALSE}
 d <- jb3_data(catch, cpue, stock = stock_id)
@@ -145,7 +170,7 @@ fit <- jabba3(d, pr, m, ndraws = ndraws, run = paste(stock_id, "forecast"))
 fit
 ```
 
-# 5. Project $F = 0$ and $F = F_{MSY}$
+# Example: project $F = 0$ and $F = F_{MSY}$
 
 `fmsy` is a vector of $F/F_{MSY}$ multipliers. Uncertainty is the fit draws plus process error (`procerr = "ar1"`).
 
@@ -172,7 +197,7 @@ knitr::kable(end[, intersect(names(end),
              digits = 3)
 ```
 
-# 6. MVLN status cloud from SS3
+# Example: MVLN status cloud from SS3
 
 Multivariate lognormal draws from the SS3 Hessian (`CoVar`). Joint trajectories: `method = "joint"`. `fwd = TRUE` adds SS3 forecast years when they are in the report.
 
@@ -184,10 +209,6 @@ if (!isTRUE(run_mvln)) {
 } else if (!requireNamespace("ss3diags2", quietly = TRUE)) {
   message("Install ss3diags2 for MVLN: ss3mvln(SS_output(..., covar=TRUE), ...)")
 } else {
-  library(ss3diags2)
-  if (requireNamespace("FLCore", quietly = TRUE))
-    library(FLCore)
-
   rep <- SS_output(
     ss3_dir, covar = TRUE, verbose = FALSE, printstats = FALSE,
     hidewarn = TRUE, NoCompOK = TRUE)
@@ -242,12 +263,3 @@ if (!isTRUE(run_mvln)) {
   }
 }
 ```
-
-# 7. Objects to keep
-
-| Object | Use |
-|:---|:---|
-| `fit` | JABBA3 assessment fit |
-| `proj` | Stochastic projections at $F = 0$ and $F = F_{MSY}$ |
-| `mv` | MVLN list (`kb` draws, `mle`, `flqs`) when `run_mvln` succeeded |
-| `stki` | `FLStockR` with MVLN iterations (if `ss3stk` available) |

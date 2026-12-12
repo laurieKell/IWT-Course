@@ -8,39 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../om` and `../data` resolve either way. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/04_jabba.Rmd", output = "scripts/04_jabba.R")
-
-# working directory: scripts
-source("04_jabba.R")
-```
-
-Each blue shark operating model in `om/` supplies the catch, the exploitable-biomass index, and the equilibrium (`eql`). The fit reads those files.
-
-JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$ use that scale.
-
-| Prior | From `eql` |
-|:---|:---|
-| $K$ | Exploitable biomass at $F = 0$ |
-| $B_{MSY}/K$ | Exploitable biomass at the $F$ that maximises yield, divided by $K$ |
-| $r$ | $m \times \mathrm{MSY} / B_{MSY}$, with $m$ the Pella-Tomlinson shape for that $B_{MSY}/K$ |
-| $B_1/K$ | Exploitable biomass in the first index year, divided by $K$ |
-
-The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
-
-```{r setup, include=FALSE, purl=FALSE}
-# Hide package startup notes.
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
-# Operating models
-
-```{r pkgs, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -52,7 +22,30 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-```{r stocks}
+# Folders
+
+Each blue shark operating model in `om/` supplies the catch, the exploitable-biomass index, and the equilibrium (`eql`). The fit reads those files. The SS3 comparison reads `kb.rds` from `data/<stock>/RData/`, written by `01_ss-out.Rmd`. Nothing is written to disk; the fits and plots are the product.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../om` and `../data` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/04_jabba.Rmd", output = "scripts/04_jabba.R")
+
+# working directory: scripts
+source("04_jabba.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+```{r folders}
 
 stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 
@@ -80,7 +73,30 @@ theme_om <- function() {
 stockID
 ```
 
-# Priors
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `stockID` | Blue shark stocks found in `om/` |
+| `stock_lab`, `lab_stock()` | Stock codes and their plot labels |
+| `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors |
+| `priors` | Per stock: `dat` (`jb3_data()`), `pr` (`jb3_priors()`), `model` (`jb3_model()`) and a summary row |
+| `tab` | Prior values for each stock |
+| `fits` | `jabba3()` fits at the posterior mode |
+| `cmp` | JABBA and SS3 $B/B_{MSY}$ and $F/F_{MSY}$ series |
+
+# Example: priors from the operating model
+
+JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$ use that scale.
+
+| Prior | From `eql` |
+|:---|:---|
+| $K$ | Exploitable biomass at $F = 0$ |
+| $B_{MSY}/K$ | Exploitable biomass at the $F$ that maximises yield, divided by $K$ |
+| $r$ | $m \times \mathrm{MSY} / B_{MSY}$, with $m$ the Pella-Tomlinson shape for that $B_{MSY}/K$ |
+| $B_1/K$ | Exploitable biomass in the first index year, divided by $K$ |
+
+The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
 
 ```{r priors}
 cv <- list(r = 0.25, K = 1, bk = 0.25)
@@ -153,7 +169,7 @@ knitr::kable(
   digits = c(0, 3, 0, 3, 2), row.names = FALSE)
 ```
 
-# Fit
+# Example: fit
 
 `ndraws = 0` keeps the posterior mode.
 
@@ -184,7 +200,7 @@ fits <- lapply(priors, function(p) {
 })
 ```
 
-# Compare with SS3
+# Example: compare with SS3
 
 Navy is the JABBA mode. Rust is the SS3 $B/B_{MSY}$ and $F/F_{MSY}$ in `kb.rds`. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
 

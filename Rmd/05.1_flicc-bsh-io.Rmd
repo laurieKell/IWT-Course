@@ -8,7 +8,33 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under the project folder (the one with `IWT-Course.Rproj`), so `../data` resolves either way. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
+
+`sstruth` and `r4ss` are only needed to rebuild the length extract from SS3, so they are loaded in the `extract` chunk when the cache is missing or `rebuild` is `TRUE`.
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+need <- c("FLCore", "FLicc")
+# FLicc's namespace loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
+miss <- need[!suppressWarnings(vapply(need, requireNamespace, logical(1), quietly = TRUE))]
+if (length(miss))
+  stop("Install ", paste(miss, collapse = ", "),
+       ". Run source(\"scripts/pkgs.R\") from the project folder.")
+suppressPackageStartupMessages({
+  library(FLCore)
+  # ggplotFL warns that FLCore::%+% replaces ggplot2::%+%.
+  suppressWarnings(library(ggplotFL))
+  library(FLicc)
+})
+theme_set(theme_bw(base_size = 12))
+```
+
+# Folders
+
+The stock folder is `data/<stock_id>/`. The length extract is read from the cache `data/<stock_id>/flicc_inputs.RData`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and the cache is written back. `smry.RData` is read for the SS3 terminal status if it is there.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` resolves.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -25,19 +51,7 @@ knitr::opts_chunk$set(
   fig.width = 9, fig.height = 4.2)
 ```
 
-# Purpose
-
-The simulated length example is `05_flicc-sim.Rmd`. This file is the blue shark SS3 case.
-
-SS3 is not run here. A finished SS3 folder supplies length compositions through `sstruth::ssLen()`. FLicc is fitted to those lengths with life history taken from the same SS3 run. The product is selectivity, current $F$, and spawning potential (SPR). The Kobe lines stay blank.
-
-Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
-
-This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females). For another stock, change only the marked block. The steps after that stay the same.
-
-# 1. Inputs
-
-```{r inputs}
+```{r folders}
 # --- stock and paths ---
 stock_id <- "bsh-iotc"
 # Prefer the cached extract (no SS3 read needed for the class path):
@@ -46,36 +60,6 @@ cache    <- file.path("..", "data", stock_id, "flicc_inputs.RData")
 ss3_dir  <- file.path("..", "data", stock_id)
 # To build the cache, point ss3_dir at your SS3 run folder with CompReport.sso:
 # ss3_dir <- "path/to/ss3/bsh-io"
-
-# --- which composition ---
-fleet    <- 3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
-sex      <- 1L          # 1 = female (maturity / SPR)
-ess      <- 500         # rescale each year to this effective sample size
-n_years  <- 10          # terminal years used in the fit
-
-# --- selectivity ---
-sel_fun  <- "logistic"  # longline: asymptotic; use "dsnormal" for dome
-
-# --- rebuild from SS3 even if cache exists? ---
-rebuild  <- FALSE
-```
-
-# 2. Setup
-
-```{r packages, message=FALSE, warning=FALSE}
-need <- c("FLCore", "FLicc")
-# FLicc's namespace loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
-miss <- need[!suppressWarnings(vapply(need, requireNamespace, logical(1), quietly = TRUE))]
-if (length(miss))
-  stop("Install ", paste(miss, collapse = ", "),
-       ". Run source(\"scripts/pkgs.R\") from the project folder.")
-suppressPackageStartupMessages({
-  library(FLCore)
-  # ggplotFL warns that FLCore::%+% replaces ggplot2::%+%.
-  suppressWarnings(library(ggplotFL))
-  library(FLicc)
-})
-theme_set(theme_bw(base_size = 12))
 
 first_hit <- function(paths) {
   hit <- paths[file.exists(paths)]
@@ -93,7 +77,46 @@ cache_candidates <- c(
 cache_path <- first_hit(cache_candidates)
 ```
 
-# 3. Length comps from SS3 (`sstruth::ssLen`)
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `stock_id`, `cache`, `ss3_dir`, `cache_path` | Stock, cache file and SS3 folder |
+| `fleet`, `sex`, `ess`, `n_years`, `sel_fun`, `rebuild` | Settings for the length data and the fit |
+| `lfd_df` | Long length frequencies (`len`, `year`, `data`, `qname`), rescaled to `ess` per year |
+| `lh_df` | SS3 life history: $L_\infty$, $k$, $M$, $L_{50}$, weight–length $a$ and $b$ |
+| `meta` | Fleet, sex, ESS, SS3 folder and bin convention |
+| `ss3_b`, `ss3_f` | SS3 terminal $B/B_{MSY}$ and $F/F_{MSY}$ |
+| `lhpar` | Life history as `FLPar` |
+| `lfd`, `stklen` | `FLQuantLen` length frequencies and `FLStockLen` |
+| `fit` | FLicc fit from `fiticc()` |
+| `spr_hat`, `f_hat` | Terminal SPR and $F$ |
+
+# Example: purpose and inputs
+
+The simulated length example is `05_flicc-sim.Rmd`. This file is the blue shark SS3 case.
+
+SS3 is not run here. A finished SS3 folder supplies length compositions through `sstruth::ssLen()`. FLicc is fitted to those lengths with life history taken from the same SS3 run. The product is selectivity, current $F$, and spawning potential (SPR). The Kobe lines stay blank.
+
+Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
+
+This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females). For another stock, change only the marked block (`stock_id` and `ss3_dir` in the `folders` chunk, and the settings below). The steps after that stay the same.
+
+```{r inputs}
+# --- which composition ---
+fleet    <- 3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
+sex      <- 1L          # 1 = female (maturity / SPR)
+ess      <- 500         # rescale each year to this effective sample size
+n_years  <- 10          # terminal years used in the fit
+
+# --- selectivity ---
+sel_fun  <- "logistic"  # longline: asymptotic; use "dsnormal" for dome
+
+# --- rebuild from SS3 even if cache exists? ---
+rebuild  <- FALSE
+```
+
+# Example: length comps from SS3 (`sstruth::ssLen`)
 
 `ssLen(ss3_dir)` returns `db` (`lendbase`), plus fit, controls and summary tables. Observed proportions in `db$Obs` are turned into counts, rescaled to `ess` per year (FLicc’s Dirichlet–multinomial default wants raw counts or ESS around 500+), trimmed above $L_{\infty}$, and passed through `lfd_long_to_wide()` → `FLQuantLen()`.
 
@@ -212,7 +235,7 @@ knitr::kable(
 )
 ```
 
-# 4. Life history from SS3
+# Example: life history from SS3
 
 Female growth, $M$ (mean of age-0 and plus-group), maturity and weight–length from the SS3 `Growth_Parameters` table. FLicc holds these fixed.
 
@@ -228,7 +251,7 @@ lhpar <- FLPar(
 knitr::kable(lh_df, digits = 5)
 ```
 
-# 5. Build `FLQuants` and `FLStockLen`
+# Example: build `FLQuants` and `FLStockLen`
 
 ```{r lfd, fig.width=8, fig.height=5, message=FALSE}
 lfd <- FLQuantLen(lfd_long_to_wide(lfd_df), unit = "cm", midL = isTRUE(meta$midL))
@@ -239,7 +262,7 @@ plot_lfd(lfd, type = "relmax")
 
 Check one main mode, no sudden year-to-year jumps, and almost no fish beyond $L_{\infty}$.
 
-# 6. Fit FLicc
+# Example: fit FLicc
 
 ```{r fit, message=FALSE}
 yrs <- as.numeric(dimnames(lfd[[1]])$year)
@@ -268,7 +291,7 @@ flicc_convergence(fit)
 
 All rows should show `passed = TRUE`. Overall `ok` is required before reading SPR.
 
-# 7. Results
+# Example: results
 
 ```{r results, fig.width=8, fig.height=4.5, message=FALSE}
 plot_len(fit)
@@ -298,7 +321,7 @@ knitr::kable(
 
 SPR near 0.4 is a common target. A Kobe point is **not** written from this fit. The SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ rows are External context only.
 
-# 8. Three-strand checklist (this fit)
+# Example: three-strand checklist
 
 | Strand | What you just did | Red flag |
 |:---|:---|:---|
@@ -306,7 +329,7 @@ SPR near 0.4 is a common target. A Kobe point is **not** written from this fit. 
 | External | Life history and lengths from the same SS3 OM; SS3 status in the table | $L_{\infty}$ below the largest fish kept; SPR contradicts every other signal without a reason |
 | Robustness | Change `sel_fun`, `ess`, or `n_years` and re-knit | Advice sentence flips when selectivity or ESS changes |
 
-# 9. Your stock
+# Example: your stock
 
 Copy this file. Change only what follows.
 
