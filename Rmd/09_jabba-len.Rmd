@@ -8,35 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: mine
-knitr::purl("Rmd/09_jabba-len.Rmd", output = "scripts/09_jabba-len.R")
-
-# working directory: scripts
-source("09_jabba-len.R")
-```
-
-The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population. The simulator is copied here so this file runs on its own. `05_flicc-sim.Rmd` fits FLicc to the same lengths.
-
-The fleet length sample is pooled over years. A log-linear catch curve is fitted to the right of the mode and extrapolated to shorter fish; selectivity is the composition divided by that curve. `SL50` and `SL95` are read off the ascending limb. If that limb does not decline, the same two parameters are read from the cumulative distribution up to the mode.
-
-`jb3_selex()` turns that logistic, plus the simulated growth, maturity and weight, into an EB/SB curve. `jb3_model(ebsb =)` fits the Selex model. The state is spawning biomass. Catch and the exploitable-biomass index are mapped through the curve.
-
-The $r$ prior and $B_{MSY}/K$ come from `jb3_asem_prior()` at the selectivity read from the lengths. $K$ is centred on the simulated unfished spawning biomass. $B_1/K$ is the simulated spawning biomass in the first year, divided by that $K$. The lognormal CVs are $r$ 0.25, $K$ 1 and $B_1/K$ 0.25. Process variance is the inverse-gamma with shape and rate `c(4, 0.01)`. The index log-SE is 0.2. `ndraws = 0` keeps the posterior mode. The shape is Pella.
-
-One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.1$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Weight is $10^{-5} L^{3}$. Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15. Apical $F$ rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the 2016–2020 length samples are an equilibrium catch. Each of those years is a sample of 500 fish. Catch and the index run from 1996 to 2020. The seed is 5.
-
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
-# Setup
-
-```{r pkgs, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLife loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -44,7 +18,31 @@ suppressPackageStartupMessages({
   library(JABBA3)
   library(ggplot2)
 })
+```
 
+# Folders
+
+This notebook reads and writes no files. The lengths, catch and exploitable-biomass index are all simulated in the notebook, so no `data/` or `om/` folder is needed.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/09_jabba-len.Rmd", output = "scripts/09_jabba-len.R")
+
+# working directory: scripts
+source("09_jabba-len.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+```{r folders, message=FALSE, warning=FALSE}
 pal <- c(
   navy = "#1b4f72", rust = "#b03a2e",
   orange = "#d4762c", green = "#1a7a4c")
@@ -60,7 +58,24 @@ theme_om <- function() {
 }
 ```
 
-# Simulated stock
+# Objects
+
+The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population. The simulator is copied here so this file runs on its own. `05_flicc-sim.Rmd` fits FLicc to the same lengths.
+
+| Object | Contents |
+|:---|:---|
+| `sim` | Simulated fishery: parameters, length frequencies, catch, index, population series and the true reference values |
+| `comp` | Length composition pooled over the sampled years |
+| `sl` | `SL50` and `SL95` read from the composition, and how they were obtained |
+| `selpar` | Logistic selectivity parameters passed to JABBA3 |
+| `sx` | `jb3_selex()` EB/SB curve from selectivity, growth, maturity and weight |
+| `pr` | `jb3_asem_prior()` result, giving the $r$ prior and $B_{MSY}/K$ |
+| `dat`, `pri`, `model` | JABBA3 data, priors and Selex model |
+| `fit` | JABBA3 posterior-mode fit |
+
+# Example: simulated stock
+
+One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.1$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Weight is $10^{-5} L^{3}$. Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15. Apical $F$ rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the 2016–2020 length samples are an equilibrium catch. Each of those years is a sample of 500 fish. Catch and the index run from 1996 to 2020. The seed is 5.
 
 ```{r simulate}
 # Same inputs and simulator as 05_flicc-sim.Rmd.
@@ -175,7 +190,13 @@ sim_fishery <- function(seed = 5) {
 sim <- sim_fishery()
 ```
 
-# Lengths to a Selex curve
+# Example: lengths to a Selex curve
+
+The fleet length sample is pooled over years. A log-linear catch curve is fitted to the right of the mode and extrapolated to shorter fish; selectivity is the composition divided by that curve. `SL50` and `SL95` are read off the ascending limb. If that limb does not decline, the same two parameters are read from the cumulative distribution up to the mode.
+
+`jb3_selex()` turns that logistic, plus the simulated growth, maturity and weight, into an EB/SB curve. `jb3_model(ebsb =)` fits the Selex model. The state is spawning biomass. Catch and the exploitable-biomass index are mapped through the curve.
+
+The $r$ prior and $B_{MSY}/K$ come from `jb3_asem_prior()` at the selectivity read from the lengths. $K$ is centred on the simulated unfished spawning biomass. $B_1/K$ is the simulated spawning biomass in the first year, divided by that $K$. The lognormal CVs are $r$ 0.25, $K$ 1 and $B_1/K$ 0.25. Process variance is the inverse-gamma with shape and rate `c(4, 0.01)`. The index log-SE is 0.2. `ndraws = 0` keeps the posterior mode. The shape is Pella.
 
 ```{r lengths, fig.width=9, fig.height=5.5}
 cv <- list(r = 0.25, K = 1, bk = 0.25)
@@ -317,7 +338,7 @@ knitr::kable(
   align = "lr", col.names = c("Item", "Value"))
 ```
 
-# Fit
+# Example: fit
 
 `ndraws = 0` keeps the posterior mode. `osa = FALSE` skips the particle-filter residuals.
 

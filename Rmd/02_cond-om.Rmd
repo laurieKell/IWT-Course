@@ -8,36 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: mine
-knitr::purl("Rmd/02_cond-om.Rmd", output = "scripts/02_cond-om.R")
-
-# working directory: scripts
-source("02_cond-om.R")
-```
-
-Blue shark only. This reads `stk.rds` and `srr.rds` written by `01_ss-out.Rmd`. Steepness stays at the SS3 value. Each stock is written to `om/<stock>.rds`.
-
-| Object | Contents |
-|:---|:---|
-| `stk` | Assessment stock, with harvest set to mean catch selectivity times annual mean F |
-| `eql` | Equilibrium reference points (`FLBRP`, after `brp()`) |
-| `sr` | Beverton-Holt `FLSR` in $a$, $b$ form |
-
-```{r setup, include=FALSE, purl=FALSE}
-# Hide package startup notes.
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 3.6)
-```
-
-# Stocks
-
-Blue shark directories under `data/` with both `RData/stk.rds` and `RData/srr.rds`. Shortfin mako folders (`sma-*`) are a separate assessment.
-
-```{r pkgs, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -50,8 +23,29 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-```{r stocks}
+# Folders
 
+This reads `stk.rds` and `srr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. Each conditioned stock is written to `om/<stock>.rds`.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/02_cond-om.Rmd", output = "scripts/02_cond-om.R")
+
+# working directory: scripts
+source("02_cond-om.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 3.6)
+```
+
+```{r folders, message=FALSE, warning=FALSE}
 stockID <- list.files("../data")
 stockID <- stockID[dir.exists(file.path("../data", stockID))]
 stockID <- stockID[file.exists(file.path("../data", stockID, "RData", "stk.rds"))]
@@ -89,7 +83,18 @@ theme_om <- function() {
 stockID
 ```
 
-# Selectivity and maturity
+# Objects
+
+Blue shark only. Steepness stays at the SS3 value.
+
+| Object | Contents |
+|:---|:---|
+| `stk` | Assessment stock, with harvest set to mean catch selectivity times annual mean F |
+| `eql` | Equilibrium reference points (`FLBRP`, after `brp()`) |
+| `sr` | Beverton-Holt `FLSR` in $a$, $b$ form |
+| `om/<stock>.rds` | Saved list(`stk`, `eql`, `sr`) for later notebooks |
+
+# Example: selectivity and maturity
 
 Mean catch selectivity by age. Maturity is divided by its maximum, so the curve peaks at 1.
 
@@ -130,7 +135,7 @@ ggplot(sel, aes(age, value, colour = series, linetype = series)) +
   theme_om()
 ```
 
-# Spawning and exploitable biomass
+# Example: spawning and exploitable biomass
 
 Exploitable biomass uses selectivity-weighted catch weights (`icesdata::ebiomass`). Each stock keeps its own scale.
 
@@ -158,9 +163,9 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
   theme_om()
 ```
 
-# Condition and save
+# Example: condition and save
 
-`bevholtSV` is Beverton-Holt in steepness and virgin biomass. Steepness `s` is fixed at the value below, and `spr0` at the stock's spawners per recruit with no fishing. `fmle` estimates virgin biomass. `ab()` rewrites the fit as $a$ and $b$, and `brp()` fills the reference points.
+`bevholtSV` is Beverton-Holt in steepness and virgin biomass. Steepness `s` is fixed at the SS3 value, and `spr0` at the stock's spawners per recruit with no fishing. `fmle` estimates virgin biomass. `ab()` rewrites the fit as $a$ and $b$, and `brp()` fills the reference points.
 
 Harvest at age is then replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. `ffwd` replays that F from the second year, with recruitment deviances `exp(residuals)`. In the figure, Assessment is that stock. Replay is the projection.
 

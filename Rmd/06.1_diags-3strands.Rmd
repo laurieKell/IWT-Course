@@ -8,18 +8,44 @@ output:
     toc_depth: 2
 ---
 
-Sub-document of `06_diags.Rmd`. The blue shark residual figures are in that notebook. Peel-back (retrospective, hindcast, backtest) is `06.2_diags-peelback.Rmd`.
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(knitr)})
+```
+
+# Folders
+
+Sub-document of `06_diags.Rmd`. The blue shark residual figures are in that notebook. Peel-back (retrospective, hindcast, backtest) is `06.2_diags-peelback.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/06.1_diags-3strands.Rmd", output = "scripts/06.1_diags-3strands.R")
 
 # working directory: scripts
 source("06.1_diags-3strands.R")
 ```
 
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE)
+```
 
-# Purpose
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `example` | Selected worked example (set in the marked block) |
+| `catalogue` | List of examples: label, stock, method, failure mode, and the internal / external / robustness checks |
+| `ex` | The selected entry of `catalogue` |
+| `rows` | Checklist of the selected example by strand |
+| `their_*`, `*_score`, `advice_sentence` | Your own case, scored on the three strands |
+
+# Example: purpose
 
 A converged, well-fitting assessment can still give biased status, fail out of sample, or change advice under a plausible alternative. Diagnostics are organised into three strands. Ideally every assessment shows evidence under each.
 
@@ -29,11 +55,11 @@ A converged, well-fitting assessment can still give biased status, fail out of s
 | **External** | Does it predict, or agree with, information that was not used in the fit? |
 | **Robustness** | Do management conclusions hold under pre-specified alternatives? |
 
-Source: `C:/work/papers/04_ideas/3diags` (SCRS note `3diagsV4.tex` and the journal draft in `3strands/`).
+Source: the three-strand SCRS note and journal draft (not included in this repository).
 
 This vignette is a checklist. Change the marked block, knit, and match the table for that example. Then score your own stock in the same three columns.
 
-# Change this block
+# Example: change this block
 
 ```{r inputs}
 # Worked examples from 3diagsV4:
@@ -195,7 +221,7 @@ if (!ok) {
 ex <- catalogue[[example]]
 ```
 
-# 1. The example you selected
+# Example 1: the example you selected
 
 ```{r show-example, echo=FALSE}
 knitr::kable(
@@ -207,7 +233,7 @@ knitr::kable(
 )
 ```
 
-# 2. Checklist to match
+# Example 2: checklist to match
 
 Walk the room through these three lists. Tick what the published assessment (or survey advice) already reports. Cross what is missing.
 
@@ -222,7 +248,7 @@ knitr::kable(rows)
 
 **They leave with (this example).** `r ex$leave_with`
 
-# 3. Map to verification / validation
+# Example 3: map to verification / validation
 
 Same vocabulary as the paper. Use it when someone says the model is “validated” after a residual plot.
 
@@ -234,7 +260,7 @@ Same vocabulary as the paper. Use it when someone says the model is “validated
 
 Self-test (simulate from the fitted model and refit) is **Internal**. Cross-test (fit a different structure to the same data, or fit under wrong assumptions) is **Robustness**. Hindcast against withheld observations is **External**.
 
-# 4. Your case
+# Example 4: your case
 
 Change only this block for the stock you brought. Score each strand as `pass`, `partial`, `fail`, or `missing`. A blank strand is `missing`.
 
@@ -274,8 +300,8 @@ Rules for the scores:
 
 If Internal is pass and External and Robustness are missing, the product is a fitted model, not advice-ready evidence. Say that in the sentence.
 
-# 5. Switch example and re-knit
+# Example 5: switch example and re-knit
 
-Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in section 1. Then set it to your IOTC analogue (`blue_shark`, `shortfin_mako`, or `oceanic_whitetip`) and fill section 4.
+Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in Example 1. Then set it to your IOTC analogue (`blue_shark`, `shortfin_mako`, or `oceanic_whitetip`) and fill Example 4.
 
 Someone without a case uses `shortfin_mako`: Internal partial (ensemble residuals unevenly reported), External partial (mortality and codes), Robustness pass (nine-model weight of evidence is the advice).

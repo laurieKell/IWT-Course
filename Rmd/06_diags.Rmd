@@ -8,29 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: mine
-knitr::purl("Rmd/06_diags.Rmd", output = "scripts/06_diags.R")
-
-# working directory: scripts
-source("06_diags.R")
-```
-
-Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `u.rds`. The production residuals are `crv.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04_jabba.Rmd`.
-
-A hindcast, a posterior predictive check, and the probability of a Kobe quadrant need posterior draws or peeled fits. This page does not compute them. The three-strand checklist is `06.1_diags-3strands.Rmd`. Retrospective, hindcast, and backtest are `06.2_diags-peelback.Rmd`. Where an input file is missing, that panel is skipped.
-
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
-# Stocks
-
-```{r pkgs, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -42,7 +22,29 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-```{r stocks}
+# Folders
+
+This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `u.rds` (index residuals), `crv.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/06_diags.Rmd", output = "scripts/06_diags.R")
+
+# working directory: scripts
+source("06_diags.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+```{r folders}
 
 if (is.null(grDevices::dev.list()))
   grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
@@ -89,7 +91,24 @@ stack_rows <- function(xs) {
 stockID
 ```
 
-# SS3 index residuals
+# Objects
+
+Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `u.rds`. The production residuals are `crv.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04_jabba.Rmd`.
+
+A hindcast, a posterior predictive check, and the probability of a Kobe quadrant need posterior draws or peeled fits. This page does not compute them. The three-strand checklist is `06.1_diags-3strands.Rmd`. Retrospective, hindcast, and backtest are `06.2_diags-peelback.Rmd`. Where an input file is missing, that panel is skipped.
+
+| Object | Contents |
+|:---|:---|
+| `stockID` | Blue shark stocks found under `om/` |
+| `u.rds` | SS3 CPUE residual table (`year`, `name`, `residual`) |
+| `crv.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
+| `u_all` | CPUE residuals stacked across stocks |
+| `run_tab` | Runs test result for each index |
+| `prod` | SSB/$B_{MSY}$, catch/MSY and process residual `pe`, by stock |
+| `fits` | JABBA mode fits (`ndraws = 0`), one per stock |
+| `jb_res`, `jb_dev` | JABBA index residuals and process deviations |
+
+# Example: SS3 index residuals
 
 `u.rds` is the CPUE residual table written by `01_ss-out.Rmd`. If that file is missing, the notebook calls `diagUss` when the package exports it, and `.diagUss` otherwise.
 
@@ -224,7 +243,7 @@ if (is.null(u_all)) {
 
 A failed index is a red flag for that series. It is not, by itself, a failed assessment. No hindcast table is stored next to these extracts. A hindcast MASE needs peeled fits, so that check is skipped.
 
-# Production residuals
+# Example: production residuals
 
 `crv.rds` is `FLRebuild::curveSS`. The process residual is `pe` (log scale), or `pe2` when `pe` is absent. SSB and catch are scaled by the curve's $B_{MSY}$ and MSY.
 
@@ -294,7 +313,7 @@ if (is.null(prod)) {
 }
 ```
 
-# JABBA mode
+# Example: JABBA mode
 
 Same exploitable-biomass fit as `04_jabba.Rmd`: Pella-Tomlinson priors from the operating-model equilibrium, `ndraws = 0`. One-step-ahead residuals are turned off. Ordinary log residuals of the index, and process deviations when JABBA returns them, are the mode diagnostics.
 

@@ -8,29 +8,9 @@ output:
     toc_depth: 2
 ---
 
-Knit this from `Rmd/`, or extract the script and source it from `scripts/`. Both directories sit one level under `mine`, so `../data` and `../om` resolve either way. Code is folded; the buttons at the top of the page open it.
+# Libraries and packages
 
-```r
-# working directory: mine
-knitr::purl("Rmd/07_advice.Rmd", output = "scripts/07_advice.R")
-
-# working directory: scripts
-source("07_advice.R")
-```
-
-The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kb.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
-
-A share of outcomes in the quadrant needs posterior draws. This notebook does not launch an MCMC, and it does not set a TAC. The MVLN cloud and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Projections at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`. MSY is a benchmark: the Commission has not adopted reference points for these sharks.
-
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
-# Stocks
-
-```{r pkgs, message=FALSE, warning=FALSE}
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FLCore)
   # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -42,7 +22,29 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-```{r stocks}
+# Folders
+
+This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kb.rds`, `crv.rds`, and `meta.rds`. Nothing is written.
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/07_advice.Rmd", output = "scripts/07_advice.R")
+
+# working directory: scripts
+source("07_advice.R")
+```
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+```{r folders}
 
 if (is.null(grDevices::dev.list()))
   grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
@@ -107,7 +109,23 @@ tonnes <- function(x)
 stockID
 ```
 
-# Status
+# Objects
+
+The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kb.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
+
+A share of outcomes in the quadrant needs posterior draws. This notebook does not launch an MCMC, and it does not set a TAC. The MVLN cloud and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Projections at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`. MSY is a benchmark: the Commission has not adopted reference points for these sharks.
+
+| Object | Contents |
+|:---|:---|
+| `stockID` | Blue shark stocks found under `om/` |
+| `kb.rds` | SS3 Kobe series: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
+| `crv.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
+| `meta.rds` | Assessment end year and fleet information |
+| `fits` | JABBA mode fits (`ndraws = 0`), one per stock |
+| `track` | SS3 and JABBA Kobe trajectories, stacked across stocks |
+| `advice` | Terminal status, quadrant, recent catch, MSY and catch/MSY |
+
+# Example: status
 
 SS3 $B/B_{MSY}$ is `kb$stock` and $F/F_{MSY}$ is `kb$harvest`. JABBA is refit at the mode on catch and exploitable biomass. The two tracks are not the same biomass. SS3 is the assessment Kobe series. JABBA is exploitable biomass.
 
@@ -211,7 +229,7 @@ if (is.null(track)) {
 }
 ```
 
-# Phase plot
+# Example: phase plot
 
 The path is the point trajectory through the assessment end year in `meta.rds`. `kb.rds` continues past that year for some stocks; those later years are not the current point. The filled point is the end year. Quadrant colours are the Kobe key. There is no cloud and no percentage: both need posterior draws.
 
@@ -267,7 +285,7 @@ if (is.null(track) || !nrow(track)) {
 }
 ```
 
-# Catch relative to MSY
+# Example: catch relative to MSY
 
 Recent catch is the mean of the last three years. For SS3 that catch and MSY come from `crv.rds` (the `curveSS` yield and its MSY). For JABBA they come from the mode fit. Each ratio stays inside its own source. The ratio is the catch comparison these objects support. It is not a TAC.
 
