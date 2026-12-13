@@ -58,5 +58,7 @@ The class path uses blue shark. `01` also reads shortfin mako. Later notebooks l
 | [07.2_forecast-mvln-bsh-io](Rmd/07.2_forecast-mvln-bsh-io.Rmd) | Projections at \(F = 0\) and \(F = F_{MSY}\) |
 | [08_scenarios](Rmd/08_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
 | [09_jabba-len](Rmd/09_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
+| [10_lh-indonesia](Rmd/10_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife priors, size limits, rebuilding |
 
 `07.1` and `07.2` use the Indian Ocean extract, `data/bsh-iotc`.
+`10` reads `data/indonesia/elasmo.csv` and `elasmo_data.csv`.

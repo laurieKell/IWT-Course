@@ -8,6 +8,13 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
@@ -17,11 +24,11 @@ suppressPackageStartupMessages({
 
 # Folders
 
-Sub-document of `06_diags.Rmd`. The three-strand checklist is `06.1_diags-3strands.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+Sub-document of `06_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
 
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -31,32 +38,9 @@ knitr::purl("Rmd/06.2_diags-peelback.Rmd", output = "scripts/06.2_diags-peelback
 source("06.2_diags-peelback.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(message = FALSE)
-```
+## Change this block
 
-# Objects
-
-| Object | Contents |
-|:---|:---|
-| `procedure` | Selected peel-back story (set in the marked block) |
-| `catalogue` | List of procedures: label, strand, what to do, what not to confuse it with, MSE link, and what to leave with |
-| `ex` | The selected entry of `catalogue` |
-| `their_stock`, `have_*`, `which_moves_advice` | Your own case, scored for retrospective, hindcast and backtest |
-
-# Example: purpose
-
-Three procedures all withhold recent data and re-run the assessment. They answer different questions. Mixing them up is a common review error.
-
-Source: peel-back section of the three-strand SCRS note (not included in this repository).
-
-| Procedure | Quantity scored | Reference | Failure mode |
-|:---|:---|:---|:---|
-| **Retrospective** | Latent states (SSB, F, R) | Full-data estimates | Internal inconsistency as years are added |
-| **Hindcast** | Observable indices / CPUE | Withheld observations | No prediction skill (External) |
-| **Backtest** | Full management strategy | Management objectives | Strategy fails closed-loop (Robustness of advice) |
-
-# Example: change this block
+Change only this block, knit, and match the table for that procedure.
 
 ```{r inputs}
 # Which peel-back story to walk:
@@ -67,11 +51,22 @@ Source: peel-back section of the three-strand SCRS note (not included in this re
 #   "blue_shark"     catch series / green cell story
 #   "shortfin_mako"  ensemble projections and risk tolerance
 
-procedure <- "hindcast"
+procedure="hindcast"
 ```
 
+# Objects
+
+A checklist, not a fit. The three-strand checklist is `06.1_diags-3strands.Rmd`.
+
+| Object | Contents |
+|:---|:---|
+| `procedure` | Selected peel-back story (set in the marked block) |
+| `catalogue` | List of procedures: label, strand, what to do, what not to confuse it with, MSE link, and what to leave with |
+| `ex` | The selected entry of `catalogue` |
+| `theirStock`, `have_*`, `whichMovesAdvice` | Your own case, scored for retrospective, hindcast and backtest |
+
 ```{r catalogue, echo=FALSE}
-catalogue <- list(
+catalogue=list(
   retrospective = list(
     label = "Within-model retrospective",
     strand = "Internal (consistency of estimates over peels)",
@@ -85,7 +80,7 @@ catalogue <- list(
       "A low rho is necessary but not sufficient: the model can be internally consistent and still wrong"
     ),
     mse = "Persistent patterns should be reproducible in the OM if the assessment is used inside an MP.",
-    leave_with = "rho and the pattern for SSB and F. State whether the pattern would change the advice."
+    leaveWith = "rho and the pattern for SSB and F. State whether the pattern would change the advice."
   ),
   hindcast = list(
     label = "Hindcast cross-validation",
@@ -100,7 +95,7 @@ catalogue <- list(
       "Not a test of latent SSB against itself"
     ),
     mse = "If the assessment cannot hindcast the data stream the MP will see, the OM/observation model is a weak basis for claiming robustness.",
-    leave_with = "MASE by index. Name the series with no skill."
+    leaveWith = "MASE by index. Name the series with no skill."
   ),
   backtest = list(
     label = "Backtesting the management strategy",
@@ -115,9 +110,9 @@ catalogue <- list(
       "Not a substitute for a designed MSE, but the empirical counterpart on history"
     ),
     mse = "Backtesting is closed-loop on history; MSE is closed-loop on an OM. Both ask whether the strategy meets objectives.",
-    leave_with = "Whether the candidate strategy would have met the risk tolerance on the historical path."
+    leaveWith = "Whether the candidate strategy would have met the risk tolerance on the historical path."
   ),
-  blue_shark = list(
+  blueShark = list(
     label = "IOTC blue shark — which peel-back matters",
     strand = "External scale of catch + Robustness of 'no increase'",
     do = c(
@@ -130,9 +125,9 @@ catalogue <- list(
       "Do not call residual agreement a hindcast"
     ),
     mse = "Advice is precautionary because of catch-series uncertainty, not because Internal diagnostics failed.",
-    leave_with = "Sentence: green status, advice driven by which catch series, which peel-back would move it."
+    leaveWith = "Sentence: green status, advice driven by which catch series, which peel-back would move it."
   ),
-  shortfin_mako = list(
+  shortfinMako = list(
     label = "IOTC shortfin mako — ensemble as robustness",
     strand = "Robustness (weight of evidence) + External (discards / PRM)",
     do = c(
@@ -145,15 +140,27 @@ catalogue <- list(
       "Do not treat a projection that omits discards as the same backtest"
     ),
     mse = "The catch limit is a total-mortality strategy. Backtests and projections must use that currency.",
-    leave_with = "Risk tolerance, catch currency (landings vs total deaths), and ensemble weight in the red cell."
+    leaveWith = "Risk tolerance, catch currency (landings vs total deaths), and ensemble weight in the red cell."
   )
 )
 
 if (!procedure %in% names(catalogue)) {
   stop("procedure must be one of: ", paste(names(catalogue), collapse = ", "))
 }
-ex <- catalogue[[procedure]]
+ex=catalogue[[procedure]]
 ```
+
+# Example: three peel-back procedures
+
+Three procedures all withhold recent data and re-run the assessment. They answer different questions. Mixing them up is a common review error.
+
+Source: peel-back section of the three-strand SCRS note (not included in this repository).
+
+| Procedure | Quantity scored | Reference | Failure mode |
+|:---|:---|:---|:---|
+| **Retrospective** | Latent states (SSB, F, R) | Full-data estimates | Internal inconsistency as years are added |
+| **Hindcast** | Observable indices / CPUE | Withheld observations | No prediction skill (External) |
+| **Backtest** | Full management strategy | Management objectives | Strategy fails closed-loop (Robustness of advice) |
 
 # Example 1: the procedure you selected
 
@@ -203,11 +210,11 @@ Self-test (simulate from the fitted model, refit) stays under **Internal**. It i
 # Example 3: your case
 
 ```{r their-case}
-their_stock <- "type the stock name"
-have_retro  <- "missing"   # pass | partial | fail | missing
-have_hindcast <- "missing"
-have_backtest <- "missing"
-which_moves_advice <- "retro / hindcast / backtest / none yet"
+theirStock="type the stock name"
+haveRetro="missing"   # pass | partial | fail | missing
+haveHindcast="missing"
+haveBacktest="missing"
+whichMovesAdvice="retro / hindcast / backtest / none yet"
 ```
 
 ```{r their-table, echo=FALSE}
@@ -218,14 +225,14 @@ knitr::kable(
       "Which would move the advice"
     ),
     Value = c(
-      their_stock, have_retro, have_hindcast, have_backtest,
-      which_moves_advice
+      theirStock, haveRetro, haveHindcast, haveBacktest,
+      whichMovesAdvice
     )
   ),
   col.names = c("Item", "Value")
 )
 ```
 
-Knit once with `procedure <- "retrospective"`, once with `"hindcast"`, once with `"backtest"`. Then set `procedure` to `blue_shark` or `shortfin_mako` and fill Example 3.
+Knit once with `procedure="retrospective"`, once with `"hindcast"`, once with `"backtest"`. Then set `procedure` to `blueShark` or `shortfinMako` and fill Example 3.
 
-Someone without a case uses `shortfin_mako`: retrospective often partial, hindcast often missing in the summary, backtest/projection present as the 10-year green probability at 1,217 t.
+Someone without a case uses `shortfinMako`: retrospective often partial, hindcast often missing in the summary, backtest/projection present as the 10-year green probability at 1,217 t.

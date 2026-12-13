@@ -8,6 +8,13 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
@@ -24,11 +31,11 @@ suppressWarnings(loadNamespace("icesdata"))
 
 # Folders
 
-Each blue shark operating model in `om/` supplies the catch, the exploitable-biomass index, and the equilibrium (`eql`). The fit reads those files. The SS3 comparison reads `kb.rds` from `data/<stock>/RData/`, written by `01_ss-out.Rmd`. Nothing is written to disk; the fits and plots are the product.
+Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kb.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`); nothing is written to disk.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../om` and `../data` resolve.
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../om` and `../data` resolve.
 
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -38,29 +45,21 @@ knitr::purl("Rmd/04_jabba.Rmd", output = "scripts/04_jabba.R")
 source("04_jabba.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-# Hide package startup notes.
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
 ```{r folders}
+stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 
-stockID <- sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
-
-stock_lab <- c(
+stockLab=c(
   "bsh-iotc" = "Indian Ocean",
   "bsh-natl" = "North Atlantic",
   "bsh-satl" = "South Atlantic")
-lab_stock <- function(x)
-  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
+labStock<-function(x)
+  ifelse(x %in% names(stockLab), unname(stockLab[x]), as.character(x))
 
-pal <- c(
+pal=c(
   navy = "#1b4f72", rust = "#b03a2e",
   orange = "#d4762c", green = "#1a7a4c")
 
-theme_om <- function() {
+themeOm<-function() {
   theme_bw(base_size = 12) +
     theme(
       legend.position = "bottom",
@@ -78,7 +77,7 @@ stockID
 | Object | Contents |
 |:---|:---|
 | `stockID` | Blue shark stocks found in `om/` |
-| `stock_lab`, `lab_stock()` | Stock codes and their plot labels |
+| `stockLab`, `labStock()` | Stock codes and their plot labels |
 | `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors |
 | `priors` | Per stock: `dat` (`jb3_data()`), `pr` (`jb3_priors()`), `model` (`jb3_model()`) and a summary row |
 | `tab` | Prior values for each stock |
@@ -99,54 +98,54 @@ JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$
 The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
 
 ```{r priors}
-cv <- list(r = 0.25, K = 1, bk = 0.25)
+cv=list(r = 0.25, K = 1, bk = 0.25)
 
-cv2lsd <- function(cv) sqrt(log(1 + cv^2))
+cv2lsd<-function(cv) sqrt(log(1 + cv^2))
 
 # ebiomass() is NaN on an FLBRP at F = 0. Numbers run along the F grid
 # and catch weight is one age vector, so the product is formed on the arrays.
-eb_curve <- function(eql) {
-  sel <- c(landings.sel(eql))
-  sel <- sel / max(sel)
-  n <- stock.n(eql)@.Data[, , 1, 1, 1, 1]
+ebCurve<-function(eql) {
+  sel=c(landings.sel(eql))
+  sel=sel / max(sel)
+  n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
   data.frame(
     f = c(fbar(eql)),
     eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
 }
 
-pella_r <- function(eql) {
-  curve <- eb_curve(eql)
-  rp <- refpts(eql)
-  fmsy <- c(rp["msy", "harvest"])
-  msy <- c(rp["msy", "yield"])
-  i <- which.min(abs(curve$f - fmsy))
-  eb0 <- curve$eb[which.min(curve$f)]
-  ebmsy <- curve$eb[i]
-  bmsyk <- ebmsy / eb0
-  r <- as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
+pellaR<-function(eql) {
+  curve=ebCurve(eql)
+  rp=refpts(eql)
+  fmsy=c(rp["msy", "harvest"])
+  msy=c(rp["msy", "yield"])
+  i=which.min(abs(curve$f - fmsy))
+  eb0=curve$eb[which.min(curve$f)]
+  ebmsy=curve$eb[i]
+  bmsyk=ebmsy / eb0
+  r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
   list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
 }
 
-prior_one <- function(id) {
-  om <- readRDS(file.path("../om", paste0(id, ".rds")))
-  ref <- pella_r(om$eql)
+priorOne<-function(id) {
+  om=readRDS(file.path("../om", paste0(id, ".rds")))
+  ref=pellaR(om$eql)
 
-  stk <- FLCore::simplify(om$stk)
-  mf <- model.frame(
+  stk=FLCore::simplify(om$stk)
+  mf=model.frame(
     FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
     drop = TRUE)
-  bk <- mf$ebiomass[which.min(mf$year)] / ref$K
+  bk=mf$ebiomass[which.min(mf$year)] / ref$K
 
-  se <- data.frame(year = mf$year, ebiomass = 0.2)
-  dat <- jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
-  pr <- jb3_priors(
+  se=data.frame(year = mf$year, ebiomass = 0.2)
+  dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  pr=jb3_priors(
     dat,
     r = c(ref$r, cv2lsd(cv$r)),
     K = c(ref$K, cv2lsd(cv$K)),
     bkinit = c(bk, cv2lsd(cv$bk)),
     sdb = "igamma",
     igamma = c(4, 0.01))
-  m <- jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
+  m=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
 
   list(
     id = id, dat = dat, pr = pr, model = m,
@@ -155,12 +154,12 @@ prior_one <- function(id) {
       B1K = bk, MSY = ref$MSY))
 }
 
-priors <- lapply(setNames(stockID, stockID), prior_one)
-tab <- do.call(rbind, lapply(priors, `[[`, "tab"))
+priors=lapply(setNames(stockID, stockID), priorOne)
+tab=do.call(rbind, lapply(priors, `[[`, "tab"))
 
 knitr::kable(
   data.frame(
-    Stock = lab_stock(tab$stock),
+    Stock = labStock(tab$stock),
     r = tab$r,
     K = tab$K,
     `Bmsy/K` = tab$BmsyK,
@@ -175,27 +174,27 @@ knitr::kable(
 
 ```{r fit, fig.width=9, fig.height=7}
 # Production curve is NaN at B = 0, and terminal surplus production is empty. na.rm drops those rows.
-quiet_na <- function(p) {
-  fix <- function(g) {
+quietNa<-function(p) {
+  fix<-function(g) {
     if (!inherits(g, "ggplot")) return(g)
-    g$layers <- lapply(g$layers, function(l) {
-      l$geom_params$na.rm <- TRUE
+    g$layers=lapply(g$layers, function(l) {
+      l$geom_params$na.rm=TRUE
       l
     })
     g
   }
   if (inherits(p, "patchwork") && length(p$patches$plots)) {
-    extra <- lapply(p$patches$plots, fix)
-    p <- fix(p)
-    p$patches$plots <- extra
+    extra=lapply(p$patches$plots, fix)
+    p=fix(p)
+    p$patches$plots=extra
     return(p)
   }
   fix(p)
 }
 
-fits <- lapply(priors, function(p) {
-  fit <- jabba3(p$dat, p$pr, p$model, ndraws = 0)
-  print(quiet_na(plot(fit)) + labs(title = lab_stock(p$id)))
+fits=lapply(priors, function(p) {
+  fit=jabba3(p$dat, p$pr, p$model, nDraws = 0)
+  print(quietNa(plot(fit)) + labs(title = labStock(p$id)))
   fit
 })
 ```
@@ -205,37 +204,37 @@ fits <- lapply(priors, function(p) {
 Navy is the JABBA mode. Rust is the SS3 $B/B_{MSY}$ and $F/F_{MSY}$ in `kb.rds`. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
 
 ```{r compare, fig.width=9, fig.height=5.5}
-status_series <- function(year, b_over_bmsy, f_over_fmsy, stock) {
+statusSeries<-function(year, bOverBmsy, fOverFmsy, stock) {
   rbind(
-    data.frame(year = year, value = b_over_bmsy, quant = "B/Bmsy", stock = stock),
-    data.frame(year = year, value = f_over_fmsy, quant = "F/Fmsy", stock = stock))
+    data.frame(year = year, value = bOverBmsy, quant = "B/Bmsy", stock = stock),
+    data.frame(year = year, value = fOverFmsy, quant = "F/Fmsy", stock = stock))
 }
 
-one_ss <- function(id) {
-  kb <- readRDS(file.path("../data", id, "RData", "kb.rds"))
-  status_series(kb$year, kb$stock, kb$harvest, id)
+oneSs<-function(id) {
+  kb=readRDS(file.path("../data", id, "RData", "kb.rds"))
+  statusSeries(kb$year, kb$stock, kb$harvest, id)
 }
 
-one_jb <- function(id) {
-  ts <- subset(fits[[id]]$ts, quant %in% c("B/Bmsy", "F/Fmsy"))
+oneJb<-function(id) {
+  ts=subset(fits[[id]]$ts, quant %in% c("B/Bmsy", "F/Fmsy"))
   data.frame(year = ts$year, value = ts$est, quant = ts$quant, stock = id)
 }
 
-bind_source <- function(fn, source)
+bindSource<-function(fn, source)
   cbind(do.call(rbind, lapply(stockID, fn)), source = source)
 
-cmp <- rbind(bind_source(one_jb, "JABBA"), bind_source(one_ss, "SS3"))
-cmp$stock <- factor(cmp$stock, levels = stockID)
+cmp=rbind(bindSource(oneJb, "JABBA"), bindSource(oneSs, "SS3"))
+cmp$stock=factor(cmp$stock, levels = stockID)
 
 ggplot(cmp, aes(year, value, colour = source, linetype = source)) +
   geom_hline(yintercept = 1, linewidth = 0.3, colour = "grey50") +
   geom_line(linewidth = 0.7) +
   facet_grid(quant ~ stock, scales = "free_y",
-             labeller = labeller(stock = lab_stock)) +
+             labeller = labeller(stock = labStock)) +
   scale_colour_manual(values = c(JABBA = pal[["navy"]], SS3 = pal[["rust"]])) +
   scale_linetype_manual(values = c(JABBA = "solid", SS3 = "dashed")) +
   scale_x_continuous(breaks = seq(1950, 2020, 20)) +
   expand_limits(y = 0) +
   labs(title = "Status", x = "Year", y = NULL) +
-  theme_om()
+  themeOm()
 ```

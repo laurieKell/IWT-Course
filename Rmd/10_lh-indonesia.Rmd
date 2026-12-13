@@ -1,0 +1,416 @@
+---
+title: "Indonesian sharks and rays"
+subtitle: "Life history, size limits, rebuilding and assessment options"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages(suppressWarnings({
+  library(FishLife)
+  library(plyr)
+  library(tidyr)
+  library(dplyr)
+  library(FLCore)
+  library(FLife)
+  library(FLBRP)
+  library(FLRebuild)
+  library(ggplot2)
+}))
+# pRebuild() is in the package but not exported in this FLRebuild build.
+pRebuild=getFromNamespace("pRebuild", "FLRebuild")
+```
+
+# Folders
+
+Species lists and data-availability scores sit in `data/indonesia/`. FishLife supplies trait means at the nearest taxon (species, genus or family/order predictive node). Results are written to `data/indonesia/lh-indonesia.rds`.
+
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` resolves.
+
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/10_lh-indonesia.Rmd", output = "scripts/10_lh-indonesia.R")
+
+# working directory: scripts
+source("10_lh-indonesia.R")
+```
+
+```{r folders, message=FALSE, warning=FALSE}
+dataDir=file.path("..", "data", "indonesia")
+if (!dir.exists(dataDir))
+  stop("Missing ", dataDir, "; expected elasmo.csv and elasmo_data.csv")
+
+pal=c(
+  navy   = "#1b4f72", rust  = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c",
+  set    = "#1b9e77", zero  = "#e6ab02", none = "grey85",
+  potential = "#7570b3")
+
+themeOm<-function() {
+  theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      strip.background = element_rect(fill = "grey95", colour = NA),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+}
+
+tryIt<-function(x) tryCatch(x, error = function(e) NULL)
+
+# SSB at which expected recruitment is p * R0 (Beverton–Holt, steepness h).
+ssbPRec<-function(h, B0, p = 0.20) {
+  alpha=p * (1 - h) / (4 * h - p * (5 * h - 1))
+  alpha * B0
+}
+```
+
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `elasmo`, `avail` | Decree stocks and data-archetype table (`data/indonesia/*.csv`) |
+| `lh` | FishLife trait means by species (natural scale) |
+| `mat`, `size` | Maturity cross-check and minimum-size / $L_m$ ratios |
+| `eqs`, `rebuild` | `FLBRP` equilibria and `pRebuild` times from $0.2 B_0$ |
+| `data/indonesia/lh-indonesia.rds` | Saved list of the above |
+
+# Example: stocks under the 2026 decrees
+
+Stocks are summarised by management grouping, 2026 quotas, minimum landing size, CITES appendix, IUCN Red List category, and FishBase length at maturity.
+
+```{r stocks}
+elasmo=read.csv(file.path(dataDir, "elasmo.csv"), stringsAsFactors = FALSE)
+avail=read.csv(file.path(dataDir, "elasmo_data.csv"), stringsAsFactors = FALSE)
+
+elasmo$iucn=factor(elasmo$iucn, levels = c("CR", "EN", "VU", "NT", "LC", "DD"))
+spp=data.frame(Genus = elasmo$genus, Species = elasmo$species)
+
+m=merge(elasmo, avail[, c("genus", "species", "archetype")],
+        by = c("genus", "species"), all.x = TRUE, sort = FALSE)
+m=m[match(paste(avail$genus, avail$species), paste(m$genus, m$species)), ]
+m$name=paste(m$genus, m$species)
+
+labVal<-function(x, digits = 0, suffix = "") {
+  ifelse(is.na(x), "NA",
+         paste0(formatC(x, format = "f", digits = digits, big.mark = ","), suffix))
+}
+
+stk=rbind(
+  data.frame(
+    name = m$name, archetype = m$archetype, variable = "Quota",
+    label = labVal(m$tac_2026),
+    status = ifelse(is.na(m$tac_2026), "None",
+                    ifelse(m$tac_2026 == 0, "Zero", "Set"))),
+  data.frame(
+    name = m$name, archetype = m$archetype, variable = "Size reg",
+    label = labVal(m$size_min_m * 100, suffix = " cm"),
+    status = ifelse(is.na(m$size_min_m), "None", "Set")),
+  data.frame(
+    name = m$name, archetype = m$archetype, variable = "L50",
+    label = labVal(m$lm_cm, suffix = " cm"),
+    status = ifelse(is.na(m$lm_cm), "None", "Set")))
+stk$variable=factor(stk$variable, levels = c("Quota", "Size reg", "L50"))
+stk$status=factor(stk$status, levels = c("Set", "Zero", "None"))
+
+ggplot(stk, aes(variable, name, fill = status)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = label), size = 2.5) +
+  facet_grid(archetype ~ ., scales = "free_y", space = "free_y") +
+  scale_x_discrete(position = "top") +
+  scale_fill_manual(values = c(Set = pal[["set"]], Zero = pal[["zero"]],
+                               None = pal[["none"]])) +
+  labs(title = "2026 quotas, size limits and FishBase Lm",
+       subtitle = "NA quota: not in the schedule; 0: capture prohibited or zero quota",
+       x = NULL, y = NULL) +
+  themeOm() +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+Lengths are centimetres: total length (TL) except for manta, devil rays and whiprays (disc width, WD). Size regulation is the minimum landing length.
+
+```{r tab-groups}
+knitr::kable(
+  as.data.frame.matrix(table(elasmo$management_group, elasmo$iucn)),
+  caption = "Species by management group and IUCN Red List category")
+```
+
+# Example: FishLife life-history priors
+
+Traits are read from `FishLife::FishBase_and_RAM` at the nearest ChildName tip. Species tips are preferred; otherwise the genus predictive node, then a family/order predictive fallback. Doubling time is $t_2 = \ln 2 / r$. $F_{\mathrm{MSY}}$ is the FishLife predictive median at the same taxon.
+
+```{r fishlife}
+traitNm=c(
+  "linf", "k", "winf", "amax", "amat", "m", "l50", "temperature",
+  "lnvar", "rho", "lnmasps", "lnmargsd", "s", "logits", "fmsym",
+  "fmsy", "lnr", "r", "lhg", "g")
+logTrait=c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
+
+db=FishLife::FishBase_and_RAM
+childNm=db$ParentChild_gz[, "ChildName"]
+
+# Genera absent from FishLife tips fall back to a higher predictive node.
+fallback=c(
+  Hemiscyllium = "Elasmobranchii_Orectolobiformes_predictive",
+  Loxodon      = "Elasmobranchii_Carcharhiniformes_Carcharhinidae_predictive",
+  Triaenodon   = "Elasmobranchii_Carcharhiniformes_Carcharhinidae_predictive",
+  Glaucostegus = "Elasmobranchii_Rajiformes_Rhinobatidae_predictive",
+  Rhina        = "Elasmobranchii_Rajiformes_Rhinobatidae_predictive",
+  Rhynchobatus = "Elasmobranchii_Rajiformes_Rhinobatidae_predictive",
+  Mobula       = "Elasmobranchii_Myliobatiformes_Myliobatidae_predictive",
+  Anoxypristis = "Elasmobranchii_Pristiformes_Pristidae_predictive",
+  Urogymnus    = "Elasmobranchii_Myliobatiformes_Dasyatidae_predictive",
+  Fluvitrygon  = "Elasmobranchii_Myliobatiformes_Dasyatidae_predictive")
+
+matchTaxon<-function(Genus, Species) {
+  tip=grep(paste0("_", Genus, "_", Species, "$"), childNm, value = TRUE)
+  tip=tip[!grepl("predictive", tip)]
+  if (length(tip))
+    return(c(tax = tip[[1]], level = "species"))
+  gen=grep(paste0("_", Genus, "_predictive$"), childNm, value = TRUE)
+  if (length(gen))
+    return(c(tax = gen[[1]], level = "genus"))
+  gnode=grep(paste0("_", Genus, "$"), childNm, value = TRUE)
+  gnode=gnode[!grepl("predictive", gnode)]
+  if (length(gnode))
+    return(c(tax = gnode[[1]], level = "genus"))
+  if (Genus %in% names(fallback))
+    return(c(tax = unname(fallback[[Genus]]), level = "family"))
+  c(tax = NA_character_, level = NA_character_)
+}
+
+fishlifeOne<-function(Genus, Species) {
+  hit=matchTaxon(Genus, Species)
+  if (is.na(hit[["tax"]])) return(NULL)
+  row=match(hit[["tax"]], childNm)
+  if (is.na(row)) return(NULL)
+  mu=db$beta_gv[row, ]
+  names(mu)=traitNm
+  nat=mu
+  nat[logTrait]=exp(mu[logTrait])
+  data.frame(
+    Genus = Genus, Species = Species,
+    taxLevel = hit[["level"]],
+    Loo = unname(nat["linf"]), K = unname(nat["k"]),
+    Lm = unname(nat["l50"]), tm = unname(nat["amat"]),
+    tmax = unname(nat["amax"]), M = unname(nat["m"]),
+    h = unname(nat["s"]),
+    sigR = unname(exp(mu["lnmargsd"])),
+    rho = unname(nat["rho"]), r = unname(nat["r"]),
+    G = unname(nat["g"]), Fmsy = unname(nat["fmsy"]),
+    stringsAsFactors = FALSE)
+}
+
+lh=ldply(seq_len(nrow(spp)), function(i)
+  fishlifeOne(spp$Genus[i], spp$Species[i]))
+lh$t2=log(2) / lh$r
+
+knitr::kable(
+  as.data.frame(table(Level = lh$taxLevel)),
+  col.names = c("FishLife match", "Species"),
+  row.names = FALSE)
+
+knitr::kable(
+  transform(
+    lh[, c("Genus", "Species", "taxLevel", "M", "r", "t2", "Fmsy", "K", "h")],
+    name = paste(Genus, Species))[c("name", "taxLevel", "M", "r", "t2", "Fmsy", "K", "h")],
+  digits = 3, row.names = FALSE,
+  col.names = c("Species", "Match", "M", "r", "t2 (y)", "Fmsy", "K", "h"))
+
+pairs(
+  lh[, c("M", "r", "t2", "Fmsy", "K", "h")],
+  main = "FishLife priors for Indonesian sharks and rays")
+```
+
+# Example: maturity — FishBase and FishLife
+
+```{r maturity}
+mat=merge(
+  elasmo[, c("genus", "species", "group", "length_type", "lm_cm", "lmax_cm")],
+  lh, by.x = c("genus", "species"), by.y = c("Genus", "Species"))
+
+ggplot(subset(mat, !is.na(lm_cm) & !is.na(Lm)), aes(lm_cm, Lm, colour = group)) +
+  geom_abline(intercept = 0, slope = 1, linetype = 2) +
+  geom_point() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(title = "Length at maturity",
+       subtitle = "Dashed line: 1:1; axes log-scaled (about 40–500 cm)",
+       x = "FishBase Lm (cm)", y = "FishLife Lm (cm)") +
+  themeOm()
+```
+
+# Example: size limits relative to maturity
+
+The decree sets a minimum landing size as a length or a weight. The ratio of the length limit to FishBase length at maturity shows whether immature fish can be landed (ratio $< 1$).
+
+```{r sizelimit}
+size=transform(
+  subset(elasmo, !is.na(size_min_m)),
+  limitCm = 100 * size_min_m,
+  ratio = 100 * size_min_m / lm_cm,
+  name = paste(genus, species))
+size=size[order(size$ratio), ]
+size$name=factor(size$name, levels = unique(size$name))
+
+ggplot(subset(size, !is.na(ratio)), aes(ratio, name, colour = group)) +
+  geom_vline(xintercept = 1, linetype = 2) +
+  geom_point() +
+  labs(title = "Minimum landing length / FishBase Lm",
+       subtitle = "Dashed line: limit equals Lm",
+       x = "Limit / Lm", y = NULL) +
+  themeOm()
+
+knitr::kable(
+  subset(size, ratio < 1)[, c("name", "common_name", "limitCm", "lm_cm", "ratio")],
+  digits = 2, row.names = FALSE,
+  col.names = c("Species", "Common name", "Limit (cm)", "Lm (cm)", "Ratio"))
+```
+
+# Example: equilibrium dynamics and rebuilding
+
+Life-history parameters are converted to an `FLBRP` with `FLife::lhPar` and `lhEql`. Rebuilding times use `pRebuild` from $20\%$ of virgin SSB toward $B_{\mathrm{MSY}}$ (99% of $B_{\mathrm{MSY}}$ within the package tolerance). `SSB_pR` is the SSB at which expected recruitment is 20% of virgin.
+
+```{r eql}
+# Constant FishLife M (Gislason at small lengths blows up for sharks).
+# Age range from FishLife tmax, capped so long-lived tips still run.
+eqOne<-function(Genus, Species) {
+  row=lh[lh$Genus == Genus & lh$Species == Species, , drop = FALSE]
+  if (!NROW(row) || !is.finite(row$Loo) || !is.finite(row$K) || !is.finite(row$h))
+    return(NULL)
+  if (!is.finite(row$M) || row$M <= 0) return(NULL)
+  amax=as.integer(ceiling(row$tmax))
+  if (!is.finite(amax) || amax < 10L) amax=30L
+  amax=max(15L, min(80L, amax))
+  tryIt({
+    pars=FLPar(
+      s = row$h, k = row$K, t50 = row$tm, linf = row$Loo, l50 = row$Lm,
+      sigmaR = ifelse(is.finite(row$sigR) && row$sigR > 0, row$sigR, 0.3))
+    pars=lhPar(pars)
+    pars["v"]=10000
+    brp(lhEql(
+      pars,
+      m = row$M,
+      range = c(
+        min = 0, max = amax, minfbar = 1,
+        maxfbar = max(1, amax - 5L), plusgroup = amax)))
+  })
+}
+
+eqs=mlply(spp, function(Genus, Species) eqOne(Genus, Species))
+names(eqs)=paste(spp$Genus, spp$Species)
+okEql<-function(x) {
+  if (!is(x, "FLBRP")) return(FALSE)
+  rp=tryCatch(refpts(x), error = function(e) NULL)
+  if (is.null(rp)) return(FALSE)
+  bmsy=c(rp["msy", "ssb"])[1]
+  fmsy=c(rp["msy", "harvest"])[1]
+  is.finite(bmsy) && bmsy > 0 && is.finite(fmsy) && fmsy > 0
+}
+eqs=eqs[vapply(eqs, okEql, logical(1))]
+
+rebuild=NULL
+if (length(eqs)) {
+  rfs=pRebuild(FLBRPs(eqs), pRec = 0.20, maxYears = 200)
+  rebuild=ldply(rfs, function(rf) {
+    v=as.data.frame(t(c(rf)))
+    names(v)=dimnames(rf)$params
+    v
+  }, .id = "stock")
+}
+
+knitr::kable(
+  data.frame(
+    Item = c("Species with FishLife traits", "Equilibria built",
+             "Median Trec_F0 (y)", "Median GT (y)"),
+    Value = c(
+      nrow(lh),
+      length(eqs),
+      if (is.null(rebuild)) NA else round(median(rebuild$Trec_F0, na.rm = TRUE), 1),
+      if (is.null(rebuild)) NA else round(median(rebuild$GT, na.rm = TRUE), 1))),
+  align = "lr", col.names = c("Item", "Value"), row.names = FALSE)
+
+if (!is.null(rebuild) && NROW(rebuild)) {
+  plotDf=subset(rebuild, is.finite(Bmsy) & is.finite(Trec_F0_GT) &
+                  Bmsy > 100 & Trec_F0_GT < 5)
+  if (NROW(plotDf))
+    pairs(
+      plotDf[, intersect(
+        c("B0", "Bmsy", "Fmsy", "GT", "SSB_pR", "Trec_F0", "Trec_F0_GT",
+          "Bstar_F0"),
+        names(plotDf))],
+      main = "Equilibrium reference points and rebuilding")
+}
+```
+
+# Example: data availability and assessment methods
+
+`elasmo_data.csv` classifies each species into an archetype and records, for each data type, whether data are Available, Potential, Limited or None.
+
+```{r avail}
+dat=avail[, c("genus", "species", "archetype",
+              "catch", "cpue", "length", "abundance", "life_history")]
+dat=tidyr::pivot_longer(
+  dat, cols = c(catch, cpue, length, abundance, life_history),
+  names_to = "variable", values_to = "value")
+dat$value=ifelse(grepl("^Partial", dat$value), "Limited", dat$value)
+dat$value=factor(dat$value,
+                 levels = c("Available", "Potential", "Limited", "None"))
+dat$name=paste(dat$genus, dat$species)
+
+ggplot(dat, aes(variable, name, fill = value)) +
+  geom_tile(colour = "white") +
+  facet_grid(archetype ~ ., scales = "free_y", space = "free_y") +
+  scale_fill_manual(values = c(
+    Available = pal[["set"]], Potential = pal[["potential"]],
+    Limited = pal[["zero"]], None = pal[["none"]])) +
+  labs(title = "Data availability by species and type",
+       x = NULL, y = NULL) +
+  themeOm() +
+  theme(strip.text.y = element_text(angle = 0))
+
+knitr::kable(
+  unique(avail[, c("archetype", "method_primary", "method_secondary", "constraint")]),
+  row.names = FALSE,
+  col.names = c("Archetype", "Primary", "Secondary", "Main constraint"))
+```
+
+```{r save}
+dir.create(dataDir, showWarnings = FALSE, recursive = TRUE)
+saveRDS(
+  list(
+    elasmo = elasmo,
+    avail = avail,
+    lh = lh,
+    mat = mat,
+    size = size,
+    eqs = eqs,
+    rebuild = rebuild,
+    date = Sys.Date()),
+  file.path(dataDir, "lh-indonesia.rds"))
+```
+
+Results are saved to `data/indonesia/lh-indonesia.rds`.
+
+# Sources
+
+- 2026 quotas and minimum sizes: Kepdirjen PK No. 3/2026
+- Full protection: Kepmen KP 1/2021; KKP protected-species leaflet (Kepmen KP 66/2025)
+- Indonesian data and monitoring: CITES CoP20 Inf. 14
+- IUCN category, maximum length and length at maturity: FishBase species summaries
+- $F_{\mathrm{MSY}}$ from steepness: Mangel et al. (2013), Can. J. Fish. Aquat. Sci. 70: 930–940
+- Adapted from the nurmila `lh-indonesia` analysis for the IWT course

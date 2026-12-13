@@ -8,6 +8,13 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
@@ -17,11 +24,11 @@ suppressPackageStartupMessages({
 
 # Folders
 
-Sub-document of `06_diags.Rmd`. The blue shark residual figures are in that notebook. Peel-back (retrospective, hindcast, backtest) is `06.2_diags-peelback.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+Sub-document of `06_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
 
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -31,35 +38,9 @@ knitr::purl("Rmd/06.1_diags-3strands.Rmd", output = "scripts/06.1_diags-3strands
 source("06.1_diags-3strands.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(message = FALSE)
-```
+## Change this block
 
-# Objects
-
-| Object | Contents |
-|:---|:---|
-| `example` | Selected worked example (set in the marked block) |
-| `catalogue` | List of examples: label, stock, method, failure mode, and the internal / external / robustness checks |
-| `ex` | The selected entry of `catalogue` |
-| `rows` | Checklist of the selected example by strand |
-| `their_*`, `*_score`, `advice_sentence` | Your own case, scored on the three strands |
-
-# Example: purpose
-
-A converged, well-fitting assessment can still give biased status, fail out of sample, or change advice under a plausible alternative. Diagnostics are organised into three strands. Ideally every assessment shows evidence under each.
-
-| Strand | Question |
-|:---|:---|
-| **Internal** | Is the model a self-consistent description of the data in its likelihood? |
-| **External** | Does it predict, or agree with, information that was not used in the fit? |
-| **Robustness** | Do management conclusions hold under pre-specified alternatives? |
-
-Source: the three-strand SCRS note and journal draft (not included in this repository).
-
-This vignette is a checklist. Change the marked block, knit, and match the table for that example. Then score your own stock in the same three columns.
-
-# Example: change this block
+Change only this block, knit, and match the table for that example.
 
 ```{r inputs}
 # Worked examples from 3diagsV4:
@@ -71,11 +52,23 @@ This vignette is a checklist. Change the marked block, knit, and match the table
 #   "shortfin_mako" IOTC JABBA ensemble; cloud crosses both axes
 #   "oceanic_whitetip" no assessment; retention ban; ERA only
 
-example <- "cephalopod"
+example="cephalopod"
 ```
 
+# Objects
+
+A checklist, not a fit. Peel-back (retrospective, hindcast, backtest) is `06.2_diags-peelback.Rmd`. After matching the table for an example, score your own stock in the same three columns.
+
+| Object | Contents |
+|:---|:---|
+| `example` | Selected worked example (set in the marked block) |
+| `catalogue` | List of examples: label, stock, method, failure mode, and the internal / external / robustness checks |
+| `ex` | The selected entry of `catalogue` |
+| `rows` | Checklist of the selected example by strand |
+| `their_*`, `*_score`, `adviceSentence` | Your own case, scored on the three strands |
+
 ```{r catalogue, echo=FALSE}
-catalogue <- list(
+catalogue=list(
   cephalopod = list(
     label = "Cephalopod depletion",
     stock = "Loligo / Illex / Todarodes / Octopus class",
@@ -97,7 +90,7 @@ catalogue <- list(
       "Sensitivity to M, pulse timing, and observation-error structure",
       "If both structures are plausible, report a two-model ensemble"
     ),
-    leave_with = "Internal alone is not enough. Advice needs External and Robustness, or an explicit precautionary buffer."
+    leaveWith = "Internal alone is not enough. Advice needs External and Robustness, or an explicit precautionary buffer."
   ),
   mesopelagic = list(
     label = "Mesopelagic resource",
@@ -119,7 +112,7 @@ catalogue <- list(
       "Sensitivity of FMSY to assumed M at industrial extraction scales",
       "Ensemble preferred to a single reference run; ecosystem cap on removals"
     ),
-    leave_with = "Robustness carries the argument. A single assessment is not enough to open a mesopelagic fishery."
+    leaveWith = "Robustness carries the argument. A single assessment is not enough to open a mesopelagic fishery."
   ),
   nephrops = list(
     label = "Nephrops UWTV (FU 30)",
@@ -138,12 +131,12 @@ catalogue <- list(
     ),
     robustness = c(
       "Test constancy of correction factor and area (2021 area revision)",
-      "Sensitivity of advice to I_trigger = 1.4 × I_loss",
+      "Sensitivity of advice to ITrigger = 1.4 × I_loss",
       "Cross-test direction of change against trawl and LPUE"
     ),
-    leave_with = "Absolute abundance is calibrated, not validated. Advice uses a ratio so it is invariant to scale; the duty is to show that invariance holds."
+    leaveWith = "Absolute abundance is calibrated, not validated. Advice uses a ratio so it is invariant to scale; the duty is to show that invariance holds."
   ),
-  blue_shark = list(
+  blueShark = list(
     label = "IOTC blue shark",
     stock = "Prionace glauca, Indian Ocean",
     method = "SS3 base case; JABBA as sensitivity. Catch and CPUE 1950–2023.",
@@ -163,9 +156,9 @@ catalogue <- list(
       "SS3 vs JABBA agreement on quadrant; disagreement would force an ensemble narrative",
       "Projections at reconstructed catch: P(F > FMSY) under catch multipliers"
     ),
-    leave_with = "A green median is not the advice. Record which catch series the advice rests on, and which diagnostic would move it."
+    leaveWith = "A green median is not the advice. Record which catch series the advice rests on, and which diagnostic would move it."
   ),
-  shortfin_mako = list(
+  shortfinMako = list(
     label = "IOTC shortfin mako",
     stock = "Isurus oxyrinchus, Indian Ocean",
     method = "JABBA ensemble of nine models (3 biology × 3 shapes), data to 2022",
@@ -185,9 +178,9 @@ catalogue <- list(
       "Central tendency for targets; tail probabilities for limits",
       "Catch limit at 1,217 t for 50% green in 10 years — shift r or catch and re-score"
     ),
-    leave_with = "Advice is an ensemble risk statement. Record the risk tolerance and whether discards are in the catch."
+    leaveWith = "Advice is an ensemble risk statement. Record the risk tolerance and whether discards are in the catch."
   ),
-  oceanic_whitetip = list(
+  oceanicWhitetip = list(
     label = "IOTC oceanic whitetip",
     stock = "Carcharhinus longimanus, Indian Ocean",
     method = "No assessment. 2018 ERA. Retention prohibited (Res. 13/06).",
@@ -207,19 +200,31 @@ catalogue <- list(
       "Sensitivity of the action to under-reporting and gear-specific susceptibility",
       "What new series would change the product from a rank to a status point?"
     ),
-    leave_with = "Product is the ban plus monitoring. Do not invent a Kobe cell from an ERA rank."
+    leaveWith = "Product is the ban plus monitoring. Do not invent a Kobe cell from an ERA rank."
   )
 )
 
-ok <- example %in% names(catalogue)
+ok=example %in% names(catalogue)
 if (!ok) {
   stop(
     "example must be one of: ",
     paste(names(catalogue), collapse = ", ")
   )
 }
-ex <- catalogue[[example]]
+ex=catalogue[[example]]
 ```
+
+# Example: the three strands
+
+A converged, well-fitting assessment can still give biased status, fail out of sample, or change advice under a plausible alternative. Diagnostics are organised into three strands. Ideally every assessment shows evidence under each.
+
+| Strand | Question |
+|:---|:---|
+| **Internal** | Is the model a self-consistent description of the data in its likelihood? |
+| **External** | Does it predict, or agree with, information that was not used in the fit? |
+| **Robustness** | Do management conclusions hold under pre-specified alternatives? |
+
+Source: the three-strand SCRS note and journal draft (not included in this repository).
 
 # Example 1: the example you selected
 
@@ -238,7 +243,7 @@ knitr::kable(
 Walk the room through these three lists. Tick what the published assessment (or survey advice) already reports. Cross what is missing.
 
 ```{r checklist, echo=FALSE}
-rows <- rbind(
+rows=rbind(
   data.frame(Strand = "Internal", Check = ex$internal, stringsAsFactors = FALSE),
   data.frame(Strand = "External", Check = ex$external, stringsAsFactors = FALSE),
   data.frame(Strand = "Robustness", Check = ex$robustness, stringsAsFactors = FALSE)
@@ -265,12 +270,12 @@ Self-test (simulate from the fitted model and refit) is **Internal**. Cross-test
 Change only this block for the stock you brought. Score each strand as `pass`, `partial`, `fail`, or `missing`. A blank strand is `missing`.
 
 ```{r their-case}
-their_stock   <- "type the stock name"
-their_method  <- "SS3 / JABBA / depletion / UWTV / ERA / other"
-internal_score   <- "partial"   # pass | partial | fail | missing
-external_score   <- "missing"
-robustness_score <- "missing"
-advice_sentence  <- "one sentence: what the three strands allow you to say"
+theirStock="type the stock name"
+theirMethod="SS3 / JABBA / depletion / UWTV / ERA / other"
+internalScore="partial"   # pass | partial | fail | missing
+externalScore="missing"
+robustnessScore="missing"
+adviceSentence="one sentence: what the three strands allow you to say"
 ```
 
 ```{r their-table, echo=FALSE}
@@ -282,9 +287,9 @@ knitr::kable(
       "Advice sentence"
     ),
     Value = c(
-      their_stock, their_method,
-      internal_score, external_score, robustness_score,
-      advice_sentence
+      theirStock, theirMethod,
+      internalScore, externalScore, robustnessScore,
+      adviceSentence
     )
   ),
   col.names = c("Item", "Value")
@@ -302,6 +307,6 @@ If Internal is pass and External and Robustness are missing, the product is a fi
 
 # Example 5: switch example and re-knit
 
-Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in Example 1. Then set it to your IOTC analogue (`blue_shark`, `shortfin_mako`, or `oceanic_whitetip`) and fill Example 4.
+Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in Example 1. Then set it to your IOTC analogue (`blueShark`, `shortfinMako`, or `oceanicWhitetip`) and fill Example 4.
 
-Someone without a case uses `shortfin_mako`: Internal partial (ensemble residuals unevenly reported), External partial (mortality and codes), Robustness pass (nine-model weight of evidence is the advice).
+Someone without a case uses `shortfinMako`: Internal partial (ensemble residuals unevenly reported), External partial (mortality and codes), Robustness pass (nine-model weight of evidence is the advice).

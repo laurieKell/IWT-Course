@@ -8,14 +8,21 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
 # Libraries and packages
 
 `sstruth` and `r4ss` are only needed to rebuild the length extract from SS3, so they are loaded in the `extract` chunk when the cache is missing or `rebuild` is `TRUE`.
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
-need <- c("FLCore", "FLicc")
+need=c("FLCore", "FLicc")
 # FLicc's namespace loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
-miss <- need[!suppressWarnings(vapply(need, requireNamespace, logical(1), quietly = TRUE))]
+miss=need[!suppressWarnings(vapply(need, requireNamespace, logical(1), quietly = TRUE))]
 if (length(miss))
   stop("Install ", paste(miss, collapse = ", "),
        ". Run source(\"scripts/pkgs.R\") from the project folder.")
@@ -30,11 +37,11 @@ theme_set(theme_bw(base_size = 12))
 
 # Folders
 
-The stock folder is `data/<stock_id>/`. The length extract is read from the cache `data/<stock_id>/flicc_inputs.RData`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and the cache is written back. `smry.RData` is read for the SS3 terminal status if it is there.
+The length extract is read from the cache `data/<stockId>/flicc_inputs.RData`; if the cache is missing, or `rebuild` is `TRUE`, it is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back, and `smry.RData` is read for the SS3 terminal status if present.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` resolves.
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` resolves.
 
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -44,53 +51,46 @@ knitr::purl("Rmd/05.1_flicc-bsh-io.Rmd", output = "scripts/05.1_flicc-bsh-io.R")
 source("05.1_flicc-bsh-io.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-# Hide package startup notes.
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
 ```{r folders}
 # --- stock and paths ---
-stock_id <- "bsh-iotc"
+stockId="bsh-iotc"
 # Prefer the cached extract (no SS3 read needed for the class path):
-cache    <- file.path("..", "data", stock_id, "flicc_inputs.RData")
-# Rebuild from SS3 only if cache is missing or rebuild <- TRUE:
-ss3_dir  <- file.path("..", "data", stock_id)
-# To build the cache, point ss3_dir at your SS3 run folder with CompReport.sso:
-# ss3_dir <- "path/to/ss3/bsh-io"
+cache=file.path("..", "data", stockId, "flicc_inputs.RData")
+# Rebuild from SS3 only if cache is missing or rebuild=TRUE:
+ss3Dir=file.path("..", "data", stockId)
+# To build the cache, point ss3Dir at your SS3 run folder with CompReport.sso:
+# ss3Dir="path/to/ss3/bsh-io"
 
-first_hit <- function(paths) {
-  hit <- paths[file.exists(paths)]
+firstHit<-function(paths) {
+  hit=paths[file.exists(paths)]
   if (!length(hit)) NA_character_ else hit[[1]]
 }
 
-first_dir <- function(dirs, file) {
-  hit <- dirs[file.exists(file.path(dirs, file))]
+firstDir<-function(dirs, file) {
+  hit=dirs[file.exists(file.path(dirs, file))]
   if (!length(hit)) NA_character_ else hit[[1]]
 }
 
-cache_candidates <- c(
+cacheCandidates=c(
   cache,
-  file.path("data", stock_id, "flicc_inputs.RData"))
-cache_path <- first_hit(cache_candidates)
+  file.path("data", stockId, "flicc_inputs.RData"))
+cachePath=firstHit(cacheCandidates)
 ```
 
 # Objects
 
 | Object | Contents |
 |:---|:---|
-| `stock_id`, `cache`, `ss3_dir`, `cache_path` | Stock, cache file and SS3 folder |
-| `fleet`, `sex`, `ess`, `n_years`, `sel_fun`, `rebuild` | Settings for the length data and the fit |
-| `lfd_df` | Long length frequencies (`len`, `year`, `data`, `qname`), rescaled to `ess` per year |
-| `lh_df` | SS3 life history: $L_\infty$, $k$, $M$, $L_{50}$, weight–length $a$ and $b$ |
+| `stockId`, `cache`, `ss3Dir`, `cachePath` | Stock, cache file and SS3 folder |
+| `fleet`, `sex`, `ess`, `nYears`, `selFun`, `rebuild` | Settings for the length data and the fit |
+| `lfdDf` | Long length frequencies (`len`, `year`, `data`, `qname`), rescaled to `ess` per year |
+| `lhDf` | SS3 life history: $L_\infty$, $k$, $M$, $L_{50}$, weight–length $a$ and $b$ |
 | `meta` | Fleet, sex, ESS, SS3 folder and bin convention |
-| `ss3_b`, `ss3_f` | SS3 terminal $B/B_{MSY}$ and $F/F_{MSY}$ |
-| `lhpar` | Life history as `FLPar` |
-| `lfd`, `stklen` | `FLQuantLen` length frequencies and `FLStockLen` |
+| `ss3B`, `ss3F` | SS3 terminal $B/B_{MSY}$ and $F/F_{MSY}$ |
+| `lhPar` | Life history as `FLPar` |
+| `lfd`, `stkLen` | `FLQuantLen` length frequencies and `FLStockLen` |
 | `fit` | FLicc fit from `fiticc()` |
-| `spr_hat`, `f_hat` | Terminal SPR and $F$ |
+| `sprHat`, `fHat` | Terminal SPR and $F$ |
 
 # Example: purpose and inputs
 
@@ -100,20 +100,20 @@ SS3 is not run here. A finished SS3 folder supplies length compositions through 
 
 Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
 
-This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females). For another stock, change only the marked block (`stock_id` and `ss3_dir` in the `folders` chunk, and the settings below). The steps after that stay the same.
+This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females). For another stock, change only the marked block (`stockId` and `ss3Dir` in the `folders` chunk, and the settings below). The steps after that stay the same.
 
 ```{r inputs}
 # --- which composition ---
-fleet    <- 3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
-sex      <- 1L          # 1 = female (maturity / SPR)
-ess      <- 500         # rescale each year to this effective sample size
-n_years  <- 10          # terminal years used in the fit
+fleet=3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
+sex=1L            # 1 = female (maturity / SPR)
+ess=500           # rescale each year to this effective sample size
+nYears=10        # terminal years used in the fit
 
 # --- selectivity ---
-sel_fun  <- "logistic"  # longline: asymptotic; use "dsnormal" for dome
+selFun="logistic"  # longline: asymptotic; use "dsnormal" for dome
 
 # --- rebuild from SS3 even if cache exists? ---
-rebuild  <- FALSE
+rebuild=FALSE
 ```
 
 # Example: length comps from SS3 (`sstruth::ssLen`)
@@ -123,11 +123,11 @@ rebuild  <- FALSE
 SS3 `Bin` values for this stock are bin mid-points (20, 25, … cm), so `midL = TRUE`.
 
 ```{r extract, message=FALSE}
-have_cache <- !is.na(cache_path) && !isTRUE(rebuild)
+haveCache=!is.na(cachePath) && !isTRUE(rebuild)
 
-if (have_cache) {
-  load(cache_path)
-  # objects: lfd_df, lh_df, meta, ss3_b, ss3_f
+if (haveCache) {
+  load(cachePath)
+  # objects: lfdDf, lhDf, meta, ss3B, ss3F
 } else {
   if (!requireNamespace("sstruth", quietly = TRUE) ||
       !requireNamespace("r4ss", quietly = TRUE)) {
@@ -138,35 +138,35 @@ if (have_cache) {
     library(r4ss)
   })
 
-  ss3_candidates <- c(
-    ss3_dir,
-    file.path("..", "data", stock_id))
-  ss3_dir <- first_dir(ss3_candidates, "Report.sso")
-  if (is.na(ss3_dir)) stop("Report.sso not found. Set ss3_dir.")
-  if (!file.exists(file.path(ss3_dir, "CompReport.sso")))
+  ss3Candidates=c(
+    ss3Dir,
+    file.path("..", "data", stockId))
+  ss3Dir=firstDir(ss3Candidates, "Report.sso")
+  if (is.na(ss3Dir)) stop("Report.sso not found. Set ss3Dir.")
+  if (!file.exists(file.path(ss3Dir, "CompReport.sso")))
     stop("The length fit needs the cached extract ", cache,
-         ", or CompReport.sso in ss3_dir (", ss3_dir, ") to build it.")
+         ", or CompReport.sso in ss3Dir (", ss3Dir, ") to build it.")
 
   # r4ss alerts when warning.sso is empty; ssLen cannot pass warn = FALSE.
-  lns <- suppressMessages(ssLen(ss3_dir))
-  rep <- SS_output(
-    ss3_dir, forecast = FALSE, covar = FALSE, verbose = FALSE,
+  lns=suppressMessages(ssLen(ss3Dir))
+  rep=SS_output(
+    ss3Dir, forecast = FALSE, covar = FALSE, verbose = FALSE,
     printstats = FALSE, hidewarn = TRUE, NoCompOK = TRUE,
     warn = FALSE
   )
-  fn <- setNames(rep$FleetNames, seq_along(rep$FleetNames))
-  gp <- rep$Growth_Parameters[rep$Growth_Parameters$Sex == sex, ][1, ]
-  linf <- as.numeric(gp$Linf)
+  fn=setNames(rep$FleetNames, seq_along(rep$FleetNames))
+  gp=rep$Growth_Parameters[rep$Growth_Parameters$Sex == sex, ][1, ]
+  linf=as.numeric(gp$Linf)
 
-  db <- lns$db
-  db <- db[db$Fleet == fleet & db$Sex == sex & db$Bin < linf, ]
+  db=lns$db
+  db=db[db$Fleet == fleet & db$Sex == sex & db$Bin < linf, ]
   if (!nrow(db)) stop("No length rows for that fleet/sex.")
-  db$qname <- as.character(fn[as.character(db$Fleet)])
-  db$prop <- pmax(0, db$Obs)
-  db$prop[!is.finite(db$prop)] <- 0
+  db$qname=as.character(fn[as.character(db$Fleet)])
+  db$prop=pmax(0, db$Obs)
+  db$prop[!is.finite(db$prop)]=0
 
-  lfd_df <- do.call(rbind, lapply(split(db, db$Yr), function(d) {
-    s <- sum(d$prop)
+  lfdDf=do.call(rbind, lapply(split(db, db$Yr), function(d) {
+    s=sum(d$prop)
     if (!is.finite(s) || s <= 0) return(NULL)
     data.frame(
       len = d$Bin,
@@ -176,9 +176,9 @@ if (have_cache) {
       stringsAsFactors = FALSE
     )
   }))
-  rownames(lfd_df) <- NULL
+  rownames(lfdDf)=NULL
 
-  lh_df <- data.frame(
+  lhDf=data.frame(
     param = c("linf", "k", "M", "L50", "a", "b"),
     value = c(
       linf,
@@ -190,29 +190,29 @@ if (have_cache) {
     ),
     stringsAsFactors = FALSE
   )
-  meta <- list(
+  meta=list(
     fleet = fleet,
-    fleet_name = unique(lfd_df$qname),
+    fleetName = unique(lfdDf$qname),
     sex = sex,
     ess = ess,
-    ss3_dir = ss3_dir,
+    ss3Dir = ss3Dir,
     midL = TRUE
   )
-  ss3_b <- ss3_f <- NA_real_
-  smry_path <- first_hit(c(
-    file.path(ss3_dir, "smry.RData"),
-    file.path("data", stock_id, "smry.RData"),
-    file.path("..", "data", stock_id, "smry.RData")))
-  if (!is.na(smry_path)) {
-    e <- new.env()
-    load(smry_path, envir = e)
-    kb <- e$smry$kb
-    ss3_b <- kb$stock[nrow(kb)]
-    ss3_f <- kb$harvest[nrow(kb)]
+  ss3B=ss3F=NA_real_
+  smryPath=firstHit(c(
+    file.path(ss3Dir, "smry.RData"),
+    file.path("data", stockId, "smry.RData"),
+    file.path("..", "data", stockId, "smry.RData")))
+  if (!is.na(smryPath)) {
+    e=new.env()
+    load(smryPath, envir = e)
+    kb=e$smry$kb
+    ss3B=kb$stock[nrow(kb)]
+    ss3F=kb$harvest[nrow(kb)]
   }
   # Save the small extract so the class path does not need CompReport.sso.
-  meta$ss3_dir <- basename(ss3_dir)
-  save(lfd_df, lh_df, meta, ss3_b, ss3_f, file = cache)
+  meta$ss3_dir=basename(ss3Dir)
+  save(lfdDf, lhDf, meta, ss3B, ss3F, file = cache)
   message("Saved ", cache, " (", round(file.size(cache) / 1024), " KB). Commit this file.")
 }
 
@@ -223,12 +223,12 @@ knitr::kable(
       "Length bins (mid, cm)"
     ),
     Value = c(
-      if (have_cache) cache_path else meta$ss3_dir,
+      if (haveCache) cachePath else meta$ss3_dir,
       paste0(meta$fleet, " (", meta$fleet_name, ")"),
       meta$sex,
-      paste(range(lfd_df$year), collapse = "–"),
+      paste(range(lfdDf$year), collapse = "–"),
       meta$ess,
-      paste(range(lfd_df$len), collapse = "–")
+      paste(range(lfdDf$len), collapse = "–")
     )
   ),
   col.names = c("Item", "Value")
@@ -240,22 +240,22 @@ knitr::kable(
 Female growth, $M$ (mean of age-0 and plus-group), maturity and weight–length from the SS3 `Growth_Parameters` table. FLicc holds these fixed.
 
 ```{r life-history}
-lhpar <- FLPar(
-  linf = lh_df$value[lh_df$param == "linf"],
-  k    = lh_df$value[lh_df$param == "k"],
-  M    = lh_df$value[lh_df$param == "M"],
-  L50  = lh_df$value[lh_df$param == "L50"],
-  a    = lh_df$value[lh_df$param == "a"],
-  b    = lh_df$value[lh_df$param == "b"]
+lhPar=FLPar(
+  linf = lhDf$value[lhDf$param == "linf"],
+  k    = lhDf$value[lhDf$param == "k"],
+  M    = lhDf$value[lhDf$param == "M"],
+  L50  = lhDf$value[lhDf$param == "L50"],
+  a    = lhDf$value[lhDf$param == "a"],
+  b    = lhDf$value[lhDf$param == "b"]
 )
-knitr::kable(lh_df, digits = 5)
+knitr::kable(lhDf, digits = 5)
 ```
 
 # Example: build `FLQuants` and `FLStockLen`
 
 ```{r lfd, fig.width=8, fig.height=5, message=FALSE}
-lfd <- FLQuantLen(lfd_long_to_wide(lfd_df), unit = "cm", midL = isTRUE(meta$midL))
-stklen <- stocklen(lfd, lhpar, m_model = "constant")
+lfd=FLQuantLen(lfd_long_to_wide(lfdDf), unit = "cm", midL = isTRUE(meta$midL))
+stkLen=stocklen(lfd, lhPar, m_model = "constant")
 
 plot_lfd(lfd, type = "relmax")
 ```
@@ -265,18 +265,18 @@ Check one main mode, no sudden year-to-year jumps, and almost no fish beyond $L_
 # Example: fit FLicc
 
 ```{r fit, message=FALSE}
-yrs <- as.numeric(dimnames(lfd[[1]])$year)
-years_fit <- if (!is.null(meta$years_fit) && have_cache && !isTRUE(rebuild)) {
+yrs=as.numeric(dimnames(lfd[[1]])$year)
+yearsFit=if (!is.null(meta$years_fit) && haveCache && !isTRUE(rebuild)) {
   meta$years_fit
 } else {
-  yrs[yrs >= max(yrs) - (n_years - 1)]
+  yrs[yrs >= max(yrs) - (nYears - 1)]
 }
 
-fit <- fiticc(
-  lfd, stklen,
-  sel_fun = sel_fun,
+fit=fiticc(
+  lfd, stkLen,
+  selFun = selFun,
   catch_by_gear = 1,
-  years = years_fit,
+  years = yearsFit,
   settings = list(
     CVL = 0.1,
     obs_model = "dm",
@@ -298,8 +298,8 @@ plot_len(fit)
 plot_sel(fit)
 plot_spr(fit, ci = TRUE)
 
-spr_hat <- as.numeric(sprcur_flicc(fit))
-f_hat   <- as.numeric(fcur_flicc(fit))
+sprHat=as.numeric(sprcur_flicc(fit))
+fHat=as.numeric(fcur_flicc(fit))
 
 knitr::kable(
   data.frame(
@@ -308,11 +308,11 @@ knitr::kable(
       "SS3 B/Bmsy (terminal)", "SS3 F/Fmsy (terminal)"
     ),
     Value = c(
-      paste(range(years_fit), collapse = "–"),
-      sprintf("%.3f", spr_hat),
-      sprintf("%.3f", f_hat),
-      if (is.na(ss3_b)) "—" else sprintf("%.2f", ss3_b),
-      if (is.na(ss3_f)) "—" else sprintf("%.2f", ss3_f)
+      paste(range(yearsFit), collapse = "–"),
+      sprintf("%.3f", sprHat),
+      sprintf("%.3f", fHat),
+      if (is.na(ss3B)) "—" else sprintf("%.2f", ss3B),
+      if (is.na(ss3F)) "—" else sprintf("%.2f", ss3F)
     )
   ),
   col.names = c("Item", "Value")
@@ -327,23 +327,23 @@ SPR near 0.4 is a common target. A Kobe point is **not** written from this fit. 
 |:---|:---|:---|
 | Internal | `flicc_convergence()`, `plot_len()`, `plot_sel()` | Failed convergence; residuals piled in the tail; dome forced on a longline |
 | External | Life history and lengths from the same SS3 OM; SS3 status in the table | $L_{\infty}$ below the largest fish kept; SPR contradicts every other signal without a reason |
-| Robustness | Change `sel_fun`, `ess`, or `n_years` and re-knit | Advice sentence flips when selectivity or ESS changes |
+| Robustness | Change `selFun`, `ess`, or `nYears` and re-knit | Advice sentence flips when selectivity or ESS changes |
 
 # Example: your stock
 
 Copy this file. Change only what follows.
 
-1. **`stock_id` / `ss3_dir`** — folder with `Report.sso`, or a new `flicc_inputs.RData` built the same way.  
+1. **`stockId` / `ss3Dir`** — folder with `Report.sso`, or a new `flicc_inputs.RData` built the same way.  
 2. **`fleet` / `sex`** — from `SS_output(...)$FleetNames` and the sex code in `lendbase`.  
-3. **`sel_fun`** — `"logistic"` for asymptotic gears; `"dsnormal"` when a dome is expected.  
-4. **`ess` / `n_years`** — keep ESS ≥ 500 unless you have a reason.  
-5. **`rebuild <- TRUE`** — re-extract with `sstruth::ssLen()` instead of the cache.
+3. **`selFun`** — `"logistic"` for asymptotic gears; `"dsnormal"` when a dome is expected.  
+4. **`ess` / `nYears`** — keep ESS ≥ 500 unless you have a reason.  
+5. **`rebuild=TRUE`** — re-extract with `sstruth::ssLen()` instead of the cache.
 
-Then knit again. The objects to recognise are `lfd`, `stklen`, `fit`, `spr_hat`, and `f_hat`.
+Then knit again. The objects to recognise are `lfd`, `stkLen`, `fit`, `sprHat`, and `fHat`.
 
 ## Checks before you leave this example
 
 - Render as it stands; expect overall convergence `ok` and SPR of order 0.3–0.6 for this fleet window.  
-- Set `sel_fun <- "dsnormal"` and note whether SPR moves.  
-- Set `n_years <- 5` and note whether the terminal SPR moves.  
-- Only then point `ss3_dir` at another stock and set `rebuild <- TRUE`.
+- Set `sel_fun="dsnormal"` and note whether SPR moves.  
+- Set `n_years=5` and note whether the terminal SPR moves.  
+- Only then point `ss3Dir` at another stock and set `rebuild=TRUE`.

@@ -1,6 +1,6 @@
 ---
 title: "Life-history priors for blue shark"
-subtitle: "FishLife traits, an FLife equilibrium, and the r prior for JABBA"
+subtitle: "FishLife, JABBA3, FLRebuild EB r, productivity and SPiCT"
 output:
   html_document:
     code_folding: hide
@@ -8,27 +8,37 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
-suppressPackageStartupMessages({
+suppressPackageStartupMessages(suppressWarnings({
   library(FLCore)
-  # FLife loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
-  suppressWarnings(library(FLife))
-  suppressWarnings(library(FLBRP))
+  library(FLife)
+  library(FLBRP)
   library(JABBA3)
   library(FishLife)
   library(ggplot2)
-})
+  # FLRebuild: pellatParams(eql, "eb"), refptsEB(), canonical / SPiCT adapters
+  library(FLRebuild)
+}))
+# pRebuild() is in the package but not exported in this FLRebuild build.
+pRebuild=getFromNamespace("pRebuild", "FLRebuild")
 ```
 
 # Folders
 
-The `FishLife` traits and their covariance come from the package database. Where they exist, the operating-model equilibria in `om/<stock>.rds` (written by `02_cond-om.Rmd`) are read to mark the operating-model $r$ on the prior. The $r$ prior is written to `data/bsh-lh-prior.rds`.
+`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds` (from `02_cond-om.Rmd`) give $r_{\mathrm{EB}}$ via `FLRebuild::pellatParams(..., "eb")`. Productivity contrasts $r_{\mathrm{Euler}}$ with $r_{\mathrm{EB}}$; rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
 
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -38,26 +48,19 @@ knitr::purl("Rmd/03_bsh-prior.Rmd", output = "scripts/03_bsh-prior.R")
 source("03_bsh-prior.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-# Hide package startup notes.
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
 ```{r folders, message=FALSE, warning=FALSE}
-stock_lab <- c(
+stockLab=c(
   "bsh-iotc" = "Indian Ocean",
   "bsh-natl" = "North Atlantic",
   "bsh-satl" = "South Atlantic")
-lab_stock <- function(x)
-  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
+labStock<-function(x)
+  ifelse(x %in% names(stockLab), unname(stockLab[x]), as.character(x))
 
-pal <- c(
-  navy = "#1b4f72", rust = "#b03a2e",
+pal=c(
+  navy   = "#1b4f72", rust  = "#b03a2e",
   orange = "#d4762c", green = "#1a7a4c")
 
-theme_om <- function() {
+themeOm<-function() {
   theme_bw(base_size = 12) +
     theme(
       legend.position = "bottom",
@@ -66,6 +69,22 @@ theme_om <- function() {
       panel.grid.minor = element_blank(),
       plot.title = element_text(face = "bold", size = 12))
 }
+
+cv2Lsd<-function(cv) sqrt(log(1 + cv^2))
+
+# SPiCT shape: n = p + 1, with Bmsy/K = n^(-1/(n-1)).
+# Fox is n = 1 (Bmsy/K = 1/e); Schaefer n = 2 (0.5). Values below 1/e need 0 < n < 1.
+bmsykToN<-function(bmsyk) {
+  bmsyk=as.numeric(bmsyk)[[1]]
+  if (!is.finite(bmsyk) || bmsyk <= 0 || bmsyk >= 1)
+    stop("Bmsy/K must be in (0, 1); got ", bmsyk)
+  fox=exp(-1)
+  if (abs(bmsyk - fox) < 1e-8) return(1)
+  fn<-function(n) n^(-1 / (n - 1)) - bmsyk
+  if (bmsyk > fox)
+    return(uniroot(fn, c(1 + 1e-6, 1e6))$root)
+  uniroot(fn, c(1e-6, 1 - 1e-6))$root
+}
 ```
 
 # Objects
@@ -73,44 +92,46 @@ theme_om <- function() {
 | Object | Contents |
 |:---|:---|
 | `db`, `taxon`, `row` | `FishLife::FishBase_and_RAM` and the matched blue shark row |
-| `mu`, `cov` | FishLife trait means (log scale for some) and their covariance |
-| `natural` | Trait means on the natural scale |
-| `par`, `eq` | `FLPar` life history and the `FLBRP` equilibrium from `FLife::lhEql()` |
-| `growth` | von Bertalanffy length at age |
-| `sim` | Draws of $H_{MSY}$, $B_{MSY}/K$, $F_{MSY}$ and the converted $r$ |
-| `model`, `prior` | `jb3_model()` and `jb3_priors()` for JABBA |
-| `marks` | $r$ from each operating-model equilibrium in `om/` |
-| `data/bsh-lh-prior.rds` | Saved list(`species`, `r`, `BmsyK`, `model`, `prior`, `draws`) |
+| `mu`, `cov`, `natural` | FishLife means (some on log scale), covariance, natural-scale means |
+| `par`, `eq`, `growth` | `FLife` `FLPar`, `FLBRP` equilibrium, von Bertalanffy lengths |
+| `sim` | FishLife draws through `jb3_asem_prior()` ($H_{MSY}$, $B_{MSY}/K$, $r$) |
+| `omEb` | Per-stock EB Pella–Tomlinson $r$, $K$, $B_{MSY}/K$, $p$ (`pellatParams(eql, "eb")`) |
+| `rEuler` | Demographic $r$ at $F = 0$ (Leslie / Euler–Lotka; `jb3_leslie`) |
+| `prod` | Productivity table: $r_{\mathrm{Euler}}$, $r_{\mathrm{EB}}$, $t_2$, $\tau$, $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$ |
+| `rebuild` | $T_{0.3}$: years (and generations) from $0.3\,B_{\mathrm{MSY}}$ to $B_{\mathrm{MSY}}$ at $F = 0$ |
+| `canonical` | Prior table (`param`, `mean`, `logSd`, `source`) for adapters |
+| `jabbaModel`, `jabbaPrior` | JABBA3 Pella model (lag at $a_{\mathrm{mat}}$, $\rho = 0.75$) and `jb3_priors()` |
+| `spictPrior`, `spictOm` | SPiCT `logr` / `logn` / `logbkfrac` with OM logSd 0.3 / 0.3 / 0.5; $K$ off |
+| `data/bsh-lh-prior.rds` | Saved list of the above |
 
 # Example: FishLife traits
 
-`04_jabba.Rmd` takes $r$ and $K$ from the operating-model equilibrium. This notebook is the life-history alternative for the same blue shark fits. FishLife supplies the traits and their covariance. FLife builds one age-structured equilibrium at the FishLife median. The JABBA prior then comes from that biology with a maturity-based selectivity. JABBA's $r$ is the harvest rate at MSY. FishLife's Leslie $r$ is the growth rate at the origin.
+SPMs track **exploitable biomass** (EB: numbers $\times$ weight $\times$ selectivity scaled to a maximum of 1), as in JABBA3 and SPiCT. Two growth rates must not be mixed: $r_{\mathrm{Euler}}$ is the demographic intrinsic rate at $F = 0$ (Euler–Lotka / Leslie); $r_{\mathrm{EB}}$ is the Pella–Tomlinson production parameter on the EB scale. Relative productivity is $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$.
 
-$K$ stays JABBA's one-sided default. Carrying capacity is the scale of the population.
+`04_jabba.Rmd` takes $r_{\mathrm{EB}}$ and $K$ from each OM equilibrium. This notebook adds the FishLife / `jb3_asem_prior()` life-history route, FLRebuild `pellatParams(eql, "eb")` for the three blue shark stocks, and adapters for JABBA3 and SPiCT.
 
 The taxon is matched in `FishLife::FishBase_and_RAM`. Lengths, $k$, $M$, maximum age and $F_{MSY}$ are stored as logs. Steepness and $r$ are on the natural scale.
 
 ```{r traits}
-
-trait_nm <- c(
+traitNm=c(
   "linf", "k", "winf", "amax", "amat", "m", "l50", "temperature",
   "lnvar", "rho", "lnmasps", "lnmargsd", "s", "logits", "fmsym",
   "fmsy", "lnr", "r", "lhg", "g")
-log_trait <- c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
+logTrait=c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
 
 # FishBase_and_RAM: Search_species() expects an older rfishbase table.
-db <- FishLife::FishBase_and_RAM
-taxon <- "Elasmobranchii_Carcharhiniformes_Carcharhinidae_Prionace_glauca"
-row <- match(taxon, db$ParentChild_gz[, "ChildName"])
+db=FishLife::FishBase_and_RAM
+taxon="Elasmobranchii_Carcharhiniformes_Carcharhinidae_Prionace_glauca"
+row=match(taxon, db$ParentChild_gz[, "ChildName"])
 if (is.na(row)) stop("Prionace glauca was not found in FishLife")
 
-mu <- db$beta_gv[row, ]
-names(mu) <- trait_nm
-cov <- db$Cov_gvv[row, , ]
-dimnames(cov) <- list(trait_nm, trait_nm)
+mu=db$beta_gv[row, ]
+names(mu)=traitNm
+cov=db$Cov_gvv[row, , ]
+dimnames(cov)=list(traitNm, traitNm)
 
-natural <- mu
-natural[log_trait] <- exp(mu[log_trait])
+natural=mu
+natural[logTrait]=exp(mu[logTrait])
 
 knitr::kable(
   data.frame(
@@ -127,40 +148,40 @@ knitr::kable(
 $t_0$ is chosen so that length at FishLife's age at maturity equals $L_{50}$. FLife then fills selectivity and the stock-recruitment parameters. Natural mortality is FishLife's $M$, held constant across ages. The Gislason formula makes $M$ enormous at the youngest lengths of this shark, and the equilibrium $F_{MSY}$ is then undefined.
 
 ```{r flife}
-t0_l50 <- function(amat, L50, linf, k)
+t0L50<-function(amat, L50, linf, k)
   amat + log(1 - L50 / linf) / k
 
-lw_a <- function(winf, linf)
+lwA<-function(winf, linf)
   unname(winf) / unname(linf)^3
 
 # Plain names: jb3_leslie and jb3_asem_prior break when a trait still carries a dimname.
-lh_params <- function(linf, k, t0, M, L50, a, h, amax = NULL) {
-  v <- c(
+lhParams<-function(linf, k, t0, M, L50, a, h, amax = NULL) {
+  v=c(
     linf = unname(linf), k = unname(k), t0 = unname(t0), M = unname(M),
     L50 = unname(L50), L95 = unname(L50) + 0.1 * unname(linf),
     a = unname(a), b = 3, s = unname(h))
   if (!is.null(amax))
-    v <- c(v, amax = unname(amax))
+    v=c(v, amax = unname(amax))
   v
 }
 
-linf <- unname(natural["linf"])
-k <- unname(natural["k"])
-L50 <- unname(natural["l50"])
-amat <- unname(natural["amat"])
-h <- unname(natural["s"])
-winf <- unname(natural["winf"])
-t0 <- t0_l50(amat, L50, linf, k)
-a <- lw_a(winf, linf)
+linf=unname(natural["linf"])
+k=unname(natural["k"])
+L50=unname(natural["l50"])
+amat=unname(natural["amat"])
+h=unname(natural["s"])
+winf=unname(natural["winf"])
+t0=t0L50(amat, L50, linf, k)
+a=lwA(winf, linf)
 
-par <- lhPar(FLPar(linf = linf, k = k, t0 = t0, l50 = L50, s = h, a = a, b = 3))
-eq <- brp(lhEql(
+par=lhPar(FLPar(linf = linf, k = k, t0 = t0, l50 = L50, s = h, a = a, b = 3))
+eq=brp(lhEql(
   par,
   m = unname(natural["m"]),
   range = c(min = 0, max = 30, minfbar = 1, maxfbar = 20, plusgroup = 30)))
 
-age <- 0:30
-growth <- data.frame(
+age=0:30
+growth=data.frame(
   age = age,
   length = c(vonB(FLQuant(age, dimnames = list(age = age)), par)))
 
@@ -180,120 +201,134 @@ ggplot(growth, aes(age, length)) +
   labs(title = "von Bertalanffy growth",
        subtitle = "Dashed line: FishLife length at 50% maturity",
        x = "Age", y = "Length (cm)") +
-  theme_om()
+  themeOm()
 ```
 
-# Example: JABBA prior
+# Example: JABBA3 life-history prior
 
-FishLife's $r$ matches a Leslie matrix at the origin. JABBA needs the surplus-production $r$ that reproduces the harvest rate at MSY. Selectivity is set to 50% at $L_{50}$ and 95% at $L_{50} + 0.15 L_\infty$, so the fishery takes fish as they mature.
+FishLife / `jb3_leslie()` give $r_{\mathrm{Euler}}$ at the origin. JABBA3 needs $r_{\mathrm{EB}}$ on the exploitable-biomass state (`jb3_asem_prior()`, `jb3_fmsy2r()`). Selectivity is set to 50% at $L_{50}$ and 95% at $L_{50} + 0.15 L_\infty$ (`state = "EB"`), matching SPM practice in the JABBA3 PE manuscript.
 
 Each draw is one sample from the FishLife covariance, run through that equilibrium. Draws with $L_{50} > 0.9 L_\infty$ or steepness outside 0.21–0.95 are dropped. The shape is fixed at the median $B_{MSY}/K$. The $r$ prior is the lognormal of the harvest rates at MSY, converted at that fixed shape.
 
 ```{r draws}
-use <- c("linf", "k", "winf", "m", "l50", "amat", "s")
+use=c("linf", "k", "winf", "m", "l50", "amat", "s")
 set.seed(1)
-mvn <- MASS::mvrnorm(400, mu[use], cov[use, use])
+mvn=MASS::mvrnorm(400, mu[use], cov[use, use])
 
-one_draw <- function(d) {
-  linf <- unname(exp(d["linf"]))
-  k <- unname(exp(d["k"]))
-  L50 <- unname(exp(d["l50"]))
-  h <- unname(d["s"])
+# Scalar finite numeric from jb3_asem_prior fields (may be length-0 or array).
+asScalar<-function(x) {
+  x=suppressWarnings(as.numeric(unlist(x)))
+  x=x[is.finite(x)]
+  if (!length(x)) return(NA_real_)
+  x[[1]]
+}
+
+oneDraw<-function(d) {
+  linf=unname(exp(d["linf"]))
+  k=unname(exp(d["k"]))
+  L50=unname(exp(d["l50"]))
+  h=unname(d["s"])
   if (!is.finite(L50) || L50 >= 0.9 * linf || h < 0.21 || h > 0.95)
     return(NULL)
-  t0 <- t0_l50(unname(exp(d["amat"])), L50, linf, k)
+  t0=t0L50(unname(exp(d["amat"])), L50, linf, k)
   if (!is.finite(t0)) return(NULL)
-  lh <- lh_params(
+  lh=lhParams(
     linf, k, t0, M = exp(d["m"]), L50 = L50,
-    a = lw_a(exp(d["winf"]), linf), h = h, amax = 40)
-  pr <- tryCatch(
+    a = lwA(exp(d["winf"]), linf), h = h, amax = 40)
+  pr=tryCatch(
     jb3_asem_prior(
       lh,
       selpar = c(SL50 = L50, SL95 = L50 + 0.15 * linf),
       nsim = 1, state = "EB"),
     error = function(e) NULL)
   if (is.null(pr)) return(NULL)
-  data.frame(Hmsy = pr$draws$Hmsy, BmsyK = pr$BmsyK, Fmsy = pr$draws$Fmsy)
+  Hmsy=asScalar(pr$draws$Hmsy)
+  BmsyK=asScalar(pr$BmsyK)
+  Fmsy=asScalar(pr$draws$Fmsy)
+  if (!is.finite(Hmsy) || !is.finite(BmsyK)) return(NULL)
+  data.frame(Hmsy = Hmsy, BmsyK = BmsyK, Fmsy = Fmsy)
 }
 
-sim <- do.call(rbind, lapply(seq_len(nrow(mvn)), function(i) one_draw(mvn[i, ])))
+sims=lapply(seq_len(nrow(mvn)), function(i) oneDraw(mvn[i, ]))
+sims=Filter(Negate(is.null), sims)
+if (!length(sims))
+  stop("All jb3_asem_prior draws failed; check JABBA3 / life-history inputs")
+sim=do.call(rbind, sims)
 
-bmsyk <- median(sim$BmsyK)
-shape <- jb3_model(shape = "pella", BmsyK = bmsyk)
-sim$r <- sim$Hmsy * shape$m
-r_med <- median(sim$r)
-r_sd <- sd(log(sim$r))
+bmsykLh=asScalar(stats::median(sim$BmsyK, na.rm = TRUE))
+if (!is.finite(bmsykLh) || bmsykLh <= 0 || bmsykLh >= 1)
+  stop("Median Bmsy/K from asem draws is not in (0, 1): ", bmsykLh)
 
-model <- jb3_model(shape = "pella", BmsyK = bmsyk, start = "index")
-prior <- jb3_priors(
-  r = c(r_med, r_sd),
-  K = "half8",
-  sdb = "fishlife")
+# jb3_model needs a length-1 BmsyK; convert Hmsy -> r at that fixed shape.
+shapeLh=jb3_model(shape = "pella", BmsyK = bmsykLh)
+sim$r=sim$Hmsy * asScalar(shapeLh$m)
+rMedLh=asScalar(stats::median(sim$r, na.rm = TRUE))
+rSdLh=asScalar(stats::sd(log(sim$r), na.rm = TRUE))
 
-leslie_r <- unname(jb3_leslie(lh_params(
+leslieR=asScalar(jb3_leslie(lhParams(
   linf, k, t0, M = natural["m"], L50 = L50, a = a, h = h))["r"])
 
 knitr::kable(
   data.frame(
-    Item = c("Draws kept", "Leslie r at the FishLife mean", "JABBA r", "log-SD of r",
-             "Bmsy/K", "Pella m", "K prior"),
+    Item = c("Draws kept", "Leslie r at the FishLife mean", "JABBA3 r (asem)",
+             "log-SD of r", "Bmsy/K", "Pella m"),
     Value = c(
       nrow(sim),
-      sprintf("%.3f", leslie_r),
-      sprintf("%.3f", r_med),
-      sprintf("%.3f", r_sd),
-      sprintf("%.3f", bmsyk),
-      sprintf("%.3f", shape$m),
-      "half8")),
+      sprintf("%.3f", leslieR),
+      sprintf("%.3f", rMedLh),
+      sprintf("%.3f", rSdLh),
+      sprintf("%.3f", bmsykLh),
+      sprintf("%.3f", asScalar(shapeLh$m)))),
   align = "lr", col.names = c("Item", "Value"))
 ```
 
-```{r r-plot}
-# Same array product as 04_jabba.Rmd. ebiomass() is NaN on an FLBRP at F = 0.
-eb_curve <- function(eql) {
-  sel <- c(landings.sel(eql))
-  sel <- sel / max(sel)
-  n <- stock.n(eql)@.Data[, , 1, 1, 1, 1]
-  data.frame(
-    f = c(fbar(eql)),
-    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
-}
+# Example: r from BSH exploitable biomass (FLRebuild)
 
-pella_r <- function(eql) {
-  curve <- eb_curve(eql)
-  rp <- refpts(eql)
-  fmsy <- c(rp["msy", "harvest"])
-  msy <- c(rp["msy", "yield"])
-  i <- which.min(abs(curve$f - fmsy))
-  eb0 <- curve$eb[which.min(curve$f)]
-  ebmsy <- curve$eb[i]
-  bmsyk <- ebmsy / eb0
-  r <- as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
-  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
-}
+For each conditioned blue shark stock, $r$ is derived on the **exploitable biomass** scale with `FLRebuild::pellatParams(eql, "eb")`. That path uses `refptsEB()` so virgin and MSY biomasses are EB, then maps $B_{MSY}/K$, MSY and $F_{MSY}$ to Pella–Tomlinson $r$ and $p$. The same quantity is what `04_jabba.Rmd` feeds into `jb3_fmsy2r()`; here FLRebuild is the house implementation.
 
-om_r <- function(id) {
-  path <- file.path("../om", paste0(id, ".rds"))
+```{r om-eb}
+omEbOne<-function(id) {
+  path=file.path("../om", paste0(id, ".rds"))
   if (!file.exists(path)) return(NULL)
-  pella_r(readRDS(path)$eql)$r
+  eql=readRDS(path)$eql
+  pt=tryCatch(pellatParams(eql, "eb"), error = function(e) NULL)
+  if (is.null(pt)) return(NULL)
+  data.frame(
+    stock = id,
+    label = labStock(id),
+    r = c(pt["r"]),
+    K = c(pt["k"]),
+    BmsyK = c(pt["bmsy"]) / c(pt["k"]),
+    p = c(pt["p"]),
+    MSY = c(pt["msy"]),
+    Fmsy = c(pt["fmsy"]),
+    row.names = NULL)
 }
 
-marks <- do.call(rbind, lapply(names(stock_lab), function(id) {
-  r <- om_r(id)
-  if (is.null(r)) return(NULL)
-  data.frame(stock = lab_stock(id), r = r)
-}))
+omEb=do.call(rbind, lapply(names(stockLab), omEbOne))
+if (is.null(omEb) || NROW(omEb) == 0)
+  stop("No om/<stock>.rds found; knit 02_cond-om.Rmd first")
 
-p <- ggplot(sim, aes(r)) +
+knitr::kable(
+  transform(omEb, stock = label)[c("stock", "r", "K", "BmsyK", "p", "MSY", "Fmsy")],
+  digits = c(0, 3, 0, 3, 3, 0, 3),
+  col.names = c("Stock", "r", "K (EB)", "Bmsy/K", "p", "MSY", "Fmsy"),
+  row.names = FALSE)
+```
+
+```{r r-plot}
+marks=data.frame(stock = omEb$label, r = omEb$r)
+
+p=ggplot(sim, aes(r)) +
   geom_histogram(bins = 30, fill = pal[["navy"]], alpha = 0.85, colour = "white") +
-  geom_vline(xintercept = r_med, linewidth = 0.6) +
+  geom_vline(xintercept = rMedLh, linewidth = 0.6) +
   scale_y_continuous(labels = scales::label_comma()) +
   labs(title = "Life-history r prior",
-       subtitle = "Dashed lines: r from each operating-model equilibrium",
+       subtitle = "Solid: FishLife/JABBA3 median; dashed: FLRebuild EB r by stock",
        x = "r", y = "Draws") +
-  theme_om()
+  themeOm()
 if (NROW(marks) > 0)
-  p <- p +
+  p=p +
     geom_vline(data = marks, aes(xintercept = r, colour = stock),
                linewidth = 0.7, linetype = "dashed") +
     scale_colour_manual(values = c(
@@ -303,17 +338,262 @@ if (NROW(marks) > 0)
 p
 ```
 
-The life-history $r$ is lower than the operating-model values, and much wider. That is the prior the data in `04_jabba.Rmd` would be pulling against.
+The life-history $r$ is typically lower and much wider than the operating-model EB values. That is the prior the catch and index in `04_jabba.Rmd` would be pulling against if the FishLife route is used instead of the OM equilibrium.
+
+# Example: productivity analysis
+
+Aligned with the JABBA3 process-error manuscript (SPMs on EB; lag at $a_{\mathrm{mat}}$; AR(1) PE) and the Rebuild–SPiCT paired comparison ($r_{\mathrm{Euler}}$ vs production $r$; $T_{0.3}$; generation time $\tau$). Doubling time $t_2 = \ln 2 / r$ uses the production $r$ on each row. FishLife's stored $F_{MSY}$ follows Mangel et al. (2013), $F_{\mathrm{MSY}}/M = \sqrt{4h/(1-h)} - 1$.
+
+```{r productivity}
+fmsyMangel<-function(h, M)
+  M * (sqrt(4 * h / (1 - h)) - 1)
+
+# rEuler at the FishLife mean (Leslie); same quantity as jb3_leslie above.
+rEuler=leslieR
+
+prodFl=data.frame(
+  source = "FishLife / Leslie",
+  rKind = "rEuler",
+  r = rEuler,
+  t2 = log(2) / rEuler,
+  Fmsy = unname(natural["fmsy"]),
+  FmsyMangel = fmsyMangel(unname(natural["s"]), unname(natural["m"])),
+  BmsyK = NA_real_,
+  logRatio = NA_real_,
+  stringsAsFactors = FALSE)
+
+prodAsem=data.frame(
+  source = "JABBA3 asem (EB)",
+  rKind = "rEb",
+  r = rMedLh,
+  t2 = log(2) / rMedLh,
+  Fmsy = median(sim$Fmsy),
+  FmsyMangel = fmsyMangel(unname(natural["s"]), unname(natural["m"])),
+  BmsyK = bmsykLh,
+  logRatio = log(rMedLh / rEuler),
+  stringsAsFactors = FALSE)
+
+prodOm=data.frame(
+  source = omEb$label,
+  rKind = "rEb",
+  r = omEb$r,
+  t2 = log(2) / omEb$r,
+  Fmsy = omEb$Fmsy,
+  FmsyMangel = NA_real_,
+  BmsyK = omEb$BmsyK,
+  logRatio = log(omEb$r / rEuler),
+  stringsAsFactors = FALSE)
+
+prod=rbind(prodFl, prodAsem, prodOm)
+
+knitr::kable(
+  prod,
+  digits = 3,
+  col.names = c(
+    "Source", "Kind", "r", "t2 (y)", "Fmsy", "Fmsy (Mangel)",
+    "Bmsy/K", "log(rEb/rEuler)"),
+  row.names = FALSE)
+```
+
+```{r productivity-plot, fig.height=4.2}
+prodLong=rbind(
+  data.frame(source = prod$source, metric = "r", value = prod$r),
+  data.frame(source = prod$source, metric = "t2", value = prod$t2),
+  data.frame(source = prod$source, metric = "logRatio",
+             value = prod$logRatio))
+prodLong=subset(prodLong, is.finite(value))
+prodLong$source=factor(prodLong$source, levels = unique(prod$source))
+prodLong$metric=factor(
+  prodLong$metric,
+  levels = c("r", "t2", "logRatio"))
+
+ggplot(prodLong, aes(source, value, fill = source)) +
+  geom_col(width = 0.7, colour = "white") +
+  facet_wrap(~metric, scales = "free_y", nrow = 1,
+             labeller = as_labeller(c(
+               r = "r",
+               t2 = "Doubling time (y)",
+               logRatio = "log(rEb / rEuler)"))) +
+  scale_fill_manual(values = c(
+    "FishLife / Leslie" = pal[["navy"]],
+    "JABBA3 asem (EB)" = pal[["orange"]],
+    "Indian Ocean" = "#5dade2",
+    "North Atlantic" = pal[["green"]],
+    "South Atlantic" = pal[["rust"]])) +
+  labs(title = "Blue shark productivity",
+       subtitle = "rEuler (Leslie) vs rEb (production on exploitable biomass)",
+       x = NULL, y = NULL) +
+  themeOm() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1),
+        legend.position = "none")
+```
+
+```{r rebuild}
+# T_0.3: start at 0.3 Bmsy (SPM / Rebuild–SPiCT convention), rebuild at F = 0.
+# pRebuild(pRec) starts at pRec * B0; set pRec = 0.3 * Bmsy / B0.
+eqlOm=lapply(setNames(omEb$stock, omEb$stock), function(id)
+  readRDS(file.path("../om", paste0(id, ".rds")))$eql)
+
+rebuildOne<-function(eql, label) {
+  # Probe Bmsy/B0 under the default call, then rebuild from 0.3 Bmsy.
+  probe=tryCatch(pRebuild(eql, pRec = 0.20, maxYears = 200),
+                 error = function(e) NULL)
+  if (is.null(probe)) return(NULL)
+  B0=c(probe["B0"])
+  Bmsy=c(probe["Bmsy"])
+  pRec03=0.3 * Bmsy / B0
+  rf=tryCatch(pRebuild(eql, pRec = pRec03, maxYears = 200),
+              error = function(e) NULL)
+  if (is.null(rf)) return(NULL)
+  data.frame(
+    source = label,
+    B0 = B0,
+    Bmsy = Bmsy,
+    BmsyK = Bmsy / B0,
+    Fmsy = c(rf["Fmsy"]),
+    tau = c(rf["GT"]),
+    T03 = c(rf["Trec_F0"]),
+    T03Gt = c(rf["Trec_F0_GT"]),
+    SSBpR = c(probe["SSB_pR"]),
+    row.names = NULL)
+}
+
+rebuild=rbind(
+  rebuildOne(eq, "FishLife FLife"),
+  do.call(rbind, lapply(names(eqlOm), function(id)
+    rebuildOne(eqlOm[[id]], labStock(id)))))
+if (is.null(rebuild) || !NROW(rebuild))
+  stop("pRebuild returned no rows; check FLRebuild / equilibria")
+
+knitr::kable(
+  rebuild,
+  digits = c(0, 0, 0, 3, 3, 2, 1, 2, 0),
+  col.names = c(
+    "Source", "B0", "Bmsy", "Bmsy/B0", "Fmsy", "tau (y)",
+    "T0.3 (y)", "T0.3 / tau", "SSB at 20% R0"),
+  row.names = FALSE)
+```
+
+$T_{0.3}$ is years from $0.3\,B_{\mathrm{MSY}}$ to $B_{\mathrm{MSY}}$ at $F = 0$, also as $T_{0.3}/\tau$. Generation time $\tau$ is the mean age of spawners in the unfished stock. `SSB at 20% R0` is retained as the Indonesia-style impaired-recruitment marker ($SSB_{pR}$); it is not the SPM starting state.
+
+# Example: canonical priors for JABBA3 and SPiCT
+
+**OM-derived** priors (best case for agreement with an age-structured OM) use log-scale SDs **0.3** for $r$ and shape $n$, and **0.5** for initial depletion $B_1/K$; $K$ is left uninformative. **Generic** FishLife priors use the asem draw for $r$ and shape; $K$ stays JABBA3 `half8`. SPiCT shape is $n = p + 1$ with $B_{\mathrm{MSY}}/K = n^{-1/(n-1)}$ (Fox prior $B_{\mathrm{MSY}}/K = 0.4$, Schaefer $0.5$). JABBA3 recommended PE configuration: production lag at age at maturity and AR(1) with $\rho = 0.75$ (or $\rho$ from GT), with the FishLife `sdb` prior for PE magnitude.
+
+```{r canonical}
+# Paper defaults for OM-derived SPiCT / JABBA3 logSd
+lsdR=0.3
+lsdN=0.3
+lsdBk=0.5
+
+canonicalLh=data.frame(
+  param = c("r", "shape", "K"),
+  mean  = c(rMedLh, bmsykLh, NA_real_),
+  logSd = c(rSdLh, lsdN, NA_real_),
+  source = "fishlifeAsem",
+  stringsAsFactors = FALSE)
+
+canonicalOm=do.call(rbind, lapply(seq_len(nrow(omEb)), function(i) {
+  data.frame(
+    param = c("r", "shape", "K", "bkInit"),
+    mean  = c(omEb$r[i], omEb$BmsyK[i], omEb$K[i], NA_real_),
+    logSd = c(lsdR, lsdN, NA_real_, lsdBk),
+    source = omEb$stock[i],
+    stringsAsFactors = FALSE)
+}))
+
+canonical=rbind(canonicalLh, canonicalOm)
+
+# Age at 50% maturity from FishLife (production lag for JABBA3)
+amatLag=max(1L, as.integer(round(unname(natural["amat"]))))
+
+# JABBA3: Pella + lag at amat + AR(1) rho = 0.75; FishLife sdb prior
+jabbaModel=jb3_model(
+  shape = "pella", BmsyK = as.numeric(bmsykLh)[[1]], start = "index",
+  lag = amatLag, rho = 0.75)
+jabbaPrior=jb3_priors(
+  r = c(as.numeric(rMedLh)[[1]], as.numeric(rSdLh)[[1]]),
+  K = "half8",
+  sdb = "fishlife")
+
+# Per-stock JABBA3 OM-derived priors (r, BmsyK from EB; logSd = 0.3)
+jabbaOm=lapply(seq_len(nrow(omEb)), function(i) {
+  bmsyk=as.numeric(omEb$BmsyK[i])[[1]]
+  list(
+    stock = omEb$stock[i],
+    model = jb3_model(
+      shape = "pella", BmsyK = bmsyk, start = "index",
+      lag = amatLag, rho = 0.75),
+    prior = jb3_priors(
+      r = c(as.numeric(omEb$r[i])[[1]], lsdR),
+      K = c(as.numeric(omEb$K[i])[[1]], 1),
+      sdb = "fishlife"))
+})
+names(jabbaOm)=omEb$stock
+
+# SPiCT keys (logr, logn, logK, logbkfrac) match inp$priors names.
+nSpict=bmsykToN(bmsykLh)
+spictPrior=list(
+  logr = c(log(rMedLh), rSdLh, 1),
+  logn = c(log(nSpict), lsdN, 1),
+  logK = c(NA_real_, NA_real_, 0),
+  logbkfrac = c(NA_real_, lsdBk, 0),
+  notes = "Generic FishLife route; turn on logbkfrac when B1/K is known. Fox n from Bmsy/K=0.4 or Schaefer n=2 are alternative shape priors.")
+
+spictOm=lapply(seq_len(nrow(omEb)), function(i) {
+  n=bmsykToN(omEb$BmsyK[i])
+  list(
+    stock = omEb$stock[i],
+    logr = c(log(omEb$r[i]), lsdR, 1),
+    logn = c(log(n), lsdN, 1),
+    # K uninformative (on = 0); bkInit on with logSd = 0.5 when set from data
+    logK = c(log(omEb$K[i]), NA_real_, 0),
+    logbkfrac = c(NA_real_, lsdBk, 0),
+    BmsyK = omEb$BmsyK[i],
+    n = n,
+    fox = list(BmsyK = 0.4, n = bmsykToN(0.4)),
+    schaefer = list(BmsyK = 0.5, n = 2))
+})
+names(spictOm)=omEb$stock
+
+knitr::kable(canonical, digits = 3, row.names = FALSE)
+
+knitr::kable(
+  data.frame(
+    Item = c(
+      "rEuler (Leslie)", "rEb (asem)", "log(rEb/rEuler)",
+      "JABBA3 lag, rho", "JABBA3 sdb",
+      "SPiCT logr / logn logSd", "SPiCT logbkfrac logSd", "SPiCT K"),
+    Value = c(
+      sprintf("%.3f", rEuler),
+      sprintf("%.3f (logSd %.3f)", rMedLh, rSdLh),
+      sprintf("%.3f", log(rMedLh / rEuler)),
+      sprintf("amat = %d, rho = 0.75", amatLag),
+      "fishlife",
+      sprintf("%.1f / %.1f", lsdR, lsdN),
+      sprintf("%.1f", lsdBk),
+      "off (uninformative)")),
+  align = "lr", col.names = c("Item", "Value"))
+```
 
 ```{r save}
 dir.create("../data", showWarnings = FALSE)
 saveRDS(
   list(
     species = "Prionace glauca",
-    r = c(median = r_med, log.sd = r_sd),
-    BmsyK = bmsyk,
-    model = model,
-    prior = prior,
-    draws = sim),
+    fishlife = list(
+      rEuler = rEuler,
+      rEb = c(median = rMedLh, logSd = rSdLh),
+      BmsyK = bmsykLh,
+      draws = sim),
+    omEb = omEb,
+    productivity = list(table = prod, rebuild = rebuild),
+    canonical = canonical,
+    jabba = list(
+      model = jabbaModel, prior = jabbaPrior, om = jabbaOm,
+      lag = amatLag, rho = 0.75),
+    spict = list(
+      lifehistory = spictPrior, om = spictOm,
+      logSd = c(r = lsdR, n = lsdN, bkInit = lsdBk))),
   "../data/bsh-lh-prior.rds")
 ```

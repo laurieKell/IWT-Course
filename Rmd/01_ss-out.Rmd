@@ -1,6 +1,6 @@
 ---
 title: "SS3 Stock Assessments"
-subtitle: "Read fitted SS3 folders and save `R` objects for other notebooks"
+subtitle: "Read fitted SS3 assessments and save `R` objects for use by other notebooks"
 output:
   html_document:
     code_folding: hide
@@ -8,7 +8,14 @@ output:
     toc_depth: 2
 ---
 
-# Libraries and packages 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -22,41 +29,34 @@ source("../methods/readSS3.R")
 
 # Folders
 
-Each stock is found in a directory under `data/`,  and if it contains `Report.sso` is read in
+Each SS3 stock assessment is found in a directory under `data/`, `Report.sso` is read in by `readSS3` and R data objects created for stock estimates and data inputs.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve. 
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../methods` resolve.
 
-All code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/01_ss-out.Rmd", output = "scripts/01_ss-out.R")
+``` r
+# working directory, the project folder (IWT-Course)
+knitr::purl("Rmd/01_ss-out.Rmd", output="scripts/01_ss-out.R")
 
 # working directory: scripts
 source("01_ss-out.R")
 ```
+
 # R `objects`
 
-`readSS3()` reads a fitted folder with `Report.sso`.
+`readSS3()` reads `Report.sso` from a folder with SS3 fit.
 
-| Object | Contents |
-|:---|:---|
-| `out` | `r4ss::SS_output()` |
-| `crv` | Production curve from `FLRebuild::curveSS()` |
-| `u` | CPUE residuals |
-| `kb` | Year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
-| `lns` | Length compositions from `sstruth::ssLen()` |
-| `stk` | `FLStock` from `ss3om::readFLSss3()`, after `simplify` |
-| `srr` | `FLSR` from `ss3om::readFLSRss3()` |
-| `meta` | Directory, years, fleet names |
-
-```{r setup, include=FALSE, purl=FALSE}
-# Hide package startup notes.
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
+| Object | Contents                                               |
+|:-------|:-------------------------------------------------------|
+| `out`  | `r4ss::SS_output()`                                    |
+| `meta` | Directory, years, fleet names                          |
+| `kb`   | Year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`)   |
+| `u`    | CPUE residuals                                         |
+| `crv`  | Production curve from `FLRebuild::curveSS()`           |
+| `lns`  | Length compositions from `sstruth::ssLen()`            |
+| `stk`  | `FLStock` from `ss3om::readFLSss3()`, after `simplify` |
+| `srr`  | `FLSR` from `ss3om::readFLSRss3()`                     |
 
 ```{r stocks, message=FALSE, warning=FALSE}
 stockID=list.files("../data")
@@ -66,18 +66,18 @@ ssDirs=file.path("../data", stockID)
 stockID
 ```
 
-# Example for a single stock
+# Example for a single stock Indian Ocean blue shark (bsh-iotc)
 
-`readSS3()` run for one folder returns various `R` objects, using Indian Ocean blue shark as an the example.
+`readSS3()` run from one folder and returns various `R` objects, for Indian Ocean blue shark.
 
 ```{r example-stock}
 ss=readSS3(file.path("../data", "bsh-iotc"))
 names(ss)
 ```
 
-# Run for and save all stocks
+# Run for all stocks
 
-Each object is written to `data/<stock>/RData/<name>.rds`. `02_cond-om.Rmd` then reads the `FLR` objects stk.rds` and `srr.rds`; while  `04_jabba.Rmd` reads `kb.rds` time series of $B\B_{MSY}$ and $F\F_{MSY}$.
+Each object is written to `data/<stock>/RData/<name>.rds`. These are used by other notebooks, e.g. `02_cond-om.Rmd` reads the [`FLR`](https://flrproject.org/)  objects stk.rds`and`srr.rds`; while`04_jabba.Rmd`reads`kb.rds\` with time series of $B\B_{MSY}$ and $F\F_{MSY}$.
 
 ```{r save}
 for (ssDir in ssDirs) {

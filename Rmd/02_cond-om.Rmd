@@ -1,6 +1,6 @@
 ---
-title: "Condition operating models"
-subtitle: "Constant selectivity, a Beverton-Holt recruit relationship, and equilibrium reference points"
+title: "Condition Operating Models"
+subtitle: "Takes the SS3 assessments and simplify so that processes are stationary"
 output:
   html_document:
     code_folding: hide
@@ -8,28 +8,36 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+Simplifies SS3 assessment outputs so that selectivity is constant over time, fits a Beverton-Holt stock recruit relationship and calculates equilibrium reference points
+
+Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
+
+All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
-suppressPackageStartupMessages({
+suppressPackageStartupMessages(suppressWarnings({
   library(FLCore)
-  # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
-  suppressWarnings(library(FLBRP))
+  library(FLBRP)
   library(FLasher)
   library(ggplotFL)
   library(ggplot2)
-})
-# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
+}))
+
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
 # Folders
 
-This reads `stk.rds` and `srr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. Each conditioned stock is written to `om/<stock>.rds`.
-
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
-
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Reads [`FLR`](https://flrproject.org/)  objects `stk.rds` and `srr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. Conditioned stock is then written to `om/<stock>.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -39,38 +47,32 @@ knitr::purl("Rmd/02_cond-om.Rmd", output = "scripts/02_cond-om.R")
 source("02_cond-om.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 3.6)
-```
-
 ```{r folders, message=FALSE, warning=FALSE}
-stockID <- list.files("../data")
-stockID <- stockID[dir.exists(file.path("../data", stockID))]
-stockID <- stockID[file.exists(file.path("../data", stockID, "RData", "stk.rds"))]
-stockID <- stockID[file.exists(file.path("../data", stockID, "RData", "srr.rds"))]
-stockID <- stockID[!startsWith(stockID, "sma")]
+stockID=list.files("../data")
+stockID=stockID[dir.exists(file.path("../data", stockID))]
+stockID=stockID[file.exists(file.path("../data", stockID, "RData", "stk.rds"))]
+stockID=stockID[file.exists(file.path("../data", stockID, "RData", "srr.rds"))]
+stockID=stockID[!startsWith(stockID, "sma")]
 
-read_one <- function(id, file)
+readOne<-function(id, file)
   readRDS(file.path("../data", id, "RData", file))
 
-stks <- FLStocks(lapply(setNames(stockID, stockID), read_one, file = "stk.rds"))
-srrs <- FLSRs(lapply(setNames(stockID, stockID), read_one, file = "srr.rds"))
+stks=FLStocks(lapply(setNames(stockID, stockID), readOne, file = "stk.rds"))
+srrs=FLSRs(lapply(setNames(stockID, stockID), readOne, file = "srr.rds"))
 
-stock_lab <- c(
+stockLab=c(
   "bsh-iotc" = "Indian Ocean",
   "bsh-natl" = "North Atlantic",
   "bsh-satl" = "South Atlantic")
-lab_stock <- function(x)
-  ifelse(x %in% names(stock_lab), unname(stock_lab[x]), as.character(x))
-as_stock <- function(x) factor(x, levels = stockID)
+labStock<-function(x)
+  ifelse(x %in% names(stockLab), unname(stockLab[x]), as.character(x))
+asStock<-function(x) factor(x, levels = stockID)
 
-pal <- c(
+pal=c(
   navy = "#1b4f72", rust = "#b03a2e",
   orange = "#d4762c", green = "#1a7a4c")
 
-theme_om <- function() {
+themeOm<-function() {
   theme_bw(base_size = 12) +
     theme(
       legend.position = "bottom",
@@ -99,40 +101,40 @@ Blue shark only. Steepness stays at the SS3 value.
 Mean catch selectivity by age. Maturity is divided by its maximum, so the curve peaks at 1.
 
 ```{r sel-mat}
-each_stock <- function(fn) {
+eachStock<-function(fn) {
   do.call(rbind, lapply(stockID, function(id) {
-    df <- fn(stks[[id]])
-    df$stock <- id
+    df=fn(stks[[id]])
+    df$stock=id
     df
   }))
 }
 
-sel_mat <- each_stock(function(x) {
+selMat=eachStock(function(x) {
   model.frame(
     FLQuants(
       sel = apply(catch.sel(x), 1, mean),
       mat = apply(mat(x), 1, mean)),
     drop = TRUE)
 })
-sel_mat$mat <- ave(sel_mat$mat, sel_mat$stock, FUN = function(x) x / max(x))
+selMat$mat=ave(selMat$mat, selMat$stock, FUN = function(x) x / max(x))
 
-sel <- rbind(
-  data.frame(age = sel_mat$age, stock = sel_mat$stock, value = sel_mat$sel,
+sel=rbind(
+  data.frame(age = selMat$age, stock = selMat$stock, value = selMat$sel,
              series = "Selectivity"),
-  data.frame(age = sel_mat$age, stock = sel_mat$stock, value = sel_mat$mat,
+  data.frame(age = selMat$age, stock = selMat$stock, value = selMat$mat,
              series = "Maturity"))
-sel$series <- factor(sel$series, levels = c("Selectivity", "Maturity"))
-sel$stock <- as_stock(sel$stock)
+sel$series=factor(sel$series, levels = c("Selectivity", "Maturity"))
+sel$stock=asStock(sel$stock)
 
 ggplot(sel, aes(age, value, colour = series, linetype = series)) +
   geom_line(linewidth = 0.8) +
-  facet_wrap(~stock, nrow = 1, labeller = as_labeller(lab_stock)) +
+  facet_wrap(~stock, nrow = 1, labeller = as_labeller(labStock)) +
   scale_colour_manual(values = c(
     Selectivity = pal[["navy"]], Maturity = pal[["rust"]])) +
   scale_linetype_manual(values = c(Selectivity = "solid", Maturity = "dashed")) +
   expand_limits(y = 0) +
   labs(title = "Selectivity and maturity", x = "Age", y = NULL) +
-  theme_om()
+  themeOm()
 ```
 
 # Example: spawning and exploitable biomass
@@ -140,17 +142,17 @@ ggplot(sel, aes(age, value, colour = series, linetype = series)) +
 Exploitable biomass uses selectivity-weighted catch weights (`icesdata::ebiomass`). Each stock keeps its own scale.
 
 ```{r biomass}
-bio <- each_stock(function(x) {
+bio=eachStock(function(x) {
   as.data.frame(FLQuants(x, SSB = ssb, EB = icesdata::ebiomass), drop = TRUE)
 })
-bio$series <- factor(
+bio$series=factor(
   ifelse(bio$qname == "SSB", "Spawning biomass", "Exploitable biomass"),
   levels = c("Spawning biomass", "Exploitable biomass"))
-bio$stock <- as_stock(bio$stock)
+bio$stock=asStock(bio$stock)
 
 ggplot(bio, aes(year, data, colour = series, linetype = series)) +
   geom_line(linewidth = 0.7) +
-  facet_wrap(~stock, nrow = 1, scales = "free_y", labeller = as_labeller(lab_stock)) +
+  facet_wrap(~stock, nrow = 1, scales = "free_y", labeller = as_labeller(labStock)) +
   scale_colour_manual(values = c(
     "Spawning biomass" = pal[["navy"]],
     "Exploitable biomass" = pal[["green"]])) +
@@ -160,7 +162,7 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
   scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05))) +
   expand_limits(y = 0) +
   labs(title = "Spawning and exploitable biomass", x = "Year", y = "Tonnes") +
-  theme_om()
+  themeOm()
 ```
 
 # Example: condition and save
@@ -170,71 +172,71 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
 Harvest at age is then replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. `ffwd` replays that F from the second year, with recruitment deviances `exp(residuals)`. In the figure, Assessment is that stock. Replay is the projection.
 
 ```{r steepness}
-s_ss3 <- function(sr) {
-  p <- params(sr)
+sSs3<-function(sr) {
+  p=params(sr)
   if (!"s" %in% dimnames(p)[[1]])
     return(NA_real_)
   as.numeric(p["s"])
 }
 
-steep <- data.frame(
+steep=data.frame(
   stock = stockID,
-  s = unname(vapply(stockID, function(id) s_ss3(srrs[[id]]), numeric(1))),
+  s = unname(vapply(stockID, function(id) sSs3(srrs[[id]]), numeric(1))),
   row.names = NULL)
-done <- steep$stock[!is.na(steep$s)]
+done=steep$stock[!is.na(steep$s)]
 
 knitr::kable(
-  data.frame(Stock = lab_stock(steep$stock), Steepness = steep$s),
+  data.frame(Stock = labStock(steep$stock), Steepness = steep$s),
   digits = 2, align = "lr")
 ```
 
 ```{r condition, fig.width=12, fig.height=3.6}
-metric_lab <- c(
+metricLab=c(
   Recruitment = "Recruitment",
   SSB = "Spawning biomass (t)",
   EB = "Exploitable biomass (t)",
   Catch = "Catch (t)",
   F = "Mean F")
 
-one_series <- function(obj, series, stock) {
-  df <- as.data.frame(FLQuants(
+oneSeries<-function(obj, series, stock) {
+  df=as.data.frame(FLQuants(
     Recruitment = unitSums(rec(obj)),
     SSB = unitSums(ssb(obj)),
     EB = icesdata::ebiomass(obj),
     Catch = unitSums(catch(obj)),
     F = unitMeans(fbar(obj))), drop = TRUE)
-  df$series <- series
-  df$stock <- stock
+  df$series=series
+  df$stock=stock
   df
 }
 
 dir.create("../om", showWarnings = FALSE)
 
 for (id in done) {
-  stk <- stks[[id]]
+  stk=stks[[id]]
 
   # optim warns that one-dimensional Nelder-Mead is unreliable; bevholtSV frees only v.
-  sr <- suppressWarnings(fmle(as.FLSR(stk, model = "bevholtSV"),
+  sr=suppressWarnings(fmle(as.FLSR(stk, model = "bevholtSV"),
              fixed = c(s = params(srrs[[id]])["s"], spr0 = spr0(stk)),
              control = list(trace = 0)))
-  sr <- ab(sr)
+  sr=ab(sr)
 
-  harvest(stk) <- harvest(stk) %=% apply(catch.sel(stk), 1, mean) %*% fbar(stk)
+  harvest(stk)=harvest(stk) %=% apply(catch.sel(stk), 1, mean) %*% fbar(stk)
 
-  eql <- brp(FLBRP(stk, sr))
-  devs <- exp(residuals(sr))
+  eql=brp(FLBRP(stk, sr))
+  devs=exp(residuals(sr))
   # ffwd warns that age-0 SSB is ignored when maturity at age 0 is positive.
-  stk2 <- suppressWarnings(ffwd(stk, f = fbar(stk)[,-1], sr = sr, deviances = devs))
+  stk2=suppressWarnings(ffwd(stk, f = fbar(stk)[,-1], sr = sr, deviances = devs))
 
-  df <- rbind(one_series(stk, "Assessment", id), one_series(stk2, "Replay", id))
-  df$qname <- factor(df$qname, levels = names(metric_lab))
-  df$series <- factor(df$series, levels = c("Assessment", "Replay"))
+  df=rbind(oneSeries(stk, "Assessment", id), oneSeries(stk2, "Replay", id))
+  df$qname=factor(df$qname, levels = names(metricLab))
+  df$series=factor(df$series, levels = c("Assessment", "Replay"))
 
   print(
     ggplot(df, aes(year, data, colour = series, linetype = series)) +
       geom_line(linewidth = 0.7) +
       facet_wrap(~qname, nrow = 1, scales = "free_y",
-                 labeller = as_labeller(metric_lab)) +
+                 labeller = as_labeller(metricLab)) +
       scale_colour_manual(values = c(
         Assessment = pal[["navy"]], Replay = pal[["orange"]])) +
       scale_linetype_manual(values = c(Assessment = "solid", Replay = "dashed")) +
@@ -242,8 +244,8 @@ for (id in done) {
       scale_y_continuous(labels = scales::label_comma(),
                          expand = expansion(mult = c(0, 0.05))) +
       expand_limits(y = 0) +
-      labs(title = lab_stock(id), x = "Year", y = NULL) +
-      theme_om())
+      labs(title = labStock(id), x = "Year", y = NULL) +
+      themeOm())
 
   saveRDS(list(stk = stk, eql = eql, sr = sr),
           file.path("../om", paste0(id, ".rds")))
@@ -252,6 +254,6 @@ for (id in done) {
 
 ```{r saved}
 knitr::kable(
-  data.frame(Stock = lab_stock(done), File = paste0("om/", done, ".rds")),
+  data.frame(Stock = labStock(done), File = paste0("om/", done, ".rds")),
   align = "ll", col.names = c("Stock", "File"))
 ```

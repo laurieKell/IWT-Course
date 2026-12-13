@@ -8,6 +8,13 @@ output:
     toc_depth: 2
 ---
 
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
@@ -24,11 +31,11 @@ theme_set(theme_bw(base_size = 12))
 
 # Folders
 
-The lengths are simulated, so nothing is read from or written to disk. The same simulator is copied in `09_jabba-len.Rmd`, which reads the lengths as a logistic selectivity for JABBA. The blue shark SS3 length example is `05.1_flicc-bsh-io.Rmd`.
+The lengths are simulated, so nothing is read from or written to disk; the same simulator is copied in `09_jabba-len.Rmd`, and the blue shark SS3 length example is `05.1_flicc-bsh-io.Rmd`.
 
-Knit this notebook from `Rmd/`, or extract code and create an `R` script using `knitr::purl`, save to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`).
+Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and other relative paths resolve.
 
-All code is hidden; the `Code` tab at the top of the page, or `show/hide` for each chunk, reveals it.
+Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -38,15 +45,9 @@ knitr::purl("Rmd/05_flicc-sim.Rmd", output = "scripts/05_flicc-sim.R")
 source("05_flicc-sim.R")
 ```
 
-```{r setup, include=FALSE, purl=FALSE}
-knitr::opts_chunk$set(
-  message = FALSE,
-  fig.width = 9, fig.height = 4.2)
-```
-
 ```{r folders, message=FALSE, warning=FALSE}
-# No input files: lengths come from sim_fishery() below.
-pal <- c(
+# No input files: lengths come from simFishery() below.
+pal=c(
   navy = "#1b4f72", rust = "#b03a2e",
   orange = "#d4762c", green = "#1a7a4c")
 ```
@@ -56,10 +57,10 @@ pal <- c(
 | Object | Contents |
 |:---|:---|
 | `sim_fishery()` | Simulator: von Bertalanffy growth, logistic selectivity, Baranov catch at age, multinomial length samples |
-| `sim` | Simulator output: `par`, `lfd_df`, `catch`, `index`, `pop`, `truth`, `B1K` |
+| `sim` | Simulator output: `par`, `lfdDf`, `catch`, `index`, `pop`, `truth`, `B1K` |
 | `lfd` | Length frequencies as `FLQuantLen` |
-| `lhpar` | Fixed life history as `FLPar` |
-| `stklen` | `FLStockLen` from `stocklen()` |
+| `lhPar` | Fixed life history as `FLPar` |
+| `stkLen` | `FLStockLen` from `stocklen()` |
 | `fit` | FLicc fit from `fiticc()` |
 | `sp` | Estimated selectivity parameters |
 | `est`, `cmp` | Estimated and simulated $F$ and SPR by year |
@@ -73,99 +74,99 @@ One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.
 
 ```{r simulate}
 # Same inputs and simulator as 09_jabba-len.Rmd.
-sim_fishery <- function(seed = 5) {
+simFishery<-function(seed = 5) {
   set.seed(seed)
-  par <- c(
+  par=c(
     linf = 80, k = 0.25, t0 = -0.1, M = 0.3,
     L50 = 45, L95 = 52, a = 1e-5, b = 3, s = 0.75,
     SL50 = 35, SL95 = 46, CVL = 0.1,
     amin = 0, amax = 15, ess = 500, bin = 2, lmax = 1.15,
     R0 = 1000)
-  ages <- par["amin"]:par["amax"]
-  na <- length(ages)
-  lh <- FLPar(linf = par["linf"], k = par["k"], t0 = par["t0"])
-  L <- c(vonB(FLQuant(ages, dimnames = list(age = ages)), lh))
-  logistic <- function(x, x50, x95)
+  ages=par["amin"]:par["amax"]
+  na=length(ages)
+  lh=FLPar(linf = par["linf"], k = par["k"], t0 = par["t0"])
+  L=c(vonB(FLQuant(ages, dimnames = list(age = ages)), lh))
+  logistic<-function(x, x50, x95)
     1 / (1 + exp(-log(19) * (x - x50) / (x95 - x50)))
-  mat <- logistic(L, par["L50"], par["L95"])
-  wt <- unname(par["a"] * L^par["b"])
-  ialk <- invALK(lh, model = vonbert, age = ages, cv = unname(par["CVL"]),
+  mat=logistic(L, par["L50"], par["L95"])
+  wt=unname(par["a"] * L^par["b"])
+  ialk=invALK(lh, model = vonbert, age = ages, cv = unname(par["CVL"]),
                  lmax = unname(par["lmax"]), bin = unname(par["bin"]))
-  A <- as(ialk, "array")[, , 1]
-  lens <- as.numeric(dimnames(ialk)$len)
-  Slen <- logistic(lens, par["SL50"], par["SL95"])
-  use <- lens > 0 & lens < par["linf"]
-  A <- A[, use, drop = FALSE]
-  lens <- lens[use]
-  Slen <- Slen[use]
-  A <- A / rowSums(A)
-  sel <- pmax(as.numeric(A %*% Slen), 1e-8)
-  M <- unname(par["M"])
-  h <- unname(par["s"])
-  R0 <- unname(par["R0"])
+  A=as(ialk, "array")[, , 1]
+  lens=as.numeric(dimnames(ialk)$len)
+  Slen=logistic(lens, par["SL50"], par["SL95"])
+  use=lens > 0 & lens < par["linf"]
+  A=A[, use, drop = FALSE]
+  lens=lens[use]
+  Slen=Slen[use]
+  A=A / rowSums(A)
+  sel=pmax(as.numeric(A %*% Slen), 1e-8)
+  M=unname(par["M"])
+  h=unname(par["s"])
+  R0=unname(par["R0"])
 
-  numbers <- function(Fap, rec = 1) {
-    Z <- M + Fap * sel
-    N <- numeric(na)
-    N[1] <- rec
-    if (na > 1) for (a in 2:na) N[a] <- N[a - 1] * exp(-Z[a - 1])
-    N[na] <- N[na] / (1 - exp(-Z[na]))
+  numbers<-function(Fap, rec = 1) {
+    Z=M + Fap * sel
+    N=numeric(na)
+    N[1]=rec
+    if (na > 1) for (a in 2:na) N[a]=N[a - 1] * exp(-Z[a - 1])
+    N[na]=N[na] / (1 - exp(-Z[na]))
     N
   }
-  sbpr <- function(Fap) sum(numbers(Fap) * wt * mat)
-  ypr <- function(Fap) {
-    Z <- M + Fap * sel
+  sbpr<-function(Fap) sum(numbers(Fap) * wt * mat)
+  ypr<-function(Fap) {
+    Z=M + Fap * sel
     sum(numbers(Fap) * (Fap * sel) / Z * (1 - exp(-Z)) * wt)
   }
-  rec_eq <- function(Fap) {
-    phi <- sbpr(Fap)
-    phi0 <- sbpr(0)
+  recEq<-function(Fap) {
+    phi=sbpr(Fap)
+    phi0=sbpr(0)
     max((4 * h * phi - (1 - h) * phi0) / ((5 * h - 1) * phi), 0) * R0
   }
-  Fg <- seq(0.02, 1.5, by = 0.02)
-  Yg <- vapply(Fg, function(Fap) rec_eq(Fap) * ypr(Fap), numeric(1))
-  Fmsy <- Fg[which.max(Yg)]
-  SBmsy <- rec_eq(Fmsy) * sbpr(Fmsy)
-  SB0 <- R0 * sbpr(0)
+  Fg=seq(0.02, 1.5, by = 0.02)
+  Yg=vapply(Fg, function(Fap) recEq(Fap) * ypr(Fap), numeric(1))
+  Fmsy=Fg[which.max(Yg)]
+  SBmsy=recEq(Fmsy) * sbpr(Fmsy)
+  SB0=R0 * sbpr(0)
 
-  years <- 1990:2020
-  ny <- length(years)
-  Fap <- c(seq(0.10, 0.45, length.out = 15), rep(0.45, ny - 15))
-  N <- numbers(0, R0)
-  catch <- eb <- sb <- spr <- numeric(ny)
-  cn <- matrix(0, na, ny)
+  years=1990:2020
+  ny=length(years)
+  Fap=c(seq(0.10, 0.45, length.out = 15), rep(0.45, ny - 15))
+  N=numbers(0, R0)
+  catch=eb=sb=spr=numeric(ny)
+  cn=matrix(0, na, ny)
   for (y in seq_len(ny)) {
-    sb[y] <- sum(N * wt * mat)
-    eb[y] <- sum(N * wt * sel)
-    spr[y] <- sbpr(Fap[y]) / sbpr(0)
-    Z <- M + Fap[y] * sel
-    C <- N * Fap[y] * sel / Z * (1 - exp(-Z))
-    cn[, y] <- C
-    catch[y] <- sum(C * wt)
-    Ns <- N * exp(-Z)
-    Nn <- numeric(na)
-    if (na > 1) Nn[2:na] <- Ns[1:(na - 1)]
-    Nn[na] <- Nn[na] + Ns[na]
-    Nn[1] <- 4 * h * sb[y] / (SB0 * (1 - h) + (5 * h - 1) * sb[y]) * R0
-    N <- Nn
+    sb[y]=sum(N * wt * mat)
+    eb[y]=sum(N * wt * sel)
+    spr[y]=sbpr(Fap[y]) / sbpr(0)
+    Z=M + Fap[y] * sel
+    C=N * Fap[y] * sel / Z * (1 - exp(-Z))
+    cn[, y]=C
+    catch[y]=sum(C * wt)
+    Ns=N * exp(-Z)
+    Nn=numeric(na)
+    if (na > 1) Nn[2:na]=Ns[1:(na - 1)]
+    Nn[na]=Nn[na] + Ns[na]
+    Nn[1]=4 * h * sb[y] / (SB0 * (1 - h) + (5 * h - 1) * sb[y]) * R0
+    N=Nn
   }
 
-  len_yr <- 2016:2020
-  obs_yr <- 1996:2020
-  draws <- sapply(match(len_yr, years), function(y) {
-    p <- as.numeric(crossprod(cn[, y] / sel, sweep(A, 2, Slen, "*")))
+  lenYr=2016:2020
+  obsYr=1996:2020
+  draws=sapply(match(lenYr, years), function(y) {
+    p=as.numeric(crossprod(cn[, y] / sel, sweep(A, 2, Slen, "*")))
     rmultinom(1, unname(par["ess"]), p / sum(p))[, 1]
   })
-  lfd_df <- data.frame(
-    len = rep(lens, times = length(len_yr)),
-    year = rep(len_yr, each = length(lens)),
+  lfdDf=data.frame(
+    len = rep(lens, times = length(lenYr)),
+    year = rep(lenYr, each = length(lens)),
     data = as.numeric(draws),
     qname = "Survey")
-  keep <- years %in% obs_yr
-  index <- eb * rlnorm(ny, -0.5 * 0.2^2, 0.2)
+  keep=years %in% obsYr
+  index=eb * rlnorm(ny, -0.5 * 0.2^2, 0.2)
   list(
     par = par,
-    lfd_df = lfd_df,
+    lfdDf = lfdDf,
     catch = data.frame(year = years[keep], catch = catch[keep]),
     index = data.frame(year = years[keep], ebiomass = index[keep]),
     pop = data.frame(
@@ -173,15 +174,15 @@ sim_fishery <- function(seed = 5) {
       BK = sb / SB0, FFmsy = Fap / Fmsy, BBmsy = sb / SBmsy),
     truth = c(
       SL50 = unname(par["SL50"]), SL95 = unname(par["SL95"]),
-      F_terminal = tail(Fap, 1), SPR_terminal = tail(spr, 1),
+      FTerminal = tail(Fap, 1), SPRTerminal = tail(spr, 1),
       SB0 = SB0, Fmsy = Fmsy, SBmsy = SBmsy,
-      BK_terminal = tail(sb, 1) / SB0,
-      FFmsy_terminal = tail(Fap, 1) / Fmsy,
-      BBmsy_terminal = tail(sb, 1) / SBmsy),
+      BKTerminal = tail(sb, 1) / SB0,
+      FFmsyTerminal = tail(Fap, 1) / Fmsy,
+      BBmsyTerminal = tail(sb, 1) / SBmsy),
     B1K = sb[keep][1] / SB0)
 }
 
-sim <- sim_fishery()
+sim=simFishery()
 knitr::kable(
   data.frame(
     Parameter = c(
@@ -192,7 +193,7 @@ knitr::kable(
       sim$par["linf"], sim$par["k"], sim$par["t0"], sim$par["M"],
       sim$par["L50"], sim$par["L95"], sim$par["SL50"], sim$par["SL95"],
       sim$par["CVL"], sim$par["s"],
-      paste(range(sim$lfd_df$year), collapse = "–"),
+      paste(range(sim$lfdDf$year), collapse = "–"),
       sim$par["ess"]))),
   align = "lr", col.names = c("Parameter", "Value"))
 ```
@@ -202,13 +203,13 @@ knitr::kable(
 Bin labels from `invALK` are mid-points, so `midL = TRUE`.
 
 ```{r lfd, fig.width=8, fig.height=5, message=FALSE}
-lfd <- FLQuantLen(lfd_long_to_wide(sim$lfd_df), unit = "cm", midL = TRUE)
-lhpar <- FLPar(
+lfd=FLQuantLen(lfd_long_to_wide(sim$lfdDf), unit = "cm", midL = TRUE)
+lhPar=FLPar(
   linf = unname(sim$par["linf"]), k = unname(sim$par["k"]),
   M = unname(sim$par["M"]), L50 = unname(sim$par["L50"]),
   L95 = unname(sim$par["L95"]),
   a = unname(sim$par["a"]), b = unname(sim$par["b"]))
-stklen <- stocklen(lfd, lhpar, m_model = "constant")
+stkLen=stocklen(lfd, lhPar, m_model = "constant")
 plot_lfd(lfd, type = "relmax")
 ```
 
@@ -217,9 +218,9 @@ plot_lfd(lfd, type = "relmax")
 One Newton step and one start. Life history stays at the simulated values (`linf.sd` and `Mk.sd` left unset).
 
 ```{r fit, message=FALSE}
-fit <- fiticc(
-  lfd, stklen,
-  sel_fun = "logistic",
+fit=fiticc(
+  lfd, stkLen,
+  selFun = "logistic",
   catch_by_gear = 1,
   settings = list(
     CVL = unname(sim$par["CVL"]),
@@ -229,32 +230,32 @@ fit <- fiticc(
   verbose = FALSE,
   se = TRUE,
   newton = 1,
-  n_restart = 1)
+  nRestart = 1)
 flicc_convergence(fit)
 ```
 
 # Example: simulated and estimated
 
 ```{r compare, fig.width=8, fig.height=4.2, message=FALSE}
-plot_len(fit, fitted_colour = pal[["navy"]])
+plot_len(fit, fittedColour = pal[["navy"]])
 plot_sel(fit, colours = c(Survey = pal[["rust"]]))
 
-sp <- selpars_flicc(fit)[[1]]
-est <- data.frame(
+sp=selpars_flicc(fit)[[1]]
+est=data.frame(
   year = as.numeric(dimnames(fit$report$Fap)$year),
-  F_est = as.numeric(fit$report$Fap),
-  SPR_est = as.numeric(fit$report$spr))
-cmp <- merge(
+  FEst = as.numeric(fit$report$Fap),
+  SPREst = as.numeric(fit$report$spr))
+cmp=merge(
   sim$pop[, c("year", "F", "spr")],
   est, by = "year")
 
-logistic_sel <- function(L, SL50, SL95)
+logisticSel<-function(L, SL50, SL95)
   1 / (1 + exp(-log(19) * (L - SL50) / (SL95 - SL50)))
-grid <- seq(5, unname(sim$par["linf"]), by = 1)
-curves <- rbind(
-  data.frame(len = grid, selectivity = logistic_sel(grid, sim$truth["SL50"], sim$truth["SL95"]),
+grid=seq(5, unname(sim$par["linf"]), by = 1)
+curves=rbind(
+  data.frame(len = grid, selectivity = logisticSel(grid, sim$truth["SL50"], sim$truth["SL95"]),
              series = "Simulated"),
-  data.frame(len = grid, selectivity = logistic_sel(grid, c(sp["SL50"]), c(sp["SL95"])),
+  data.frame(len = grid, selectivity = logisticSel(grid, c(sp["SL50"]), c(sp["SL95"])),
              series = "Estimated"))
 ggplot(curves, aes(len, selectivity, colour = series)) +
   geom_line(linewidth = 0.8) +
@@ -272,10 +273,10 @@ knitr::kable(
 knitr::kable(
   data.frame(
     Year = cmp$year,
-    F_simulated = cmp$F,
-    F_estimated = cmp$F_est,
-    SPR_simulated = cmp$spr,
-    SPR_estimated = cmp$SPR_est),
+    FSimulated = cmp$F,
+    FEstimated = cmp$F_est,
+    SPRSimulated = cmp$spr,
+    SPREstimated = cmp$SPR_est),
   digits = 3, align = "r", row.names = FALSE,
   col.names = c("Year", "F simulated", "F estimated", "SPR simulated", "SPR estimated"))
 ```
