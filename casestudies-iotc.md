@@ -8,7 +8,9 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 
 **Table 1:** Summary of Scientific Committee executive summaries (2025). The Commission has not adopted reference points or a harvest control rule for any shark. Catch shares are mean retained catch for 2020–2024. IUCN categories and CITES appendices are those printed in the summaries.
 
-[**Blue shark**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf)
+Species headings link to the 2025 executive summaries. [Supporting information](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc) PDFs on iotc.org hold the older biology, measures, and catch tables. Porbeagle has no separate supporting-information PDF.
+
+[**Blue shark**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Blue_Shark_Supporting_Information.pdf)
 
 +----------------------------+-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+
 | Status                     | Advice                                              | Fishery                                                                                                                                                                        | Method                                                           |
@@ -24,7 +26,7 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 | CITES Appendix II.         |                                                     |                                                                                                                                                                                |                                                                  |
 +----------------------------+-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+
 
-[**Shortfin mako**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES20_SMAE.pdf)
+[**Shortfin mako**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES20_SMAE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Shortfin%20mako%20shark%20Supporting%20Information.pdf)
 
 +-------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------+
 | Status                  | Advice                                                                                                                                              | Fishery                                                                                                                            | Method                                     |
@@ -40,7 +42,7 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 | CITES Appendix II.      |                                                                                                                                                     |                                                                                                                                    |                                            |
 +-------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------+
 
-[**Oceanic whitetip**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES18_OCSE.pdf)
+[**Oceanic whitetip**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES18_OCSE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Oceanic_whitetip_shark_Supporting_Information.pdf)
 
 +-----------------------------+----------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
 | Status                      | Advice                                                                                                         | Fishery                                                                                                         | Method                                          |
@@ -52,7 +54,7 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 | CITES Appendix I.           |                                                                                                                |                                                                                                                 |                                                 |
 +-----------------------------+----------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
 
-[**Silky shark**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES21_FALE.pdf)
+[**Silky shark**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES21_FALE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Silky%20shark%20Supporting%20Information.pdf)
 
 +----------------------------------------------+---------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------+----------------------------------------------------+
 | Status                                       | Advice                                                                          | Fishery                                                                                                | Method                                             |
@@ -60,7 +62,7 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 | Unknown. IUCN Vulnerable. CITES Appendix II. | Cautious approach. No catch level. Reduce at-vessel and post-release mortality. | Retained bycatch. Gillnet 33%, line 29%, longline 21%. Indonesia 26%, Sri Lanka 20%, Taiwan,China 15%. | 2018 preliminary assessment, too uncertain to use. |
 +----------------------------------------------+---------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------+----------------------------------------------------+
 
-[**Scalloped hammerhead**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES19_SPLE.pdf)
+[**Scalloped hammerhead**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES19_SPLE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Scalloped%20hammerhead%20shark%20Supporting%20Information.pdf)
 
 +---------------------------------------------------------+-------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+-------------------------------------------------+
 | Status                                                  | Advice                                                                        | Fishery                                                                                     | Method                                          |
@@ -68,7 +70,7 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 | Unknown. IUCN Critically Endangered. CITES Appendix II. | Cautious approach. No catch level. Coastal mortality is high and unmonitored. | Coastal retained catch, mainly artisanal. Gillnet 54%, line 30%. Mozambique 74%, Kenya 16%. | No assessment. 2018 Ecological risk assessment. |
 +---------------------------------------------------------+-------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+-------------------------------------------------+
 
-[**Bigeye thresher**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES22_BTHE.pdf)
+[**Bigeye thresher**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES22_BTHE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Bigeye%20thresher%20shark%20Supporting%20Information.pdf)
 
 +----------------------------------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
 | Status                                       | Advice                                                                                                    | Fishery                                                                                                                           | Method                                          |
@@ -76,7 +78,7 @@ Therefore only blue shark and shortfin mako have estimate of status relative to 
 | Unknown. IUCN Vulnerable. CITES Appendix II. | Keep the retention ban (Resolution 12/09). Hooking mortality is very high, so live release may do little. | Bycatch of swordfish and tuna longline; retention prohibited. Species catch under 1 t. Aggregated thresher code averages \~383 t. | No assessment. 2018 Ecological risk assessment. |
 +----------------------------------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
 
-[**Pelagic thresher**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES23_PTHE.pdf)
+[**Pelagic thresher**](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES23_PTHE.pdf) · [supporting information](https://iotc.org/sites/default/files/documents/science/species_summaries/english/Pelagic%20thresher%20shark%20Supporting%20Information.pdf)
 
 +----------------------------------------------+------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
 | Status                                       | Advice                                                                       | Fishery                                                                                                                         | Method                                          |

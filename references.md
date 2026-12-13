@@ -84,7 +84,7 @@ This is the reference list for the IWT/IOTC course.
 
 **ICCAT.** Stock assessments and the Kobe advice framework used by the tuna RFMOs. https://www.iccat.int/en/assess.html. Named in the course outline. The `kobe` package describes the same framework and does not name a journal paper.
 
-**Indian Ocean Tuna Commission.** Status summaries for tuna and species impacted by IOTC fisheries, including the shark executive summaries used in the course. https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc.
+**Indian Ocean Tuna Commission.** Status summaries for tuna and species impacted by IOTC fisheries, including the shark executive summaries used in the course. https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc. Supporting-information PDFs (biology, measures, catch) sit on the same page; species links are in [casestudies-iotc](casestudies-iotc.md).
 
 **Indian Ocean Tuna Commission. Resolution 15/10.** Named in the course outline as the resolution that sets a target and a limit for tunas. Sharks in the same outline have no adopted reference points, so \(B_{MSY}\) and \(F_{MSY}\) are a benchmark. The resolution title and URL were not in the local course text.
 

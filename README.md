@@ -9,6 +9,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [References](references.md) | Software and papers |
 | [Outline](course-outline.md) | Aims and the IOTC shark summaries |
 | [Case studies](casestudies-iotc.md) | Stocks used in class |
+| [VoI / VoC framework](docs/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
 
 ## Getting started
 
