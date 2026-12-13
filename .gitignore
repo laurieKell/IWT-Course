@@ -3,12 +3,13 @@
 .Rhistory
 .RData
 .Ruserdata
+!data/**/flicc_inputs.RData
+
 # knitr / renders
 **/cache/
 Rmd/*_files/
 *.html
-# SS3 files under data/: see data/.gitignore
-# (control.ss, data.ss, forecast.ss, starter.ss, Report.sso, covar.sso)
+
 # Python
 *.py
 
@@ -21,3 +22,28 @@ Rplots.pdf
 
 # Notebook outputs
 om/
+
+# renv package store (keep activate.R and settings.json)
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/sandbox/
+renv/staging/
+
+# Local / scratch scripts
+scripts/oms-ss.R
+scripts/03_bsh-prior \[conflicted\].R
+scripts/_debug_asem_args.R
+
+# data/: SS3 inputs, reports, and flicc cache only (CompReport.sso stays out)
+data/**
+!data/**/
+!data/**/control.ss
+!data/**/data.ss
+!data/**/forecast.ss
+!data/**/starter.ss
+!data/**/Report.sso
+!data/**/covar.sso
+!data/**/flicc_inputs.RData
