@@ -27,25 +27,33 @@ root <- local({
 })
 
 windows <- .Platform$OS.type == "windows"
+win_bin <- file.path(root, "bin", "windows", "contrib", "4.6", "PACKAGES")
 
 # Keep a CRAN mirror that is already set (for example Posit Package Manager
-# binaries on Linux); otherwise use the cloud mirror.
+# binaries on Linux); otherwise use the cloud mirror. Never keep a file://
+# CRAN path: the local tree only has Windows binaries, so Linux/macOS would
+# look for the missing src/contrib/PACKAGES index.
 cran <- getOption("repos")[["CRAN"]]
-if (is.null(cran) || is.na(cran) || cran == "@CRAN@")
+if (is.null(cran) || is.na(cran) || identical(cran, "@CRAN@") ||
+    grepl("^file:", cran))
   cran <- "https://cloud.r-project.org"
 
 repos <- c(
   FLR   = "https://flr.r-universe.dev",
   JABBA = "https://henning-winker.r-universe.dev",
-  CRAN  = cran
+  CRAN  = unname(cran)
 )
-# The local repository only holds Windows binaries, so add it on Windows only.
-if (windows)
+# Local Windows binaries only. Do not register this repo on macOS/Linux:
+# R would request <root>/src/contrib/PACKAGES and fail.
+if (windows && file.exists(win_bin))
   repos <- c(IWT = paste0("file:///", root), repos)
 options(repos = repos)
 
 if (windows)
   options(pkgType = "binary")
+
+message("Installing from: ", paste(sprintf("%s=%s", names(repos), repos),
+                                   collapse = ", "))
 
 install.packages(c(
   "tidyverse", "plyr", "scales", "knitr", "rmarkdown",
@@ -53,7 +61,7 @@ install.packages(c(
   "mvtnorm", "shape", "sem", "ape", "reshape2",
   "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
   "r4ss", "JABBA3"
-))
+), repos = repos)
 
 # Course packages that are not on CRAN or r-universe.
 # Windows: bundled binaries. Elsewhere: GitHub at the commits in renv.lock.
@@ -86,20 +94,21 @@ install_course <- function(pkg, ref) {
   deps <- setdiff(deps[nzchar(deps)], c("R", base))
   deps <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]
   if (length(deps))
-    install.packages(deps)
+    install.packages(deps, repos = getOption("repos"))
   install.packages(src, repos = NULL, type = "source")
 }
 
 if (windows) {
-  install.packages(names(course))
+  install.packages(names(course), repos = repos)
 } else {
+  message("Building course packages from GitHub (needs a compiler and GSL).")
   for (pkg in names(course))
     install_course(pkg, course[[pkg]])
 }
 
 # Leave an existing rfishbase in place. Install it only when it is missing.
 if (!requireNamespace("rfishbase", quietly = TRUE))
-  install.packages("rfishbase")
+  install.packages("rfishbase", repos = repos)
 
 fishlife <- "3.1.0"
 if (!requireNamespace("FishLife", quietly = TRUE) ||
