@@ -263,7 +263,7 @@ if (!isTRUE(runJabba)) {
   pr=jb3_priors(
     d, r = rPrior, K = KPrior, bkinit = psiPrior, sdb = "igamma")
   m=jb3_model(shape = "schaefer", se.min = 0.25, start = "index")
-  fit=jabba3(d, pr, m, nDraws = nDraws, run = paste(stockId, "kobe"))
+  fit=jabba3(d, pr, m, ndraws = nDraws, run = paste(stockId, "kobe"))
 
   print(jbplot_kobe(fit) + ggtitle(paste("JABBA3 Kobe —", stockId)))
 }
@@ -287,7 +287,7 @@ if (!exists("fit")) {
     fit,
     fmsy = c(`F=0` = 0, `F=Fmsy` = 1),
     nyears = nyears,
-    nDraws = nDraws,
+    ndraws = nDraws,
     procerr = "ar1")
 
   kmF=.k2sm_pct(projF, what = "green")
@@ -331,7 +331,7 @@ if (!exists("fit")) {
     fit,
     catch = catchGrid,
     nyears = nyears,
-    nDraws = nDraws,
+    ndraws = nDraws,
     procerr = "ar1")
 
   kmC=.k2sm_pct(projC, what = "green")

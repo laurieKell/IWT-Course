@@ -193,7 +193,7 @@ quietNa<-function(p) {
 }
 
 fits=lapply(priors, function(p) {
-  fit=jabba3(p$dat, p$pr, p$model, nDraws = 0)
+  fit=jabba3(p$dat, p$pr, p$model, ndraws = 0)
   print(quietNa(plot(fit)) + labs(title = labStock(p$id)))
   fit
 })

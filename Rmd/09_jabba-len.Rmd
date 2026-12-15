@@ -362,7 +362,7 @@ quietNa<-function(p) {
   fix(p)
 }
 
-fit=jabba3(dat, pri, model, nDraws = 0, osa = FALSE)
+fit=jabba3(dat, pri, model, ndraws = 0, osa = FALSE)
 print(quietNa(plot(fit)) + ggplot2::labs(title = "Simulated stock"))
 
 last=fit$ts[fit$ts$year == max(fit$ts$year), ]

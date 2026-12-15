@@ -162,7 +162,7 @@ pr=jb3_priors(
   bkinit = psiPrior,
   sdb = sdbPrior)
 m=jb3_model(shape = shape, se.min = seMin, start = startPe)
-fit=jabba3(d, pr, m, nDraws = nDraws, run = paste(stockId, "forecast"))
+fit=jabba3(d, pr, m, ndraws = nDraws, run = paste(stockId, "forecast"))
 fit
 ```
 
@@ -175,7 +175,7 @@ proj=jb3_project(
   fit,
   fmsy = fScen,
   nyears = nyears,
-  nDraws = nDraws,
+  ndraws = nDraws,
   procerr = "ar1")
 
 proj

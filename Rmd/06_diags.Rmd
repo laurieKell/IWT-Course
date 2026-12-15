@@ -362,7 +362,7 @@ fitMode<-function(id) {
     sdb = "igamma",
     igamma = c(4, 0.01))
   m=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
-  jabba3(dat, pr, m, nDraws = 0, osa = FALSE)
+  jabba3(dat, pr, m, ndraws = 0, osa = FALSE)
 }
 
 fits=lapply(setNames(stockID, stockID), function(id) {
@@ -407,7 +407,7 @@ if (is.null(jbRes)) {
       facet_wrap(~stock, nrow = 1, labeller = as_labeller(labStock)) +
       labs(
         title = "JABBA index residuals",
-        subtitle = "Ordinary log residual of exploitable biomass. The fit is the mode (nDraws = 0), not a posterior.",
+        subtitle = "Ordinary log residual of exploitable biomass. The fit is the mode (ndraws = 0), not a posterior.",
         x = "Year", y = "log residual") +
       themeOm())
 }
@@ -432,7 +432,7 @@ if (is.null(jbDev)) {
 }
 
 cat(
-  "The JABBA fit is the posterior mode (nDraws = 0, osa = FALSE).\n",
+  "The JABBA fit is the posterior mode (ndraws = 0, osa = FALSE).\n",
   "Ordinary index residuals and process deviations are defined at that mode.\n",
   "One-step-ahead residuals, a posterior predictive check, a hindcast MASE,\n",
   "and the probability of a Kobe quadrant need either osa = TRUE or posterior draws.\n",

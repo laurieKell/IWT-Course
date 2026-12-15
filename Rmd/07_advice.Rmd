@@ -174,7 +174,7 @@ fitMode<-function(id) {
     sdb = "igamma",
     igamma = c(4, 0.01))
   m=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
-  jabba3(dat, pr, m, nDraws = 0, osa = FALSE)
+  jabba3(dat, pr, m, ndraws = 0, osa = FALSE)
 }
 
 fits=lapply(setNames(stockID, stockID), function(id) {
