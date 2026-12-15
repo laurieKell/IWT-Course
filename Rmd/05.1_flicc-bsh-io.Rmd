@@ -274,7 +274,7 @@ yearsFit=if (!is.null(meta$years_fit) && haveCache && !isTRUE(rebuild)) {
 
 fit=fiticc(
   lfd, stkLen,
-  selFun = selFun,
+  sel_fun = selFun,
   catch_by_gear = 1,
   years = yearsFit,
   settings = list(
@@ -344,6 +344,6 @@ Then knit again. The objects to recognise are `lfd`, `stkLen`, `fit`, `sprHat`, 
 ## Checks before you leave this example
 
 - Render as it stands; expect overall convergence `ok` and SPR of order 0.3–0.6 for this fleet window.  
-- Set `sel_fun="dsnormal"` and note whether SPR moves.  
-- Set `n_years=5` and note whether the terminal SPR moves.  
+- Set `selFun="dsnormal"` and note whether SPR moves.  
+- Set `nYears=5` and note whether the terminal SPR moves.  
 - Only then point `ss3Dir` at another stock and set `rebuild=TRUE`.

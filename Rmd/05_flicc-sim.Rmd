@@ -220,7 +220,7 @@ One Newton step and one start. Life history stays at the simulated values (`linf
 ```{r fit, message=FALSE}
 fit=fiticc(
   lfd, stkLen,
-  selFun = "logistic",
+  sel_fun = "logistic",
   catch_by_gear = 1,
   settings = list(
     CVL = unname(sim$par["CVL"]),
@@ -230,7 +230,7 @@ fit=fiticc(
   verbose = FALSE,
   se = TRUE,
   newton = 1,
-  nRestart = 1)
+  n_restart = 1)
 flicc_convergence(fit)
 ```
 
