@@ -38,7 +38,8 @@ scripts/oms-ss.R
 scripts/03_bsh-prior \[conflicted\].R
 scripts/_debug_asem_args.R
 
-# data/: SS3 inputs, reports, and flicc cache only (CompReport.sso stays out)
+# data/: SS3 inputs, reports, flicc cache, and Indonesia elasmo tables
+# (CompReport.sso stays out)
 data/**
 !data/**/
 !data/**/control.ss
@@ -48,3 +49,5 @@ data/**
 !data/**/Report.sso
 !data/**/covar.sso
 !data/**/flicc_inputs.RData
+!data/indonesia/elasmo.csv
+!data/indonesia/elasmo_data.csv
