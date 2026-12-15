@@ -251,7 +251,7 @@ rows=rbind(
 knitr::kable(rows)
 ```
 
-**They leave with (this example).** `r ex$leave_with`
+**They leave with (this example).** `r ex$leaveWith`
 
 # Example 3: map to verification / validation
 

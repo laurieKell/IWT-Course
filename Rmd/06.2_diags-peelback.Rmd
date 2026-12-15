@@ -168,7 +168,7 @@ Source: peel-back section of the three-strand SCRS note (not included in this re
 knitr::kable(
   data.frame(
     Item = c("Procedure", "Strand", "They leave with"),
-    Value = c(ex$label, ex$strand, ex$leave_with)
+    Value = c(ex$label, ex$strand, ex$leaveWith)
   ),
   col.names = c("Item", "Value")
 )
