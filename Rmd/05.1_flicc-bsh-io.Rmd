@@ -195,7 +195,7 @@ if (haveCache) {
     fleetName = unique(lfdDf$qname),
     sex = sex,
     ess = ess,
-    ss3Dir = ss3Dir,
+    ss3Dir = basename(ss3Dir),
     midL = TRUE
   )
   ss3B=ss3F=NA_real_
@@ -211,7 +211,6 @@ if (haveCache) {
     ss3F=kb$harvest[nrow(kb)]
   }
   # Save the small extract so the class path does not need CompReport.sso.
-  meta$ss3_dir=basename(ss3Dir)
   save(lfdDf, lhDf, meta, ss3B, ss3F, file = cache)
   message("Saved ", cache, " (", round(file.size(cache) / 1024), " KB). Commit this file.")
 }
@@ -223,8 +222,8 @@ knitr::kable(
       "Length bins (mid, cm)"
     ),
     Value = c(
-      if (haveCache) cachePath else meta$ss3_dir,
-      paste0(meta$fleet, " (", meta$fleet_name, ")"),
+      if (haveCache) cachePath else meta$ss3Dir,
+      paste0(meta$fleet, " (", meta$fleetName, ")"),
       meta$sex,
       paste(range(lfdDf$year), collapse = "–"),
       meta$ess,
@@ -266,8 +265,8 @@ Check one main mode, no sudden year-to-year jumps, and almost no fish beyond $L_
 
 ```{r fit, message=FALSE}
 yrs=as.numeric(dimnames(lfd[[1]])$year)
-yearsFit=if (!is.null(meta$years_fit) && haveCache && !isTRUE(rebuild)) {
-  meta$years_fit
+yearsFit=if (!is.null(meta$yearsFit) && haveCache && !isTRUE(rebuild)) {
+  meta$yearsFit
 } else {
   yrs[yrs >= max(yrs) - (nYears - 1)]
 }
