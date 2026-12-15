@@ -27,6 +27,14 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
    It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes.
 4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
 
+   To knit every notebook in one go (HTML under `docs/knit-check/`, with a pass/fail summary):
+
+   ```r
+   source("scripts/knit-all.R")
+   ```
+
+   Or from a terminal at the project folder: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04_jabba 05_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
+
 Run `01_ss-out` first. It reads each stock's `Report.sso` and writes the `RData/` extract (`stk`, `u`, `kb`, `crv`, `lns`, `meta`, `srr`) that the later notebooks read. `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read.
 
 `renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
