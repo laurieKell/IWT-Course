@@ -276,8 +276,8 @@ if (is.null(prod)) {
 } else {
   prod$stock=asStock(prod$stock)
   scaled=rbind(
-    data.frame(year = prod$year, stock = prod$stock, value = prod$ssb_bmsy, series = "SSB/Bmsy"),
-    data.frame(year = prod$year, stock = prod$stock, value = prod$catch_msy, series = "Catch/MSY"))
+    data.frame(year = prod$year, stock = prod$stock, value = prod$ssbBmsy, series = "SSB/Bmsy"),
+    data.frame(year = prod$year, stock = prod$stock, value = prod$catchMsy, series = "Catch/MSY"))
   scaled=scaled[is.finite(scaled$value), ]
   if (!nrow(scaled)) {
     message("curveSS reference points are missing, so the MSY-scaled series is skipped.")
