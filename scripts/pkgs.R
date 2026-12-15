@@ -1,4 +1,4 @@
-# Install every package the notebooks load.
+# Install the package the notebooks load.
 # Windows, R 4.6. Public packages come from CRAN and r-universe.
 # diags, sstruth, ss3diags2, FLicc, icesdata, and FLRebuild are the
 # Windows binaries in bin/windows/contrib/4.6. FishLife is pure R;
@@ -6,12 +6,18 @@
 # CRAN r4ss 1.44.1 is a stub. The FLR universe is listed first and
 # supplies r4ss 1.56.0, which contains SS_output.
 
-root <- local({
-  args <- commandArgs(trailingOnly = FALSE)
-  f <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
+# virgin="C:/Users/lauri/AppData/Local/R/win-library-course/4.6"
+# dir.create(virgin, recursive = TRUE, showWarnings = FALSE)
+# .libPaths(c(virgin, tail(.libPaths(), 1)))
+# .libPaths()
+# source("scripts/pkgs.R")
+
+root=local({
+  args=commandArgs(trailingOnly = FALSE)
+  f=sub("^--file=", "", grep("^--file=", args, value = TRUE))
   if (length(f))
     return(dirname(dirname(normalizePath(f, winslash = "/"))))
-  ofile <- sys.frame(1)$ofile
+  ofile=sys.frame(1)$ofile
   if (!is.null(ofile))
     return(dirname(dirname(normalizePath(ofile, winslash = "/"))))
   if (dir.exists("bin/windows/contrib/4.6"))
@@ -44,7 +50,7 @@ install.packages(c(
 if (!requireNamespace("rfishbase", quietly = TRUE))
   install.packages("rfishbase")
 
-fishlife <- "3.1.0"
+fishlife="3.1.0"
 if (!requireNamespace("FishLife", quietly = TRUE) ||
     packageVersion("FishLife") < fishlife) {
   install.packages(
