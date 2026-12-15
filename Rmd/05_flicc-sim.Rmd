@@ -274,9 +274,9 @@ knitr::kable(
   data.frame(
     Year = cmp$year,
     FSimulated = cmp$F,
-    FEstimated = cmp$F_est,
+    FEstimated = cmp$FEst,
     SPRSimulated = cmp$spr,
-    SPREstimated = cmp$SPR_est),
+    SPREstimated = cmp$SPREst),
   digits = 3, align = "r", row.names = FALSE,
   col.names = c("Year", "F simulated", "F estimated", "SPR simulated", "SPR estimated"))
 ```
