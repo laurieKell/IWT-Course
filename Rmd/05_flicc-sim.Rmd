@@ -237,7 +237,7 @@ flicc_convergence(fit)
 # Example: simulated and estimated
 
 ```{r compare, fig.width=8, fig.height=4.2, message=FALSE}
-plot_len(fit, fittedColour = pal[["navy"]])
+plot_len(fit, fitted_colour = pal[["navy"]])
 plot_sel(fit, colours = c(Survey = pal[["rust"]]))
 
 sp=selpars_flicc(fit)[[1]]
