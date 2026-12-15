@@ -48,3 +48,7 @@ data/**
 !data/**/Report.sso
 !data/**/covar.sso
 !data/**/flicc_inputs.RData
+
+# Offline package bundle (published as a release asset, not committed)
+offline/
+iwt-offline-*.zip
