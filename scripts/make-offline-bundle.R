@@ -1,0 +1,305 @@
+# Build the USB bundle for PCs with no internet (Windows, R 4.6).
+#
+# Run it on any Windows PC that HAS internet and R 4.6 (RStudio and Rtools are
+# fine, nothing else is needed; git is optional):
+#
+#   Rscript scripts/make-offline-bundle.R [out_dir] [--release-zip] [--no-git]
+#                                         [--no-installers] [--no-rstudio]
+#
+# or, in RStudio with IWT-Course.Rproj open:  source("scripts/make-offline-bundle.R")
+#
+# If the course packages are not installed yet, the script first runs
+# scripts/pkgs.R (needs internet, a few minutes). On a PC where the course
+# already works it needs no internet at all.
+#
+# Default out_dir is IWT-USB next to the project folder. It receives:
+#
+#   IWT-USB/
+#     START-HERE.txt
+#     INSTALL.cmd                double-click on the offline PC: installs R,
+#                                Rtools, RStudio, copies the course, installs
+#                                the packages (scripts/install-offline.ps1)
+#     installers/                R 4.6.2, Rtools45, RStudio, downloaded here
+#                                (about 950 MB; needs internet when building;
+#                                files already downloaded are reused)
+#     IWT-Course/                the course files
+#       offline/                 package repo that scripts/pkgs.R installs from
+#         bin/windows/contrib/4.6/*.zip + PACKAGES + MANIFEST.csv
+#
+# Copy the whole IWT-USB folder contents to the stick (--no-installers keeps
+# the bundle small, for PCs that already have R, Rtools and RStudio: then
+# copy only IWT-Course). Packages are zipped from the library
+# installed on this PC, so they are the versions that were installed here.
+#
+# Course files: with git, the tracked files as they are now (committed plus
+# local edits; untracked files are listed and left out). Without git, or with
+# --no-git, the project folder is copied minus generated and ignored files.
+# --release-zip also writes iwt-offline-win-r4.6.zip (the offline/ folder only)
+# for the GitHub release page.
+
+if (.Platform$OS.type != "windows")
+  stop("The offline bundle holds Windows binaries; build it on Windows.")
+rv <- paste(R.version$major, sub("\\..*", "", R.version$minor), sep = ".")
+if (rv != "4.6")
+  stop("Build with R 4.6 (this is R ", rv, ").")
+
+root <- local({
+  args <- commandArgs(trailingOnly = FALSE)
+  f <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
+  if (length(f))
+    return(dirname(dirname(normalizePath(f, winslash = "/"))))
+  if (dir.exists("Rmd")) return(normalizePath(".", winslash = "/"))
+  if (dir.exists("../Rmd")) return(normalizePath("..", winslash = "/"))
+  stop("Run from the project folder.")
+})
+
+args <- commandArgs(trailingOnly = TRUE)
+release_zip <- "--release-zip" %in% args
+no_git <- "--no-git" %in% args
+no_installers <- "--no-installers" %in% args
+no_rstudio <- "--no-rstudio" %in% args
+args <- setdiff(args, c("--release-zip", "--no-git", "--no-installers",
+                        "--no-rstudio"))
+out <- if (length(args)) normalizePath(args[[1]], winslash = "/", mustWork = FALSE) else
+  file.path(dirname(root), "IWT-USB")
+
+# Same list as the offline branch of scripts/pkgs.R, plus FishLife.
+roots <- c(
+  "tidyverse", "plyr", "scales", "knitr", "rmarkdown",
+  "MASS", "patchwork", "shiny",
+  "mvtnorm", "shape", "sem", "ape", "reshape2", "rprojroot",
+  "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
+  "r4ss", "JABBA3",
+  "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
+  "rfishbase", "FishLife")
+
+# --- 1. what to bundle -------------------------------------------------------
+ip <- installed.packages()
+miss <- setdiff(roots, rownames(ip))
+if (length(miss)) {
+  message("Not installed here: ", paste(miss, collapse = ", "),
+          "\nRunning scripts/pkgs.R first (needs internet).")
+  source(file.path(root, "scripts", "pkgs.R"), local = new.env())
+  ip <- installed.packages()
+  miss <- setdiff(roots, rownames(ip))
+  if (length(miss))
+    stop("Still not installed after scripts/pkgs.R: ",
+         paste(miss, collapse = ", "))
+}
+if (!requireNamespace("zip", quietly = TRUE)) {
+  message("Installing the zip package (needs internet).")
+  repos <- getOption("repos")
+  if (is.null(repos) || !"CRAN" %in% names(repos) ||
+      identical(unname(repos[["CRAN"]]), "@CRAN@"))
+    repos <- c(CRAN = "https://cloud.r-project.org")
+  install.packages("zip", repos = repos, type = "binary")
+  if (!requireNamespace("zip", quietly = TRUE))
+    stop("Could not install the zip package.")
+  ip <- installed.packages()
+}
+base <- rownames(ip)[ip[, "Priority"] %in% "base"]
+deps <- tools::package_dependencies(
+  roots, db = ip, which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE)
+pkgs <- sort(setdiff(unique(c(roots, unlist(deps))), base))
+gone <- setdiff(pkgs, rownames(ip))
+if (length(gone))
+  stop("Dependencies not installed: ", paste(gone, collapse = ", "))
+message(length(pkgs), " packages to bundle (base R excluded).")
+
+# --- 2. course files ---------------------------------------------------------
+course <- file.path(out, "IWT-Course")
+if (dir.exists(course)) unlink(course, recursive = TRUE)
+dir.create(course, recursive = TRUE)
+
+have_git <- !no_git && nzchar(Sys.which("git")) &&
+  file.exists(file.path(root, ".git"))
+
+if (have_git) {
+  # Tracked files as they are now (committed plus local edits), without
+  # touching the repo: `git stash create` makes a snapshot commit and leaves
+  # the tree alone. Untracked and ignored files are not exported.
+  snap <- system2("git", c("-C", shQuote(root), "stash", "create"),
+                  stdout = TRUE)
+  ref <- if (length(snap) && nzchar(snap[[1]])) snap[[1]] else "HEAD"
+  untracked <- system2(
+    "git", c("-C", shQuote(root), "ls-files", "--others", "--exclude-standard"),
+    stdout = TRUE)
+  if (length(untracked))
+    warning("Untracked files are NOT in the bundle (git add them first):\n",
+            paste(untracked, collapse = "\n"), call. = FALSE, immediate. = TRUE)
+  tmp_zip <- tempfile(fileext = ".zip")
+  st <- system2("git", c("-C", shQuote(root), "archive", "--format=zip",
+                         "-o", shQuote(tmp_zip), ref))
+  if (st != 0) stop("git archive failed")
+  utils::unzip(tmp_zip, exdir = course)
+  unlink(tmp_zip)
+} else {
+  # No git: copy the project folder minus generated and ignored files. These
+  # rules mirror .gitignore, so a fresh GitHub ZIP is copied whole.
+  files <- list.files(root, recursive = TRUE, all.files = TRUE,
+                      include.dirs = FALSE, no.. = TRUE)
+  drop <- c(
+    "^\\.git/", "^\\.Rproj\\.user/", "^offline/", "^om/",
+    "^docs/knit-check/", "(^|/)cache/", "^Rmd/.*_files/", "^Rmd/[^/]*\\.html$",
+    "^renv/(library|local|cellar|lock|python|sandbox|staging)/",
+    "(^|/)\\.Rhistory$", "(^|/)\\.RData$", "^Rplots\\.pdf$",
+    "(^|/)(Thumbs\\.db|Desktop\\.ini|\\.DS_Store)$", "~$", "\\.py$",
+    "^scripts/(oms-ss\\.R|_debug_asem_args\\.R|03_bsh-prior \\[conflicted\\]\\.R)$")
+  for (d in drop) files <- files[!grepl(d, files)]
+  # data/ keeps only the SS3 inputs, Report.sso/covar.sso, the FLicc cache and
+  # the Indonesia tables; other SS3 outputs stay out.
+  in_data <- startsWith(files, "data/")
+  keep_data <- grepl(paste0(
+    "^data/[^/]+/(control\\.ss|data\\.ss|forecast\\.ss|starter\\.ss|",
+    "Report\\.sso|covar\\.sso|flicc_inputs\\.RData)$|",
+    "^data/indonesia/(elasmo|elasmo_data)\\.csv$"), files)
+  files <- files[!in_data | keep_data]
+  dirs <- unique(dirname(files))
+  for (d in dirs) dir.create(file.path(course, d), recursive = TRUE,
+                             showWarnings = FALSE)
+  ok <- file.copy(file.path(root, files), file.path(course, files))
+  if (!all(ok))
+    stop("Could not copy: ", paste(head(files[!ok], 5), collapse = ", "))
+}
+# The laptop installer must be in the bundle even if it is still untracked.
+invisible(file.copy(file.path(root, "scripts", "install-offline.ps1"),
+                    file.path(course, "scripts", "install-offline.ps1"),
+                    overwrite = TRUE))
+message("Course files exported to ", course,
+        if (have_git) " (git)" else " (folder copy, no git)")
+
+# --- 3. package repository ---------------------------------------------------
+contrib <- file.path(course, "offline", "bin", "windows", "contrib", "4.6")
+dir.create(contrib, recursive = TRUE)
+manifest <- data.frame(package = pkgs, version = ip[pkgs, "Version"],
+                       built = sub(";.*", "", ip[pkgs, "Built"]),
+                       stringsAsFactors = FALSE)
+for (i in seq_along(pkgs)) {
+  p <- pkgs[[i]]
+  lib <- ip[p, "LibPath"]
+  zip::zipr(
+    zipfile = file.path(contrib, sprintf("%s_%s.zip", p, ip[p, "Version"])),
+    files = p, root = lib)
+  if (i %% 20 == 0 || i == length(pkgs))
+    message(sprintf("  zipped %d/%d", i, length(pkgs)))
+}
+tools::write_PACKAGES(contrib, type = "win.binary", verbose = FALSE)
+utils::write.csv(manifest, file.path(course, "offline", "MANIFEST.csv"),
+                 row.names = FALSE)
+
+# FishLife is bundled as a binary like the rest, so no source archive and no
+# internet are needed. scripts/pkgs.R also accepts the older
+# offline/src/contrib/FishLife_3.1.0.tar.gz if it is present.
+
+# --- 4. installers: R, Rtools, RStudio ---------------------------------------
+# Downloaded once into <out>/installers (reused on later runs). Rtools45 is the
+# toolchain for R 4.5 and later, so it is the right one for R 4.6.
+inst_dir <- file.path(out, "installers")
+inst_files <- character()
+if (!no_installers) {
+  dir.create(inst_dir, showWarnings = FALSE)
+  options(timeout = 7200)
+
+  head_info <- function(url) {   # follows redirects by hand: size + file name
+    for (i in 1:6) {
+      h <- curlGetHeaders(url, redirect = FALSE)
+      code <- attr(h, "status")
+      loc <- grep("^location:", h, ignore.case = TRUE, value = TRUE)
+      if (code %in% 301:308 && length(loc))
+        url <- trimws(sub("^location:", "", loc[[length(loc)]], ignore.case = TRUE))
+      else break
+    }
+    len <- grep("^content-length:", h, ignore.case = TRUE, value = TRUE)
+    list(url = url, size = if (length(len)) as.numeric(sub("\\D*(\\d+).*", "\\1", len[[1]])) else NA_real_,
+         name = utils::URLdecode(basename(sub("\\?.*", "", url))))
+  }
+  fetch <- function(label, url, name = NULL) {
+    hi <- head_info(url)
+    dest <- file.path(inst_dir, if (is.null(name)) hi$name else name)
+    if (file.exists(dest) && !is.na(hi$size) && file.size(dest) == hi$size) {
+      message(label, ": already downloaded (", basename(dest), ")")
+    } else {
+      message(label, ": downloading ", basename(dest), " (",
+              round(hi$size / 1e6), " MB) ...")
+      tmp <- paste0(dest, ".part")
+      utils::download.file(hi$url, tmp, mode = "wb", quiet = TRUE,
+                           method = "libcurl")
+      if (!is.na(hi$size) && file.size(tmp) != hi$size) {
+        unlink(tmp)
+        stop(label, ": download is incomplete, run again.")
+      }
+      file.rename(tmp, dest)
+    }
+    dest
+  }
+  r_ver <- "4.6.2"
+  inst_files <- c(
+    fetch("R", sprintf("https://cloud.r-project.org/bin/windows/base/R-%s-win.exe", r_ver)),
+    fetch("Rtools45", "https://cloud.r-project.org/bin/windows/Rtools/rtools45/files/rtools45-6768-6492.exe"))
+  if (!no_rstudio)
+    inst_files <- c(inst_files, fetch(
+      "RStudio", "https://rstudio.org/download/latest/stable/desktop/windows/RStudio-latest.exe"))
+  sums <- tools::sha256sum(inst_files)
+  writeLines(sprintf("%s  %s", sums, basename(inst_files)),
+             file.path(inst_dir, "SHA256.txt"))
+  # remove installers from earlier runs that are no longer wanted
+  stale <- setdiff(list.files(inst_dir, pattern = "\\.(exe|part)$", full.names = TRUE),
+                   inst_files)
+  if (length(stale)) {
+    message("Removing old installers: ", paste(basename(stale), collapse = ", "))
+    unlink(stale)
+  }
+}
+
+# --- 5. launcher, instructions and optional release zip ----------------------
+if (!no_installers) {
+  writeLines(c(
+    "@echo off",
+    "rem Installs R, Rtools, RStudio, the course and its packages. No internet needed.",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0IWT-Course\\scripts\\install-offline.ps1\"",
+    "echo.",
+    "pause"), file.path(out, "INSTALL.cmd"))   # text mode: CRLF on Windows
+}
+steps <- if (no_installers) c(
+  "On the offline PC (R 4.6, Rtools and RStudio must already be installed):",
+  "1. Copy the IWT-Course folder from this stick to the PC, e.g. C:\\IWT-Course",
+  "2. Open IWT-Course.Rproj in RStudio.",
+  "3. In the console run:  source(\"scripts/pkgs.R\")",
+  "   It must end with: All course packages are installed (offline).",
+  "4. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")") else c(
+  "On the offline Windows PC:",
+  "1. Double-click INSTALL.cmd on this stick and accept the administrator prompt.",
+  "   It installs R 4.6.2, Rtools45 and RStudio from the installers folder",
+  "   (steps already done are skipped), copies IWT-Course to C:\\IWT-Course and",
+  "   installs the course packages. It ends with: Done.",
+  "2. Open C:\\IWT-Course\\IWT-Course.Rproj in RStudio.",
+  "3. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")",
+  "",
+  "By hand instead: run the installers in the installers folder, copy IWT-Course",
+  "to C:\\IWT-Course, open the .Rproj and run source(\"scripts/pkgs.R\").")
+writeLines(c(
+  "IWT course: offline install (Windows, R 4.6)",
+  "",
+  steps,
+  "",
+  "Full guide: IWT-Course/docs/offline-bundle.md",
+  sprintf("Built %s with R %s; %d packages.", format(Sys.Date()),
+          paste(R.version$major, R.version$minor, sep = "."), length(pkgs))),
+  file.path(out, "START-HERE.txt"))
+
+if (release_zip) {
+  rz <- file.path(out, "iwt-offline-win-r4.6.zip")
+  if (file.exists(rz)) unlink(rz)
+  zip::zipr(rz, files = "offline", root = course)
+  message("Release zip: ", rz, " (", round(file.size(rz) / 1e6), " MB)")
+}
+
+sz <- sum(file.info(list.files(file.path(course, "offline"), recursive = TRUE,
+                               full.names = TRUE))$size)
+message("\nDone. offline/ is ", round(sz / 1e6), " MB.")
+if (no_installers) {
+  message("Copy to the USB stick: ", course)
+} else {
+  message("Copy the contents of ", out, " to the USB stick",
+          " (INSTALL.cmd, START-HERE.txt, installers/, IWT-Course/).")
+}

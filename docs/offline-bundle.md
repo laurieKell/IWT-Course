@@ -12,7 +12,7 @@ macOS and Linux are not supported by this bundle.
 4. The offline zip: **`iwt-offline-win-r4.6.zip`**  
    Download it beforehand from the [v1.0-offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), or copy it from a USB stick.
 
-You do **not** need Rtools for the offline install.
+You do **not** need Rtools for the offline install. (The USB bundle still ships the Rtools installer, so the laptop is complete; see "Building the USB bundle".)
 
 ## One-time setup
 
@@ -88,22 +88,70 @@ When `offline/bin/windows/contrib/4.6/PACKAGES` is present on Windows with R 4.6
 
 - sets the package repo to that local `offline/` tree (`file:///` only)
 - installs the course packages as binaries from `offline/bin/windows/contrib/4.6/`
-- installs FishLife from `offline/src/contrib/FishLife_3.1.0.tar.gz` (pure R source; no compiler)
+- installs FishLife from the bundle (a binary, or `offline/src/contrib/FishLife_3.1.0.tar.gz` in older bundles; pure R, no compiler)
 - makes **no** download calls
 
 The small `bin/windows/contrib/4.6/` tree shipped **inside the git repo** is only the six course packages used for an *online* Windows install. The full offline zip is much larger and lives under `offline/` after you unzip it. Do not confuse the two.
 
-## Copying the whole course to USB
+## Building the USB bundle (instructor)
 
-On a machine with internet:
+Run this once, on a Windows PC **with internet** and R 4.6. RStudio and Rtools are fine; nothing else is needed (git is optional). The script also downloads the R, Rtools and RStudio installers (about 950 MB).
 
-1. Get the repository (clone or download ZIP).
-2. Download `iwt-offline-win-r4.6.zip`.
-3. Optionally unzip it into the course folder already, so the USB stick has `offline/` ready.
-4. Copy the whole `IWT-Course` folder (with `offline/` if already unzipped) to the stick.
-5. On the offline PC, copy the folder to disk, open the `.Rproj`, run `source("scripts/pkgs.R")`.
+### On a fresh laptop (only R, RStudio, Rtools)
 
-You can also keep the zip zipped on the stick and unzip on the offline PC (step 2 above).
+1. Get the course folder without git: on the GitHub page choose **Code, Download ZIP**, then unzip it (for example to `C:\IWT-Course`). With git, clone it instead.
+2. Open `IWT-Course.Rproj` in RStudio.
+3. In the console run:
+
+   ```r
+   source("scripts/make-offline-bundle.R")
+   ```
+
+   The script first installs the course packages from the internet (`scripts/pkgs.R`, a few minutes), then zips them. Rtools is only used if a package has to be built from source; the course packages come as Windows binaries, so it normally is not needed.
+4. When it ends with "Done", copy the contents of `IWT-USB` (created next to the project folder) to the stick.
+
+Use `Rscript scripts/make-offline-bundle.R` from a terminal if you prefer.
+
+### On a PC where the course already works
+
+Skip step 3's install: the script sees the packages are there and makes no internet calls.
+
+```powershell
+Rscript scripts/make-offline-bundle.R
+```
+
+It writes `IWT-USB` next to the project folder (or pass another folder as the first argument):
+
+```text
+IWT-USB\
+  START-HERE.txt
+  INSTALL.cmd            double-click on the offline PC
+  installers\            R 4.6.2, Rtools45, RStudio (about 950 MB, downloaded once, reused)
+  IWT-Course\            course files, plus offline\ already in place
+```
+
+- With git, the course files are the **tracked** files as they are now, including uncommitted edits to tracked files. Untracked files are listed as a warning and left out (`git add` them first). Without git (or with `--no-git`) the project folder is copied minus generated and ignored files.
+- The packages are zipped from the library on the build PC (about 185 packages, roughly 400 MB), so the stick gets the versions you tested. `offline/MANIFEST.csv` lists them.
+- Add `--release-zip` to also write `iwt-offline-win-r4.6.zip` (the `offline/` folder alone) for the GitHub release.
+
+Copy the **contents of `IWT-USB`** to the stick (about 1.4 GB, so use a stick with at least 2 GB free). Flags:
+
+- `--no-installers`: leave out the installers (the bundle is then about 480 MB; copy only `IWT-Course`). Use this when the target PCs already have R 4.6, Rtools and RStudio.
+- `--no-rstudio`: leave out only RStudio.
+
+### On the offline PC (nothing installed yet)
+
+1. Double-click **`INSTALL.cmd`** on the stick and accept the administrator prompt (asked once, only for the installers).
+2. It installs R 4.6.2, Rtools45 and RStudio from `installers\` (anything already installed is skipped), copies `IWT-Course` to `C:\IWT-Course`, and installs the course packages from `offline\`. It ends with "Done".
+3. Open `C:\IWT-Course\IWT-Course.Rproj` in RStudio and knit the notebooks.
+
+It is safe to run again. To preview the steps without changing anything, run `powershell -ExecutionPolicy Bypass -File IWT-Course\scripts\install-offline.ps1 -DryRun`. Use `-Dest D:\IWT` to copy the course somewhere else. RStudio is included because knitting needs its pandoc.
+
+Without the installer script: run the three installers by hand, copy `IWT-Course` to disk, open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")`. You do not need to unzip anything, because `offline/` is already in place.
+
+You can still use the GitHub release zip instead: unzip `iwt-offline-win-r4.6.zip` inside a normal clone, as in the setup steps above.
+
+R may warn that some packages were built under a slightly different R 4.6.x. That is harmless.
 
 ## Troubleshooting
 

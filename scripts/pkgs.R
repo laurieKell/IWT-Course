@@ -64,10 +64,14 @@ if (offline) {
     "rfishbase"
   ), repos = repos, type = "binary")
 
-  # FishLife is pure R, so the source archive installs without Rtools.
-  install.packages(
-    file.path(off_dir, "src", "contrib", "FishLife_3.1.0.tar.gz"),
-    repos = NULL, type = "source")
+  # FishLife is pure R. Current bundles carry it as a binary; older ones as a
+  # source archive, which installs without Rtools.
+  fl_src <- file.path(off_dir, "src", "contrib", "FishLife_3.1.0.tar.gz")
+  if (file.exists(fl_src)) {
+    install.packages(fl_src, repos = NULL, type = "source")
+  } else {
+    install.packages("FishLife", repos = repos, type = "binary")
+  }
 
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
