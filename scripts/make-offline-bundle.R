@@ -174,16 +174,43 @@ dir.create(contrib, recursive = TRUE)
 manifest <- data.frame(package = pkgs, version = ip[pkgs, "Version"],
                        built = sub(";.*", "", ip[pkgs, "Built"]),
                        stringsAsFactors = FALSE)
+
+# R rewrites DESCRIPTION and Meta/package.rds when it installs a binary, so the
+# MD5 file of an installed package no longer matches, and installing from the
+# zip would warn "wrong MD5 checksums". Each zip therefore gets a fresh MD5
+# file computed from the files as they are in the zip. The installed library on
+# this PC is not touched. Packages without an MD5 file (base R recommended
+# ones) are zipped as they are.
+tmp_md5 <- tempfile("md5_")
 for (i in seq_along(pkgs)) {
   p <- pkgs[[i]]
   lib <- ip[p, "LibPath"]
-  zip::zipr(
-    zipfile = file.path(contrib, sprintf("%s_%s.zip", p, ip[p, "Version"])),
-    files = p, root = lib)
+  zf <- file.path(contrib, sprintf("%s_%s.zip", p, ip[p, "Version"]))
+  pdir <- file.path(lib, p)
+  if (file.exists(file.path(pdir, "MD5"))) {
+    rel <- list.files(pdir, recursive = TRUE, all.files = TRUE, no.. = TRUE)
+    rel <- sort(setdiff(rel, "MD5"))
+    sums <- tools::md5sum(file.path(pdir, rel))
+    unlink(tmp_md5, recursive = TRUE)
+    dir.create(file.path(tmp_md5, p), recursive = TRUE)
+    writeLines(sprintf("%s *%s", unname(sums), rel),
+               file.path(tmp_md5, p, "MD5"))
+    # mode = "mirror" keeps the <pkg>/ prefix (zipr's default flattens files)
+    zip::zipr(zf, files = file.path(p, rel), root = lib, mode = "mirror")
+    zip::zipr_append(zf, files = file.path(p, "MD5"), root = tmp_md5,
+                     mode = "mirror")
+  } else {
+    zip::zipr(zipfile = zf, files = p, root = lib)
+  }
   if (i %% 20 == 0 || i == length(pkgs))
     message(sprintf("  zipped %d/%d", i, length(pkgs)))
 }
+unlink(tmp_md5, recursive = TRUE)
 tools::write_PACKAGES(contrib, type = "win.binary", verbose = FALSE)
+listed <- read.dcf(file.path(contrib, "PACKAGES"), fields = "Package")[, 1]
+if (!setequal(listed, pkgs))
+  stop("PACKAGES lists ", length(listed), " of ", length(pkgs),
+       " packages; not listed: ", paste(setdiff(pkgs, listed), collapse = ", "))
 utils::write.csv(manifest, file.path(course, "offline", "MANIFEST.csv"),
                  row.names = FALSE)
 
