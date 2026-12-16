@@ -3,6 +3,7 @@ title: "Diagnostics for blue shark"
 subtitle: "Index residuals and process deviations, three stocks, one figure style"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2

@@ -3,6 +3,7 @@ title: "JABBA3 for blue shark"
 subtitle: "Catch and exploitable biomass, with priors from the operating-model equilibrium"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2

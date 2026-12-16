@@ -3,6 +3,7 @@ title: "Blue shark scenarios"
 subtitle: "Indian Ocean, North Atlantic, and South Atlantic"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2

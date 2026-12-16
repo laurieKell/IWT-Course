@@ -3,6 +3,7 @@ title: "FLicc on simulated lengths"
 subtitle: "Von Bertalanffy growth, logistic selectivity, then the length fit"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2

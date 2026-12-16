@@ -3,6 +3,7 @@ title: "SS3 Stock Assessments"
 subtitle: "Read fitted SS3 assessments and save `R` objects for use by other notebooks"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2
@@ -77,7 +78,7 @@ names(ss)
 
 # Run for all stocks
 
-Each object is written to `data/<stock>/RData/<name>.rds`. These are used by other notebooks, e.g. `02_cond-om.Rmd` reads the [`FLR`](https://flrproject.org/)  objects stk.rds`and`srr.rds`; while`04_jabba.Rmd`reads`kb.rds\` with time series of $B\B_{MSY}$ and $F\F_{MSY}$.
+Each object is written to `data/<stock>/RData/<name>.rds`. These are used by other notebooks, e.g. `02_cond-om.Rmd` reads the [`FLR`](https://flrproject.org/) objects `stk.rds` and `srr.rds`, while `04_jabba.Rmd` reads `kb.rds` with time series of $B/B_{MSY}$ and $F/F_{MSY}$.
 
 ```{r save}
 for (ssDir in ssDirs) {

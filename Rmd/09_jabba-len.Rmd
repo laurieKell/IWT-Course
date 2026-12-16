@@ -3,6 +3,7 @@ title: "JABBA3 with simulated lengths"
 subtitle: "Selex: length compositions set the selectivity, then the surplus-production fit"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2

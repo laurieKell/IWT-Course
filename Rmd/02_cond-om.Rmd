@@ -3,6 +3,7 @@ title: "Condition Operating Models"
 subtitle: "Takes the SS3 assessments and simplify so that processes are stationary"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2

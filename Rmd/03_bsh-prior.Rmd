@@ -3,6 +3,7 @@ title: "Life-history priors for blue shark"
 subtitle: "FishLife, JABBA3, FLRebuild EB r, productivity and SPiCT"
 output:
   html_document:
+    math_method: mathml
     code_folding: hide
     toc: true
     toc_depth: 2
