@@ -78,7 +78,15 @@ if ($Phase -eq "Software" -or $Phase -eq "All") {
       RunInstaller $fRt "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" "Rtools45"
     }
     if ($needRs -and $fRs) {
-      RunInstaller $fRs "/S" "RStudio"
+      # RStudio is not needed for the packages, so a failure here only warns.
+      # If the silent install fails, open the normal installer wizard instead.
+      try { RunInstaller $fRs "/S" "RStudio" }
+      catch {
+        Say "WARNING: $($_.Exception.Message)"
+        Say "  Opening the RStudio installer window; click through it, then this script continues."
+        try { Start-Process -FilePath $fRs.FullName -Wait }
+        catch { Say "  Could not start it either. Install RStudio by hand from $($fRs.FullName); continuing." }
+      }
     }
     if (-not $todo) { Say "R, Rtools and RStudio are already installed." }
   }
