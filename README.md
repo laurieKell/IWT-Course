@@ -10,6 +10,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Outline](course-outline.md) | Aims and the IOTC shark summaries |
 | [Case studies](casestudies-iotc.md) | Stocks used in class |
 | [VoI / VoC framework](docs/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
+| [Offline bundle](docs/offline-bundle.md) | Install packages on a Windows PC with no internet |
 
 ## Getting started
 
@@ -26,7 +27,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
    It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes.
 
-   No internet (Windows, R 4.6 only): download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline) and unzip it inside the `IWT-Course` folder, so that `IWT-Course/offline/` exists. Then run `source("scripts/pkgs.R")` as above; it installs everything from `offline/` and ends with "All course packages are installed (offline)."
+   No internet (Windows, R 4.6 only): see [Offline bundle](docs/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)."
 4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
 
    To knit every notebook in one go (HTML under `docs/knit-check/`, with a pass/fail summary):
