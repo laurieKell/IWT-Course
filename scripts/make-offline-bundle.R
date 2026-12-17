@@ -12,7 +12,7 @@
 #
 # Without --stick or --no-stick it lists the removable drives and ASKS which one
 # to copy to, before the build starts (drive letters differ from PC to PC).
-# Enter skips the copy; r looks again after you plug the stick in.
+# Type s to skip the copy; r looks again after you plug the stick in.
 #
 # --stick=D:   copy the bundle to D:\IWT-USB after the build (adds and updates
 #              files, deletes nothing), flush the stick, check every file size
@@ -86,7 +86,8 @@ win <- function(p) gsub("/", "\\\\", p)
 
 # --- 0. which stick? Asked first, so the build can then run unattended. -------
 # The drive letter differs from PC to PC, so unless --stick=X: or --no-stick is
-# given, list the removable drives and ask. Enter skips the copy.
+# given, list the removable drives and ask. Only "s" skips the copy, so a stray
+# Enter cannot silently turn it off.
 if (!nzchar(stick) && !no_stick) {
   # One stdin connection for all questions: a fresh file("stdin") per question
   # loses buffered input, and the second question got an empty answer.
@@ -98,15 +99,19 @@ if (!nzchar(stick) && !no_stick) {
       "$_.FileSystemLabel, ($_.SizeRemaining/1GB) }"))
     if (length(vols)) {
       cat("\nRemovable drives:\n", paste0("  ", vols, collapse = "\n"), "\n", sep = "")
-      cat("Copy the bundle to which drive? (letter, r = look again, Enter = skip): ")
+      msg <- "Copy the bundle to which drive? (letter, r = look again, s = skip the copy): "
     } else {
-      cat("\nNo removable drive found.\n",
-          "Plug the stick in, then type r (look again), or Enter to skip the copy: ", sep = "")
+      cat("\nNo removable drive found.\n")
+      msg <- "Plug the stick in, then type r (look again) or s (skip the copy): "
     }
-    ans <- trimws(if (interactive()) readline() else readLines(con, n = 1))
-    if (!length(ans)) ans <- ""               # no console attached: skip
+    repeat {                                  # a stray Enter just asks again
+      cat(msg)
+      ans <- trimws(if (interactive()) readline() else readLines(con, n = 1))
+      if (!length(ans)) { ans <- "s"; cat("\n") }  # no console attached: skip
+      if (nzchar(ans)) break
+    }
     if (tolower(ans) == "r") next
-    stick <- ans
+    stick <- if (tolower(ans) == "s") "" else ans
     break
   }
   if (!is.null(con)) close(con)
