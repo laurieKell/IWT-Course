@@ -17,8 +17,8 @@
 #   -ReleaseZip       also write iwt-offline-win-r4.6.zip for a GitHub release
 #   -DryRun           show what would run, change nothing
 #
-# Without -Stick, it asks (when run interactively) which removable drive to use;
-# press Enter to skip the copy.
+# Without -Stick, it asks which removable drive to use, BEFORE the build starts
+# (type s to skip the copy; r looks again after you plug the stick in).
 param(
   [string]$Out = "",
   [string]$Stick = "",
@@ -64,8 +64,44 @@ if (-not $rs) {
 }
 Say "Using R: $rs"
 
-# --- 2. build --------------------------------------------------------------
-$flags = @()
+# --- 2. which stick? Asked first, so the build can then run unattended -------
+# Drive letters differ from PC to PC. Unless -Stick is given, list the removable
+# drives and ask; only "s" skips the copy, a stray Enter just asks again.
+if (-not $Stick -and -not $DryRun) {
+  while ($true) {
+    $vols = @(Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq "Removable" })
+    Say ""
+    if ($vols.Count -gt 0) {
+      Say "Removable drives:"
+      $vols | ForEach-Object {
+        Say ("  {0}:  {1}  {2:N1} GB free" -f $_.DriveLetter, $_.FileSystemLabel, ($_.SizeRemaining / 1GB))
+      }
+      $msg = "Copy the bundle to which drive? (letter, r = look again, s = skip the copy)"
+    } else {
+      Say "No removable drive found."
+      $msg = "Plug the stick in, then type r (look again) or s (skip the copy)"
+    }
+    do {
+      try { $ans = (Read-Host $msg).Trim() } catch { $ans = "s" }   # no console: skip
+    } while ($ans -eq "")
+    if ($ans -eq "r") { continue }
+    if ($ans -ne "s") { $Stick = $ans }
+    break
+  }
+}
+if ($Stick -and -not $DryRun) {                # fail now, not after a long build
+  $l = $Stick.Trim().TrimEnd(":", "\").ToUpper()
+  if ($l.Length -ne 1) { throw "Give a single drive letter, for example -Stick D:" }
+  if (-not (Test-Path "${l}:\")) { throw "Drive ${l}: was not found." }
+  if ((Get-Volume -DriveLetter $l).DriveType -ne "Removable") {
+    throw "Drive ${l}: is not a removable drive; refusing to copy there."
+  }
+  $Stick = $l
+  Say "The bundle will be copied to ${l}:\IWT-USB when the build is done."
+}
+
+# --- 3. build --------------------------------------------------------------
+$flags = @("--no-stick")                      # the copy is done below, by this script
 if ($NoInstallers) { $flags += "--no-installers" }
 if ($NoRStudio)    { $flags += "--no-rstudio" }
 if ($NoGit)        { $flags += "--no-git" }
@@ -83,18 +119,7 @@ if ($DryRun) {
   } finally { Pop-Location }
 }
 
-# --- 3. copy to a USB stick (optional) --------------------------------------
-if (-not $Stick -and -not $DryRun -and [Environment]::UserInteractive) {
-  $vols = @(Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq "Removable" })
-  if ($vols.Count -gt 0) {
-    Say ""
-    Say "Removable drives:"
-    $vols | ForEach-Object {
-      Say ("  {0}:  {1}  {2:N1} GB free" -f $_.DriveLetter, $_.FileSystemLabel, ($_.SizeRemaining / 1GB))
-    }
-    try { $Stick = Read-Host "Copy the bundle to which drive? (letter, or Enter to skip)" } catch { $Stick = "" }
-  }
-}
+# --- 4. copy to a USB stick (optional) --------------------------------------
 if ($Stick) {
   $letter = $Stick.Trim().TrimEnd(":", "\").ToUpper()
   if ($letter.Length -ne 1) { throw "Give a single drive letter, for example -Stick D:" }
