@@ -30,7 +30,6 @@
 #     INSTALL.cmd                double-click on the offline PC: installs R,
 #                                Rtools, RStudio, copies the course, installs
 #                                the packages (scripts/install-offline.R)
-#     INSTALL-powershell.cmd     the same in PowerShell (scripts/install-offline.ps1)
 #     installers/                R 4.6.2, Rtools45, RStudio, downloaded here
 #                                (about 950 MB; needs internet when building;
 #                                files already downloaded are reused)
@@ -229,7 +228,7 @@ if (have_git) {
 }
 # The laptop installer must be in the bundle even if it is still untracked.
 invisible(file.copy(
-  file.path(root, "scripts", c("install-offline.R", "install-offline.ps1")),
+  file.path(root, "scripts", "install-offline.R"),
   file.path(course, "scripts"), overwrite = TRUE))
 message("Course files exported to ", course,
         if (have_git) " (git)" else " (folder copy, no git)")
@@ -380,14 +379,7 @@ if (!no_installers) {
     ":end",
     "echo.",
     "pause"), file.path(out, "INSTALL.cmd"))   # text mode: CRLF on Windows
-  # Alternative to INSTALL.cmd: the same installation done entirely in
-  # PowerShell (scripts/install-offline.ps1), which installs R itself too.
-  writeLines(c(
-    "@echo off",
-    "rem PowerShell version of INSTALL.cmd. Same result; use it if INSTALL.cmd does not suit.",
-    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0IWT-Course\\scripts\\install-offline.ps1\" %*",
-    "echo.",
-    "pause"), file.path(out, "INSTALL-powershell.cmd"))
+  unlink(file.path(out, "INSTALL-powershell.cmd"))   # left by older builds
 }
 steps <- if (no_installers) c(
   "On the offline PC (R 4.6, Rtools and RStudio must already be installed):",
@@ -404,9 +396,9 @@ steps <- if (no_installers) c(
   "2. Open C:\\IWT-Course\\IWT-Course.Rproj in RStudio.",
   "3. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")",
   "",
-  "If INSTALL.cmd does not work, try INSTALL-powershell.cmd (same steps, written",
-  "in PowerShell), or do it by hand: run the installers in the installers folder,",
-  "copy IWT-Course to C:\\IWT-Course, open the .Rproj and run source(\"scripts/pkgs.R\").")
+  "If INSTALL.cmd does not work, do it by hand: run the installers in the",
+  "installers folder, copy IWT-Course to C:\\IWT-Course, open the .Rproj and run",
+  "source(\"scripts/pkgs.R\").")
 writeLines(c(
   "IWT course: offline install (Windows, R 4.6)",
   "",

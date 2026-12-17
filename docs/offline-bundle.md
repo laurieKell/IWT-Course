@@ -42,7 +42,6 @@ What you get (about 1.4 GB):
 ```text
 IWT-USB\
   INSTALL.cmd             double-click on the offline PC
-  INSTALL-powershell.cmd  same thing written in PowerShell (fallback)
   START-HERE.txt          short instructions for whoever holds the stick
   installers\             R 4.6.2, Rtools45, RStudio, SHA256.txt
   IWT-Course\             the course files, plus offline\ (the package repo)
@@ -52,8 +51,6 @@ Notes:
 
 - With git, the course files are the **tracked** files as they are now, including uncommitted edits to tracked files. Untracked files are listed as a warning and left out (`git add` them first).
 - Packages are zipped from the library on the build PC, so the stick has the versions you tested. `IWT-Course\offline\MANIFEST.csv` lists them.
-- A PowerShell version of the builder exists too: `make-bundle-powershell.cmd` (options `-Stick D:`, `-Eject`, `-NoInstallers`, `-DryRun` and more, listed at the top of `scripts/make-bundle.ps1`).
-
 ---
 
 ## Part 2. Install on the offline PC
@@ -82,9 +79,7 @@ Rscript IWT-Course\scripts\install-offline.R --dest=D:/IWT      copy the course 
 Rscript IWT-Course\scripts\install-offline.R --skip-packages    stop after the copy
 ```
 
-**PowerShell fallback:** if `INSTALL.cmd` does not suit a PC, double-click `INSTALL-powershell.cmd` instead. It does the same steps and installs R itself. Options `-DryRun`, `-Dest D:\IWT`, `-SkipPackages`.
-
-**By hand**, if neither works: run the three installers in `installers\`, copy `IWT-Course` to `C:\IWT-Course`, open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")` (it must end with "All course packages are installed (offline)").
+**By hand**, if `INSTALL.cmd` does not work: run the three installers in `installers\`, copy `IWT-Course` to `C:\IWT-Course`, open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")` (it must end with "All course packages are installed (offline)").
 
 ---
 
