@@ -5,16 +5,19 @@
 #
 #   Rscript scripts/make-offline-bundle.R [out_dir] [--release-zip] [--no-git]
 #                                         [--no-installers] [--no-rstudio]
-#                                         [--stick=D:] [--eject] [--ask-stick]
+#                                         [--stick=D: | --no-stick] [--eject]
 #
 # or, in RStudio with IWT-Course.Rproj open:  source("scripts/make-offline-bundle.R")
 # or double-click make-bundle.cmd in the repo root (it runs this script).
 #
-# --stick=D:   after the build, copy the bundle to D:\IWT-USB (adds and updates
+# Without --stick or --no-stick it lists the removable drives and ASKS which one
+# to copy to, before the build starts (drive letters differ from PC to PC).
+# Enter skips the copy; r looks again after you plug the stick in.
+#
+# --stick=D:   copy the bundle to D:\IWT-USB after the build (adds and updates
 #              files, deletes nothing), flush the stick, check every file size
-# --eject      with --stick: eject the stick afterwards
-# --ask-stick  list removable drives and ask which one to copy to (used by
-#              make-bundle.cmd); Enter skips the copy
+# --no-stick   do not ask and do not copy (for unattended runs)
+# --eject      with a stick: eject it afterwards
 #
 # If the course packages are not installed yet, the script first runs
 # scripts/pkgs.R (needs internet, a few minutes). On a PC where the course
@@ -68,10 +71,52 @@ no_git <- "--no-git" %in% args
 no_installers <- "--no-installers" %in% args
 no_rstudio <- "--no-rstudio" %in% args
 eject <- "--eject" %in% args
-ask_stick <- "--ask-stick" %in% args
+no_stick <- "--no-stick" %in% args
 stick <- sub("^--stick=", "", grep("^--stick=", args, value = TRUE))
 stick <- if (length(stick)) stick[[1]] else ""
 args <- args[!grepl("^--", args)]          # what is left is the out_dir
+
+# Small PowerShell one-liners are used only for what R cannot do: drive types,
+# flushing the volume cache, ejecting.
+ps <- function(cmd)
+  suppressWarnings(system2(
+    "powershell", c("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                    shQuote(cmd, type = "cmd")), stdout = TRUE, stderr = TRUE))
+win <- function(p) gsub("/", "\\\\", p)
+
+# --- 0. which stick? Asked first, so the build can then run unattended. -------
+# The drive letter differs from PC to PC, so unless --stick=X: or --no-stick is
+# given, list the removable drives and ask. Enter skips the copy.
+if (!nzchar(stick) && !no_stick) {
+  repeat {
+    vols <- ps(paste0(
+      "Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Removable' } | ",
+      "ForEach-Object { '{0}:  {1}  {2:N1} GB free' -f $_.DriveLetter, ",
+      "$_.FileSystemLabel, ($_.SizeRemaining/1GB) }"))
+    if (length(vols)) {
+      cat("\nRemovable drives:\n", paste0("  ", vols, collapse = "\n"), "\n", sep = "")
+      cat("Copy the bundle to which drive? (letter, r = look again, Enter = skip): ")
+    } else {
+      cat("\nNo removable drive found.\n",
+          "Plug the stick in, then type r (look again), or Enter to skip the copy: ", sep = "")
+    }
+    ans <- trimws(if (interactive()) readline() else readLines(file("stdin"), n = 1))
+    if (!length(ans)) ans <- ""               # no console attached: skip
+    if (tolower(ans) == "r") next
+    stick <- ans
+    break
+  }
+}
+if (nzchar(stick)) {                          # fail now, not after a 20 minute build
+  letter <- toupper(sub("[:\\\\/]+$", "", trimws(stick)))
+  if (!grepl("^[A-Z]$", letter)) stop("Give a single drive letter, e.g. --stick=D:")
+  if (!dir.exists(paste0(letter, ":/"))) stop("Drive ", letter, ": was not found.")
+  type <- trimws(ps(sprintf("(Get-Volume -DriveLetter %s).DriveType", letter)))
+  if (!identical(type[length(type)], "Removable"))
+    stop("Drive ", letter, ": is not a removable drive; refusing to copy there.")
+  stick <- letter
+  cat("\nThe bundle will be copied to ", letter, ":\\IWT-USB when the build is done.\n", sep = "")
+}
 out <- if (length(args)) normalizePath(args[[1]], winslash = "/", mustWork = FALSE) else
   file.path(dirname(root), "IWT-USB")
 
@@ -375,27 +420,6 @@ sz <- sum(file.info(list.files(file.path(course, "offline"), recursive = TRUE,
 message("\nDone. offline/ is ", round(sz / 1e6), " MB.")
 
 # --- 6. copy to a USB stick (optional) ---------------------------------------
-# Small PowerShell one-liners are used only for what R cannot do: drive types,
-# flushing the volume cache, ejecting.
-ps <- function(cmd)
-  suppressWarnings(system2(
-    "powershell", c("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-                    shQuote(cmd, type = "cmd")), stdout = TRUE, stderr = TRUE))
-win <- function(p) gsub("/", "\\\\", p)
-
-if (!nzchar(stick) && ask_stick) {
-  vols <- ps(paste0(
-    "Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Removable' } | ",
-    "ForEach-Object { '{0}:  {1}  {2:N1} GB free' -f $_.DriveLetter, ",
-    "$_.FileSystemLabel, ($_.SizeRemaining/1GB) }"))
-  if (length(vols)) {
-    cat("\nRemovable drives:\n", paste0("  ", vols, collapse = "\n"), "\n", sep = "")
-    cat("Copy the bundle to which drive? (letter, or Enter to skip): ")
-    stick <- trimws(readLines(file("stdin"), n = 1))
-    if (!length(stick)) stick <- ""
-  }
-}
-
 if (nzchar(stick)) {
   letter <- toupper(sub("[:\\\\/]+$", "", trimws(stick)))
   if (!grepl("^[A-Z]$", letter)) stop("Give a single drive letter, e.g. --stick=D:")

@@ -21,13 +21,14 @@ Windows only. macOS and Linux are not supported.
 2. **Double-click `make-bundle.cmd`** in the repo root. (From a terminal: `Rscript scripts/make-offline-bundle.R`. In RStudio with `IWT-Course.Rproj` open: `source("scripts/make-offline-bundle.R")`.)
    - If the course packages are not installed on this PC yet, it installs them first from the internet (`scripts/pkgs.R`, a few minutes).
    - It then zips the packages, downloads the R, Rtools and RStudio installers (reused on later runs), and writes everything to an `IWT-USB` folder next to the repo.
-3. **Copy to the stick.** At the prompt "Copy the bundle to which drive?" type the stick's drive letter, for example `D`. It copies to `D:\IWT-USB` (it adds and updates files and deletes nothing), flushes the stick and checks every file size. Press Enter to skip and copy the **contents** of `IWT-USB` yourself.
+3. **Choose the stick.** The drive letter differs from PC to PC, so **at the start** it lists the removable drives and asks "Copy the bundle to which drive?". Plug the stick in first, then type its letter, for example `D` (type `r` to look again after plugging it in). It refuses fixed drives and unknown letters straight away, so a typo does not cost you a build. When the build is done it copies to `D:\IWT-USB` (it adds and updates files and deletes nothing), flushes the stick and checks every file size. Press Enter to skip and copy the **contents** of `IWT-USB` yourself.
 4. **Eject the stick safely** ("Safely Remove Hardware") before unplugging it. Pulling it out early can corrupt the stick.
 
 Options, from a terminal in the repo root:
 
 ```powershell
-.\make-bundle.cmd --stick=D: --eject    # build, copy to D:\IWT-USB, flush, check, eject
+.\make-bundle.cmd --stick=D: --eject    # no question: build, copy to D:\IWT-USB, flush, check, eject
+.\make-bundle.cmd --no-stick            # no question, no copy (unattended build)
 .\make-bundle.cmd --no-installers       # small bundle (about 480 MB), no R/Rtools/RStudio installers
 .\make-bundle.cmd --no-rstudio          # leave out only RStudio
 .\make-bundle.cmd --no-git              # copy the folder instead of using git to pick course files
