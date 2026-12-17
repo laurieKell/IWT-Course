@@ -27,6 +27,8 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
    It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes.
 
    No internet (Windows, R 4.6 only): download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline) and unzip it inside the `IWT-Course` folder, so that `IWT-Course/offline/` exists. Then run `source("scripts/pkgs.R")` as above; it installs everything from `offline/` and ends with "All course packages are installed (offline)."
+
+   Windows, one step (PowerShell option): put these in one folder, for example a USB stick: `scripts/install-windows.ps1`, `scripts/install-windows.cmd`, `R-4.6.x-win.exe`, `RStudio-*.exe`, the course ZIP (`IWT-Course-*.zip`) and `iwt-offline-win-r4.6.zip`. Double-click `install-windows.cmd`. It installs R and RStudio if they are missing, unzips the course to `Documents\IWT-Course`, unpacks the offline bundle and runs `scripts/pkgs.R`, with no internet. Options, passed after the file name in a PowerShell window: `-Online` (packages from the internet, and downloads any missing installer), `-Dest <folder>`, `-SkipRStudio`, and `-DryRun` (report the steps without installing anything). Run from inside a cloned repo, it uses that folder instead of unzipping.
 4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
 
    To knit every notebook in one go (HTML under `docs/knit-check/`, with a pass/fail summary):
