@@ -119,4 +119,4 @@ Keep a fixed risk tolerance (e.g. probability of being overfished / subject to o
 | Scientists Day 4 (diags, truth, forecasts) | When to stay at a tier vs claim a higher one |
 | Joint Day 5 | Fill the table for a participant’s stock |
 
-Related: [casestudies-iotc](../casestudies-iotc.md), notebooks `01`–`04`, `05.1`, `06`–`08`, `07.1`–`07.2`.
+Related: [casestudies-iotc](casestudies-iotc.md), notebooks `01`–`04`, `05.1`, `06`–`08`, `07.1`–`07.2`.

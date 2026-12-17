@@ -4,13 +4,12 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
 | | |
 |:---|:---|
-| [Timetable](timetable.md) | Five days: managers, then scientists |
-| [Tutorial](tutorial.md) | Operating model, then a simulated length fit |
-| [References](references.md) | Software and papers |
-| [Outline](course-outline.md) | Aims and the IOTC shark summaries |
-| [Case studies](casestudies-iotc.md) | Stocks used in class |
-| [VoI / VoC framework](docs/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
-| [Offline bundle](docs/offline-bundle.md) | Install packages on a Windows PC with no internet |
+| [Timetable](sessions/timetable.md) | Five days: managers, then scientists |
+| [Tutorial](sessions/tutorial.md) | Operating model, then a simulated length fit |
+| [References](sessions/references.md) | Software and papers |
+| [Case studies](sessions/casestudies-iotc.md) | Stocks used in class |
+| [VoI / VoC framework](sessions/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
+| [Offline bundle](sessions/offline-bundle.md) | Install packages on a Windows PC with no internet |
 
 ## Getting started
 
@@ -27,10 +26,10 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
    It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes.
 
-   No internet (Windows, R 4.6 only): see [Offline bundle](docs/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)." To build your own USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), double-click `make-bundle.cmd` (or run `source("scripts/make-offline-bundle.R")`); see the guide.
+   No internet (Windows, R 4.6 only): see [Offline bundle](sessions/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)." To build your own USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), double-click `scripts/make-bundle.cmd` (or run `source("scripts/make-offline-bundle.R")`); see the offline-bundle notes.
 4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
 
-   To knit every notebook in one go (HTML under `docs/knit-check/`, with a pass/fail summary):
+   To knit every notebook in one go (HTML under `sessions/knit-check/`, with a pass/fail summary):
 
    ```r
    source("scripts/knit-all.R")
@@ -38,7 +37,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
    Or from a terminal at the project folder: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04_jabba 05_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
 
-Run `01_ss-out` first. It reads each stock's `Report.sso` and writes the `RData/` extract (`stk`, `u`, `kb`, `crv`, `lns`, `meta`, `srr`) that the later notebooks read. `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read.
+Run `01_ss-out` first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `meta`, the entire results `out`, the inputs (`lfd`), estimates (`u`), derived quantities (`kb`, `prdfn`) and `FLR` objects (`stk`, `srr`). `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read.
 
 `renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
 
@@ -54,12 +53,22 @@ The class path uses blue shark. `01` also reads shortfin mako. Later notebooks l
 
 ## Notebooks
 
+All notebooks follow the same outline:
+
+1. **Title and subtitle**, then a short opening paragraph: what the notebook does, what it reads or creates, and which notebooks use the results.
+2. **`# Libraries and packages`**: the packages the notebook loads.
+3. **`# Running this notebook`**: how to run it (`knit`, or extract the code with `knitr::purl` into `scripts/` and `source` it), that code is hidden until the `Code` or `show/hide` tab is clicked, that folders sit one level under the project folder so paths such as `../data` and `../om` work, and what the notebook reads and writes under `data/` and `om/`.
+4. **The analysis**, with any block you are meant to change (marked `Change this block`) near the top.
+
+The sub-documents (`06.1` and `06.2`) say in the opening paragraph which notebook they belong to.
+
 | Notebook | What it does |
 |:---|:---|
 | [01_ss-out](Rmd/01_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts |
 | [02_cond-om](Rmd/02_cond-om.Rmd) | Condition the blue shark operating models |
 | [03_bsh-prior](Rmd/03_bsh-prior.Rmd) | Life-history prior for \(r\) |
 | [04_jabba](Rmd/04_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |
+| [04.1_jabba-bsh-natl](Rmd/04.1_jabba-bsh-natl.Rmd) | Recreation of the ICCAT 2023 North Atlantic blue shark JABBA assessment from catch and CPUE |
 | [05_flicc-sim](Rmd/05_flicc-sim.Rmd) | Simulate lengths and fit FLicc |
 | [05.1_flicc-bsh-io](Rmd/05.1_flicc-bsh-io.Rmd) | FLicc on Indian Ocean blue shark lengths |
 | [06_diags](Rmd/06_diags.Rmd) | Index residuals and process deviations |
@@ -68,6 +77,8 @@ The class path uses blue shark. `01` also reads shortfin mako. Later notebooks l
 | [07_advice](Rmd/07_advice.Rmd) | Kobe status, phase plot, catch relative to MSY |
 | [07.1_kobe-bsh-io](Rmd/07.1_kobe-bsh-io.Rmd) | MVLN cloud, JABBA Kobe, Kobe II strategy matrix |
 | [07.2_forecast-mvln-bsh-io](Rmd/07.2_forecast-mvln-bsh-io.Rmd) | Projections at \(F = 0\) and \(F = F_{MSY}\) |
+| [07.3_kobe-bsh-pooled](Rmd/07.3_kobe-bsh-pooled.Rmd) | North Atlantic Kobe II matrix pooling the SS3 and JABBA3 models (SS3 constant-catch forecasts from `scripts/run-ss3-fwd.R`, JABBA3 from `04.1`) |
+| [07.4_kobe-bsh-natl](Rmd/07.4_kobe-bsh-natl.Rmd) | North Atlantic SS3 and JABBA3 on the same Kobe plots; SSB vs exploitable biomass |
 | [08_scenarios](Rmd/08_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
 | [09_jabba-len](Rmd/09_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
 | [10_lh-indonesia](Rmd/10_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife priors, size limits, rebuilding |

@@ -8,7 +8,7 @@
 #                                         [--stick=D: | --no-stick] [--eject]
 #
 # or, in RStudio with IWT-Course.Rproj open:  source("scripts/make-offline-bundle.R")
-# or double-click make-bundle.cmd in the repo root (it runs this script).
+# or double-click scripts/make-bundle.cmd (it runs this script from the project root).
 #
 # Without --stick or --no-stick it lists the removable drives and ASKS which one
 # to copy to, before the build starts (drive letters differ from PC to PC).
@@ -205,7 +205,7 @@ if (have_git) {
                       include.dirs = FALSE, no.. = TRUE)
   drop <- c(
     "^\\.git/", "^\\.Rproj\\.user/", "^offline/", "^om/",
-    "^docs/knit-check/", "(^|/)cache/", "^Rmd/.*_files/", "^Rmd/[^/]*\\.html$",
+    "^sessions/knit-check/", "(^|/)cache/", "^Rmd/.*_files/", "^Rmd/[^/]*\\.html$",
     "^renv/(library|local|cellar|lock|python|sandbox|staging)/",
     "(^|/)\\.Rhistory$", "(^|/)\\.RData$", "^Rplots\\.pdf$",
     "(^|/)(Thumbs\\.db|Desktop\\.ini|\\.DS_Store)$", "~$", "\\.py$",
@@ -216,7 +216,7 @@ if (have_git) {
   in_data <- startsWith(files, "data/")
   keep_data <- grepl(paste0(
     "^data/[^/]+/(control\\.ss|data\\.ss|forecast\\.ss|starter\\.ss|",
-    "Report\\.sso|covar\\.sso|flicc_inputs\\.RData)$|",
+    "Report\\.sso|covar\\.sso|flicc_inputs\\.rds)$|",
     "^data/indonesia/(elasmo|elasmo_data)\\.csv$"), files)
   files <- files[!in_data | keep_data]
   dirs <- unique(dirname(files))
@@ -353,6 +353,27 @@ if (!no_installers) {
     "rem Installs R, Rtools, RStudio, the course and its packages. No internet needed.",
     "setlocal",
     "set \"HERE=%~dp0\"",
+    "echo ==============================================================",
+    "echo  IWT course installer",
+    "echo  This takes 10 to 25 minutes. For long stretches this window",
+    "echo  looks blank or frozen while installers run silently in the",
+    "echo  background. That is normal: do not close it. An RStudio",
+    "echo  installer window may pop up near the end; click through it.",
+    "echo  The installer ends with the word Done.",
+    "echo ==============================================================",
+    "echo.",
+    "set \"DESTARG=\"",
+    "echo %* | find \"--dest=\" >nul && goto skipprompt",
+    "echo Where should the course files be installed?",
+    "echo Press Enter for C:\\IWT-Course, or type another folder (e.g. D:\\IWT-Course).",
+    "set \"DEST=\"",
+    "set /p \"DEST=Folder: \"",
+    "if not defined DEST goto skipprompt",
+    "set \"DEST=%DEST:\"=%\"",
+    "if \"%DEST:~-1%\"==\"\\\" set \"DEST=%DEST:~0,-1%\"",
+    "set \"DESTARG=--dest=%DEST%\"",
+    ":skipprompt",
+    "echo.",
     "set \"RS=\"",
     "for /d %%D in (\"%ProgramFiles%\\R\\R-4.6.*\") do call :check \"%%D\"",
     "if defined RS goto run",
@@ -364,7 +385,11 @@ if (!no_installers) {
     "for /d %%D in (\"%ProgramFiles%\\R\\R-4.6.*\") do call :check \"%%D\"",
     "if not defined RS goto rfailed",
     ":run",
+    "if defined DESTARG goto rundest",
     "\"%RS%\" \"%HERE%IWT-Course\\scripts\\install-offline.R\" %*",
+    "goto end",
+    ":rundest",
+    "\"%RS%\" \"%HERE%IWT-Course\\scripts\\install-offline.R\" %* \"%DESTARG%\"",
     "goto end",
     ":noinstaller",
     "echo R 4.6 is not installed and no R installer was found in the installers folder.",
@@ -390,10 +415,16 @@ steps <- if (no_installers) c(
   "4. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")") else c(
   "On the offline Windows PC:",
   "1. Double-click INSTALL.cmd on this stick and accept the administrator prompt.",
-  "   It installs R 4.6.2, Rtools45 and RStudio from the installers folder",
-  "   (steps already done are skipped), copies IWT-Course to C:\\IWT-Course and",
-  "   installs the course packages. It ends with: Done.",
-  "2. Open C:\\IWT-Course\\IWT-Course.Rproj in RStudio.",
+  "   It first asks where to put the course files: press Enter for",
+  "   C:\\IWT-Course, or type another folder. It then installs R 4.6.2,",
+  "   Rtools45 and RStudio from the installers folder (steps already done are",
+  "   skipped), copies IWT-Course to that folder and installs the course",
+  "   packages. It ends with: Done.",
+  "   NOTE: it takes 10 to 25 minutes and the black window often looks blank",
+  "   or frozen while installers run silently. This is normal. Do not close it.",
+  "   An RStudio installer window may pop up near the end; click through it.",
+  "2. Open IWT-Course.Rproj from the folder you chose (default",
+  "   C:\\IWT-Course, i.e. look on the C: drive) in RStudio.",
   "3. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")",
   "",
   "If INSTALL.cmd does not work, do it by hand: run the installers in the",
@@ -404,7 +435,7 @@ writeLines(c(
   "",
   steps,
   "",
-  "Full guide: IWT-Course/docs/offline-bundle.md",
+  "Full guide: IWT-Course/sessions/offline-bundle.md",
   sprintf("Built %s with R %s; %d packages.", format(Sys.Date()),
           paste(R.version$major, R.version$minor, sep = "."), length(pkgs))),
   file.path(out, "START-HERE.txt"))

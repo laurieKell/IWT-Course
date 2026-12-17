@@ -9,6 +9,8 @@ output:
     toc_depth: 2
 ---
 
+This notebook compares the Indian Ocean, North Atlantic and South Atlantic blue shark, using the conditioned operating models and the SS3 status series.
+
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(
@@ -30,13 +32,15 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-# Folders
+# Running this notebook
+
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("08_scenarios.R")` from `scripts/`.
+
+Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
+
+Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
 Reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and `meta.rds` and `kb.rds` under `data/<stock>/RData/`; nothing is written.
-
-Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` and `../om` resolve.
-
-Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory, the project folder (IWT-Course)

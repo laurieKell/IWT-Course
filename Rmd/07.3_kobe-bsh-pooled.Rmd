@@ -1,0 +1,286 @@
+---
+title: "Pooled SS3 and JABBA Kobe II matrix — North Atlantic blue shark"
+subtitle: "Probability of the green Kobe quadrant under constant catch, from the ICCAT 2023 SS3 model and the JABBA3 recreation"
+output:
+  html_document:
+    math_method: mathml
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+This notebook builds a Kobe II strategy matrix that combines the North Atlantic blue shark SS3 model and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`). Both models are projected under the same constant catches, and the probability of the green quadrant ($B \ge B_{MSY}$ and $F \le F_{MSY}$) is pooled with equal weight, as in the ICCAT combined matrices.
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(FLCore)
+  library(r4ss)
+  library(ss3diags2)
+  library(JABBA3)
+  library(ggplot2)
+  library(tidyr)
+})
+```
+
+# Running this notebook
+
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("07.3_kobe-bsh-pooled.R")` from `scripts/`.
+
+Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
+
+Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
+
+Reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Writes the matrices to `data/<stock>/RData/kobe2.rds`.
+
+```r
+# working directory: scripts
+source("run-ss3-fwd.R")
+
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/07.3_kobe-bsh-pooled.Rmd", output = "scripts/07.3_kobe-bsh-pooled.R")
+
+# working directory: scripts
+source("07.3_kobe-bsh-pooled.R")
+```
+
+```{r inputs}
+stockId="bsh-natl"
+dataDir=file.path("..", "data", stockId)
+
+# weight of SS3 in the pool (JABBA gets 1 - wSs3)
+wSs3=0.5
+
+# draws per scenario, and the year the pooled advice is read from
+nDraws=1000L
+nyears=10L
+adviceYear=2026L
+
+pal=c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+stopifnot(wSs3 >= 0, wSs3 <= 1)
+```
+
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `reps` | `r4ss::SS_output()` of each SS3 constant-catch forecast, named by catch (t) |
+| `fs` | `FLStocks` of the SS3 scenarios with MVLN iterations (`ss3_fwd()`) |
+| `km3` | SS3 matrix of P(green), in % |
+| `fit`, `pj` | JABBA3 fit (NUTS) and its constant-catch projections |
+| `kmJ` | JABBA3 matrix of P(green), in % |
+| `kmP` | Pooled matrix, $w \cdot$ SS3 $+ (1-w) \cdot$ JABBA3 |
+
+# SS3 projections
+
+Each forecast has the same catch in every year from 2022, split over the fleets as in 2019-2021. The MVLN draws come from the SS3 covariance, including the forecast years, with the benchmarks from the MSY calculation (`Fref = "MSY"`).
+
+```{r ss3}
+fwdDir=file.path(dataDir, "fwd")
+dirs=list.dirs(fwdDir, recursive = FALSE)
+dirs=dirs[file.exists(file.path(dirs, "covar.sso"))]
+if (!length(dirs))
+  stop("No SS3 forecasts in ", fwdDir, ". Run scripts/run-ss3-fwd.R first.")
+
+catches=as.numeric(sub("^C", "", basename(dirs)))
+dirs=dirs[order(catches)]
+catches=sort(catches)
+
+reps=lapply(dirs, function(d)
+  SS_output(
+    d, covar = TRUE, verbose = FALSE, printstats = FALSE,
+    hidewarn = TRUE, NoCompOK = TRUE))
+names(reps)=format(catches, scientific = FALSE, trim = TRUE)
+
+fs=ss3_fwd(reps, output = "iters", iters = nDraws, Fref = "MSY")
+
+k3=as.data.frame(ss3_k2sm(fs, "iccat")$green, check.names = FALSE)
+yrs=setdiff(names(k3), c("scenario", grep("^catch", names(k3), value = TRUE)))
+km3=data.frame(TAC = k3$scenario, k3[, yrs], check.names = FALSE)
+km3$TAC=as.numeric(km3$TAC)
+
+status=sapply(reps, function(r) {
+  dq=r$derived_quants
+  c(B = dq$Value[dq$Label == "Bratio_2021"], F = dq$Value[dq$Label == "F_2021"])
+})
+```
+
+# JABBA3 projections
+
+Same catches from 2022, from the NUTS posterior of the recreated assessment, with autoregressive process error (`procerr = "ar1"`).
+
+```{r jabba}
+fitFile=file.path(dataDir, "jabba", "cache", "fit.rds")
+if (!file.exists(fitFile))
+  stop("JABBA3 fit not found. Knit 04.1_jabba-bsh-natl.Rmd first.")
+fit=readRDS(fitFile)
+
+pj=jb3_project(
+  fit,
+  catch = setNames(catches, format(catches, scientific = FALSE, trim = TRUE)),
+  nyears = nyears, ndraws = nDraws, procerr = "ar1")
+
+kJ=jb3_kobematrix(pj, what = "green")
+kmJ=data.frame(TAC = catches, round(100 * kJ[as.character(yrs)]), check.names = FALSE)
+stopifnot(identical(as.numeric(kmJ$TAC), km3$TAC), identical(names(kmJ), names(km3)))
+```
+
+# Pooled matrix
+
+With the same number of draws from each model, pooling the draws gives the weighted mean of the probabilities: $P = w P_{SS3} + (1-w) P_{JABBA}$. Rows are the constant catch (t) from 2022, columns the projection years; cells are P(green) in %.
+
+```{r pooled}
+kmP=km3
+kmP[yrs]=round(wSs3 * km3[yrs] + (1 - wSs3) * kmJ[yrs])
+
+showMat<-function(m, caption)
+  knitr::kable(m, caption = caption, row.names = FALSE)
+
+showMat(km3, paste0("SS3: P(green), % (weight ", wSs3, ")"))
+showMat(kmJ, paste0("JABBA3: P(green), % (weight ", 1 - wSs3, ")"))
+showMat(kmP, "Pooled: P(green), %")
+```
+
+```{r heat, fig.width=9, fig.height=9}
+heat<-function(m, title) {
+  long=pivot_longer(m, -TAC, names_to = "year", values_to = "pct")
+  long$year=factor(long$year, levels = yrs)
+  long$TAC=factor(long$TAC / 1000, levels = rev(sort(unique(long$TAC / 1000))))
+  ggplot(long, aes(year, TAC, fill = pct)) +
+    geom_tile(colour = "white") +
+    geom_text(aes(label = pct), size = 2.8) +
+    scale_fill_gradientn(
+      colours = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
+      limits = c(0, 100), name = "P(green) %") +
+    theme_minimal(10) +
+    labs(x = NULL, y = "Constant catch (1000 t)", title = title)
+}
+
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  print(patchwork::wrap_plots(
+    heat(km3, "SS3"), heat(kmJ, "JABBA3"), heat(kmP, "Pooled"),
+    ncol = 1, guides = "collect"))
+} else {
+  print(heat(km3, "SS3")); print(heat(kmJ, "JABBA3")); print(heat(kmP, "Pooled"))
+}
+```
+
+# Catch and the probability of green
+
+P(green) in the advice year and in the last projection year, by catch, for each model and the pool. The two models differ in productivity and, with it, in the catch that keeps the stock in the green quadrant; the pool lies between them.
+
+```{r catch-curve, fig.height=4.5}
+curve=function(m, who)
+  data.frame(
+    TAC = m$TAC / 1000, who = who,
+    `Advice year` = m[[as.character(adviceYear)]],
+    `Last year` = m[[as.character(max(as.integer(yrs)))]],
+    check.names = FALSE)
+cv=rbind(curve(km3, "SS3"), curve(kmJ, "JABBA3"), curve(kmP, "Pooled"))
+cv=pivot_longer(cv, c(`Advice year`, `Last year`), names_to = "when", values_to = "pct")
+cv$when=factor(cv$when, c("Advice year", "Last year"),
+  c(paste("Year", adviceYear), paste("Year", max(as.integer(yrs)))))
+cv$who=factor(cv$who, c("SS3", "JABBA3", "Pooled"))
+
+ggplot(cv, aes(TAC, pct, colour = who, linetype = who)) +
+  geom_hline(yintercept = c(50, 60), linewidth = 0.3, colour = "grey60") +
+  geom_line(linewidth = 0.8) + geom_point(size = 1.4) +
+  facet_wrap(~when) +
+  scale_colour_manual(values = c(SS3 = pal[["rust"]], JABBA3 = pal[["navy"]], Pooled = "black")) +
+  scale_linetype_manual(values = c(SS3 = "solid", JABBA3 = "solid", Pooled = "dashed")) +
+  labs(x = "Constant catch (1000 t)", y = "P(green) %", colour = NULL, linetype = NULL) +
+  theme_bw(base_size = 12) + theme(legend.position = "bottom")
+```
+
+The largest catch in the grid that keeps P(green) at or above 50% and 60% in year `r adviceYear`:
+
+```{r catch-max}
+maxCatch<-function(m, p) {
+  ok=m$TAC[m[[as.character(adviceYear)]] >= p]
+  if (length(ok)) max(ok) else NA
+}
+out=data.frame(
+  Model = c("SS3", "JABBA3", "Pooled"),
+  `P >= 50%` = c(maxCatch(km3, 50), maxCatch(kmJ, 50), maxCatch(kmP, 50)),
+  `P >= 60%` = c(maxCatch(km3, 60), maxCatch(kmJ, 60), maxCatch(kmP, 60)),
+  check.names = FALSE)
+knitr::kable(out, caption = paste0("Largest catch (t) of the grid, year ", adviceYear))
+```
+
+# Status in 2021
+
+The terminal status of the two models, and the pool. SS3 is $SSB/SSB_{MSY}$ and $F/F_{MSY}$ from MVLN draws; JABBA3 is $B/B_{MSY}$ of the exploitable biomass and $F/F_{MSY}$ (catch over exploitable biomass).
+
+```{r status}
+rep0=reps[[1]]
+mv=ss3mvln(rep0, mc = nDraws, method = "joint", Fref = "MSY", fwd = FALSE)
+ey=max(mv$mle$year)
+d3=mv$kb[mv$kb$year == ey, ]
+d3=data.frame(B = d3$stock, F = d3$harvest, model = "SS3")
+
+dr=fit$draws
+last=ncol(dr[["B/Bmsy"]])
+dJ=data.frame(B = dr[["B/Bmsy"]][, last], F = dr[["F/Fmsy"]][, last], model = "JABBA3")
+dJ=dJ[sample(nrow(dJ), nrow(d3)), ]
+
+quad<-function(d)
+  c(green = mean(d$B >= 1 & d$F <= 1), `overfished, no overfishing` = mean(d$B < 1 & d$F <= 1),
+    `overfishing, not overfished` = mean(d$B >= 1 & d$F > 1),
+    `overfished and overfishing` = mean(d$B < 1 & d$F > 1))
+q3=quad(d3); qJ=quad(dJ)
+qP=wSs3 * q3 + (1 - wSs3) * qJ
+tabQ=data.frame(
+  Quadrant = names(q3),
+  SS3 = round(100 * q3), JABBA3 = round(100 * qJ), Pooled = round(100 * qP))
+knitr::kable(tabQ, caption = paste("P(quadrant) in", ey, ", %"))
+```
+
+```{r kobe-pool, fig.width=7, fig.height=6}
+pool=rbind(d3, dJ)
+pool$model=factor(pool$model, c("SS3", "JABBA3"))
+xmax=max(3, quantile(pool$B, 0.99) * 1.05)
+ymax=max(2.5, quantile(pool$F, 0.99) * 1.05)
+
+bg=data.frame(
+  xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
+  ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
+  fill = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"))
+
+ggplot() +
+  geom_rect(data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            fill = bg$fill, colour = NA, alpha = 0.55) +
+  geom_point(data = pool, aes(B, F, colour = model), alpha = 0.25, size = 0.9) +
+  geom_hline(yintercept = 1, linewidth = 0.4) + geom_vline(xintercept = 1, linewidth = 0.4) +
+  scale_colour_manual(values = c(SS3 = pal[["rust"]], JABBA3 = pal[["navy"]])) +
+  coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+  guides(colour = guide_legend(override.aes = list(alpha = 1, size = 2))) +
+  labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]), colour = NULL,
+       title = paste("Pooled Kobe cloud,", ey)) +
+  theme_minimal(11) + theme(legend.position = "bottom")
+```
+
+# Notes
+
+* SS3 biomass is spawning-stock biomass and JABBA3's is exploitable biomass, so "green" is not the same quantity in the two models; the ICCAT matrices combine them in the same way.
+* Constant catch is applied to the total from 2022. The SS3 catch is split over the 10 catch fleets as in 2019-2021, in dead biomass, with no implementation error.
+* The SS3 forecast draws are MVLN draws of the forecast derived quantities, so recruitment variability beyond the covariance is not in the SS3 probabilities; the JABBA3 draws include process error.
+* To change the weights, set `wSs3`; to change the catch grid, edit `catches` in `scripts/run-ss3-fwd.R`.
+
+# Saving
+
+```{r save}
+kobe2=list(ss3 = km3, jabba = kmJ, pooled = kmP, weights = c(ss3 = wSs3, jabba = 1 - wSs3), status = tabQ)
+dir.create(file.path(dataDir, "RData"), showWarnings = FALSE, recursive = TRUE)
+saveRDS(kobe2, file.path(dataDir, "RData", "kobe2.rds"))
+```

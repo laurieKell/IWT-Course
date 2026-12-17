@@ -75,7 +75,8 @@ if (!have_rstudio) {
 
 if (length(todo)) {
   say("Installing: ", paste(names(todo), collapse = ", "),
-      " (silent; this takes several minutes, the window shows no progress) ...")
+      " (silent; this takes several minutes, and this window may look blank or",
+      " frozen meanwhile. That is normal, please do not close it) ...")
   log <- tempfile("iwt-install-", fileext = ".log")
   bat <- tempfile("iwt-install-", fileext = ".cmd")
   lines <- "@echo off"
@@ -118,7 +119,7 @@ if (length(todo)) {
 }
 
 # --- 2. copy the course ------------------------------------------------------
-say("Copying the course to ", dest, " ...")
+say("Copying the course to ", win(dest), " (this is where you will find it afterwards) ...")
 if (dry) {
   say("  [dry run] robocopy ", win(course), " ", win(dest), " /E /XO")
 } else if (identical(normalizePath(course, winslash = "/"), dest)) {
@@ -151,5 +152,6 @@ st <- system2(rscript, c("-e", shQuote(code, type = "cmd")))
 if (st != 0) stop("scripts/pkgs.R failed (exit code ", st, ").")
 
 say("")
-say("Done. Open ", dest, "/IWT-Course.Rproj in RStudio, then knit the notebooks in Rmd/")
+say("Done. The course files are in: ", win(dest))
+say("Open ", win(dest), "\\IWT-Course.Rproj in RStudio, then knit the notebooks in Rmd/")
 say("or run: source(\"scripts/knit-all.R\")")

@@ -7,7 +7,7 @@ Windows only. macOS and Linux are not supported.
 | | Part 1: create the bundle | Part 2: install on the offline PC |
 |:---|:---|:---|
 | Where | Any Windows PC **with internet** and R 4.6 | Any Windows PC, **no internet needed**, nothing pre-installed |
-| Run | `make-bundle.cmd` | `INSTALL.cmd` from the stick |
+| Run | `scripts/make-bundle.cmd` | `INSTALL.cmd` from the stick |
 | Time | 5 to 10 min (plus about 950 MB of downloads the first time) | 10 to 25 min (Rtools is the slow part) |
 | Needs | about 3 GB free disk, a stick with 2 GB free | administrator rights, about 8 GB free disk |
 
@@ -18,7 +18,7 @@ Windows only. macOS and Linux are not supported.
 **You need:** a Windows PC with internet, R 4.6 (RStudio and Rtools may be installed; git is optional), and a USB stick with at least 2 GB free.
 
 1. **Get the repo.** Clone it, or on GitHub choose **Code, Download ZIP** and unzip it.
-2. **Double-click `make-bundle.cmd`** in the repo root. (From a terminal: `Rscript scripts/make-offline-bundle.R`. In RStudio with `IWT-Course.Rproj` open: `source("scripts/make-offline-bundle.R")`.)
+2. **Double-click `scripts/make-bundle.cmd`**. (From a terminal: `Rscript scripts/make-offline-bundle.R`. In RStudio with `IWT-Course.Rproj` open: `source("scripts/make-offline-bundle.R")`.)
    - If the course packages are not installed on this PC yet, it installs them first from the internet (`scripts/pkgs.R`, a few minutes).
    - It then zips the packages, downloads the R, Rtools and RStudio installers (reused on later runs), and writes everything to an `IWT-USB` folder next to the repo.
 3. **Choose the stick.** The drive letter differs from PC to PC, so **at the start** it lists the removable drives and asks "Copy the bundle to which drive?". Plug the stick in first, then type its letter, for example `D` (type `r` to look again after plugging it in). It refuses fixed drives and unknown letters straight away, so a typo does not cost you a build. When the build is done it copies to `D:\IWT-USB` (it adds and updates files and deletes nothing), flushes the stick and checks every file size. Type `s` to skip the copy and copy the **contents** of `IWT-USB` yourself.
@@ -27,15 +27,15 @@ Windows only. macOS and Linux are not supported.
 Options, from a terminal in the repo root:
 
 ```powershell
-.\make-bundle.cmd --stick=D: --eject    # no question: build, copy to D:\IWT-USB, flush, check, eject
-.\make-bundle.cmd --no-stick            # no question, no copy (unattended build)
-.\make-bundle.cmd --no-installers       # small bundle (about 480 MB), no R/Rtools/RStudio installers
-.\make-bundle.cmd --no-rstudio          # leave out only RStudio
-.\make-bundle.cmd --no-git              # copy the folder instead of using git to pick course files
-.\make-bundle.cmd --release-zip         # also write iwt-offline-win-r4.6.zip for a GitHub release
+.\scripts\make-bundle.cmd --stick=D: --eject    # no question: build, copy to D:\IWT-USB, flush, check, eject
+.\scripts\make-bundle.cmd --no-stick            # no question, no copy (unattended build)
+.\scripts\make-bundle.cmd --no-installers       # small bundle (about 480 MB), no R/Rtools/RStudio installers
+.\scripts\make-bundle.cmd --no-rstudio          # leave out only RStudio
+.\scripts\make-bundle.cmd --no-git              # copy the folder instead of using git to pick course files
+.\scripts\make-bundle.cmd --release-zip         # also write iwt-offline-win-r4.6.zip for a GitHub release
 ```
 
-`make-bundle.cmd` only locates R and runs `scripts/make-offline-bundle.R`, which does all the work. The option list is at the top of that file.
+`scripts/make-bundle.cmd` only locates R and runs `scripts/make-offline-bundle.R`, which does all the work. The option list is at the top of that file.
 
 What you get (about 1.4 GB):
 
@@ -59,15 +59,16 @@ Notes:
 
 1. **Plug in the stick** and open the `IWT-USB` folder.
 2. **Double-click `INSTALL.cmd`** and accept the administrator prompts. On a PC with nothing installed there are two: one to install R, one to install Rtools and RStudio.
-3. **Wait.** The installers run silently, so the window shows only lines such as `Installing: Rtools, RStudio ...` and no progress bar. Rtools can take 5 to 15 minutes from a stick. Task Manager shows the installer running, and `C:\rtools45` grows while Rtools installs.
-4. **It ends with** `Done.` after the package step prints `All course packages are installed (offline).` Everything is skipped if already done, so you can run it again safely.
-5. **Open `C:\IWT-Course\IWT-Course.Rproj` in RStudio**, then knit the notebooks in `Rmd/` in numbered order, or knit all 15 at once:
+   - It first asks **where to put the course files**. Press Enter for the default `C:\IWT-Course` (on the C: drive), or type another folder such as `D:\IWT-Course`.
+3. **Wait, and do not worry if the window looks blank or frozen.** The installers run silently, so the window can stay blank or show only lines such as `Installing: Rtools, RStudio ...` with no progress bar. The whole install takes 10 to 25 minutes; Rtools alone can take 5 to 15 minutes from a stick. Do not close the window. An RStudio installer window may pop up near the end; click through it. Task Manager shows the installer running, and `C:\rtools45` grows while Rtools installs.
+4. **It ends with** `Done.` after the package step prints `All course packages are installed (offline).` The last lines tell you the folder the course files are in (by default `C:\IWT-Course`). Everything is skipped if already done, so you can run it again safely.
+5. **Open `IWT-Course.Rproj` in that folder** (by default `C:\IWT-Course\IWT-Course.Rproj`) in RStudio, then knit the notebooks in `Rmd/` in numbered order, or knit all 15 at once:
 
    ```r
    source("scripts/knit-all.R")
    ```
 
-   The HTML goes to `docs/knit-check/`. Equations are rendered by the browser itself (MathML), so they show without internet in Chrome or Edge 109 or later, Firefox and Safari.
+   The HTML goes to `sessions/knit-check/`. Equations are rendered by the browser itself (MathML), so they show without internet in Chrome or Edge 109 or later, Firefox and Safari.
 
 What `INSTALL.cmd` does: installs R 4.6.2 if it is missing (the one step that cannot be an R script), then runs `IWT-Course\scripts\install-offline.R`, which installs Rtools45 and RStudio (if the silent RStudio install fails, the normal installer window opens), copies the course to `C:\IWT-Course`, and installs the packages from `offline\` with no download calls. R may warn that a package was built under a slightly different R 4.6.x, and `haven` may mention `S7`. Both are harmless.
 
@@ -89,7 +90,7 @@ Rscript IWT-Course\scripts\install-offline.R --skip-packages    stop after the c
 |:---|:---|:---|
 | Garbled file names, missing folders, `chkdsk` reports corruption | Stick was pulled out before Windows finished writing, or the stick is faulty | Format it (exFAT), run Part 1 step 3 again, then eject safely. If it repeats, use another stick |
 | `INSTALL.cmd` says no R installer found | `installers\` was not copied | Copy the whole `IWT-USB` contents, including `installers\` |
-| Window shows `Installing ...` for a long time | Silent installers show no progress; Rtools is slow | Wait; check Task Manager or `C:\rtools45` growing. If nothing runs for 10+ minutes, note the last line and re-run |
+| Window is blank, or shows `Installing ...`, for a long time | Silent installers show no progress; Rtools is slow | Wait; check Task Manager or `C:\rtools45` growing. If nothing runs for 10+ minutes, note the last line and re-run |
 | RStudio silent install failed | Installer quirk on that PC | The normal installer window opens; click through it. Or run the RStudio file in `installers\` by hand |
 | Install tries CRAN or r-universe URLs | `offline\bin\windows\contrib\4.6\PACKAGES` not found | Check that `C:\IWT-Course\offline\...` exists; use the full `IWT-Course` folder from the stick |
 | `The offline bundle is for R 4.6; this is R ...` | Wrong R version | Install R 4.6 (`INSTALL.cmd` does this); R 4.5 or 4.7 will not work |

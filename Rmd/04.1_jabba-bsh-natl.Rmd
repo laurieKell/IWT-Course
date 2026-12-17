@@ -1,0 +1,301 @@
+---
+title: "JABBA3 for North Atlantic blue shark"
+subtitle: "Recreating the ICCAT 2023 JABBA assessment from catch and CPUE"
+output:
+  html_document:
+    math_method: mathml
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+This notebook recreates the ICCAT 2023 JABBA assessment of North Atlantic blue shark (SCRS/2023/124, Fernández; ICCAT 2023 blue shark stock assessment report) with JABBA3, from the catch and CPUE tables published in the report, and compares the posterior with the reference-case table in the report.
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(JABBA3)
+  library(ggplot2)
+})
+```
+
+# Running this notebook
+
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("04.1_jabba-bsh-natl.R")` from `scripts/`.
+
+Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
+
+Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
+
+Reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`; the first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/04.1_jabba-bsh-natl.Rmd", output = "scripts/04.1_jabba-bsh-natl.R")
+
+# working directory: scripts
+source("04.1_jabba-bsh-natl.R")
+```
+
+```{r inputs}
+stockId="bsh-natl"
+dirJb=file.path("../data", stockId, "jabba")
+dirRd=file.path("../data", stockId, "RData")
+
+# NUTS: rerun the sampler, and its settings
+refit=FALSE
+nuts=list(chains = 3, iter = 8000, seed = 1, cores = 3)
+
+pal=c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+lsd<-function(cv) sqrt(log(1 + cv^2))
+```
+
+# Data
+
+Catch is the total over fleets for 1971-2021, the assessment period agreed at the data preparatory meeting. The abundance indices are the standardised CPUE series accepted there, with the US series split into two (USA1 to 2014, USA2 from 2015). SPN, POR and MOR are in biomass, the others in numbers.
+
+```{r data}
+catch=read.csv(file.path(dirJb, "catch-natl-by-fleet.csv"))
+catch=data.frame(year = catch$year, catch = catch$total)[catch$year >= 1971, ]
+
+cpue=read.csv(file.path(dirJb, "cpue-natl.csv"))
+ids=unique(cpue$index)
+
+wide<-function(v) {
+  m=data.frame(year = catch$year)
+  for (i in ids) {
+    x=cpue[cpue$index == i, ]
+    m[[i]]=x[[v]][match(m$year, x$year)]
+  }
+  m
+}
+I=wide("cpue")
+CV=wide("cv")
+
+rng=aggregate(year ~ index, cpue, range)
+data.frame(
+  Index = rng$index[match(ids, rng$index)],
+  From = rng$year[match(ids, rng$index), 1],
+  To = rng$year[match(ids, rng$index), 2],
+  n = as.vector(table(cpue$index)[ids]))
+```
+
+```{r data-plot, fig.height=5.5}
+idx=do.call(rbind, lapply(ids, function(i)
+  data.frame(year = I$year, index = i, value = I[[i]] / mean(I[[i]], na.rm = TRUE))))
+idx=idx[!is.na(idx$value), ]
+idx$index=factor(idx$index, ids)
+
+p1=ggplot(catch, aes(year, catch / 1000)) +
+  geom_col(fill = pal[["navy"]], width = 0.8) +
+  labs(x = NULL, y = "Catch (1000 t)", title = "Catch") +
+  theme_bw(base_size = 12)
+p2=ggplot(idx, aes(year, value, colour = index)) +
+  geom_line() + geom_point(size = 1) +
+  labs(x = NULL, y = "CPUE / mean", colour = NULL, title = "CPUE (each series divided by its mean)") +
+  theme_bw(base_size = 12) + theme(legend.position = "bottom")
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  print(patchwork::wrap_plots(p1, p2, ncol = 1))
+} else {
+  print(p1); print(p2)
+}
+```
+
+# Observation error
+
+The log-scale SE of each CPUE observation follows the weighting of Courtney et al. (2017), as in SCRS/2023/124: the reported CV is converted to a log SD, scaled so that its mean over the series equals the larger of the reported mean and the RMSE of a loess fit to the log CPUE ($\mathrm{SD}_{JABBA}(i,y)=\mathrm{SD}_{rep}(i,y)/\overline{\mathrm{SD}_{rep}}(i)\times\max\{\overline{\mathrm{SD}_{rep}}(i),\mathrm{RMSE}_{loess}(i)\}$). These are the minimum SDs: JABBA3 adds an estimated variance for each index ($\sqrt{\tau^2}$, `sdi`), which is the "OEest" option of the paper.
+
+```{r se}
+sdRep=CV
+for (i in ids) sdRep[[i]]=sqrt(log(1 + CV[[i]]^2))
+
+se=sdRep
+smry=list()
+for (i in ids) {
+  y=I[[i]]
+  ok=!is.na(y)
+  trend=y / mean(y, na.rm = TRUE)
+  sm=loess(log(trend[ok]) ~ which(ok))
+  rmse=sqrt(sum(sm$residuals^2) / sm$n)
+  s=sdRep[[i]]
+  se[[i]]=s / mean(s, na.rm = TRUE) * max(mean(s, na.rm = TRUE), rmse)
+  smry[[i]]=data.frame(
+    Index = i, `Mean reported SD` = mean(s, na.rm = TRUE),
+    `RMSE loess` = rmse, `Mean SD used` = mean(se[[i]], na.rm = TRUE),
+    check.names = FALSE)
+}
+knitr::kable(do.call(rbind, smry), digits = 3, row.names = FALSE)
+```
+
+# Priors and model
+
+The settings are those of case 1 in SCRS/2023/124 ("Pellam, 23"), with priors on $r$ and $m$ from Cortés and Taylor (SCRS/2023/115).
+
+| Item | Setting |
+|:---|:---|
+| Production | Pella-Tomlinson, shape $m$ estimated, $m\sim LN(\mathrm{median}=1.55,\ CV=0.22)$ |
+| $r$ | $LN(\mathrm{median}=0.335,\ CV=0.3)$ |
+| $K$ | $LN(\mathrm{median}=8\times\max C=443{,}864,\ CV=1)$ |
+| $B_1/K$ ($\psi$) | Beta(mean 0.70, CV 0.2) in JABBA; here the lognormal with the same median and CV |
+| Process error | Estimated from the first index year (deterministic before), $1/\sigma^2\sim\mathrm{Gamma}(4,0.01)$ |
+| Catch | Reported catch with lognormal error, CV 0.1 |
+| CPUE | Lognormal, input SE plus an estimated $\tau$ for each index, $q$ with the JABBA uniform prior |
+
+`q.uniform = TRUE` is the legacy JABBA prior (uniform on $q$ rather than on $\log q$). It matters here: with the flat prior on $\log q$ the scale of $K$ is not informed by the data and the posterior is much wider and higher.
+
+```{r model}
+dat=jb3_data(catch, I, se, stock = stockId)
+pr=jb3_priors(
+  dat,
+  r = c(0.335, lsd(0.3), 1),
+  m = c(1.55, lsd(0.22), 1),
+  K = "jabba",
+  bkinit = c(0.70, lsd(0.2), 1),
+  sdb = "igamma", igamma = c(4, 0.01))
+mod=jb3_model(
+  shape = "pella", BmsyK = 0.44, start = "index",
+  catch.error = TRUE, sdc = 0.1, sdi.est = TRUE, q.uniform = TRUE)
+dat
+```
+
+# Fit
+
+The posterior mode (`ndraws = 0`) is quick and used for the retrospective and hindcast runs. The reference results are the NUTS posterior.
+
+```{r fit}
+fitMode=jabba3(dat, pr, mod, ndraws = 0)
+
+fitFile=file.path(dirJb, "cache", "fit.rds")
+if (!refit && file.exists(fitFile)) {
+  fit=readRDS(fitFile)
+} else {
+  fit=jabba3(dat, pr, mod, engine = "nuts", nuts = nuts)
+  dir.create(dirname(fitFile), showWarnings = FALSE)
+  saveRDS(fit, fitFile)
+}
+fit
+```
+
+# Comparison with the report
+
+The report's reference case is in `jabba-reference-case-posterior.csv` (Table 7); the status in 2021 is from the text. JABBA3 gives posterior medians and 95% intervals from the NUTS draws. Differences in the CPUE weights (the report's $\tau$ inputs are not published), the $\psi$ prior and the sampler leave small differences.
+
+```{r compare}
+rep=read.csv(file.path(dirJb, "jabba-reference-case-posterior.csv"))
+
+# Posterior draws, named as in the report table
+dr=fit$draws
+last=ncol(dr[["B/Bmsy"]])
+post=list(
+  K = dr$pars$K, r = dr$pars$r, m = dr$pars$m,
+  `BMSY/K` = dr$pars$Bmsy / dr$pars$K, BMSY = dr$pars$Bmsy,
+  FMSY = dr$pars$Fmsy, MSY = dr$pars$MSY, psi = dr$pars$bkinit,
+  cvProcErr = dr$pars$sdb)
+for (k in seq_along(ids)) {
+  post[[paste0("SQRT(tau2)", ids[k])]]=dr$sdi[, k]
+  post[[paste0("q", ids[k])]]=dr$q[, k]
+}
+
+# Status in 2021 from the text of the report: B/Bmsy 0.96 (0.71-1.35), F/Fmsy 0.68 (0.47-0.91)
+post[["B/Bmsy 2021"]]=dr[["B/Bmsy"]][, last]
+post[["F/Fmsy 2021"]]=dr[["F/Fmsy"]][, last]
+repS=data.frame(
+  parameter = c("B/Bmsy 2021", "F/Fmsy 2021"),
+  median = c(0.96, 0.68), lci = c(0.71, 0.47), uci = c(1.35, 0.91))
+rep=rbind(rep, repS)
+
+pq=t(sapply(post, quantile, c(0.5, 0.025, 0.975)))
+iRep=match(names(post), rep$parameter)
+tab=data.frame(
+  Parameter = names(post),
+  JABBA3 = pq[, 1], `2.5%` = pq[, 2], `97.5%` = pq[, 3],
+  Report = rep$median[iRep], `2.5% ` = rep$lci[iRep], `97.5% ` = rep$uci[iRep],
+  check.names = FALSE, row.names = NULL)
+fmt<-function(x) ifelse(is.na(x), "", format(signif(x, 3), scientific = FALSE, trim = TRUE, drop0trailing = TRUE))
+out=tab
+out[-1]=lapply(tab[-1], fmt)
+knitr::kable(out, row.names = FALSE, align = c("l", rep("r", 6)))
+```
+
+# Results
+
+## Trajectories
+
+Median and 90% intervals of $B/B_{MSY}$ and $F/F_{MSY}$.
+
+```{r trj, fig.height=6}
+print(jbplot_trj(fit, type = c("B/Bmsy", "F/Fmsy")))
+```
+
+## Kobe plot
+
+```{r kobe, fig.height=5.5}
+print(jbplot_kobe(fit))
+```
+
+## Priors and posteriors
+
+```{r priorpost, fig.height=6}
+print(jbplot_priorpost(fit))
+```
+
+# Diagnostics
+
+## Fits to the CPUE
+
+```{r fits, fig.height=8}
+print(jbplot_fits(fit))
+```
+
+## Residuals and runs tests
+
+```{r resid, fig.height=7}
+print(jbplot_residuals(fitMode))
+print(jbplot_runs(fitMode))
+```
+
+## Sampler
+
+```{r nuts, fig.height=6}
+print(fit$nuts$diags$sampler)
+print(jbplot_nutsdiags(fit, pars = c("logK", "logr", "logm", "logsdb")))
+```
+
+## Retrospective
+
+Up to five years of catch and CPUE are removed from the end, with the posterior mode.
+
+```{r retro, fig.height=6}
+retro=jb3_retro(fitMode, n = 5)
+print(jbplot_retro(retro, type = "B/Bmsy"))
+print(jbplot_retro(retro, type = "F/Fmsy"))
+```
+
+## Hindcast cross-validation
+
+Up to five years of CPUE are removed, keeping all catch, and the removed CPUE predicted one year ahead.
+
+```{r hindcast, fig.height=8}
+hc=jb3_hindcast(fitMode, n = 5)
+print(jbplot_hcxval(hc, nyears = 5))
+```
+
+# Saving
+
+```{r save}
+ts=jb3_tstable(fit, c("B/Bmsy", "F/Fmsy", "B", "F"))
+jabba=list(par = pt, ts = ts, compare = tab)
+dir.create(dirRd, showWarnings = FALSE, recursive = TRUE)
+saveRDS(jabba, file.path(dirRd, "jabba.rds"))
+```

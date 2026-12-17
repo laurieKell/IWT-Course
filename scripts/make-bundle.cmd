@@ -1,15 +1,15 @@
 @echo off
 rem Build the offline USB bundle (needs internet and R 4.6). It asks which USB
 rem stick to copy to; or pass options, for example:
-rem   make-bundle.cmd --stick=D: --eject
-rem   make-bundle.cmd --no-stick --no-installers
+rem   scripts\make-bundle.cmd --stick=D: --eject
+rem   scripts\make-bundle.cmd --no-stick --no-installers
 rem Options are listed at the top of scripts\make-offline-bundle.R.
 setlocal
 set "RS="
 for /d %%D in ("%ProgramFiles%\R\R-4.6.*") do call :check "%%D"
 if not defined RS where Rscript >nul 2>nul && set "RS=Rscript"
 if not defined RS goto noR
-cd /d "%~dp0"
+cd /d "%~dp0\.."
 "%RS%" scripts\make-offline-bundle.R %*
 goto end
 :noR

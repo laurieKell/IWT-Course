@@ -8,6 +8,8 @@ output:
     toc: true
     toc_depth: 2
 ---
+
+This notebook builds life-history parameters for Indonesian sharks and rays from `FishLife`, and uses them to look at size limits, rebuilding times and assessment options.
   
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -34,13 +36,15 @@ suppressPackageStartupMessages(suppressWarnings({
 pRebuild=getFromNamespace("pRebuild", "FLRebuild")
 ```
 
-# Folders
+# Running this notebook
+
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("10_lh-indonesia.R")` from `scripts/`.
+
+Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
+
+Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
 Species lists and data-availability scores sit in `data/indonesia/`. FishLife supplies trait means at the nearest taxon (species, genus or family/order predictive node). Results are written to `data/indonesia/lh-indonesia.rds`.
-
-Knit this notebook from `Rmd/`, or extract its code using `knitr::purl` and create an `R` script saved to and then source it from `scripts/`. Directories sit one level under the project folder (with `IWT-Course.Rproj`), so `../data` resolves.
-
-Code is hidden, the `Code` tab at the top of the page, or `show/hide` tab for each chunck reveal it
 
 ```r
 # working directory: the project folder (IWT-Course)

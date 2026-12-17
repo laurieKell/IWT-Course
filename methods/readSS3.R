@@ -1,11 +1,40 @@
 # Read one or more SS3 folders into a named list of extracted objects.
 #
-#   source("C:/work/courses/iwt/mine/scripts/read_ss3.R")
-#   one =read_ss3("C:/work/courses/iwt/ss3/bsh-io")
-#   many=read_ss3(c(bsh = ".../bsh-io", sma = ".../sma-io"))
+#   source("../methods/readSS3.R")
+#   one =readSS3("../data/bsh-iotc")
+#   many=readSS3(c(bsh = "../data/bsh-iotc", sma = "../data/sma-natl"))
 #
-# Each stock element has: ssOut, crv, u, kb, lns, stk, meta
+# Each stock element has, in the order meta, full results, inputs, estimates, derived, FLR:
+#   meta, out, lfd, u, kb, prdfn, stk, srr
 # Missing optional pieces are NULL with a message (hard fail only if Report.sso absent).
+
+# Length compositions as FLQuants: one FLQuant per fleet, with dimensions
+# length (quant "len") x year x unit (sex: unsexed, female, male), holding the
+# observed ("Obs") or fitted ("Exp") proportions of the SS3 length database
+# (the `db` of sstruth::ssLen, i.e. r4ss `lendbase`).
+lfdFLQ<-function(db, what = c("Obs", "Exp"), fleets = NULL) {
+  what=match.arg(what)
+  if (!requireNamespace("FLCore", quietly = TRUE))
+    stop("Package FLCore is required")
+  db=db[db$Kind == "LEN", , drop = FALSE]
+  unitLab=c("unsexed", "female", "male")
+  flqs=lapply(split(db, list(db$Fleet, db$Part), drop = TRUE), function(d) {
+    q=FLCore::as.FLQuant(data.frame(
+      quant  = d$Bin,
+      year   = d$Yr,
+      unit   = unitLab[d$sex + 1],
+      season = d$Seas,
+      area   = d$Area,
+      data   = d[[what]]))
+    FLCore::quant(q)="len"
+    q})
+  nm=vapply(split(db, list(db$Fleet, db$Part), drop = TRUE), function(d) {
+    f=d$Fleet[1]
+    n=if (!is.null(fleets) && f <= length(fleets)) fleets[f] else paste0("F", f)
+    if (d$Part[1] != 0) paste0(n, "_part", d$Part[1]) else n}, character(1))
+  names(flqs)=unname(nm)
+  FLCore::FLQuants(flqs)
+}
 
 readSS3Fn<-function(ss3Dir,covar          = FALSE,
                            simplify_stock = TRUE,
@@ -33,10 +62,10 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
   )
 
   # Equilibrium / dynamic pieces (optional)
-  crv=NULL
+  prdfn=NULL
   if (requireNamespace("FLRebuild", quietly = TRUE) &&
       exists("curveSS", where = asNamespace("FLRebuild"), inherits = FALSE)) {
-    crv=tryCatch(
+    prdfn=tryCatch(
       FLRebuild::curveSS(ss3Dir),
       error = function(e) {
         message("curveSS skipped: ", conditionMessage(e))
@@ -44,7 +73,7 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       }
     )
   } else {
-    message("FLRebuild::curveSS not available — crv = NULL")
+    message("FLRebuild::curveSS not available — prdfn = NULL")
   }
 
   # CPUE residual table (optional)
@@ -108,10 +137,10 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
   }
 
   # Length comps (optional)
-  lns=NULL
+  lfd=NULL
   if (requireNamespace("sstruth", quietly = TRUE) &&
       exists("ssLen", where = asNamespace("sstruth"), inherits = FALSE)) {
-    lns=tryCatch(
+    lfd=tryCatch(
       sstruth::ssLen(ss3Dir),
       error = function(e) {
         message("ssLen skipped: ", conditionMessage(e))
@@ -119,7 +148,17 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       }
     )
   } else {
-    message("sstruth::ssLen not available — lns = NULL")
+    message("sstruth::ssLen not available — lfd = NULL")
+  }
+  # Observed and fitted proportions at length as FLQuants, by fleet (lfd$flq$obs, lfd$flq$fit)
+  if (!is.null(lfd) && !is.null(lfd$db)) {
+    lfd$flq=tryCatch(
+      list(obs = lfdFLQ(lfd$db, "Obs", ssOut$FleetNames),
+           fit = lfdFLQ(lfd$db, "Exp", ssOut$FleetNames)),
+      error = function(e) {
+        message("length FLQuants skipped: ", conditionMessage(e))
+        NULL
+      })
   }
 
   # FLStock (optional)
@@ -163,15 +202,16 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
     n_fleets = length(ssOut$FleetNames),
     covar    = covar)
 
+  # meta, full results, inputs, estimates, derived quantities, FLR objects
   list(
+    meta  = meta,
     out   = ssOut,
-    crv   = crv,
+    lfd   = lfd,
     u     = u,
     kb    = kb,
-    lns   = lns,
+    prdfn = prdfn,
     stk   = stk,
-    srr   = srr,
-    meta  = meta)
+    srr   = srr)
   
 }
 
@@ -183,7 +223,7 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
 #' @param simplify_stock Attempt FLCore::simplify on the FLStock.
 #' @param quiet Less r4ss console noise.
 #' @param save_to Optional directory; writes <name>.RData per stock
-#'   (objects: ssOut, crv, u, kb, lns, stk, meta).
+#'   (objects: meta, out, lfd, u, kb, prdfn, stk, srr).
 #' @return If length(ss3Dirs)==1 and `simplify_one=TRUE`, a single stock list;
 #'   otherwise a named list of stock lists.
 readSS3<-function(ss3Dirs,covar          = FALSE,

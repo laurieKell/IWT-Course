@@ -3,13 +3,13 @@
 .Rhistory
 .RData
 .Ruserdata
-!data/**/flicc_inputs.RData
+!data/**/flicc_inputs.rds
 
 # knitr / renders
 **/cache/
 Rmd/*_files/
 *.html
-docs/knit-check/
+sessions/knit-check/
 
 # Python
 *.py
@@ -48,7 +48,9 @@ data/**
 !data/**/starter.ss
 !data/**/Report.sso
 !data/**/covar.sso
-!data/**/flicc_inputs.RData
+!data/**/flicc_inputs.rds
+!data/bsh-natl/jabba/
+!data/bsh-natl/jabba/*.csv
 !data/indonesia/elasmo.csv
 !data/indonesia/elasmo_data.csv
 
