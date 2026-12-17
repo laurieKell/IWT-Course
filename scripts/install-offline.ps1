@@ -32,7 +32,8 @@ function IsAdmin {
 function FindRscript {
   $d = Join-Path $env:ProgramFiles "R"
   if (-not (Test-Path $d)) { return $null }
-  Get-ChildItem $d -Directory -Filter "R-4.6.*" | Sort-Object Name -Descending |
+  Get-ChildItem $d -Directory | Where-Object { $_.Name -match '^R-4\.6\.\d+$' } |
+    Sort-Object Name -Descending |
     ForEach-Object { Join-Path $_.FullName "bin\Rscript.exe" } |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 }

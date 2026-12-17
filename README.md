@@ -27,7 +27,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
    It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes.
 
-   No internet (Windows, R 4.6 only): see [Offline bundle](docs/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)." To build your own USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), run `source("scripts/make-offline-bundle.R")`; see the guide.
+   No internet (Windows, R 4.6 only): see [Offline bundle](docs/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)." To build your own USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), double-click `make-bundle.cmd` (or run `source("scripts/make-offline-bundle.R")`); see the guide.
 4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
 
    To knit every notebook in one go (HTML under `docs/knit-check/`, with a pass/fail summary):

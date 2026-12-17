@@ -95,6 +95,16 @@ The small `bin/windows/contrib/4.6/` tree shipped **inside the git repo** is onl
 
 ## Building the USB bundle (instructor)
 
+**Quick way:** double-click `make-bundle.cmd` in the repo root. It finds R 4.6, builds the bundle, then lists your removable drives and offers to copy the bundle to one (it adds and updates files and deletes nothing, flushes the stick and checks every file size). Options, from a terminal:
+
+```powershell
+.\make-bundle.cmd -Stick D: -Eject      # build, copy to D:\IWT-USB, then eject D:
+.\make-bundle.cmd -NoInstallers         # small bundle, no R/Rtools/RStudio installers
+.\make-bundle.cmd -DryRun -Stick D:     # show what would happen, change nothing
+```
+
+The full option list is at the top of `scripts/make-bundle.ps1`. The rest of this section describes what the builder does and how to call it directly.
+
 Run this once, on a Windows PC **with internet** and R 4.6. RStudio and Rtools are fine; nothing else is needed (git is optional). The script also downloads the R, Rtools and RStudio installers (about 950 MB).
 
 ### On a fresh laptop (only R, RStudio, Rtools)
