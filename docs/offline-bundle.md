@@ -98,12 +98,11 @@ The small `bin/windows/contrib/4.6/` tree shipped **inside the git repo** is onl
 **Quick way:** double-click `make-bundle.cmd` in the repo root. It finds R 4.6, builds the bundle, then lists your removable drives and offers to copy the bundle to one (it adds and updates files and deletes nothing, flushes the stick and checks every file size). Options, from a terminal:
 
 ```powershell
-.\make-bundle.cmd -Stick D: -Eject      # build, copy to D:\IWT-USB, then eject D:
-.\make-bundle.cmd -NoInstallers         # small bundle, no R/Rtools/RStudio installers
-.\make-bundle.cmd -DryRun -Stick D:     # show what would happen, change nothing
+.\make-bundle.cmd --stick=D: --eject    # build, copy to D:\IWT-USB, then eject D:
+.\make-bundle.cmd --no-installers       # small bundle, no R/Rtools/RStudio installers
 ```
 
-The full option list is at the top of `scripts/make-bundle.ps1`. The rest of this section describes what the builder does and how to call it directly.
+`make-bundle.cmd` only locates R and runs `scripts/make-offline-bundle.R`, which is plain R and does all the work (build, stick copy, flush, check, eject). The full option list is at the top of that file. The rest of this section describes what the builder does and how to call it directly.
 
 Run this once, on a Windows PC **with internet** and R 4.6. RStudio and Rtools are fine; nothing else is needed (git is optional). The script also downloads the R, Rtools and RStudio installers (about 950 MB).
 
@@ -148,16 +147,17 @@ Copy the **contents of `IWT-USB`** to the stick (about 1.4 GB, so use a stick wi
 
 - `--no-installers`: leave out the installers (the bundle is then about 480 MB; copy only `IWT-Course`). Use this when the target PCs already have R 4.6, Rtools and RStudio.
 - `--no-rstudio`: leave out only RStudio.
+- `--stick=D:`: after building, copy to `D:\IWT-USB` (adds and updates files, deletes nothing, flushes the stick, checks every file size); add `--eject` to eject it. `--ask-stick` lists removable drives and asks (what a double-click of `make-bundle.cmd` does).
 
 ### On the offline PC (nothing installed yet)
 
-1. Double-click **`INSTALL.cmd`** on the stick and accept the administrator prompt (asked once, only for the installers).
-2. It installs R 4.6.2, Rtools45 and RStudio from `installers\` (anything already installed is skipped), copies `IWT-Course` to `C:\IWT-Course`, and installs the course packages from `offline\`. It ends with "Done".
+1. Double-click **`INSTALL.cmd`** on the stick and accept the administrator prompts (one to install R, one to install Rtools and RStudio; only on a PC that has none of them).
+2. `INSTALL.cmd` installs R 4.6.2 if it is missing (the one step that cannot be an R script), then runs `IWT-Course\scripts\install-offline.R`. That script installs Rtools45 and RStudio from `installers\` (anything already installed is skipped; if the silent RStudio install fails, the normal installer window opens), copies `IWT-Course` to `C:\IWT-Course`, and installs the course packages from `offline\`. It ends with "Done".
 3. Open `C:\IWT-Course\IWT-Course.Rproj` in RStudio and knit the notebooks.
 
-It is safe to run again. To preview the steps without changing anything, run `powershell -ExecutionPolicy Bypass -File IWT-Course\scripts\install-offline.ps1 -DryRun`. Use `-Dest D:\IWT` to copy the course somewhere else. RStudio is included because knitting needs its pandoc.
+It is safe to run again. With R 4.6 installed you can also run the R script directly: `Rscript IWT-Course\scripts\install-offline.R --dry-run` prints the steps and changes nothing. Other options: `--dest=D:/IWT` copies the course somewhere else, `--skip-packages` stops after the copy. RStudio is included because knitting needs its pandoc.
 
-Without the installer script: run the three installers by hand, copy `IWT-Course` to disk, open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")`. You do not need to unzip anything, because `offline/` is already in place.
+Without the scripts: run the three installers by hand, copy `IWT-Course` to disk, open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")`. You do not need to unzip anything, because `offline/` is already in place.
 
 You can still use the GitHub release zip instead: unzip `iwt-offline-win-r4.6.zip` inside a normal clone, as in the setup steps above.
 

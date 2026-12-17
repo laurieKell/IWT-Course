@@ -5,8 +5,16 @@
 #
 #   Rscript scripts/make-offline-bundle.R [out_dir] [--release-zip] [--no-git]
 #                                         [--no-installers] [--no-rstudio]
+#                                         [--stick=D:] [--eject] [--ask-stick]
 #
 # or, in RStudio with IWT-Course.Rproj open:  source("scripts/make-offline-bundle.R")
+# or double-click make-bundle.cmd in the repo root (it runs this script).
+#
+# --stick=D:   after the build, copy the bundle to D:\IWT-USB (adds and updates
+#              files, deletes nothing), flush the stick, check every file size
+# --eject      with --stick: eject the stick afterwards
+# --ask-stick  list removable drives and ask which one to copy to (used by
+#              make-bundle.cmd); Enter skips the copy
 #
 # If the course packages are not installed yet, the script first runs
 # scripts/pkgs.R (needs internet, a few minutes). On a PC where the course
@@ -18,7 +26,7 @@
 #     START-HERE.txt
 #     INSTALL.cmd                double-click on the offline PC: installs R,
 #                                Rtools, RStudio, copies the course, installs
-#                                the packages (scripts/install-offline.ps1)
+#                                the packages (scripts/install-offline.R)
 #     installers/                R 4.6.2, Rtools45, RStudio, downloaded here
 #                                (about 950 MB; needs internet when building;
 #                                files already downloaded are reused)
@@ -58,8 +66,11 @@ release_zip <- "--release-zip" %in% args
 no_git <- "--no-git" %in% args
 no_installers <- "--no-installers" %in% args
 no_rstudio <- "--no-rstudio" %in% args
-args <- setdiff(args, c("--release-zip", "--no-git", "--no-installers",
-                        "--no-rstudio"))
+eject <- "--eject" %in% args
+ask_stick <- "--ask-stick" %in% args
+stick <- sub("^--stick=", "", grep("^--stick=", args, value = TRUE))
+stick <- if (length(stick)) stick[[1]] else ""
+args <- args[!grepl("^--", args)]          # what is left is the out_dir
 out <- if (length(args)) normalizePath(args[[1]], winslash = "/", mustWork = FALSE) else
   file.path(dirname(root), "IWT-USB")
 
@@ -162,8 +173,8 @@ if (have_git) {
     stop("Could not copy: ", paste(head(files[!ok], 5), collapse = ", "))
 }
 # The laptop installer must be in the bundle even if it is still untracked.
-invisible(file.copy(file.path(root, "scripts", "install-offline.ps1"),
-                    file.path(course, "scripts", "install-offline.ps1"),
+invisible(file.copy(file.path(root, "scripts", "install-offline.R"),
+                    file.path(course, "scripts", "install-offline.R"),
                     overwrite = TRUE))
 message("Course files exported to ", course,
         if (have_git) " (git)" else " (folder copy, no git)")
@@ -280,10 +291,38 @@ if (!no_installers) {
 
 # --- 5. launcher, instructions and optional release zip ----------------------
 if (!no_installers) {
+  # The only non-R step: R itself must be installed before an R script can run.
+  # Everything else (Rtools, RStudio, copying, packages) is scripts/install-offline.R.
+  # Labels instead of ( ) blocks, so paths such as "Program Files (x86)" are safe.
   writeLines(c(
     "@echo off",
     "rem Installs R, Rtools, RStudio, the course and its packages. No internet needed.",
-    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0IWT-Course\\scripts\\install-offline.ps1\"",
+    "setlocal",
+    "set \"HERE=%~dp0\"",
+    "set \"RS=\"",
+    "for /d %%D in (\"%ProgramFiles%\\R\\R-4.6.*\") do call :check \"%%D\"",
+    "if defined RS goto run",
+    "set \"RINST=\"",
+    "for %%F in (\"%HERE%installers\\R-4.6.*-win.exe\") do set \"RINST=%%F\"",
+    "if not defined RINST goto noinstaller",
+    "echo Installing R. Accept the administrator prompt; this takes a minute or two ...",
+    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Start-Process -FilePath $env:RINST -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Verb RunAs -Wait\"",
+    "for /d %%D in (\"%ProgramFiles%\\R\\R-4.6.*\") do call :check \"%%D\"",
+    "if not defined RS goto rfailed",
+    ":run",
+    "\"%RS%\" \"%HERE%IWT-Course\\scripts\\install-offline.R\" %*",
+    "goto end",
+    ":noinstaller",
+    "echo R 4.6 is not installed and no R installer was found in the installers folder.",
+    "goto end",
+    ":rfailed",
+    "echo R did not install. Run the installer by hand: %RINST%",
+    "goto end",
+    ":check",
+    "echo %~nx1| findstr /r /c:\"^R-4\\.6\\.[0-9][0-9]*$\" >nul || goto :eof",
+    "if exist \"%~1\\bin\\Rscript.exe\" set \"RS=%~1\\bin\\Rscript.exe\"",
+    "goto :eof",
+    ":end",
     "echo.",
     "pause"), file.path(out, "INSTALL.cmd"))   # text mode: CRLF on Windows
 }
@@ -324,7 +363,70 @@ if (release_zip) {
 sz <- sum(file.info(list.files(file.path(course, "offline"), recursive = TRUE,
                                full.names = TRUE))$size)
 message("\nDone. offline/ is ", round(sz / 1e6), " MB.")
-if (no_installers) {
+
+# --- 6. copy to a USB stick (optional) ---------------------------------------
+# Small PowerShell one-liners are used only for what R cannot do: drive types,
+# flushing the volume cache, ejecting.
+ps <- function(cmd)
+  suppressWarnings(system2(
+    "powershell", c("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                    shQuote(cmd, type = "cmd")), stdout = TRUE, stderr = TRUE))
+win <- function(p) gsub("/", "\\\\", p)
+
+if (!nzchar(stick) && ask_stick) {
+  vols <- ps(paste0(
+    "Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Removable' } | ",
+    "ForEach-Object { '{0}:  {1}  {2:N1} GB free' -f $_.DriveLetter, ",
+    "$_.FileSystemLabel, ($_.SizeRemaining/1GB) }"))
+  if (length(vols)) {
+    cat("\nRemovable drives:\n", paste0("  ", vols, collapse = "\n"), "\n", sep = "")
+    cat("Copy the bundle to which drive? (letter, or Enter to skip): ")
+    stick <- trimws(readLines(file("stdin"), n = 1))
+    if (!length(stick)) stick <- ""
+  }
+}
+
+if (nzchar(stick)) {
+  letter <- toupper(sub("[:\\\\/]+$", "", trimws(stick)))
+  if (!grepl("^[A-Z]$", letter)) stop("Give a single drive letter, e.g. --stick=D:")
+  drive <- paste0(letter, ":/")
+  if (!dir.exists(drive)) stop("Drive ", letter, ": was not found.")
+  type <- trimws(ps(sprintf("(Get-Volume -DriveLetter %s).DriveType", letter)))
+  if (!identical(type[length(type)], "Removable"))
+    stop("Drive ", letter, ": is not a removable drive; refusing to copy there.")
+  dest <- paste0(letter, ":/IWT-USB")
+  message("\nCopying to ", dest, " (adds and updates files, deletes nothing) ...")
+  st <- system2("robocopy", c(shQuote(win(out), type = "cmd"),
+                              shQuote(win(dest), type = "cmd"),
+                              "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP",
+                              "/R:2", "/W:2"), stdout = FALSE)
+  if (st >= 8) stop("robocopy failed (exit code ", st, ").")
+  message("Flushing the write cache ...")
+  ps(sprintf("Write-VolumeCache -DriveLetter %s", letter))
+
+  list_sizes <- function(d) {
+    f <- list.files(d, recursive = TRUE, all.files = TRUE, no.. = TRUE)
+    setNames(file.info(file.path(d, f))$size, f)
+  }
+  src <- list_sizes(out)
+  src <- src[basename(names(src)) != "iwt-offline-win-r4.6.zip"]
+  dst <- list_sizes(dest)
+  bad <- names(src)[is.na(dst[names(src)]) | dst[names(src)] != src]
+  if (length(bad))
+    stop(length(bad), " file(s) on the stick do not match, for example: ",
+         paste(head(bad, 3), collapse = ", "),
+         ". Run again; if it repeats, the stick may be faulty.")
+  message("Copy verified: all ", length(src), " files are on the stick with the right size.")
+
+  if (eject) {
+    message("Ejecting ", letter, ": ...")
+    ps(sprintf(paste0("(New-Object -ComObject Shell.Application).Namespace(17)",
+                      ".ParseName('%s:').InvokeVerb('Eject')"), letter))
+    message("Wait for Windows to say it is safe to remove, then unplug the stick.")
+  } else {
+    message("Eject the stick with 'Safely Remove Hardware' before unplugging it.")
+  }
+} else if (no_installers) {
   message("Copy to the USB stick: ", course)
 } else {
   message("Copy the contents of ", out, " to the USB stick",
