@@ -88,6 +88,9 @@ win <- function(p) gsub("/", "\\\\", p)
 # The drive letter differs from PC to PC, so unless --stick=X: or --no-stick is
 # given, list the removable drives and ask. Enter skips the copy.
 if (!nzchar(stick) && !no_stick) {
+  # One stdin connection for all questions: a fresh file("stdin") per question
+  # loses buffered input, and the second question got an empty answer.
+  con <- if (interactive()) NULL else file("stdin", open = "r")
   repeat {
     vols <- ps(paste0(
       "Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Removable' } | ",
@@ -100,12 +103,13 @@ if (!nzchar(stick) && !no_stick) {
       cat("\nNo removable drive found.\n",
           "Plug the stick in, then type r (look again), or Enter to skip the copy: ", sep = "")
     }
-    ans <- trimws(if (interactive()) readline() else readLines(file("stdin"), n = 1))
+    ans <- trimws(if (interactive()) readline() else readLines(con, n = 1))
     if (!length(ans)) ans <- ""               # no console attached: skip
     if (tolower(ans) == "r") next
     stick <- ans
     break
   }
+  if (!is.null(con)) close(con)
 }
 if (nzchar(stick)) {                          # fail now, not after a 20 minute build
   letter <- toupper(sub("[:\\\\/]+$", "", trimws(stick)))
