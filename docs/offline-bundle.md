@@ -157,6 +157,15 @@ Copy the **contents of `IWT-USB`** to the stick (about 1.4 GB, so use a stick wi
 
 It is safe to run again. With R 4.6 installed you can also run the R script directly: `Rscript IWT-Course\scripts\install-offline.R --dry-run` prints the steps and changes nothing. Other options: `--dest=D:/IWT` copies the course somewhere else, `--skip-packages` stops after the copy. RStudio is included because knitting needs its pandoc.
 
+### PowerShell alternative
+
+If you prefer PowerShell, or `INSTALL.cmd` does not suit a PC, the same two jobs exist as PowerShell scripts:
+
+- On the stick, double-click **`INSTALL-powershell.cmd`** (runs `IWT-Course\scripts\install-offline.ps1`). It does everything `INSTALL.cmd` does, including installing R itself, so it needs no R beforehand. Options: `-DryRun`, `-Dest D:\IWT`, `-SkipPackages`.
+- To build the bundle, double-click **`make-bundle-powershell.cmd`** in the repo root (runs `scripts/make-bundle.ps1`). Options: `-Stick D:`, `-Eject`, `-NoInstallers`, `-NoRStudio`, `-NoGit`, `-ReleaseZip`, `-DryRun`.
+
+Both routes give the same bundle and the same installed result; the R scripts are the main ones and the PowerShell ones are kept as a fallback.
+
 Without the scripts: run the three installers by hand, copy `IWT-Course` to disk, open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")`. You do not need to unzip anything, because `offline/` is already in place.
 
 You can still use the GitHub release zip instead: unzip `iwt-offline-win-r4.6.zip` inside a normal clone, as in the setup steps above.
