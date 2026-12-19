@@ -1,4 +1,4 @@
-﻿---
+---
 title: "SS3 and JABBA3 status compared — North Atlantic blue shark"
 subtitle: "Time series and Kobe plot of B/Bmsy and F/Fmsy from the two models, when the ratios are comparable, and medians versus tails"
 output:
@@ -254,6 +254,8 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 } else {
   print(kobe + theme(legend.position = "bottom"))
 }
+
+
 ```
 
 **Figure 3.** Kobe phase plot of the status in `r ey` from SS3 (MVLN draws) and JABBA3, with the marginal densities of $B/B_{MSY}$ (top) and $F/F_{MSY}$ (right).
@@ -497,6 +499,8 @@ ggplot(hf, aes(H, F, colour = year)) +
   labs(x = expression(H / H[MSY]),
        y = expression(F / F[MSY] ~ "with" ~ F == -log(1 - H)), colour = NULL) +
   theme_bw(11)
+
+
 ```
 
 **Figure 9.** JABBA3 $H/H_{MSY}$ against $F/F_{MSY}$ calculated from the same draws with $F = -\log(1 - H)$. The red line is equality.

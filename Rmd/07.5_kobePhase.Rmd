@@ -1,0 +1,277 @@
+---
+title: "Kobe and Majuro phase plots with marginals"
+subtitle: "SS3 MVLN cloud and MLE track for North Atlantic blue shark. Change the stock block for another run."
+output:
+  html_document:
+    math_method: mathml
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+This notebook draws the advice figures for the blue shark SS3 assessments:
+
+1. **Kobe**: $B/B_{MSY}$ against $F/F_{MSY}$, with marginal densities.
+2. **Majuro**: $SSB/B_0$ against $F/F_{MSY}$, with the same layout. The vertical line is $0.2\,SSB/B_0$.
+3. **Production function**: equilibrium yield against SSB, with the historical catch track, for each BSH assessment.
+
+The cloud is a joint multivariate-lognormal sample from the SS3 Hessian (`ss3diags2::ss3mvln`). The tracks come from `curveSS()`. The phase plots use `kobe::kobePhaseMar2`. SS3 is not re-fitted.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 7)
+```
+
+# Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(plyr)
+  library(r4ss)
+  library(ss3diags2)
+  library(kobe)
+  library(FLRebuild)
+  library(magrittr)
+})
+
+# Installed FLRebuild may not yet return curveSS()$kobe. Source the local
+# method when that element is missing.
+eqPlot <- "C:/work/flr/01_lauriekell/FLRebuild/R/ss-eqPlot.R"
+```
+
+# Running this notebook
+
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("07.5_kobePhase.R")` from `scripts/`.
+
+Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
+
+Folders sit one level under the project folder, so `../data` can be used in paths.
+
+Reads `Report.sso` and the covariance from `data/<stock>/`. Nothing is written.
+
+```r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/07.5_kobePhase.Rmd", output = "scripts/07.5_kobePhase.R")
+
+# working directory: scripts
+source("07.5_kobePhase.R")
+```
+
+## Change this block
+
+For another stock, change only this block. Course folders are `bsh-iotc`, `bsh-natl`, and `bsh-satl`.
+
+```{r inputs}
+stockId <- "bsh-natl"
+dataDir <- file.path("..", "data", stockId)
+
+nDraws <- 800L
+seed <- 2026L
+bLim <- 0.2
+```
+
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `rep` | `r4ss::SS_output()` with `CoVar` |
+| `crv` | `curveSS()` list, including `kobe` with `stock`, `harvest`, and `ssb_b0` |
+| `mv` | MVLN draws (`kb`) and the MLE track (`mle`) |
+| `ptsK`, `ptsM` | Terminal-year draws for the Kobe and Majuro clouds |
+| `trksK`, `trksM` | MLE tracks on the same axes |
+
+```{r data, message=FALSE}
+if (!file.exists(file.path(dataDir, "Report.sso")))
+  stop("Report.sso not found in ", dataDir)
+
+rep <- SS_output(
+  dataDir, covar = TRUE, verbose = FALSE, printstats = FALSE,
+  hidewarn = TRUE, NoCompOK = TRUE)
+if (is.null(rep$CoVar) || !nrow(rep$CoVar))
+  stop("CoVar missing. The MVLN cloud needs an SS3 run with covariance.")
+
+crv <- curveSS(dataDir)
+if (is.null(crv$kobe) && file.exists(eqPlot)) {
+  source(eqPlot)
+  crv <- curveSS(dataDir)
+}
+if (is.null(crv$kobe) || !nrow(crv$kobe))
+  stop("curveSS() did not return kobe. Source the updated ss-eqPlot.R.")
+
+b0 <- attr(crv$kobe, "static_b0")
+if (is.null(b0) && "static_b0" %in% names(crv$kobe))
+  b0 <- crv$kobe$static_b0[1]
+if (!is.finite(b0) || b0 <= 0)
+  stop("Static B0 is missing from curveSS()$kobe.")
+
+set.seed(seed)
+mv <- ss3mvln(rep, mc = nDraws, method = "joint", Fref = "MSY", fwd = FALSE)
+
+ey <- max(mv$mle$year, na.rm = TRUE)
+kb <- mv$kb[mv$kb$year == ey, , drop = FALSE]
+
+ptsK <- data.frame(
+  stock = kb$stock,
+  harvest = kb$harvest,
+  run = factor("MVLN"),
+  stringsAsFactors = FALSE)
+ptsK <- ptsK[is.finite(ptsK$stock) & is.finite(ptsK$harvest), ]
+
+ptsM <- data.frame(
+  stock = kb$SSB / b0,
+  harvest = kb$harvest,
+  run = factor("MVLN"),
+  stringsAsFactors = FALSE)
+ptsM <- ptsM[is.finite(ptsM$stock) & is.finite(ptsM$harvest), ]
+
+trksK <- data.frame(
+  stock = crv$kobe$stock,
+  harvest = crv$kobe$harvest,
+  run = factor("MVLN"),
+  year = crv$kobe$year,
+  stringsAsFactors = FALSE)
+trksK <- trksK[is.finite(trksK$stock) & is.finite(trksK$harvest), ]
+
+trksM <- data.frame(
+  stock = crv$kobe$ssb_b0,
+  harvest = crv$kobe$harvest,
+  run = factor("MVLN"),
+  year = crv$kobe$year,
+  stringsAsFactors = FALSE)
+trksM <- trksM[is.finite(trksM$stock) & is.finite(trksM$harvest), ]
+
+mleK <- trksK[trksK$year == ey, , drop = FALSE]
+mleM <- trksM[trksM$year == ey, , drop = FALSE]
+```
+
+# Status
+
+Terminal year `r ey`. Static $B_0$ is the unfished SSB used by `curveSS()` (`r format(b0, scientific = FALSE)`). The Majuro cloud divides each SSB draw by that point estimate, so uncertainty in $B_0$ is not in the spread.
+
+```{r status}
+knitr::kable(
+  data.frame(
+    Quantity = c("Year", "B/BMSY", "F/FMSY", "SSB/B0", "Static B0", "MVLN draws"),
+    Value = c(
+      ey,
+      round(mleK$stock, 3),
+      round(mleK$harvest, 3),
+      round(mleM$stock, 3),
+      round(b0, 1),
+      nrow(ptsK)),
+    stringsAsFactors = FALSE),
+  caption = paste("SS3 maximum-likelihood status,", stockId))
+```
+
+# Kobe plot with marginals
+
+Figure 1. Horizontal and vertical lines are $F/F_{MSY} = 1$ and $B/B_{MSY} = 1$. The cyan point is the median of the MVLN cloud. The track is the assessment history.
+
+```{r kobe-mar, fig.cap="Kobe phase plot with marginal densities, terminal assessment year."}
+xlimK <- max(3, stats::quantile(ptsK$stock, 0.995, na.rm = TRUE) * 1.05)
+ylimK <- max(2.5, stats::quantile(ptsK$harvest, 0.995, na.rm = TRUE) * 1.05)
+
+kobe:::kobePhaseMar2(
+  ptsK, trks = trksK, mns = TRUE, size = 1.2,
+  xlab = expression(B / B[MSY]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimK, ylim = ylimK,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "steelblue")
+```
+
+# Majuro plot with marginals
+
+Figure 2. The x-axis is $SSB/B_0$. The vertical line is `r bLim`, the WCPFC-style depletion limit. The horizontal line is $F/F_{MSY} = 1$.
+
+```{r majuro-mar, fig.cap="Majuro phase plot of SSB/B0 against F/FMSY, with marginal densities."}
+xlimM <- max(1, stats::quantile(c(ptsM$stock, trksM$stock), 0.995, na.rm = TRUE) * 1.05)
+ylimM <- max(2.5, stats::quantile(ptsM$harvest, 0.995, na.rm = TRUE) * 1.05)
+
+  kobe:::kobePhaseMar2(
+  ptsM, trks = trksM, mns = TRUE, size = 1.2,
+  xlab = expression(SSB / B[0]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimM, ylim = ylimM,
+  bref = bLim, fref = 1,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "steelblue")
+```
+
+# Production functions
+
+Figure 3. One panel for each blue shark assessment. The blue curve is equilibrium yield against SSB. The grey path is the historical catch at the assessment SSB; blue and red points are the first and last years. The white point is MSY. The green line marks SSB at 40% of unfished SSB and the equilibrium yield at that SSB. Coloured regions follow the Kobe layout on the production plane: yield above MSY and SSB below $SSB_{MSY}$ in orange, the opposite corner in green, and the other two corners in yellow. The orange triangle is the upper plotting bound from `curveSS()`.
+
+These assessments are annual, so the track uses catch, not catch divided by four.
+
+```{r production, fig.width=8, fig.height=6, fig.cap="Equilibrium production and historical catch against SSB, one figure per BSH assessment."}
+bshIds <- c("bsh-iotc", "bsh-natl", "bsh-satl")
+bshDirs <- file.path("..", "data", bshIds)
+names(bshDirs) <- bshIds
+
+plotProd <- function(pe, title) {
+  rfs <- pe$refpts
+  crv <- pe$curve
+  ts <- pe$tseries
+  trngl <- pe$triangle
+
+  b40x <- max(crv$ssb, na.rm = TRUE) * 0.4
+  b40y <- crv$yield[which.min(abs(crv$ssb - b40x))]
+  b40 <- data.frame(
+    ssb = c(b40x, b40x, max(c(crv$ssb, ts$ssb), na.rm = TRUE) * 1.05),
+    yield = c(0, b40y, b40y))
+
+  ends <- ts[ts$year %in% range(ts$year), , drop = FALSE]
+  mid <- ts[!ts$year %in% range(ts$year), , drop = FALSE]
+  last <- ts[ts$year == max(ts$year), , drop = FALSE]
+
+  xlim <- c(0, max(c(crv$ssb, ts$ssb, trngl$x), na.rm = TRUE) * 1.02)
+  ylim <- c(0, max(c(crv$yield, ts$yield, trngl$y, rfs$msy), na.rm = TRUE) * 1.08)
+
+  ggplot(rfs) +
+    geom_polygon(data = trngl, aes(x, y), fill = "orange", alpha = 0.5) +
+    geom_rect(aes(xmin = 0, xmax = bmsy, ymin = msy, ymax = Inf),
+              fill = "#D55E00", alpha = 0.3) +
+    geom_rect(aes(xmin = bmsy, xmax = Inf, ymin = 0, ymax = msy),
+              fill = "#009E73", alpha = 0.3) +
+    geom_rect(aes(xmin = 0, xmax = bmsy, ymin = 0, ymax = msy),
+              fill = "#F0E442", alpha = 0.3) +
+    geom_rect(aes(xmin = bmsy, xmax = Inf, ymin = msy, ymax = Inf),
+              fill = "#F0E442", alpha = 0.3) +
+    geom_line(data = crv, aes(ssb, yield), colour = "blue") +
+    geom_abline(aes(slope = msy / bmsy, intercept = 0),
+                colour = "grey10", linetype = 3) +
+    geom_path(data = b40, aes(ssb, yield), colour = "green") +
+    geom_path(data = ts, aes(ssb, yield), colour = "grey10", linewidth = 0.3) +
+    geom_point(data = mid, aes(ssb, yield), shape = 21,
+               fill = "grey90", colour = "grey10", size = 1.2, stroke = 0.2) +
+    geom_point(data = ends, aes(ssb, yield, colour = factor(year)), size = 2.4) +
+    geom_abline(slope = last$yield / last$ssb, intercept = 0, colour = "red") +
+    geom_point(aes(x = bmsy, y = msy), shape = 21, fill = "white", size = 3) +
+    geom_text(aes(x = bmsy, y = msy, label = "MSY"), hjust = -0.2, vjust = -0.2) +
+    scale_colour_manual(values = c("blue", "red"), guide = "none") +
+    scale_x_continuous(labels = scales::comma) +
+    scale_y_continuous(labels = scales::comma) +
+    coord_cartesian(xlim = xlim, ylim = ylim, expand = FALSE) +
+    labs(title = title, x = "SSB (t)", y = "Catch (t)") +
+    theme_minimal(base_size = 14) +
+    theme(
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(hjust = 0.5, face = "bold"),
+      axis.title = element_text(face = "bold"),
+      axis.line = element_line(colour = "black"))
+}
+
+for (id in bshIds) {
+  pe <- curveSS(bshDirs[[id]])
+  if (is.null(pe$curve) && file.exists(eqPlot)) {
+    source(eqPlot)
+    pe <- curveSS(bshDirs[[id]])
+  }
+  print(plotProd(pe, id))
+}
+```

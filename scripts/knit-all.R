@@ -49,8 +49,16 @@ if (length(want)) {
     stop("No matching Rmd among: ", paste(want, collapse = ", "))
 }
 
-# Course order: early notebooks create objects later ones may assume exist,
-# but most are self-contained. Keep numeric/filename order.
+# Course order: 07_advice before 07.1 ... 07.6, then 08.
+# Plain filename sort puts 07.1 ahead of 07_advice because "." sorts before "_".
+course_key <- function(path) {
+  bn <- sub("[.]Rmd$", "", basename(path))
+  m <- regmatches(bn, regexec("^([0-9]+)(?:\\.([0-9]+))?", bn))[[1]]
+  major <- if (length(m) >= 2) as.integer(m[2]) else 999L
+  minor <- if (length(m) >= 3 && nzchar(m[3])) as.integer(m[3]) else 0L
+  sprintf("%03d.%03d %s", major, minor, bn)
+}
+all_rmd <- all_rmd[order(vapply(all_rmd, course_key, character(1)))]
 message("Knitting ", length(all_rmd), " notebooks into ", out_dir)
 
 results <- data.frame(
