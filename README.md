@@ -79,6 +79,8 @@ The sub-documents (`06.1` and `06.2`) say in the opening paragraph which noteboo
 | [07.2_forecast-mvln-bsh-io](Rmd/07.2_forecast-mvln-bsh-io.Rmd) | Projections at \(F = 0\) and \(F = F_{MSY}\) |
 | [07.3_kobe-bsh-pooled](Rmd/07.3_kobe-bsh-pooled.Rmd) | North Atlantic Kobe II matrix pooling the SS3 and JABBA3 models (SS3 constant-catch forecasts from `scripts/run-ss3-fwd.R`, JABBA3 from `04.1`) |
 | [07.4_kobe-bsh-natl](Rmd/07.4_kobe-bsh-natl.Rmd) | North Atlantic SS3 and JABBA3 on the same Kobe plots; SSB vs exploitable biomass |
+| [07.5_kobePhase](Rmd/07.5_kobePhase.Rmd) | Kobe and Majuro phase plots with MVLN marginals, and production functions for each BSH assessment |
+| [07.6_mh-grid](Rmd/07.6_mh-grid.Rmd) | M by h grid: fits, production and Kobe plots, forecasts, and Kobe II matrix |
 | [08_scenarios](Rmd/08_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
 | [09_jabba-len](Rmd/09_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
 | [10_lh-indonesia](Rmd/10_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife priors, size limits, rebuilding |
