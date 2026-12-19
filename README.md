@@ -39,6 +39,8 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
 Run `01_ss-out` first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `meta`, the entire results `out`, the inputs (`lfd`), estimates (`u`), derived quantities (`kb`, `prdfn`) and `FLR` objects (`stk`, `srr`). `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read.
 
+The SS3 forecasts and the `M` by `h` grid are run by scripts, not by knitting. From the project folder, `Rscript scripts/run-ss3.R` runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. Completed runs are skipped. `07.3` and `07.6` only read those folders.
+
 `renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
 
 | Stock id | Stock |
@@ -80,7 +82,7 @@ The sub-documents (`06.1` and `06.2`) say in the opening paragraph which noteboo
 | [07.3_kobe-bsh-pooled](Rmd/07.3_kobe-bsh-pooled.Rmd) | North Atlantic Kobe II matrix pooling the SS3 and JABBA3 models (SS3 constant-catch forecasts from `scripts/run-ss3-fwd.R`, JABBA3 from `04.1`) |
 | [07.4_kobe-bsh-natl](Rmd/07.4_kobe-bsh-natl.Rmd) | North Atlantic SS3 and JABBA3 on the same Kobe plots; SSB vs exploitable biomass |
 | [07.5_kobePhase](Rmd/07.5_kobePhase.Rmd) | Kobe and Majuro phase plots with MVLN marginals, and production functions for each BSH assessment |
-| [07.6_mh-grid](Rmd/07.6_mh-grid.Rmd) | M by h grid: fits, production and Kobe plots, forecasts, and Kobe II matrix |
+| [07.6_mh-grid](Rmd/07.6_mh-grid.Rmd) | M by h grid: production and Kobe plots, forecasts, and Kobe II matrix (SS3 runs from `scripts/run-mh-grid.R`) |
 | [08_scenarios](Rmd/08_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
 | [09_jabba-len](Rmd/09_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
 | [10_lh-indonesia](Rmd/10_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife priors, size limits, rebuilding |
