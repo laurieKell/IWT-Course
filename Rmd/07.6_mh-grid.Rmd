@@ -1,6 +1,6 @@
 ---
 title: "M by h grid — blue shark SS3"
-subtitle: "Build the grid, fit each cell, plot production and Kobe status, forecast constant catches, and build a Kobe II matrix."
+subtitle: "Read the M by h grid, plot production and Kobe status, and build a Kobe II matrix."
 output:
   html_document:
     math_method: mathml
@@ -9,16 +9,14 @@ output:
     toc_depth: 2
 ---
 
-This notebook takes one fitted SS3 assessment and builds a grid of fixed natural mortality and steepness:
+This notebook reads the $M$ by $h$ grid written by `scripts/run-mh-grid.R`:
 
-1. Create one folder per $M$ multiplier and $h$.
-2. Fit each cell.
-3. Plot the production function and the historical catch track.
-4. Draw the Kobe phase plot for the grid.
-5. Forecast each cell under constant catch.
-6. Build the Kobe II matrix of $P(\mathrm{green})$.
+1. Production function and historical catch track for each cell.
+2. Kobe phase plot for the grid.
+3. Constant-catch forecasts of each cell.
+4. Kobe II matrix of $P(\mathrm{green})$.
 
-Age-specific $M$ is scaled by the multiplier. Steepness is fixed at the grid value. A cell or forecast that already has `Report.sso` is not run again.
+Age-specific $M$ is scaled by the multiplier. Steepness is fixed at the grid value. The notebook does not run SS3. If the grid folders are missing, run the script first.
 
 ```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(
@@ -46,9 +44,12 @@ Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to 
 
 Folders sit one level under the project folder, so `../data` can be used in paths.
 
-Reads the base SS3 run in `data/<stock>/`. Writes the grid under `data/<stock>/mh/`.
+Reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. Nothing is written.
 
 ```r
+# working directory: scripts
+source("run-mh-grid.R")
+
 # working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/07.6_mh-grid.Rmd", output = "scripts/07.6_mh-grid.R")
 
@@ -63,146 +64,31 @@ stockId <- "bsh-natl"
 dataDir <- file.path("..", "data", stockId)
 gridDir <- file.path(dataDir, "mh")
 
-mMult <- c(0.8, 1, 1.2)
-hVals <- NULL
-catchFrac <- c(0, 0.5, 1, 1.25)
 nDraws <- 400L
 seed <- 2026L
-runFits <- TRUE
-runForecasts <- TRUE
 ```
 
 # Grid
 
-```{r helpers}
-base_h <- function(lines) {
-  i <- grep("SR_BH_steep", lines)[1]
-  nums <- as.numeric(strsplit(trimws(sub("#.*", "", lines[i])), "\\s+")[[1]])
-  c(lo = nums[1], hi = nums[2], init = nums[3])
-}
-
-scale_m <- function(lines, mult) {
-  i <- grep("natM_type", lines)[1]
-  idx <- which(seq_along(lines) > i & grepl("^\\s*[0-9.]", lines))[1:2]
-  if (anyNA(idx))
-    stop("Could not find the two age-specific M rows in control.ss")
-  for (j in idx) {
-    v <- as.numeric(strsplit(trimws(lines[j]), "\\s+")[[1]])
-    lines[j] <- paste(signif(v * mult, 7), collapse = " ")
-  }
-  lines
-}
-
-set_h <- function(lines, h) {
-  i <- grep("SR_BH_steep", lines)[1]
-  parts <- strsplit(lines[i], "#", fixed = TRUE)[[1]]
-  nums <- as.numeric(strsplit(trimws(parts[1]), "\\s+")[[1]])
-  nums[3] <- h
-  lines[i] <- paste(paste(nums, collapse = " "), "# SR_BH_steep")
-  lines
-}
-
-cell_dir <- function(m, h) {
-  file.path(gridDir, sprintf("M%s_h%s", format(m, trim = TRUE), format(h, trim = TRUE)))
-}
-
-copy_base <- function(dest) {
-  dir.create(dest, recursive = TRUE, showWarnings = FALSE)
-  for (f in c("data.ss", "starter.ss", "forecast.ss", "ss3.exe"))
-    file.copy(file.path(dataDir, f), file.path(dest, f), overwrite = TRUE)
-}
-
-run_ss3 <- function(dir, args = character()) {
-  dir <- normalizePath(dir, winslash = "/", mustWork = TRUE)
-  owd <- setwd(dir)
-  on.exit(setwd(owd), add = TRUE)
-  system2(file.path(dir, "ss3.exe"), args, stdout = "run.log", stderr = "run.log")
-  file.exists(file.path(dir, "Report.sso"))
-}
-
-fleet_share <- function(rep, years) {
-  cf <- rep$catch[rep$catch$Yr %in% years, , drop = FALSE]
-  w <- tapply(cf$dead_bio, cf$Fleet, sum)
-  w / sum(w)
-}
-
-write_catch_forecast <- function(src, dest, catch_t, share) {
-  dir.create(dest, recursive = TRUE, showWarnings = FALSE)
-  for (f in c("data.ss", "control.ss", "ss3.par", "ss3.exe", "forecast.ss"))
-    file.copy(file.path(src, f), file.path(dest, f), overwrite = TRUE)
-
-  s <- readLines(file.path(src, "starter.ss"), warn = FALSE)
-  i <- grep("use ss.par", s, fixed = TRUE)[1]
-  s[i] <- sub("^\\s*[01]", "1", s[i])
-  writeLines(s, file.path(dest, "starter.ss"))
-
-  fc <- SS_readforecast(file.path(src, "forecast.ss"), readAll = TRUE, verbose = FALSE)
-  rep <- SS_output(src, verbose = FALSE, printstats = FALSE)
-  yrs <- rep$endyr + seq_len(fc$Nforecastyrs)
-  fleets <- as.integer(names(share))
-  fc$ForeCatch <- data.frame(
-    year = rep(yrs, each = length(fleets)),
-    seas = 1,
-    fleet = rep(fleets, times = length(yrs)),
-    catch_or_F = as.numeric(catch_t) * share[as.character(rep(fleets, times = length(yrs)))],
-    basis = 2)
-  fc$FirstYear_for_caps_and_allocations <- max(yrs) + 1
-  SS_writeforecast(fc, dest, overwrite = TRUE, verbose = FALSE)
-  dest
-}
-```
-
 ```{r grid}
-if (!file.exists(file.path(dataDir, "ss3.exe")))
-  stop("ss3.exe not found in ", dataDir)
+cellDirs <- list.dirs(gridDir, recursive = FALSE, full.names = TRUE)
+cellDirs <- cellDirs[file.exists(file.path(cellDirs, "Report.sso")) &
+                       file.exists(file.path(cellDirs, "covar.sso"))]
+if (!length(cellDirs))
+  stop("No grid fits in ", gridDir, ". Run scripts/run-mh-grid.R first.")
 
-ctl0 <- readLines(file.path(dataDir, "control.ss"), warn = FALSE)
-hb <- base_h(ctl0)
-if (is.null(hVals)) {
-  hVals <- as.numeric(hb["init"]) + c(-0.10, 0, 0.10)
-  hVals <- pmin(hb["hi"] - 0.01, pmax(hb["lo"] + 0.01, hVals))
-  hVals <- sort(unique(round(hVals, 3)))
-}
+scen <- data.frame(
+  id = basename(cellDirs),
+  dir = cellDirs,
+  stringsAsFactors = FALSE)
+scen$M <- as.numeric(sub("^M", "", sub("_h.*", "", scen$id)))
+scen$h <- as.numeric(sub("^.*_h", "", scen$id))
+scen <- scen[order(scen$h, scen$M), , drop = FALSE]
 
-scen <- expand.grid(M = mMult, h = hVals, KEEP.OUT.ATTRS = FALSE)
-scen$dir <- mapply(cell_dir, scen$M, scen$h)
-scen$id <- basename(scen$dir)
-
-for (i in seq_len(nrow(scen))) {
-  copy_base(scen$dir[i])
-  lines <- set_h(scale_m(ctl0, scen$M[i]), scen$h[i])
-  writeLines(lines, file.path(scen$dir[i], "control.ss"))
-}
-
-knitr::kable(scen[, c("id", "M", "h")],
-             caption = paste("M multiplier and steepness grid for", stockId))
-```
-
-# Fits
-
-```{r fits}
-if (isTRUE(runFits)) {
-  for (i in seq_len(nrow(scen))) {
-    done <- file.exists(file.path(scen$dir[i], "Report.sso")) &&
-      file.exists(file.path(scen$dir[i], "covar.sso"))
-    if (done) {
-      message("skip fit ", scen$id[i])
-    } else {
-      message("fit ", scen$id[i])
-      if (!run_ss3(scen$dir[i]))
-        warning("SS3 did not write Report.sso in ", scen$id[i])
-    }
-  }
-}
-
-ok <- file.exists(file.path(scen$dir, "Report.sso"))
-if (!any(ok))
-  stop("No grid fits. Set runFits = TRUE.")
-
-fits <- lapply(scen$dir[ok], function(d)
+fits <- lapply(scen$dir, function(d)
   SS_output(d, covar = TRUE, verbose = FALSE, printstats = FALSE,
             hidewarn = TRUE, NoCompOK = TRUE))
-names(fits) <- scen$id[ok]
+names(fits) <- scen$id
 
 fitTab <- do.call(rbind, lapply(names(fits), function(id) {
   r <- fits[[id]]
@@ -217,6 +103,8 @@ fitTab <- do.call(rbind, lapply(names(fits), function(id) {
     MSY = r$derived_quants$Value[r$derived_quants$Label == "Dead_Catch_MSY"],
     stringsAsFactors = FALSE)
 }))
+knitr::kable(scen[, c("id", "M", "h")],
+             caption = paste("M multiplier and steepness grid for", stockId))
 knitr::kable(fitTab, digits = 3, caption = "Terminal status and MSY by grid cell")
 ```
 
@@ -289,43 +177,17 @@ ggplot(kb, aes(stock, harvest)) +
 
 # Forecasts
 
-Each cell is projected with `ss3 -maxfn 0` from its own `ss3.par`. Catch is constant, split over fleets as in the last three assessment years, and scaled to that cell's MSY.
+Each cell was projected with `ss3 -maxfn 0` from its own `ss3.par`. Catch is constant, split over fleets as in the last three assessment years, and scaled to that cell's MSY.
 
-```{r forecasts}
-baseRep <- SS_output(dataDir, verbose = FALSE, printstats = FALSE)
-shareYears <- (baseRep$endyr - 2):baseRep$endyr
-
-if (isTRUE(runForecasts)) {
-  for (id in names(fits)) {
-    src <- scen$dir[match(id, scen$id)]
-    msy <- fitTab$MSY[fitTab$id == id]
-    share <- fleet_share(fits[[id]], shareYears)
-    for (fr in catchFrac) {
-      catch_t <- round(fr * msy)
-      dest <- file.path(src, "fwd", sprintf("C%05d", catch_t))
-      done <- file.exists(file.path(dest, "Report.sso")) &&
-        file.exists(file.path(dest, "covar.sso"))
-      if (done) {
-        message("skip forecast ", id, " catch ", catch_t)
-      } else {
-        message("forecast ", id, " catch ", catch_t)
-        write_catch_forecast(src, dest, catch_t, share)
-        if (!run_ss3(dest, args = c("-maxfn", "0")))
-          warning("forecast failed: ", dest)
-      }
-    }
-  }
-}
-```
-
-```{r forecast-plot, fig.width=10, fig.height=8}
-fcDirs <- unlist(lapply(names(fits), function(id) {
-  src <- scen$dir[match(id, scen$id)]
-  d <- list.dirs(file.path(src, "fwd"), recursive = FALSE)
-  d[file.exists(file.path(d, "Report.sso"))]
+```{r forecasts, fig.width=10, fig.height=8}
+endYr <- fits[[1]]$endyr
+fcDirs <- unlist(lapply(scen$dir, function(src) {
+  d <- list.dirs(file.path(src, "fwd"), recursive = FALSE, full.names = TRUE)
+  d[file.exists(file.path(d, "Report.sso")) &
+      file.exists(file.path(d, "covar.sso"))]
 }))
 if (!length(fcDirs))
-  stop("No forecasts. Set runForecasts = TRUE.")
+  stop("No grid forecasts in ", gridDir, ". Run scripts/run-mh-grid.R first.")
 
 fcst <- lapply(fcDirs, function(d)
   SS_output(d, covar = TRUE, verbose = FALSE, printstats = FALSE,
@@ -348,7 +210,7 @@ fcKb <- do.call(rbind, lapply(seq_along(fcst), function(i) {
     harvest = k$F.Fmsy,
     stringsAsFactors = FALSE)
 }))
-fcKb <- fcKb[fcKb$year > baseRep$endyr & is.finite(fcKb$stock), , drop = FALSE]
+fcKb <- fcKb[fcKb$year > endYr & is.finite(fcKb$stock), , drop = FALSE]
 fcKb$frac <- round(fcKb$catch / fitTab$MSY[match(fcKb$id, fitTab$id)], 2)
 
 ggplot(fcKb, aes(year, stock, colour = factor(frac), group = interaction(id, catch))) +
