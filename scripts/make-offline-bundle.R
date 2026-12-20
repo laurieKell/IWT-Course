@@ -136,7 +136,7 @@ roots <- c(
   "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
   "r4ss", "JABBA3",
   "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
-  "rfishbase", "FishLife")
+  "kobe", "rfishbase", "FishLife")
 
 # --- 1. what to bundle -------------------------------------------------------
 ip <- installed.packages()

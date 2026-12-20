@@ -52,8 +52,7 @@ cell_dir <- function(m, h) {
 
 fit_done <- function(dir) {
   file.exists(file.path(dir, "Report.sso")) &&
-    file.exists(file.path(dir, "covar.sso")) &&
-    file.exists(file.path(dir, "ss3.par"))
+    file.exists(file.path(dir, "covar.sso"))
 }
 
 copy_base <- function(dest) {
@@ -114,9 +113,6 @@ write_catch_forecast <- function(src, dest, catch_t, share) {
   dest
 }
 
-if (!file.exists(file.path(dataDir, "ss3.exe")))
-  stop("ss3.exe not found in ", dataDir)
-
 ctl0 <- readLines(file.path(dataDir, "control.ss"), warn = FALSE)
 hb <- base_h(ctl0)
 if (is.null(hVals)) {
@@ -128,6 +124,15 @@ if (is.null(hVals)) {
 scen <- expand.grid(M = mMult, h = hVals, KEEP.OUT.ATTRS = FALSE)
 scen$dir <- mapply(cell_dir, scen$M, scen$h)
 scen$id <- basename(scen$dir)
+
+need_run <- !all(vapply(scen$dir, fit_done, logical(1)))
+if (need_run) {
+  for (f in c("ss3.exe", "ss3.par")) {
+    if (!file.exists(file.path(dataDir, f)))
+      stop(f, " not found in ", dataDir,
+           ". Put it there to run the missing grid fits.")
+  }
+}
 
 for (i in seq_len(nrow(scen))) {
   if (!fit_done(scen$dir[i])) {
