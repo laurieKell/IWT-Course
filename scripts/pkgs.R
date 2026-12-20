@@ -1,9 +1,9 @@
 # Install every package the notebooks load.
 # R 4.6. Public packages come from CRAN and r-universe.
 #
-# Windows: diags, sstruth, ss3diags2, FLicc, icesdata, and FLRebuild are
+# Windows: diags, sstruth, ss3diags2, FLicc, icesdata, FLRebuild, and kobe are
 # the Windows binaries in bin/windows/contrib/4.6, so no Rtools is needed.
-# macOS / Linux: the same six packages are built from GitHub at the commits
+# macOS / Linux: the same seven packages are built from GitHub at the commits
 # pinned in renv.lock. This needs a compiler (Xcode command line tools on
 # macOS; build-essential on Linux) and GSL (brew install gsl; libgsl-dev).
 #
@@ -61,7 +61,7 @@ if (offline) {
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
     "r4ss", "JABBA3",
     "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
-    "rfishbase"
+    "kobe", "rfishbase"
   ), repos = repos, type = "binary")
 
   # FishLife is pure R. Current bundles carry it as a binary; older ones as a
@@ -76,7 +76,7 @@ if (offline) {
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
             "diags", "sstruth", "ss3diags2", "FLicc", "icesdata",
-            "FLRebuild", "FishLife")
+            "FLRebuild", "kobe", "FishLife")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
     stop("These packages did not install: ", paste(miss, collapse = ", "))
@@ -113,6 +113,7 @@ if (offline) {
     "tidyverse", "plyr", "scales", "knitr", "rmarkdown",
     "MASS", "patchwork", "shiny",
     "mvtnorm", "shape", "sem", "ape", "reshape2",
+    "emdbook", "coda", "data.table", "tidyr", "magrittr",
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
     "r4ss", "JABBA3"
   ), repos = repos)
@@ -121,11 +122,12 @@ if (offline) {
   # Windows: bundled binaries. Elsewhere: GitHub at the commits in renv.lock.
   course <- c(
     diags     = "flr/diags@10b5ba2a278af4bd7b0867f6e0d4bae1bdaf4065",
-    sstruth   = "lauriekell/sstruth@32ecda023a13bce280265eb626765046578d3513",
+    sstruth   = "lauriekell/sstruth@99087c30e3327c408ef32a00154ef0abaf60abf8",
     ss3diags2 = "Henning-Winker/ss3diags2@fc23aed6e2c258844bc639c6591c8fced0b4ba5f",
     FLicc     = "Henning-Winker/FLicc@78111a6e95e5e6f9af7911cf99e9b0769c0d3da8",
     icesdata  = "flr/icesdata@c084fca84e86ec22f580cd747f91b974b18c6e3d",
-    FLRebuild = "lauriekell/FLRebuild@c636cfbd2c90af5aa3571cc13f364fd91c37c293"
+    FLRebuild = "lauriekell/FLRebuild@ec0cfc9c86a2b23753b815f6118d1c6df8c58c03",
+    kobe      = "flr/kobe@f51b82eafb37521cbdc12dcf80642eda299159a1"
   )
 
   # Elsewhere each one is downloaded as a source archive, which avoids the

@@ -28,7 +28,7 @@ Suggests: testthat (>= 3.0.0), knitr (>= 1.30), rmarkdown (>= 2.0),
         patchwork, icesdata, mvtnorm
 License: GPL (>= 2)
 Archs: x64
-Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-09 09:14:35 UTC; windows
+Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-20 09:50:31 UTC; windows
 File: FLRebuild_0.2.2.zip
 
 Package: icesdata
@@ -41,6 +41,14 @@ License: MIT + file LICENSE
 Archs: x64
 Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-09 09:14:10 UTC; windows
 File: icesdata_0.2.3.zip
+
+Package: kobe
+Version: 2.2.0
+Depends: R(>= 3.5.1)
+Imports: methods, MASS, emdbook, coda, ggplot2, plyr
+License: GPL (>= 2)
+Built: R 4.6.2; ; 2026-12-20 09:50:31 UTC; windows
+File: kobe_2.2.0.zip
 
 Package: ss3diags2
 Version: 0.1.0.9000
@@ -56,9 +64,10 @@ File: ss3diags2_0.1.0.9000.zip
 Package: sstruth
 Version: 0.0.0.9000
 Depends: R (>= 4.0.0)
-Imports: diags, future, future.apply, ggplot2, methods, plyr, r4ss,
-        ss3om, stats
-Suggests: FCore, FLBRP, FLRebuild, FLasher, JABBA, knitr, rmarkdown
+Imports: data.table, diags, FLCore, future, future.apply, ggplot2,
+        methods, plyr, r4ss, ss3om, stats
+Suggests: FCore, FLBRP, FLRebuild, FLasher, JABBA, knitr, MASS,
+        mvtnorm, rmarkdown
 License: MIT + file LICENSE
-Built: R 4.6.2; ; 2026-12-09 09:12:48 UTC; windows
+Built: R 4.6.2; ; 2026-12-20 09:50:31 UTC; windows
 File: sstruth_0.0.0.9000.zip
