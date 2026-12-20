@@ -40,11 +40,11 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-Reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and `metadata.rds` and `kobe.rds` under `data/<stock>/RData/`; nothing is written.
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and `metadata.rds` and `kobe.rds` under `data/<stock>/RData/`. Nothing is written.
 
 ```r
-# working directory, the project folder (IWT-Course)
-knitr::purl("Rmd/08_scenarios.Rmd", output="scripts/08_scenarios.R")
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/08_scenarios.Rmd", output = "scripts/08_scenarios.R")
 
 # working directory: scripts
 source("08_scenarios.R")

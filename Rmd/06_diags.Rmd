@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `cpue.rds` (index residuals), `production.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `cpue.rds` (index residuals), `production.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -106,8 +106,8 @@ A hindcast, a posterior predictive check, and the probability of a Kobe quadrant
 | Object | Contents |
 |:---|:---|
 | `stockID` | Blue shark stocks found under `om/` |
-| `cpue.rds` | SS3 CPUE residual table (`year`, `name`, `residual`) |
-| `production.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
+| `cpue.rds` | SS3 CPUE residual table (`year`, `name`, `residual`), read into `u` |
+| `production.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`), read into `prdfn` |
 | `uAll` | CPUE residuals stacked across stocks |
 | `runTab` | Runs test result for each index |
 | `prod` | SSB/$B_{MSY}$, catch/MSY and process residual `pe`, by stock |

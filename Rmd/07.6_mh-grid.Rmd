@@ -19,6 +19,7 @@ This notebook reads the $M$ by $h$ grid written by `scripts/run-mh-grid.R`:
 Age-specific $M$ is scaled by the multiplier. Steepness is fixed at the grid value. The notebook does not run SS3. If the grid folders are missing, run the script first.
 
 ```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
 knitr::opts_chunk$set(
   message = FALSE,
   warning = FALSE,
@@ -42,9 +43,11 @@ suppressPackageStartupMessages({
 
 Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("07.6_mh-grid.R")` from `scripts/`.
 
-Folders sit one level under the project folder, so `../data` can be used in paths.
+Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
 
-Reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. Nothing is written.
+Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
+
+This notebook reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. Nothing is written.
 
 ```r
 # working directory: scripts
@@ -59,40 +62,54 @@ source("07.6_mh-grid.R")
 
 ## Change this block
 
-```{r inputs}
-stockId <- "bsh-natl"
-dataDir <- file.path("..", "data", stockId)
-gridDir <- file.path(dataDir, "mh")
+For another stock, change only this block.
 
-nDraws <- 400L
-seed <- 2026L
+```{r inputs}
+stockId = "bsh-natl"
+dataDir = file.path("..", "data", stockId)
+gridDir = file.path(dataDir, "mh")
+
+nDraws = 400L
+seed = 2026L
 ```
+
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `scen` | Grid cells: folder, $M$ multiplier and steepness |
+| `fits` | `r4ss::SS_output()` of each grid fit, with covariance |
+| `fitTab` | Terminal $B/B_{MSY}$, $F$ and MSY by grid cell |
+| `curve`, `refp` | Production curve and reference points by grid cell |
+| `kb` | Kobe series by grid cell |
+| `fcst`, `fcKb` | Constant-catch forecasts and their Kobe series |
+| `k2` | Kobe II matrix of $P(\mathrm{green})$ by cell and catch |
 
 # Grid
 
 ```{r grid}
-cellDirs <- list.dirs(gridDir, recursive = FALSE, full.names = TRUE)
-cellDirs <- cellDirs[file.exists(file.path(cellDirs, "Report.sso")) &
+cellDirs = list.dirs(gridDir, recursive = FALSE, full.names = TRUE)
+cellDirs = cellDirs[file.exists(file.path(cellDirs, "Report.sso")) &
                        file.exists(file.path(cellDirs, "covar.sso"))]
 if (!length(cellDirs))
   stop("No grid fits in ", gridDir, ". Run scripts/run-mh-grid.R first.")
 
-scen <- data.frame(
+scen = data.frame(
   id = basename(cellDirs),
   dir = cellDirs,
   stringsAsFactors = FALSE)
-scen$M <- as.numeric(sub("^M", "", sub("_h.*", "", scen$id)))
-scen$h <- as.numeric(sub("^.*_h", "", scen$id))
-scen <- scen[order(scen$h, scen$M), , drop = FALSE]
+scen$M = as.numeric(sub("^M", "", sub("_h.*", "", scen$id)))
+scen$h = as.numeric(sub("^.*_h", "", scen$id))
+scen = scen[order(scen$h, scen$M), , drop = FALSE]
 
-fits <- lapply(scen$dir, function(d)
+fits = lapply(scen$dir, function(d)
   SS_output(d, covar = TRUE, verbose = FALSE, printstats = FALSE,
             hidewarn = TRUE, NoCompOK = TRUE))
-names(fits) <- scen$id
+names(fits) = scen$id
 
-fitTab <- do.call(rbind, lapply(names(fits), function(id) {
-  r <- fits[[id]]
-  yr <- r$endyr
+fitTab = do.call(rbind, lapply(names(fits), function(id) {
+  r = fits[[id]]
+  yr = r$endyr
   data.frame(
     id = id,
     M = scen$M[scen$id == id],
@@ -111,12 +128,12 @@ knitr::kable(fitTab, digits = 3, caption = "Terminal status and MSY by grid cell
 # Production functions
 
 ```{r production, fig.width=10, fig.height=8}
-pe <- lapply(fits, function(r) curveSS(r))
-curve <- do.call(rbind, lapply(names(pe), function(id)
+pe = lapply(fits, function(r) curveSS(r))
+curve = do.call(rbind, lapply(names(pe), function(id)
   cbind(id = id, pe[[id]]$curve, scen[scen$id == id, c("M", "h")])))
-refp <- do.call(rbind, lapply(names(pe), function(id)
+refp = do.call(rbind, lapply(names(pe), function(id)
   cbind(id = id, pe[[id]]$refpts, scen[scen$id == id, c("M", "h")])))
-traj <- do.call(rbind, lapply(names(pe), function(id)
+traj = do.call(rbind, lapply(names(pe), function(id)
   cbind(id = id, pe[[id]]$tseries[, c("year", "ssb", "yield")],
         scen[scen$id == id, c("M", "h")])))
 
@@ -143,8 +160,8 @@ ggplot(refp) +
 # Kobe phase plots
 
 ```{r kobe, fig.width=10, fig.height=8}
-kb <- do.call(rbind, lapply(names(fits), function(id) {
-  k <- fits[[id]]$Kobe
+kb = do.call(rbind, lapply(names(fits), function(id) {
+  k = fits[[id]]$Kobe
   data.frame(
     id = id,
     M = scen$M[scen$id == id],
@@ -154,8 +171,8 @@ kb <- do.call(rbind, lapply(names(fits), function(id) {
     harvest = k$F.Fmsy,
     stringsAsFactors = FALSE)
 }))
-kb <- kb[is.finite(kb$stock) & is.finite(kb$harvest), , drop = FALSE]
-last <- do.call(rbind, lapply(split(kb, kb$id), function(x) x[which.max(x$year), , drop = FALSE]))
+kb = kb[is.finite(kb$stock) & is.finite(kb$harvest), , drop = FALSE]
+last = do.call(rbind, lapply(split(kb, kb$id), function(x) x[which.max(x$year), , drop = FALSE]))
 
 ggplot(kb, aes(stock, harvest)) +
   facet_grid(h ~ M,
@@ -180,19 +197,19 @@ ggplot(kb, aes(stock, harvest)) +
 Each cell was projected with `ss3 -maxfn 0` from its own `ss3.par`. Catch is constant, split over fleets as in the last three assessment years, and scaled to that cell's MSY.
 
 ```{r forecasts, fig.width=10, fig.height=8}
-endYr <- fits[[1]]$endyr
-fcDirs <- unlist(lapply(scen$dir, function(src) {
-  d <- list.dirs(file.path(src, "fwd"), recursive = FALSE, full.names = TRUE)
+endYr = fits[[1]]$endyr
+fcDirs = unlist(lapply(scen$dir, function(src) {
+  d = list.dirs(file.path(src, "fwd"), recursive = FALSE, full.names = TRUE)
   d[file.exists(file.path(d, "Report.sso")) &
       file.exists(file.path(d, "covar.sso"))]
 }))
 if (!length(fcDirs))
   stop("No grid forecasts in ", gridDir, ". Run scripts/run-mh-grid.R first.")
 
-fcst <- lapply(fcDirs, function(d)
+fcst = lapply(fcDirs, function(d)
   SS_output(d, covar = TRUE, verbose = FALSE, printstats = FALSE,
             hidewarn = TRUE, NoCompOK = TRUE))
-fcMeta <- do.call(rbind, lapply(fcDirs, function(d) {
+fcMeta = do.call(rbind, lapply(fcDirs, function(d) {
   data.frame(
     dir = d,
     id = basename(dirname(dirname(d))),
@@ -200,8 +217,8 @@ fcMeta <- do.call(rbind, lapply(fcDirs, function(d) {
     stringsAsFactors = FALSE)
 }))
 
-fcKb <- do.call(rbind, lapply(seq_along(fcst), function(i) {
-  k <- fcst[[i]]$Kobe
+fcKb = do.call(rbind, lapply(seq_along(fcst), function(i) {
+  k = fcst[[i]]$Kobe
   data.frame(
     id = fcMeta$id[i],
     catch = fcMeta$catch[i],
@@ -210,8 +227,8 @@ fcKb <- do.call(rbind, lapply(seq_along(fcst), function(i) {
     harvest = k$F.Fmsy,
     stringsAsFactors = FALSE)
 }))
-fcKb <- fcKb[fcKb$year > endYr & is.finite(fcKb$stock), , drop = FALSE]
-fcKb$frac <- round(fcKb$catch / fitTab$MSY[match(fcKb$id, fitTab$id)], 2)
+fcKb = fcKb[fcKb$year > endYr & is.finite(fcKb$stock), , drop = FALSE]
+fcKb$frac = round(fcKb$catch / fitTab$MSY[match(fcKb$id, fitTab$id)], 2)
 
 ggplot(fcKb, aes(year, stock, colour = factor(frac), group = interaction(id, catch))) +
   facet_wrap(~id) +
@@ -228,17 +245,17 @@ ggplot(fcKb, aes(year, stock, colour = factor(frac), group = interaction(id, cat
 
 ```{r k2sm}
 set.seed(seed)
-k2 <- do.call(rbind, lapply(unique(fcMeta$id), function(id) {
-  idx <- which(fcMeta$id == id)
-  reps <- fcst[idx]
-  names(reps) <- format(fcMeta$catch[idx], scientific = FALSE, trim = TRUE)
-  fs <- ss3_fwd(reps, output = "iters", iters = nDraws, Fref = "MSY")
-  gr <- as.data.frame(ss3_k2sm(fs, "iccat")$green, check.names = FALSE)
-  yrs <- setdiff(names(gr), c("scenario", grep("^catch", names(gr), value = TRUE)))
-  yrs <- yrs[!duplicated(yrs)]
-  msy <- fitTab$MSY[fitTab$id == id]
+k2 = do.call(rbind, lapply(unique(fcMeta$id), function(id) {
+  idx = which(fcMeta$id == id)
+  reps = fcst[idx]
+  names(reps) = format(fcMeta$catch[idx], scientific = FALSE, trim = TRUE)
+  fs = ss3_fwd(reps, output = "iters", iters = nDraws, Fref = "MSY")
+  gr = as.data.frame(ss3_k2sm(fs, "iccat")$green, check.names = FALSE)
+  yrs = setdiff(names(gr), c("scenario", grep("^catch", names(gr), value = TRUE)))
+  yrs = yrs[!duplicated(yrs)]
+  msy = fitTab$MSY[fitTab$id == id]
   do.call(rbind, lapply(seq_len(nrow(gr)), function(r) {
-    catch <- gr$catch[r]
+    catch = gr$catch[r]
     data.frame(
       id = id,
       M = scen$M[scen$id == id],
@@ -251,17 +268,17 @@ k2 <- do.call(rbind, lapply(unique(fcMeta$id), function(id) {
   }))
 }))
 
-k2pool <- aggregate(pGreen ~ frac + year, data = k2, FUN = mean)
+k2pool = aggregate(pGreen ~ frac + year, data = k2, FUN = mean)
 
-k2tab <- reshape(k2pool, idvar = "frac", timevar = "year", direction = "wide")
-names(k2tab) <- sub("^pGreen\\.", "", names(k2tab))
-k2tab[-1] <- round(100 * k2tab[-1])
+k2tab = reshape(k2pool, idvar = "frac", timevar = "year", direction = "wide")
+names(k2tab) = sub("^pGreen\\.", "", names(k2tab))
+k2tab[-1] = round(100 * k2tab[-1])
 knitr::kable(k2tab, caption = paste("Pooled P(green), % —", stockId), row.names = FALSE)
 ```
 
 ```{r k2sm-plot, fig.width=9, fig.height=5}
-k2pool$year <- factor(k2pool$year)
-k2pool$fracLab <- factor(k2pool$frac, levels = rev(sort(unique(k2pool$frac))))
+k2pool$year = factor(k2pool$year)
+k2pool$fracLab = factor(k2pool$frac, levels = rev(sort(unique(k2pool$frac))))
 
 ggplot(k2pool, aes(year, fracLab, fill = 100 * pGreen)) +
   geom_tile(colour = "white") +
@@ -276,8 +293,8 @@ ggplot(k2pool, aes(year, fracLab, fill = 100 * pGreen)) +
 ```
 
 ```{r k2sm-cells, fig.width=10, fig.height=8}
-k2$year <- factor(k2$year)
-k2$fracLab <- factor(k2$frac)
+k2$year = factor(k2$year)
+k2$fracLab = factor(k2$frac)
 
 ggplot(k2, aes(year, fracLab, fill = 100 * pGreen)) +
   facet_grid(h ~ M,

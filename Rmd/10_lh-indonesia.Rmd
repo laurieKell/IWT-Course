@@ -10,7 +10,6 @@ output:
 ---
 
 This notebook builds life-history parameters for Indonesian sharks and rays from `FishLife`, and uses them to look at size limits, rebuilding times and assessment options.
-  
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(

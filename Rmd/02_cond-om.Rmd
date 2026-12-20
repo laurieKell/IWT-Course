@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-Reads [`FLR`](https://flrproject.org/)  objects `flstock.rds` and `flsr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. Conditioned stock is then written to `om/<stock>.rds`.
+This notebook reads the [`FLR`](https://flrproject.org/) objects `flstock.rds` and `flsr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. The conditioned stock is written to `om/<stock>.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)

@@ -42,7 +42,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-Reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
+This notebook reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -70,8 +70,8 @@ pal=c(SS3 = "#b03a2e", JABBA3 = "#1b4f72")
 
 | Object | Contents |
 |:---|:---|
-| `kb` | SS3 point estimates: year, $SSB/SSB_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
-| `meta` | Directory, years, fleet names |
+| `kb` | SS3 point estimates read from `kobe.rds`: year, $SSB/SSB_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
+| `meta` | Assessment metadata read from `metadata.rds`: directory, years, fleet names |
 | `rep`, `mv` | `r4ss::SS_output()` of the SS3 run and its MVLN draws (`sstruth::ss3mvln`) |
 | `fit` | JABBA3 assessment fit, with the posterior draws in `fit$draws` |
 | `dB`, `dF` | Long data frames of $B/B_{MSY}$ and $F/F_{MSY}$ draws, one row per model, year and draw |

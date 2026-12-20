@@ -5,7 +5,7 @@ output:
   html_document:
     math_method: mathml
     code_folding: hide
-    toc: true  
+    toc: true
     toc_depth: 2
 ---
 
@@ -43,7 +43,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Reads the SS3 extracts `flstock.rds`, `metadata.rds` and `cpue.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
+This notebook reads the SS3 extracts `flstock.rds`, `metadata.rds` and `cpue.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -109,8 +109,8 @@ Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guid
 
 | Object | Contents |
 |:---|:---|
-| `stk` | `FLStock` from `flstock.rds` (catch source) |
-| `catch`, `cpue` | Catch and CPUE tables passed to JABBA3 |
+| `stk` | `FLStock` read from `flstock.rds` (catch source) |
+| `catch`, `cpue` | Catch from `stk`, and CPUE read from `cpue.rds`, passed to JABBA3 |
 | `fit` | JABBA3 assessment fit |
 | `proj` | Stochastic projections at $F = 0$ and $F = F_{MSY}$ |
 | `mv` | MVLN list (`kb` draws, `mle`, `flqs`) when `runMvln` succeeded |
