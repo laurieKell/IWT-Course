@@ -62,9 +62,10 @@ Notes:
    - It first asks **where to put the course files**. Press Enter for the default `C:\IWT-Course` (on the C: drive), or type another folder such as `D:\IWT-Course`.
 3. **Wait, and do not worry if the window looks blank or frozen.** The installers run silently, so the window can stay blank or show only lines such as `Installing: Rtools, RStudio ...` with no progress bar. The whole install takes 10 to 25 minutes; Rtools alone can take 5 to 15 minutes from a stick. Do not close the window. An RStudio installer window may pop up near the end; click through it. Task Manager shows the installer running, and `C:\rtools45` grows while Rtools installs.
 4. **It ends with** `Done.` after the package step prints `All course packages are installed (offline).` The last lines tell you the folder the course files are in (by default `C:\IWT-Course`). Everything is skipped if already done, so you can run it again safely.
-5. **Open `IWT-Course.Rproj` in that folder** (by default `C:\IWT-Course\IWT-Course.Rproj`) in RStudio, then knit the notebooks in `Rmd/` in numbered order, or knit all 15 at once:
+5. **Open `IWT-Course.Rproj` in that folder** (by default `C:\IWT-Course\IWT-Course.Rproj`) in RStudio. Run the SS3 scripts, then knit the notebooks. The clone already contains the SS3 results, so the first command skips those runs. `knit-all.R` knits all 20 notebooks in course order:
 
    ```r
+   source("scripts/run-ss3.R")
    source("scripts/knit-all.R")
    ```
 

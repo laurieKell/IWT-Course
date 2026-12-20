@@ -27,19 +27,25 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
    It ends with "All course packages are installed." On macOS and Linux it builds seven packages from GitHub, which takes a few minutes.
 
    No internet (Windows, R 4.6 only): see [Offline bundle](sessions/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)." To build your own USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), double-click `scripts/make-bundle.cmd` (or run `source("scripts/make-offline-bundle.R")`); see the offline-bundle notes.
-4. Knit the notebooks in `Rmd/` in numbered order. From that folder the data path is `../data/<stock>`.
+4. Run the course in this order, from the project folder.
 
-   To knit every notebook in one go (HTML under `sessions/knit-check/`, with a pass/fail summary):
+   First the SS3 scripts. Knitting does not start SS3.
+
+   ```r
+   source("scripts/run-ss3.R")
+   ```
+
+   Or from a terminal: `Rscript scripts/run-ss3.R`. This runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. The constant-catch forecasts are written under `data/bsh-natl/fwd/`, and the `M` by `h` fits and forecasts under `data/bsh-natl/mh/`. A folder that already has `Report.sso` and `covar.sso` is skipped. The clone already contains those results, so this step finishes without calling `ss3.exe`. `07.3` reads the base forecasts. `07.6` reads the grid.
+
+   Then knit the notebooks. `01_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `meta`, the entire results `out`, the inputs (`lfd`), estimates (`u`), derived quantities (`kb`, `prdfn`) and `FLR` objects (`stk`, `srr`). `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. From `Rmd/` the data path is `../data/<stock>`.
+
+   Knit them one by one in numbered order, or knit every notebook in one go. `knit-all.R` uses course order, so `07_advice` runs before `07.1`. HTML goes under `sessions/knit-check/`, with a pass/fail summary:
 
    ```r
    source("scripts/knit-all.R")
    ```
 
-   Or from a terminal at the project folder: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04_jabba 05_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
-
-Run `01_ss-out` first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `meta`, the entire results `out`, the inputs (`lfd`), estimates (`u`), derived quantities (`kb`, `prdfn`) and `FLR` objects (`stk`, `srr`). `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read.
-
-The SS3 forecasts and the `M` by `h` grid are run by scripts, not by knitting. From the project folder, `Rscript scripts/run-ss3.R` runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. Completed runs are skipped. `07.3` and `07.6` only read those folders.
+   Or from a terminal: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04_jabba 05_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
 
 `renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
 
