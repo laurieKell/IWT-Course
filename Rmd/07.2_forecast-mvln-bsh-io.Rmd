@@ -30,9 +30,9 @@ suppressPackageStartupMessages({
   library(r4ss)
   library(ggplot2)
   library(FLCore)
-  # Optional: the MVLN block checks for ss3diags2 and skips if absent.
-  if (requireNamespace("ss3diags2", quietly = TRUE))
-    library(ss3diags2)})
+  # Optional: the MVLN block checks for sstruth and skips if absent.
+  if (requireNamespace("sstruth", quietly = TRUE))
+    library(sstruth)})
 ```
 
 # Running this notebook
@@ -103,9 +103,9 @@ ss3Dir=ss3Candidates[file.exists(file.path(ss3Candidates, "Report.sso"))][1]
 
 # Objects
 
-Sub-document of `07_advice.Rmd`. The Kobe phase plot, MVLN cloud, and Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Two uncertainty products for the scientist track: JABBA3 projections at $F = 0$ and $F = F_{MSY}$ (process error, posterior draws), and MVLN on the SS3 asymptotic covariance (`ss3diags2::ss3mvln`) for the status cloud. SS3 is not re-fitted. Catch and CPUE come from `stk.rds` and `u.rds`; the SS3 report needs `CoVar` for the MVLN block.
+Sub-document of `07_advice.Rmd`. The Kobe phase plot, MVLN cloud, and Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Two uncertainty products for the scientist track: JABBA3 projections at $F = 0$ and $F = F_{MSY}$ (process error, posterior draws), and MVLN on the SS3 asymptotic covariance (`sstruth::ss3mvln`) for the status cloud. SS3 is not re-fitted. Catch and CPUE come from `stk.rds` and `u.rds`; the SS3 report needs `CoVar` for the MVLN block.
 
-Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guide` in the package); MVLN as in `ss3diags2::ss3mvln` / SSdeltaMVLN.
+Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guide` in the package); MVLN as in `sstruth::ss3mvln` / SSdeltaMVLN.
 
 | Object | Contents |
 |:---|:---|
@@ -207,8 +207,8 @@ if (!isTRUE(runMvln)) {
   message("runMvln is FALSE — skipped.")
 } else if (is.na(ss3Dir)) {
   message("No Report.sso found — skipped MVLN.")
-} else if (!requireNamespace("ss3diags2", quietly = TRUE)) {
-  message("Install ss3diags2 for MVLN: ss3mvln(SS_output(..., covar=TRUE), ...)")
+} else if (!requireNamespace("sstruth", quietly = TRUE)) {
+  message("Install sstruth for MVLN: ss3mvln(SS_output(..., covar=TRUE), ...)")
 } else {
   rep=SS_output(
     ss3Dir, covar = TRUE, verbose = FALSE, printstats = FALSE,

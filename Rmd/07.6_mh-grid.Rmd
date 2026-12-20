@@ -32,7 +32,7 @@ knitr::opts_chunk$set(
 suppressPackageStartupMessages({
   library(ggplot2)
   library(r4ss)
-  library(ss3diags2)
+  library(sstruth)
   library(FLRebuild)
   library(magrittr)
 })
