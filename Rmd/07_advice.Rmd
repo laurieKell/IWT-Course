@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)

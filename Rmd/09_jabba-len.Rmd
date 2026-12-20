@@ -38,11 +38,11 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Reads and writes no files; the lengths, catch and exploitable-biomass index are all simulated in the notebook.
+This notebook reads and writes no files. The lengths, catch and exploitable-biomass index are all simulated in the notebook.
 
 ```r
-# working directory, the project folder (IWT-Course)
-knitr::purl("Rmd/09_jabba-len.Rmd", output="scripts/09_jabba-len.R")
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/09_jabba-len.Rmd", output = "scripts/09_jabba-len.R")
 
 # working directory: scripts
 source("09_jabba-len.R")

@@ -46,7 +46,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-The length extract is read from the cache `data/<stockId>/flicc_inputs.rds`; if the cache is missing, or `rebuild` is `TRUE`, it is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back, and `smry.RData` is read for the SS3 terminal status if present.
+This notebook reads the length extract from the cache `data/<stockId>/flicc_inputs.rds`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back. `smry.RData` is read for the SS3 terminal status if it is present. For another stock, change `stockId` and `ss3Dir` in the folders chunk and the settings in the change block.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -55,6 +55,10 @@ knitr::purl("Rmd/05.1_flicc-bsh-io.Rmd", output = "scripts/05.1_flicc-bsh-io.R")
 # working directory: scripts
 source("05.1_flicc-bsh-io.R")
 ```
+
+## Change this block
+
+For another stock, change `stockId` and `ss3Dir` below, and the settings in the next chunk. The steps after that stay the same.
 
 ```{r folders}
 # --- stock and paths ---
@@ -82,6 +86,20 @@ cacheCandidates=c(
 cachePath=firstHit(cacheCandidates)
 ```
 
+```{r inputs}
+# --- which composition ---
+fleet=3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
+sex=1L            # 1 = female (maturity / SPR)
+ess=500           # rescale each year to this effective sample size
+nYears=10        # terminal years used in the fit
+
+# --- selectivity ---
+selFun="logistic"  # longline: asymptotic; use "dsnormal" for dome
+
+# --- rebuild from SS3 even if cache exists? ---
+rebuild=FALSE
+```
+
 # Objects
 
 | Object | Contents |
@@ -97,7 +115,7 @@ cachePath=firstHit(cacheCandidates)
 | `fit` | FLicc fit from `fiticc()` |
 | `sprHat`, `fHat` | Terminal SPR and $F$ |
 
-# Example: purpose and inputs
+# Example: purpose
 
 The simulated length example is `05_flicc-sim.Rmd`. This file is the blue shark SS3 case.
 
@@ -105,21 +123,7 @@ SS3 is not run here. A finished SS3 folder supplies length compositions through 
 
 Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
 
-This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females). For another stock, change only the marked block (`stockId` and `ss3Dir` in the `folders` chunk, and the settings below). The steps after that stay the same.
-
-```{r inputs}
-# --- which composition ---
-fleet=3L          # F3_OTHER_LL; see FleetNames in the SS3 folder
-sex=1L            # 1 = female (maturity / SPR)
-ess=500           # rescale each year to this effective sample size
-nYears=10        # terminal years used in the fit
-
-# --- selectivity ---
-selFun="logistic"  # longline: asymptotic; use "dsnormal" for dome
-
-# --- rebuild from SS3 even if cache exists? ---
-rebuild=FALSE
-```
+This file is the worked example (IOTC blue shark, fleet `F3_OTHER_LL`, females).
 
 # Example: length comps from SS3 (`sstruth::ssLen`)
 

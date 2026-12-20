@@ -39,7 +39,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-Reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Writes the matrices to `data/<stock>/RData/kobe2.rds`.
+This notebook reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. The matrices are written to `data/<stock>/RData/kobe2.rds`.
 
 ```r
 # working directory: scripts

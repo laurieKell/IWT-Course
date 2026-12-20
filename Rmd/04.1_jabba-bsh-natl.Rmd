@@ -49,7 +49,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-Reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`; the first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit needs `rstan` and `tmbstan`; the notebook installs them from CRAN if they are missing. On Windows that fit also needs Rtools. The fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
+This notebook reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`. The first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit needs `rstan` and `tmbstan`; the notebook installs them from CRAN if they are missing. On Windows that fit also needs Rtools. The fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -74,6 +74,18 @@ pal=c(
 
 lsd<-function(cv) sqrt(log(1 + cv^2))
 ```
+
+# Objects
+
+| Object | Contents |
+|:---|:---|
+| `catch` | Total catch by year, from 1971 |
+| `cpue`, `I`, `CV` | Index table, and the CPUE and CV matrices used by JABBA3 |
+| `dat`, `pr`, `mod` | JABBA3 data, priors and Pella-Tomlinson model |
+| `fitMode` | Posterior-mode fit (`ndraws = 0`), used for the retrospective and the hindcast |
+| `fit` | NUTS fit, read from `jabba/cache/fit.rds` unless `refit` is `TRUE` |
+| `tab` | Posterior median and interval beside the report values |
+| `jabba.rds` | Saved list of the posterior summary, the status series and `tab` |
 
 # Data
 

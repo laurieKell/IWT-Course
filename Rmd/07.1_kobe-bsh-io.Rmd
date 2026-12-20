@@ -5,7 +5,7 @@ output:
   html_document:
     math_method: mathml
     code_folding: hide
-    toc: true   
+    toc: true
     toc_depth: 2
 ---
 
@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. Nothing is written.
+This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -150,9 +150,9 @@ Sub-document of `07_advice.Rmd` (the point status). Kobe-type figures for the ma
 
 | Object | Contents |
 |:---|:---|
-| `kb` | SS3 Kobe series: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), cut to the assessment years |
-| `meta` | Directory, years, fleet names |
-| `u` | CPUE residuals and observations (`name`, `year`, `obs`) |
+| `kb` | SS3 Kobe series read from `kobe.rds`: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), cut to the assessment years |
+| `meta` | Assessment metadata read from `metadata.rds`: directory, years, fleet names |
+| `u` | CPUE residuals and observations read from `cpue.rds` (`name`, `year`, `obs`) |
 | `mv` | MVLN list (`kb` draws, `mle`) from `sstruth::ss3mvln` |
 | `fit` | JABBA3 assessment fit |
 | `projF` | Projections at $F = 0$ and $F = F_{MSY}$ |
