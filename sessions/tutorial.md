@@ -20,7 +20,7 @@ source("05_flicc-sim.R")
 
 ## 1. Condition the operating models
 
-`02` reads `stk.rds` and `srr.rds` written by `01_ss-out.Rmd`. Shortfin mako is left out. The three blue shark stocks are Indian Ocean (`bsh-iotc`), North Atlantic (`bsh-natl`), and South Atlantic (`bsh-satl`).
+`02` reads `flstock.rds` and `flsr.rds` written by `01_ss-out.Rmd`. Shortfin mako is left out. The three blue shark stocks are Indian Ocean (`bsh-iotc`), North Atlantic (`bsh-natl`), and South Atlantic (`bsh-satl`).
 
 Look at three figures before the fit.
 

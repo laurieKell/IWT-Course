@@ -62,9 +62,9 @@ if (length(todo)) {
       stop(f, " not found in ", ss3Dir,
            ". Put it there to run the missing forecasts.")
   }
-  outFile=file.path(ss3Dir, "RData", "out.rds")
+  outFile=file.path(ss3Dir, "RData", "report.rds")
   if (!file.exists(outFile))
-    stop("RData/out.rds not found. Knit 01_ss-out.Rmd first.")
+    stop("RData/report.rds not found. Knit 01_ss-out.Rmd first.")
   out=readRDS(outFile)
   cf=out$catch[out$catch$Yr %in% share, ]
   w=tapply(cf$dead_bio, cf$Fleet, sum)
