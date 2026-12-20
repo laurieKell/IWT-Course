@@ -4169,6 +4169,12 @@
       "Maintainer": "Kirill Müller <kirill@cynkra.com>",
       "Repository": "CRAN"
     },
+    "rstan": {
+      "Package": "rstan",
+      "Version": "2.32.7",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
     "rstudioapi": {
       "Package": "rstudioapi",
       "Version": "0.19.0",
@@ -4509,6 +4515,12 @@
       "RemoteRef": "main",
       "RemoteSha": "99087c30e3327c408ef32a00154ef0abaf60abf8"
     },
+    "StanHeaders": {
+      "Package": "StanHeaders",
+      "Version": "2.39.1.1",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
     "statmod": {
       "Package": "statmod",
       "Version": "1.5.2",
@@ -4711,6 +4723,12 @@
       "NeedsCompilation": "yes",
       "Author": "Thomas Lin Pedersen [cre, aut] (ORCID: <https://orcid.org/0000-0002-5147-4711>), Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
+      "Repository": "CRAN"
+    },
+    "tmbstan": {
+      "Package": "tmbstan",
+      "Version": "1.2.1",
+      "Source": "Repository",
       "Repository": "CRAN"
     },
     "tibble": {

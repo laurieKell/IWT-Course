@@ -134,7 +134,7 @@ roots <- c(
   "MASS", "patchwork", "shiny",
   "mvtnorm", "shape", "sem", "ape", "reshape2", "rprojroot",
   "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
-  "r4ss", "JABBA3",
+  "r4ss", "JABBA3", "rstan", "tmbstan",
   "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
   "kobe", "rfishbase", "FishLife")
 

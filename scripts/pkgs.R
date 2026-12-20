@@ -59,7 +59,7 @@ if (offline) {
     "MASS", "patchwork", "shiny",
     "mvtnorm", "shape", "sem", "ape", "reshape2", "rprojroot",
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
-    "r4ss", "JABBA3",
+    "r4ss", "JABBA3", "rstan", "tmbstan",
     "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
     "kobe", "rfishbase"
   ), repos = repos, type = "binary")
@@ -75,6 +75,7 @@ if (offline) {
 
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
+            "rstan", "tmbstan",
             "diags", "sstruth", "ss3diags2", "FLicc", "icesdata",
             "FLRebuild", "kobe", "FishLife")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
@@ -115,7 +116,7 @@ if (offline) {
     "mvtnorm", "shape", "sem", "ape", "reshape2",
     "emdbook", "coda", "data.table", "tidyr", "magrittr",
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
-    "r4ss", "JABBA3"
+    "r4ss", "JABBA3", "rstan", "tmbstan"
   ), repos = repos)
 
   # Course packages that are not on CRAN or r-universe.
@@ -179,7 +180,7 @@ if (offline) {
   # Stop with a clear message if anything the notebooks load is still missing.
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
-            names(course), "FishLife")
+            "rstan", "tmbstan", names(course), "FishLife")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
     stop("These packages did not install: ", paste(miss, collapse = ", "))

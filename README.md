@@ -14,7 +14,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 ## Getting started
 
 1. Install R 4.6 and RStudio.
-   - Windows: nothing else is needed; the course packages are bundled as binaries.
+   - Windows: the course packages are bundled as binaries. `04.1` also needs Rtools, because the JABBA3 NUTS fit compiles the model.
    - macOS: also install the Xcode command line tools (`xcode-select --install`) and GSL (`brew install gsl`).
    - Linux: also install a compiler and GSL (on Ubuntu, `sudo apt install build-essential libgsl-dev`).
 2. Clone or download this repository and open `IWT-Course.Rproj`.
@@ -37,7 +37,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
    Or from a terminal: `Rscript scripts/run-ss3.R`. This runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. The constant-catch forecasts are written under `data/bsh-natl/fwd/`, and the `M` by `h` fits and forecasts under `data/bsh-natl/mh/`. A folder that already has `Report.sso` and `covar.sso` is skipped. The clone already contains those results, so this step finishes without calling `ss3.exe`. `07.3` reads the base forecasts. `07.6` reads the grid.
 
-   Then knit the notebooks. `01_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `meta`, the entire results `out`, the inputs (`lfd`), estimates (`u`), derived quantities (`kb`, `prdfn`) and `FLR` objects (`stk`, `srr`). `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. From `Rmd/` the data path is `../data/<stock>`.
+   Then knit the notebooks. `04.1` fits JABBA3 with NUTS and needs `tmbstan`; that fit is about 8 minutes on a fresh clone, because the cache is not in the repo. `01_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `meta`, the entire results `out`, the inputs (`lfd`), estimates (`u`), derived quantities (`kb`, `prdfn`) and `FLR` objects (`stk`, `srr`). `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. From `Rmd/` the data path is `../data/<stock>`.
 
    Knit them one by one in numbered order, or knit every notebook in one go. `knit-all.R` uses course order, so `07_advice` runs before `07.1`. HTML goes under `sessions/knit-check/`, with a pass/fail summary:
 
