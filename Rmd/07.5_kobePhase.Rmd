@@ -15,7 +15,7 @@ This notebook draws the advice figures for the blue shark SS3 assessments:
 2. **Majuro**: $SSB/B_0$ against $F/F_{MSY}$, with the same layout. The vertical line is $0.2\,SSB/B_0$.
 3. **Production function**: equilibrium yield against SSB, with the historical catch track, for each BSH assessment.
 
-The cloud is a joint multivariate-lognormal sample from the SS3 Hessian (`ss3diags2::ss3mvln`). The tracks come from `curveSS()`. The phase plots use `kobe::kobePhaseMar2`. SS3 is not re-fitted.
+The cloud is a joint multivariate-lognormal sample from the SS3 Hessian (`sstruth::ss3mvln`). The tracks come from `curveSS()`. The phase plots use `kobe::kobePhaseMar2`. SS3 is not re-fitted.
 
 ```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(
@@ -32,15 +32,11 @@ suppressPackageStartupMessages({
   library(ggplot2)
   library(plyr)
   library(r4ss)
-  library(ss3diags2)
+  library(sstruth)
   library(kobe)
   library(FLRebuild)
   library(magrittr)
 })
-
-# Installed FLRebuild may not yet return curveSS()$kobe. Source the local
-# method when that element is missing.
-eqPlot <- "C:/work/flr/01_lauriekell/FLRebuild/R/ss-eqPlot.R"
 ```
 
 # Running this notebook
@@ -95,12 +91,8 @@ if (is.null(rep$CoVar) || !nrow(rep$CoVar))
   stop("CoVar missing. The MVLN cloud needs an SS3 run with covariance.")
 
 crv <- curveSS(dataDir)
-if (is.null(crv$kobe) && file.exists(eqPlot)) {
-  source(eqPlot)
-  crv <- curveSS(dataDir)
-}
 if (is.null(crv$kobe) || !nrow(crv$kobe))
-  stop("curveSS() did not return kobe. Source the updated ss-eqPlot.R.")
+  stop("curveSS() did not return kobe. Install the current FLRebuild.")
 
 b0 <- attr(crv$kobe, "static_b0")
 if (is.null(b0) && "static_b0" %in% names(crv$kobe))
@@ -175,7 +167,7 @@ Figure 1. Horizontal and vertical lines are $F/F_{MSY} = 1$ and $B/B_{MSY} = 1$.
 xlimK <- max(3, stats::quantile(ptsK$stock, 0.995, na.rm = TRUE) * 1.05)
 ylimK <- max(2.5, stats::quantile(ptsK$harvest, 0.995, na.rm = TRUE) * 1.05)
 
-kobe:::kobePhaseMar2(
+kobePhaseMar2(
   ptsK, trks = trksK, mns = TRUE, size = 1.2,
   xlab = expression(B / B[MSY]),
   ylab = expression(F / F[MSY]),
@@ -192,7 +184,7 @@ Figure 2. The x-axis is $SSB/B_0$. The vertical line is `r bLim`, the WCPFC-styl
 xlimM <- max(1, stats::quantile(c(ptsM$stock, trksM$stock), 0.995, na.rm = TRUE) * 1.05)
 ylimM <- max(2.5, stats::quantile(ptsM$harvest, 0.995, na.rm = TRUE) * 1.05)
 
-  kobe:::kobePhaseMar2(
+  kobePhaseMar2(
   ptsM, trks = trksM, mns = TRUE, size = 1.2,
   xlab = expression(SSB / B[0]),
   ylab = expression(F / F[MSY]),
@@ -268,10 +260,8 @@ plotProd <- function(pe, title) {
 
 for (id in bshIds) {
   pe <- curveSS(bshDirs[[id]])
-  if (is.null(pe$curve) && file.exists(eqPlot)) {
-    source(eqPlot)
-    pe <- curveSS(bshDirs[[id]])
-  }
+  if (is.null(pe$curve))
+    stop("curveSS() did not return a production curve for ", id)
   print(plotProd(pe, id))
 }
 ```

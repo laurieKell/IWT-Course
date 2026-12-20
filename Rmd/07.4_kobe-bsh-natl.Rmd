@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 suppressPackageStartupMessages({
   library(ggplot2)
   library(r4ss)
-  library(ss3diags2)
+  library(sstruth)
   # JABBA3 only provides the class of the cached fit; reading it does not need it
   if (requireNamespace("JABBA3", quietly = TRUE))
     library(JABBA3)
@@ -72,7 +72,7 @@ pal=c(SS3 = "#b03a2e", JABBA3 = "#1b4f72")
 |:---|:---|
 | `kb` | SS3 point estimates: year, $SSB/SSB_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
 | `meta` | Directory, years, fleet names |
-| `rep`, `mv` | `r4ss::SS_output()` of the SS3 run and its MVLN draws (`ss3diags2::ss3mvln`) |
+| `rep`, `mv` | `r4ss::SS_output()` of the SS3 run and its MVLN draws (`sstruth::ss3mvln`) |
 | `fit` | JABBA3 assessment fit, with the posterior draws in `fit$draws` |
 | `dB`, `dF` | Long data frames of $B/B_{MSY}$ and $F/F_{MSY}$ draws, one row per model, year and draw |
 | `qB`, `qF` | Quantiles of `dB` and `dF` by model and year |

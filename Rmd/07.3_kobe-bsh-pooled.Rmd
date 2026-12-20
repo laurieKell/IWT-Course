@@ -24,7 +24,7 @@ knitr::opts_chunk$set(
 suppressPackageStartupMessages({
   library(FLCore)
   library(r4ss)
-  library(ss3diags2)
+  library(sstruth)
   library(JABBA3)
   library(ggplot2)
   library(tidyr)

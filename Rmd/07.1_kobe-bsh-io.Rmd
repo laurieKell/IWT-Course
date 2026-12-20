@@ -27,7 +27,7 @@ suppressPackageStartupMessages({
     stop("Install tidyr for the Kobe II heatmaps")
   library(tidyr)
   # Optional packages: each panel below checks for its package and skips if absent.
-  for (pkg in c("r4ss", "ss3diags2", "FLCore", "JABBA3"))
+  for (pkg in c("r4ss", "sstruth", "FLCore", "JABBA3"))
     if (requireNamespace(pkg, quietly = TRUE))
       library(pkg, character.only = TRUE)})
 ```
@@ -153,7 +153,7 @@ Sub-document of `07_advice.Rmd` (the point status). Kobe-type figures for the ma
 | `kb` | SS3 Kobe series: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), cut to the assessment years |
 | `meta` | Directory, years, fleet names |
 | `u` | CPUE residuals and observations (`name`, `year`, `obs`) |
-| `mv` | MVLN list (`kb` draws, `mle`) from `ss3diags2::ss3mvln` |
+| `mv` | MVLN list (`kb` draws, `mle`) from `sstruth::ss3mvln` |
 | `fit` | JABBA3 assessment fit |
 | `projF` | Projections at $F = 0$ and $F = F_{MSY}$ |
 | `projC` | Projections at constant catch from 0 to MSY |
@@ -198,16 +198,16 @@ knitr::kable(
 
 # Example: MVLN uncertainty cloud
 
-Joint multivariate lognormal draws from the SS3 Hessian (`ss3diags2::ss3mvln`). Falls back to a message if the package or `CoVar` is missing.
+Joint multivariate lognormal draws from the SS3 Hessian (`sstruth::ss3mvln`). Falls back to a message if the package or `CoVar` is missing.
 
 ```{r mvln-cloud, message=FALSE, fig.width=7, fig.height=6}
 if (!isTRUE(runMvln)) {
   message("runMvln is FALSE — skipped.")
 } else if (is.na(ss3Dir)) {
   message("No Report.sso — skipped MVLN.")
-} else if (!requireNamespace("ss3diags2", quietly = TRUE) ||
+} else if (!requireNamespace("sstruth", quietly = TRUE) ||
            !requireNamespace("r4ss", quietly = TRUE)) {
-  message("Need r4ss and ss3diags2 for the MVLN cloud.")
+  message("Need r4ss and sstruth for the MVLN cloud.")
 } else {
   rep=SS_output(
     ss3Dir, covar = TRUE, verbose = FALSE, printstats = FALSE,
