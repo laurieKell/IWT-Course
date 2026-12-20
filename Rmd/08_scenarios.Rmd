@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-Reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and `meta.rds` and `kb.rds` under `data/<stock>/RData/`; nothing is written.
+Reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and `metadata.rds` and `kobe.rds` under `data/<stock>/RData/`; nothing is written.
 
 ```r
 # working directory, the project folder (IWT-Course)
@@ -91,15 +91,15 @@ The three blue shark stocks are the scenarios.
 | Object | Contents |
 |:---|:---|
 | `om/<stock>.rds` | Conditioned operating model, list(`stk`, `eql`, `sr`), from `02_cond-om.Rmd` |
-| `meta.rds` | SS3 assessment metadata, used for the end year |
-| `kb.rds` | SS3 $B/B_{MSY}$ and $F/F_{MSY}$ time series |
+| `metadata.rds` | SS3 assessment metadata, used for the end year |
+| `kobe.rds` | SS3 $B/B_{MSY}$ and $F/F_{MSY}$ time series |
 | `ref` | $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass from the equilibrium curve (`pellaR()`) |
 | `fit` | JABBA posterior-mode fit for a stock (`fitMode()`) |
 | `tab` | One row per stock and source (Conditioned OM, JABBA) with $r$, $K$, $B_{MSY}/K$, $B/B_{MSY}$, $F/F_{MSY}$ and MSY |
 
 # Example: scenario table and comparison
 
-Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`meta.rds`). Years in `kb.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04_jabba.Rmd`.
+Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`metadata.rds`). Years in `kobe.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04_jabba.Rmd`.
 
 Catch-multiplier projections are a different object. They need posterior draws, and none are saved for these stocks, so they are not run here.
 
@@ -109,7 +109,7 @@ if (is.null(grDevices::dev.list()))
   grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
 
 assessYear<-function(id) {
-  meta=readPiece(id, "meta")
+  meta=readPiece(id, "metadata")
   if (!is.null(meta) && is.finite(meta[["endyr"]]))
     return(as.numeric(meta[["endyr"]]))
   NA_real_
@@ -167,9 +167,9 @@ fitMode<-function(id, ref, stk) {
 }
 
 termKb<-function(id) {
-  kb=readPiece(id, "kb")
+  kb=readPiece(id, "kobe")
   if (is.null(kb) || !all(c("stock", "harvest") %in% names(kb))) {
-    message(labStock(id), ": no kb.rds, so SS3 B/Bmsy and F/Fmsy are left blank.")
+    message(labStock(id), ": no kobe.rds, so SS3 B/Bmsy and F/Fmsy are left blank.")
     return(c(b = NA_real_, f = NA_real_))
   }
   ey=assessYear(id)

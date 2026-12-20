@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Reads the SS3 extracts `kb.rds`, `meta.rds`, `u.rds` and `stk.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. Nothing is written.
+Reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -56,7 +56,7 @@ For another stock, change only this block.
 
 ```{r inputs}
 # --- stock and paths ---
-# Extracts from 01_ss-out: data/<stock>/RData/{kb,u,stk,meta}.rds
+# Extracts from 01_ss-out: data/<stock>/RData/{kobe,cpue,flstock,metadata}.rds
 stockId="bsh-iotc"
 dataDir=file.path("..", "data", stockId)
 ss3Dir=dataDir
@@ -83,8 +83,8 @@ dataCandidates=c(
   file.path("..", "data", stockId),
   file.path("data", stockId)
 )
-dataDir=dataCandidates[file.exists(file.path(dataCandidates, "RData", "kb.rds"))][1]
-if (is.na(dataDir)) stop("RData/kb.rds not found. Set dataDir.")
+dataDir=dataCandidates[file.exists(file.path(dataCandidates, "RData", "kobe.rds"))][1]
+if (is.na(dataDir)) stop("RData/kobe.rds not found. Set dataDir.")
 
 ss3Candidates=c(
   ss3Dir,
@@ -92,10 +92,10 @@ ss3Candidates=c(
 )
 ss3Dir=ss3Candidates[file.exists(file.path(ss3Candidates, "Report.sso"))][1]
 
-kb=readRDS(file.path(dataDir, "RData", "kb.rds"))
-meta=readRDS(file.path(dataDir, "RData", "meta.rds"))
+kb=readRDS(file.path(dataDir, "RData", "kobe.rds"))
+meta=readRDS(file.path(dataDir, "RData", "metadata.rds"))
 kb=kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
-u=readRDS(file.path(dataDir, "RData", "u.rds"))
+u=readRDS(file.path(dataDir, "RData", "cpue.rds"))
 
 .kobe_bg<-function(xmax = 3, ymax = 2.5) {
   data.frame(
@@ -162,7 +162,7 @@ Sub-document of `07_advice.Rmd` (the point status). Kobe-type figures for the ma
 # Example: SS3 phase plot (trajectory)
 
 ```{r ss3-phase, message=FALSE, fig.width=7, fig.height=6}
-# kb.rds: year, stock (B/Bmsy), harvest (F/Fmsy), cut at the assessment end year
+# kobe.rds: year, stock (B/Bmsy), harvest (F/Fmsy), cut at the assessment end year
 stopifnot(all(c("year", "stock", "harvest") %in% names(kb)))
 
 xmax=max(3, max(kb$stock, na.rm = TRUE) * 1.1)
@@ -252,7 +252,7 @@ if (!isTRUE(runJabba)) {
 } else if (!requireNamespace("JABBA3", quietly = TRUE)) {
   message("Install JABBA3 for this panel.")
 } else {
-  stk=readRDS(file.path(dataDir, "RData", "stk.rds"))
+  stk=readRDS(file.path(dataDir, "RData", "flstock.rds"))
   cq=as.data.frame(unitSums(catch(stk)))
   catch=data.frame(year = cq$year, catch = cq$data)
   catch=catch[catch$year >= meta$startyr & catch$year <= meta$endyr, ]

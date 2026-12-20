@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kb.rds`, `prdfn.rds`, and `meta.rds`. Nothing is written.
+This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -87,7 +87,7 @@ readPiece<-function(id, file) {
 }
 
 assessYear<-function(id) {
-  meta=readPiece(id, "meta")
+  meta=readPiece(id, "metadata")
   if (!is.null(meta) && is.finite(meta[["endyr"]]))
     return(as.numeric(meta[["endyr"]]))
   NA_real_
@@ -117,16 +117,16 @@ stockID
 
 # Objects
 
-The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kb.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
+The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kobe.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
 
 A share of outcomes in the quadrant needs posterior draws. This notebook does not launch an MCMC, and it does not set a TAC. The MVLN cloud and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Projections at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`. MSY is a benchmark: the Commission has not adopted reference points for these sharks.
 
 | Object | Contents |
 |:---|:---|
 | `stockID` | Blue shark stocks found under `om/` |
-| `kb.rds` | SS3 Kobe series: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
-| `prdfn.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
-| `meta.rds` | Assessment end year and fleet information |
+| `kobe.rds` | SS3 Kobe series: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`) |
+| `production.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
+| `metadata.rds` | Assessment end year and fleet information |
 | `fits` | JABBA mode fits (`ndraws = 0`), one per stock |
 | `track` | SS3 and JABBA Kobe trajectories, stacked across stocks |
 | `advice` | Terminal status, quadrant, recent catch, MSY and catch/MSY |
@@ -199,9 +199,9 @@ meanLast<-function(year, value, n = 3) {
 }
 
 ssTrack<-function(id) {
-  kb=readPiece(id, "kb")
+  kb=readPiece(id, "kobe")
   if (is.null(kb) || !all(c("year", "stock", "harvest") %in% names(kb))) {
-    message(labStock(id), ": no Kobe track (kb.rds). The SS3 trajectory is skipped for this stock.")
+    message(labStock(id), ": no Kobe track (kobe.rds). The SS3 trajectory is skipped for this stock.")
     return(NULL)
   }
   ey=assessYear(id)
@@ -237,7 +237,7 @@ if (is.null(track)) {
 
 # Example: phase plot
 
-The path is the point trajectory through the assessment end year in `meta.rds`. `kb.rds` continues past that year for some stocks; those later years are not the current point. The filled point is the end year. Quadrant colours are the Kobe key. There is no cloud and no percentage: both need posterior draws.
+The path is the point trajectory through the assessment end year in `metadata.rds`. `kobe.rds` continues past that year for some stocks; those later years are not the current point. The filled point is the end year. Quadrant colours are the Kobe key. There is no cloud and no percentage: both need posterior draws.
 
 ```{r kobe, fig.width=9, fig.height=4.6}
 if (is.null(track) || !nrow(track)) {
@@ -293,11 +293,11 @@ if (is.null(track) || !nrow(track)) {
 
 # Example: catch relative to MSY
 
-Recent catch is the mean of the last three years. For SS3 that catch and MSY come from `prdfn.rds` (the `curveSS` yield and its MSY). For JABBA they come from the mode fit. Each ratio stays inside its own source. The ratio is the catch comparison these objects support. It is not a TAC.
+Recent catch is the mean of the last three years. For SS3 that catch and MSY come from `production.rds` (the `curveSS` yield and its MSY). For JABBA they come from the mode fit. Each ratio stays inside its own source. The ratio is the catch comparison these objects support. It is not a TAC.
 
 ```{r catch, fig.width=9, fig.height=4.2}
 ssCatch<-function(id) {
-  prdfn=readPiece(id, "prdfn")
+  prdfn=readPiece(id, "production")
   if (!is.null(prdfn) && !is.null(prdfn$tseries) && !is.null(prdfn$refpts) &&
       is.finite(prdfn$refpts$msy[1])) {
     ts=prdfn$tseries

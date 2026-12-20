@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `u.rds` (index residuals), `prdfn.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
+This reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `cpue.rds` (index residuals), `production.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -99,15 +99,15 @@ stockID
 
 # Objects
 
-Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `u.rds`. The production residuals are `prdfn.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04_jabba.Rmd`.
+Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `cpue.rds`. The production residuals are `production.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04_jabba.Rmd`.
 
 A hindcast, a posterior predictive check, and the probability of a Kobe quadrant need posterior draws or peeled fits. This page does not compute them. The three-strand checklist is `06.1_diags-3strands.Rmd`. Retrospective, hindcast, and backtest are `06.2_diags-peelback.Rmd`. Where an input file is missing, that panel is skipped.
 
 | Object | Contents |
 |:---|:---|
 | `stockID` | Blue shark stocks found under `om/` |
-| `u.rds` | SS3 CPUE residual table (`year`, `name`, `residual`) |
-| `prdfn.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
+| `cpue.rds` | SS3 CPUE residual table (`year`, `name`, `residual`) |
+| `production.rds` | `FLRebuild::curveSS` production curve (`tseries`, `refpts`) |
 | `uAll` | CPUE residuals stacked across stocks |
 | `runTab` | Runs test result for each index |
 | `prod` | SSB/$B_{MSY}$, catch/MSY and process residual `pe`, by stock |
@@ -116,7 +116,7 @@ A hindcast, a posterior predictive check, and the probability of a Kobe quadrant
 
 # Example: SS3 index residuals
 
-`u.rds` is the CPUE residual table written by `01_ss-out.Rmd`. If that file is missing, the notebook calls `diagUss` when the package exports it, and `.diagUss` otherwise.
+`cpue.rds` is the CPUE residual table written by `01_ss-out.Rmd`. If that file is missing, the notebook calls `diagUss` when the package exports it, and `.diagUss` otherwise.
 
 ```{r ss-resid, fig.width=9, fig.height=7}
 diagCpue<-function(dir) {
@@ -136,7 +136,7 @@ diagCpue<-function(dir) {
 }
 
 cpueResid<-function(id) {
-  u=readPiece(id, "u")
+  u=readPiece(id, "cpue")
   if (is.data.frame(u) && all(c("year", "residual") %in% names(u)))
     return(u)
   dir=file.path("../data", id)
@@ -251,11 +251,11 @@ A failed index is a red flag for that series. It is not, by itself, a failed ass
 
 # Example: production residuals
 
-`prdfn.rds` is `FLRebuild::curveSS`. The process residual is `pe` (log scale), or `pe2` when `pe` is absent. SSB and catch are scaled by the curve's $B_{MSY}$ and MSY.
+`production.rds` is `FLRebuild::curveSS`. The process residual is `pe` (log scale), or `pe2` when `pe` is absent. SSB and catch are scaled by the curve's $B_{MSY}$ and MSY.
 
 ```{r production, fig.width=9, fig.height=6}
 prodOne<-function(id) {
-  prdfn=readPiece(id, "prdfn")
+  prdfn=readPiece(id, "production")
   if (is.null(prdfn) || is.null(prdfn$tseries) || is.null(prdfn$refpts)) {
     message(labStock(id), ": no curveSS object. The production panel is skipped for this stock.")
     return(NULL)

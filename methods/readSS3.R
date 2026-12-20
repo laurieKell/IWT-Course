@@ -4,8 +4,13 @@
 #   one =readSS3("../data/bsh-iotc")
 #   many=readSS3(c(bsh = "../data/bsh-iotc", sma = "../data/sma-natl"))
 #
-# Each stock element has, in the order meta, full results, inputs, estimates, derived, FLR:
-#   meta, out, lfd, u, kb, prdfn, stk, srr
+# Each stock is grouped as inputs, the SS3 report, data.frame tables, the
+# production function, and FLR objects:
+#   inputs$metadata, inputs$lenComp
+#   report
+#   tables$cpue, tables$kobe
+#   production
+#   flr$flstock, flr$flsr, flr$lenObs, flr$lenFit
 # Missing optional pieces are NULL with a message (hard fail only if Report.sso absent).
 
 # Length compositions as FLQuants: one FLQuant per fleet, with dimensions
@@ -73,7 +78,7 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       }
     )
   } else {
-    message("FLRebuild::curveSS not available — prdfn = NULL")
+    message("FLRebuild::curveSS not available — production = NULL")
   }
 
   # CPUE residual table (optional)
@@ -148,9 +153,9 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       }
     )
   } else {
-    message("sstruth::ssLen not available — lfd = NULL")
+    message("sstruth::ssLen not available — lenComp = NULL")
   }
-  # Observed and fitted proportions at length as FLQuants, by fleet (lfd$flq$obs, lfd$flq$fit)
+  # Observed and fitted proportions at length as FLQuants, by fleet (lenComp$flq$obs, lenComp$flq$fit)
   if (!is.null(lfd) && !is.null(lfd$db)) {
     lfd$flq=tryCatch(
       list(obs = lfdFLQ(lfd$db, "Obs", ssOut$FleetNames),
@@ -176,7 +181,7 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       NULL
     })
   } else {
-    message("ss3om::readFLSss3 not available — stk = NULL")
+    message("ss3om::readFLSss3 not available — flstock = NULL")
   }
 
   # FLSR (optional)
@@ -191,10 +196,10 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       NULL
     })
   } else {
-    message("ss3om::readFLSRss3 not available — stk = NULL")
+    message("ss3om::readFLSRss3 not available — flsr = NULL")
   }
-  
-  meta=list(
+
+  metadata=list(
     dir      = ss3Dir,
     startyr  = ssOut$startyr,
     endyr    = ssOut$endyr,
@@ -202,17 +207,43 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
     n_fleets = length(ssOut$FleetNames),
     covar    = covar)
 
-  # meta, full results, inputs, estimates, derived quantities, FLR objects
+  lenObs=NULL
+  lenFit=NULL
+  if (!is.null(lfd) && !is.null(lfd$flq)) {
+    lenObs=lfd$flq$obs
+    lenFit=lfd$flq$fit
+  }
+
+  # inputs, report, data.frame tables, production, FLR objects
   list(
-    meta  = meta,
-    out   = ssOut,
-    lfd   = lfd,
-    u     = u,
-    kb    = kb,
-    prdfn = prdfn,
-    stk   = stk,
-    srr   = srr)
-  
+    inputs = list(
+      metadata = metadata,
+      lenComp  = lfd),
+    report = ssOut,
+    tables = list(
+      cpue = u,
+      kobe = kb),
+    production = prdfn,
+    flr = list(
+      flstock = stk,
+      flsr    = srr,
+      lenObs  = lenObs,
+      lenFit  = lenFit))
+}
+
+# One object per file written by 01_ss-out.Rmd.
+ss3Leaves<-function(ss) {
+  list(
+    metadata   = ss$inputs$metadata,
+    lenComp    = ss$inputs$lenComp,
+    report     = ss$report,
+    cpue       = ss$tables$cpue,
+    kobe       = ss$tables$kobe,
+    production = ss$production,
+    flstock    = ss$flr$flstock,
+    flsr       = ss$flr$flsr,
+    lenObs     = ss$flr$lenObs,
+    lenFit     = ss$flr$lenFit)
 }
 
 #' Read SS3 folder(s) into list(s) of extracted objects
@@ -223,7 +254,8 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
 #' @param simplify_stock Attempt FLCore::simplify on the FLStock.
 #' @param quiet Less r4ss console noise.
 #' @param save_to Optional directory; writes <name>.RData per stock
-#'   (objects: meta, out, lfd, u, kb, prdfn, stk, srr).
+#'   (objects: metadata, lenComp, report, cpue, kobe, production,
+#'   flstock, flsr, lenObs, lenFit).
 #' @return If length(ss3Dirs)==1 and `simplify_one=TRUE`, a single stock list;
 #'   otherwise a named list of stock lists.
 readSS3<-function(ss3Dirs,covar          = FALSE,
@@ -256,7 +288,7 @@ readSS3<-function(ss3Dirs,covar          = FALSE,
     if (!dir.exists(save_to))
       dir.create(save_to, recursive = TRUE)
     for (nm in names(out)) {
-      e=out[[nm]]
+      e=ss3Leaves(out[[nm]])
       file=file.path(save_to, paste0(nm, ".RData"))
       save(list = names(e), file = file, envir = list2env(e, parent = emptyenv()))
       message("Wrote ", normalizePath(file, winslash = "/"))

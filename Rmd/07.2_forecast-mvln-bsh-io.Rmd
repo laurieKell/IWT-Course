@@ -43,7 +43,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Reads the SS3 extracts `stk.rds`, `meta.rds` and `u.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
+Reads the SS3 extracts `flstock.rds`, `metadata.rds` and `cpue.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -59,7 +59,7 @@ This file is the worked example. For another stock, change only this block.
 
 ```{r inputs}
 # --- stock and paths ---
-# Extracts from 01_ss-out: data/<stock>/RData/{stk,u,meta}.rds
+# Extracts from 01_ss-out: data/<stock>/RData/{flstock,cpue,metadata}.rds
 stockId="bsh-iotc"
 dataDir=file.path("..", "data", stockId)
 ss3Dir=dataDir
@@ -90,9 +90,9 @@ dataCandidates=c(
   file.path("..", "data", stockId),
   file.path("data", stockId)
 )
-dataDir=dataCandidates[file.exists(file.path(dataCandidates, "RData", "stk.rds"))][1]
+dataDir=dataCandidates[file.exists(file.path(dataCandidates, "RData", "flstock.rds"))][1]
 if (is.na(dataDir))
-  stop("RData/stk.rds not found. Set dataDir.")
+  stop("RData/flstock.rds not found. Set dataDir.")
 
 ss3Candidates=c(
   ss3Dir,
@@ -103,13 +103,13 @@ ss3Dir=ss3Candidates[file.exists(file.path(ss3Candidates, "Report.sso"))][1]
 
 # Objects
 
-Sub-document of `07_advice.Rmd`. The Kobe phase plot, MVLN cloud, and Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Two uncertainty products for the scientist track: JABBA3 projections at $F = 0$ and $F = F_{MSY}$ (process error, posterior draws), and MVLN on the SS3 asymptotic covariance (`sstruth::ss3mvln`) for the status cloud. SS3 is not re-fitted. Catch and CPUE come from `stk.rds` and `u.rds`; the SS3 report needs `CoVar` for the MVLN block.
+Sub-document of `07_advice.Rmd`. The Kobe phase plot, MVLN cloud, and Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Two uncertainty products for the scientist track: JABBA3 projections at $F = 0$ and $F = F_{MSY}$ (process error, posterior draws), and MVLN on the SS3 asymptotic covariance (`sstruth::ss3mvln`) for the status cloud. SS3 is not re-fitted. Catch and CPUE come from `flstock.rds` and `cpue.rds`; the SS3 report needs `CoVar` for the MVLN block.
 
 Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guide` in the package); MVLN as in `sstruth::ss3mvln` / SSdeltaMVLN.
 
 | Object | Contents |
 |:---|:---|
-| `stk` | `FLStock` from `stk.rds` (catch source) |
+| `stk` | `FLStock` from `flstock.rds` (catch source) |
 | `catch`, `cpue` | Catch and CPUE tables passed to JABBA3 |
 | `fit` | JABBA3 assessment fit |
 | `proj` | Stochastic projections at $F = 0$ and $F = F_{MSY}$ |
@@ -118,12 +118,12 @@ Guide: [JABBA3](https://github.com/Henning-Winker/JABBA3) user guide (`inst/guid
 
 # Example: catch and CPUE
 
-Catch is `stk.rds`. The indices are `u.rds` from `diagUss` (`name`, `year`, `obs`).
+Catch is `flstock.rds`. The indices are `cpue.rds` from `diagUss` (`name`, `year`, `obs`).
 
 ```{r extract, message=FALSE}
-stk=readRDS(file.path(dataDir, "RData", "stk.rds"))
-meta=readRDS(file.path(dataDir, "RData", "meta.rds"))
-dg=readRDS(file.path(dataDir, "RData", "u.rds"))
+stk=readRDS(file.path(dataDir, "RData", "flstock.rds"))
+meta=readRDS(file.path(dataDir, "RData", "metadata.rds"))
+dg=readRDS(file.path(dataDir, "RData", "cpue.rds"))
 
 cq=as.data.frame(unitSums(catch(stk)))
 catch=data.frame(year = cq$year, catch = cq$data)
@@ -133,7 +133,7 @@ years=sort(unique(dg$year))
 available=unique(as.character(dg$name))
 missing=setdiff(indices, available)
 if (length(missing))
-    stop("Index not in u.rds: ", paste(missing, collapse = ", "),
+    stop("Index not in cpue.rds: ", paste(missing, collapse = ", "),
        "\nAvailable: ", paste(available, collapse = ", "))
 
 cpue=data.frame(year = years)

@@ -9,7 +9,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook fits JABBA3 to the catch and exploitable-biomass index of each blue shark operating model (`02_cond-om.Rmd`), with priors from the operating-model equilibrium, and compares the result with the status from the SS3 assessment (`kb.rds`, from `01_ss-out.Rmd`).
+This notebook fits JABBA3 to the catch and exploitable-biomass index of each blue shark operating model (`02_cond-om.Rmd`), with priors from the operating-model equilibrium, and compares the result with the status from the SS3 assessment (`kobe.rds`, from `01_ss-out.Rmd`).
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../om` and `../data` can be used in paths.
 
-Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kb.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`); nothing is written to disk.
+Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`); nothing is written to disk.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -206,7 +206,7 @@ fits=lapply(priors, function(p) {
 
 # Example: compare with SS3
 
-Navy is the JABBA mode. Rust is the SS3 $B/B_{MSY}$ and $F/F_{MSY}$ in `kb.rds`. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
+Navy is the JABBA mode. Rust is the SS3 $B/B_{MSY}$ and $F/F_{MSY}$ in `kobe.rds`. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
 
 ```{r compare, fig.width=9, fig.height=5.5}
 statusSeries<-function(year, bOverBmsy, fOverFmsy, stock) {
@@ -216,7 +216,7 @@ statusSeries<-function(year, bOverBmsy, fOverFmsy, stock) {
 }
 
 oneSs<-function(id) {
-  kb=readRDS(file.path("../data", id, "RData", "kb.rds"))
+  kb=readRDS(file.path("../data", id, "RData", "kobe.rds"))
   statusSeries(kb$year, kb$stock, kb$harvest, id)
 }
 

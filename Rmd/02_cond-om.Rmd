@@ -40,7 +40,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-Reads [`FLR`](https://flrproject.org/)  objects `stk.rds` and `srr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. Conditioned stock is then written to `om/<stock>.rds`.
+Reads [`FLR`](https://flrproject.org/)  objects `flstock.rds` and `flsr.rds` written by `01_ss-out.Rmd` under `data/<stock>/RData/`. Conditioned stock is then written to `om/<stock>.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -53,15 +53,15 @@ source("02_cond-om.R")
 ```{r folders, message=FALSE, warning=FALSE}
 stockID=list.files("../data")
 stockID=stockID[dir.exists(file.path("../data", stockID))]
-stockID=stockID[file.exists(file.path("../data", stockID, "RData", "stk.rds"))]
-stockID=stockID[file.exists(file.path("../data", stockID, "RData", "srr.rds"))]
+stockID=stockID[file.exists(file.path("../data", stockID, "RData", "flstock.rds"))]
+stockID=stockID[file.exists(file.path("../data", stockID, "RData", "flsr.rds"))]
 stockID=stockID[!startsWith(stockID, "sma")]
 
 readOne<-function(id, file)
   readRDS(file.path("../data", id, "RData", file))
 
-stks=FLStocks(lapply(setNames(stockID, stockID), readOne, file = "stk.rds"))
-srrs=FLSRs(lapply(setNames(stockID, stockID), readOne, file = "srr.rds"))
+stks=FLStocks(lapply(setNames(stockID, stockID), readOne, file = "flstock.rds"))
+srrs=FLSRs(lapply(setNames(stockID, stockID), readOne, file = "flsr.rds"))
 
 stockLab=c(
   "bsh-iotc" = "Indian Ocean",
