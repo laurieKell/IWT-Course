@@ -42,7 +42,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-Reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kb.rds` and `meta.rds` in `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
+Reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -78,8 +78,8 @@ pal=c(SS3 = "#b03a2e", JABBA3 = "#1b4f72")
 | `qB`, `qF` | Quantiles of `dB` and `dF` by model and year |
 
 ```{r data, message=FALSE}
-kb=readRDS(file.path(dataDir, "RData", "kb.rds"))
-meta=readRDS(file.path(dataDir, "RData", "meta.rds"))
+kb=readRDS(file.path(dataDir, "RData", "kobe.rds"))
+meta=readRDS(file.path(dataDir, "RData", "metadata.rds"))
 kb=kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
 ey=meta$endyr
 
