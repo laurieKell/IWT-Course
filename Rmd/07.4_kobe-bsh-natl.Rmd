@@ -299,7 +299,29 @@ asel=rep$ageselex
 
 # a row of values at age for a year and sex
 numAt<-function(yr, sex) as.numeric(unlist(nat[nat$Yr == yr & nat$Sex == sex, ac]))
-wtAt<-function(fleet, yr, sex) as.numeric(unlist(wt[wt$year == yr & wt$sex == sex & wt$fleet == fleet, ac]))
+# wtatage.ss_new is not in the clone. SS_output then leaves wtatage NULL, and
+# wt$year fails with "$ operator is invalid for atomic vectors".
+# This assessment uses the same weights in every year, and Report.sso already
+# stores them: Wt_Beg is fleet 0, Mat_F_wtatage is fleet -2.
+wtAt<-function(fleet, yr, sex) {
+  if (is.data.frame(wt)) {
+    hit=wt[wt$year == yr & wt$sex == sex & wt$fleet == fleet, ac, drop = FALSE]
+    if (!nrow(hit))
+      hit=wt[wt$sex == sex & wt$fleet == fleet, ac, drop = FALSE]
+    if (nrow(hit))
+      return(as.numeric(unlist(hit[1, ])))
+  }
+  eg=rep$endgrowth
+  eg=eg[eg$Sex == sex & eg$Platoon == 1, ]
+  eg=eg[order(eg$int_Age), ]
+  if (!nrow(eg))
+    stop("Weight-at-age is missing from Report.sso.")
+  if (fleet == 0)
+    return(as.numeric(eg$Wt_Beg))
+  if (fleet == -2)
+    return(as.numeric(eg$Mat_F_wtatage))
+  stop("No weight-at-age for fleet ", fleet)
+}
 # wtatage fleets: -2 fecundity (mature females), 0 population weight at the start of the year
 
 # fishery selectivity: F at age summed over the fleets, scaled to the maximum over both sexes
