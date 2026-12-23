@@ -10,7 +10,7 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 
 **Notebooks:** numbered under [Rmd/](../Rmd/), starting at [01_ss-out](../Rmd/01_ss-out.Rmd). Open the project and knit from `Rmd/`, as in the [course README](../README.md#getting-started). Full list: [README](../README.md).
 
-**What-if apps:** manager sessions use the apps in [shiny/README.md](../shiny/README.md). From the project folder, run e.g. `shiny::runApp("shiny/catch-options")`. Scientists can use [`prior`](../shiny/prior/app.R); it needs `data/lhs.RData`, which is not in the clone.
+**What-if apps:** manager sessions use the apps in [shiny/README.md](../shiny/README.md). From the project folder, run e.g. `shiny::runApp("shiny/catch-options")`. Scientists can use [`prior`](../shiny/prior/app.R); it reads `data/lhs.RData`.
 
 # Outlines
 

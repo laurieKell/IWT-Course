@@ -16,7 +16,7 @@ if (is.na(lhs_path)) {
   stop(
     "data/lhs.RData not found. The prior app needs that table ",
     "(object lhs with Genus, Species, r and fmsy). ",
-    "It is not in the course clone. See shiny/README.md."
+    "See shiny/README.md."
   )
 }
 load(lhs_path)
