@@ -1,0 +1,197 @@
+---
+title: "Reading an IOTC Shark Executive Summary"
+subtitle: "Managers · Day 1 · Session 1 · Case studies"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## What managers do with an executive summary
+
+You read advice. You then choose a **measure** and the **monitoring** that makes the measure real.
+
+- Status tells you where the stock sits, if a quantitative assessment exists.
+- Advice tells you what the Scientific Committee asks the Commission to do.
+- The fishery line tells you who takes the catch, and in which gear.
+- The method line tells you how strong the evidence is.
+- IUCN and CITES sit on the same page. They answer different questions.
+
+This session walks three 2025 IOTC shark summaries: blue shark, shortfin mako, and oceanic whitetip ([@iotcstatus]; [@iotc2025bsh]).
+
+## Where to find the summaries
+
+IOTC publishes a status page for tuna and for species impacted by IOTC fisheries ([@iotcstatus]).
+
+Each shark summary has four working columns:
+
+| Column | What a manager looks for |
+|:---|:---|
+| Status | Numbers, or **Unknown**. Also IUCN and CITES. |
+| Advice | The measure the Scientific Committee recommends. |
+| Fishery | Gear, retained catch or bycatch, main fleets. |
+| Method | Assessment, or an ecological risk assessment. |
+
+Catch shares in the course notes are mean retained catch for 2020–2024.
+
+## Two quantitative stocks, and the rest
+
+IOTC manages blue shark, shortfin mako, oceanic whitetip, scalloped hammerhead, bigeye thresher, pelagic thresher and porbeagle.
+
+- **Blue shark** and **shortfin mako** have status relative to B~MSY~ and F~MSY~.
+- **Silky shark** has a 2018 preliminary assessment that was too uncertain to use.
+- Whitetip, hammerhead, the threshers and porbeagle have a 2018 ecological risk assessment.
+
+The Commission has not adopted reference points or a harvest control rule for any shark. Retention is banned for threshers and oceanic whitetip.
+
+## Blue shark: status and advice
+
+[IOTC blue shark 2025](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) · [@iotc2025bsh]
+
+- F/F~MSY~ **0.39** (0.21–0.57)
+- cSB/SB~MSY~ **2.22** (1.76–2.68)
+- MSY about **30,800 t**
+- IUCN Near Threatened. CITES Appendix II.
+
+**Advice:** no increase in catch until the catch series is revised.
+
+The median sits in the green quadrant: biomass above B~MSY~, and fishing mortality below F~MSY~. The advice still asks for no increase in catch.
+
+## Blue shark: fishery and method
+
+- Retained bycatch of tuna and swordfish longline; some shark-targeted longline.
+- Nominal catch about **9,500 t**.
+- Longline 81%, line 14%.
+- Taiwan,China 30%, EU-Spain 30%, Indonesia 18%.
+- Method: SS3 base case, with JABBA sensitivities. Catch and CPUE 1950–2023.
+
+A manager can ask: which catch series is the advice waiting on, the nominal series or a revised series? The summary itself flags the catch series as unresolved.
+
+## Shortfin mako: status and advice
+
+[IOTC shortfin mako 2025](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES20_SMAE.pdf)
+
+- F/F~MSY~ **1.53** (0.65–3.71)
+- B/B~MSY~ **0.96** (0.58–1.41)
+- MSY about **1,930 t**
+- IUCN Endangered. CITES Appendix II.
+
+**Advice:** catch at or below **1,217 t** (40% of 2020–2022) for a **50%** chance of the green quadrant in **10 years**. The catch includes dead discards and post-release mortality.
+
+## Shortfin mako: fishery and method
+
+- Retained bycatch. Discarding and non-retention since 2018.
+- Longline 62%, gillnet 27%.
+- EU-Spain 39%, Pakistan 24%, EU-Portugal 12%.
+- Method: JABBA ensemble, nine models, data to 2022.
+
+The biomass interval crosses B~MSY~. The fishing-mortality interval crosses F~MSY~. A single quadrant from the median is not the whole story. The catch advice already names a probability and a time frame.
+
+## Oceanic whitetip: an ERA summary
+
+[IOTC oceanic whitetip 2025](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES18_OCSE.pdf)
+
+- Status: **Unknown**.
+- IUCN Critically Endangered. CITES Appendix I.
+- Advice: retention prohibited (Resolution 13/06). Landings continue. Reduce haulback mortality (about 50% on longline).
+- Fishery: bycatch; retention prohibited, but landings continue. Purse seine 60%, line 34%. Indonesia 62%, Mozambique 27%.
+- Method: no assessment. 2018 ecological risk assessment ([@murua2018era]).
+
+There is no B/B~MSY~ and no F/F~MSY~ on this page.
+
+## What a manager can decide from each kind of summary
+
+| Summary type | You can decide | You still need |
+|:---|:---|:---|
+| Quantitative (blue shark, mako) | Whether to hold, cut, or wait on a catch; which probability and years to use | Catch verification; whether discards are in the catch |
+| ERA, status Unknown (whitetip) | Whether a ban, handling rule, or trade control is the measure | Proof that landings have stopped; haulback and release checks |
+| Preliminary, too uncertain (silky) | A cautious approach with no catch level | Work on at-vessel and post-release mortality |
+
+The method line tells you which row you are in.
+
+## Three summaries, three decisions
+
+::::: columns
+::: {.column width="32%"}
+**Blue shark**
+
+Green median. Advice is still: no increase in catch until the catch series is revised.
+
+Decision: hold catch, and require a revised catch series.
+:::
+
+::: {.column width="32%"}
+**Shortfin mako**
+
+Median F above F~MSY~. Intervals are wide.
+
+Decision: a catch at or below 1,217 t, counting dead discards and post-release mortality.
+:::
+
+::: {.column width="32%"}
+**Oceanic whitetip**
+
+Status Unknown. Retention already prohibited. Landings continue.
+
+Decision: make the ban work, and cut haulback mortality.
+:::
+:::::
+
+## A reading checklist
+
+Before you leave the summary, write one line for each item.
+
+1. Is status a number, or Unknown?
+2. What does the advice ask for, in one sentence?
+3. Which gears and fleets take the catch, including Indonesia where the table names it?
+4. Is the method an assessment, a preliminary run, or an ERA?
+5. What IUCN category and CITES appendix are printed?
+6. What measure follows, and what monitoring would show that the measure is working?
+
+Day 1 later sessions cover Kobe, CITES and IUCN. Day 2 covers ERA, risk, and MCS.
+
+## Summary
+
+- An executive summary is a decision brief. Read status, advice, fishery, method, IUCN and CITES.
+- Blue shark: green median, MSY about 30,800 t, advice is no increase in catch until the catch series is revised.
+- Shortfin mako: catch at or below 1,217 t for a 50% chance of green in 10 years, including dead discards and post-release mortality.
+- Oceanic whitetip: status Unknown, retention prohibited, landings continue, haulback mortality about 50% on longline.
+- Match the decision to the kind of summary. An ERA page does not give a Kobe quadrant.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotcstatus
+- @iotc2025bsh
+- @murua2018era
+- @iotcres1510
+:::
+
+::: {.column width="50%"}
+- @rigby2019bsh
+- @iotc2015kobe
+- @citescop20inf14
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

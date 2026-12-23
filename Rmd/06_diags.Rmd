@@ -1,6 +1,8 @@
 ---
 title: "Diagnostics for blue shark"
 subtitle: "Index residuals and process deviations, three stocks, one figure style"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook looks at diagnostics for the three blue shark stocks, with the same figure style for each: runs tests of the SS3 index residuals, production residuals (process error) from the operating models, and the residuals and process deviations of JABBA3. It is the parent of `06.1_diags-3strands.Rmd` and `06.2_diags-peelback.Rmd`.
+
+The residual checks follow the integrated-assessment diagnostics cookbook [@carvalho2021cookbook] and the three-strand review in @kellcardinale2026strands.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -444,3 +448,5 @@ cat(
   "They are not computed here.\n",
   sep = "")
 ```
+
+# References

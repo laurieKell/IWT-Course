@@ -1,6 +1,8 @@
 ---
 title: "JABBA3 for North Atlantic blue shark"
 subtitle: "Recreating the ICCAT 2023 JABBA assessment from catch and CPUE"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -9,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook recreates the ICCAT 2023 JABBA assessment of North Atlantic blue shark (SCRS/2023/124, Fernández; ICCAT 2023 blue shark stock assessment report) with JABBA3, from the catch and CPUE tables published in the report, and compares the posterior with the reference-case table in the report.
+This notebook recreates the ICCAT 2023 JABBA assessment of North Atlantic blue shark [@fernandez2023jabba; @iccat2023bshsa] with JABBA3 [@winker2018jabba], from the catch and CPUE tables published in the report, and compares the posterior with the reference-case table in the report.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -140,7 +142,7 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 
 # Observation error
 
-The log-scale SE of each CPUE observation follows the weighting of Courtney et al. (2017), as in SCRS/2023/124: the reported CV is converted to a log SD, scaled so that its mean over the series equals the larger of the reported mean and the RMSE of a loess fit to the log CPUE ($\mathrm{SD}_{JABBA}(i,y)=\mathrm{SD}_{rep}(i,y)/\overline{\mathrm{SD}_{rep}}(i)\times\max\{\overline{\mathrm{SD}_{rep}}(i),\mathrm{RMSE}_{loess}(i)\}$). These are the minimum SDs: JABBA3 adds an estimated variance for each index ($\sqrt{\tau^2}$, `sdi`), which is the "OEest" option of the paper.
+The log-scale SE of each CPUE observation follows the weighting of @courtney2017weight, as in @fernandez2023jabba: the reported CV is converted to a log SD, scaled so that its mean over the series equals the larger of the reported mean and the RMSE of a loess fit to the log CPUE ($\mathrm{SD}_{JABBA}(i,y)=\mathrm{SD}_{rep}(i,y)/\overline{\mathrm{SD}_{rep}}(i)\times\max\{\overline{\mathrm{SD}_{rep}}(i),\mathrm{RMSE}_{loess}(i)\}$). These are the minimum SDs: JABBA3 adds an estimated variance for each index ($\sqrt{\tau^2}$, `sdi`), which is the "OEest" option of the paper.
 
 ```{r se}
 sdRep=CV
@@ -166,7 +168,7 @@ knitr::kable(do.call(rbind, smry), digits = 3, row.names = FALSE)
 
 # Priors and model
 
-The settings are those of case 1 in SCRS/2023/124 ("Pellam, 23"), with priors on $r$ and $m$ from Cortés and Taylor (SCRS/2023/115).
+The settings are those of case 1 in @fernandez2023jabba ("Pellam, 23"), with priors on $r$ and $m$ from @cortes2023vital.
 
 | Item | Setting |
 |:---|:---|
@@ -325,3 +327,5 @@ jabba=list(par = pt, ts = ts, compare = tab)
 dir.create(dirRd, showWarnings = FALSE, recursive = TRUE)
 saveRDS(jabba, file.path(dirRd, "jabba.rds"))
 ```
+
+# References

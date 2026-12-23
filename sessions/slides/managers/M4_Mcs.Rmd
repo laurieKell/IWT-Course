@@ -1,0 +1,170 @@
+---
+title: "Monitoring, Control and Surveillance"
+subtitle: "Managers · Day 2 · Session 4 · Match monitoring to the measure"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## A measure without monitoring fails
+
+MCS is how a manager checks that the rule is followed, and that the stock outcome matches the advice.
+
+- **Monitoring** records catch, discards, effort, and trade.
+- **Control** is the rule itself: ban, cap, size limit, permit.
+- **Surveillance** detects non-compliance.
+
+If the measure is a retention ban, counting only retained catch will miss the problem. If the measure is a catch cap that includes dead discards, retained catch alone is the wrong number.
+
+## Match monitoring to the tier
+
+From the course tier table ([hierarchical framework](../../notes/hierarchical-framework-voi-voc.md)):
+
+| Tier | Advice product | MCS that keeps risk in line |
+|:---|:---|:---|
+| 0 | ERA rank | Retention or gear bans; observers or EMS where bans apply |
+| 1 | Length proxy | Size sampling; discard monitoring; size or gear rules |
+| 2 | Catch-based status, prior-heavy | Catch verification; port sampling; catch or effort caps |
+| 3–4 | Kobe status and forecasts | Catch and effort verification; observers on index fleets |
+
+Blue shark sits near the top of that table. Oceanic whitetip and the threshers sit at Tier 0–1. The monitoring list changes with the tier.
+
+## Value of control
+
+Value of control is the benefit of better MCS.
+
+- If measures are implemented as intended, conservation outcomes can hold even when status is uncertain.
+- Value of control is high when compliance is weak.
+- An assessment without matching MCS will miss risk equivalence.
+
+For ERA stocks with a retention ban, value of control dominates value of a new model. The first job is to show that landings have stopped and that animals that come aboard are handled as the rule requires.
+
+## Observers and electronic monitoring
+
+Observers, or electronic monitoring (EMS), are the tools named in the tier table where bans apply.
+
+They can record:
+
+- Whether a prohibited species was retained.
+- Whether the animal was released, and in what condition.
+- Gear, set, and species identity.
+
+A retention ban with almost no observation cannot show that landings have stopped. Oceanic whitetip landings continue, according to the 2025 summary.
+
+## Catch verification
+
+Blue shark advice is no increase in catch until the catch series is revised. Nominal catch is about 9,500 t. MSY is about 30,800 t.
+
+Catch verification asks:
+
+- Is the landed catch the catch the assessment used?
+- Are discards and mixed-species codes included?
+- Do port samples match logbooks?
+
+Until that series is trusted, holding catch is the control that matches the advice.
+
+## Retention bans
+
+IOTC currently has a retention ban for threshers (Resolution 12/09) and oceanic whitetip (Resolution 13/06).
+
+What MCS must show:
+
+- Retained landings of those species have stopped.
+- Bycatch that still comes aboard is released as required.
+- Trade in Appendix I oceanic whitetip is not occurring as commercial export.
+
+The 2025 whitetip summary says landings continue. That sentence is an MCS finding, not only a biology finding.
+
+## Discards and post-release mortality
+
+Shortfin mako advice counts dead discards and post-release mortality inside the 1,217 t.
+
+Oceanic whitetip advice asks to reduce haulback mortality, about 50% on longline.
+
+Thresher advice notes that hooking mortality is very high, so live release may do little.
+
+Monitoring therefore includes animals that never reach the market. A retained-catch quota can look compliant while fishing mortality continues.
+
+## Trade and CITES permits
+
+CITES Appendix II trade needs an export permit and a non-detriment finding. Appendix I commercial trade is prohibited.
+
+MCS for trade:
+
+- Permit matches the species and the quantity.
+- Introduction from the sea has the required finding.
+- Domestic quotas, where they exist, are counted in animals ([@kepdirjen2026]; [@citescop20inf14]).
+
+Trade records do not replace observer records of discards. They close a different leak.
+
+## Unreported landings
+
+Several 2025 summaries point to reporting gaps.
+
+- Oceanic whitetip: landings continue despite the retention ban.
+- Porbeagle: catch not reported since 2019. Advice: improve reporting.
+- Bigeye thresher: species catch under 1 t, while an aggregated thresher code averages about 383 t.
+- Pelagic thresher: reported retained catch is Pakistan gillnet only, 145 t in 2024.
+
+An aggregated code, or a missing year, is an MCS problem. Status cannot be Unknown and then managed as if catch were fully known.
+
+## A monitoring plan for one measure
+
+Choose the measure first. Then tick the monitoring that matches it.
+
+| Measure | Minimum monitoring |
+|:---|:---|
+| Hold or cap catch | Landings, discards, and effort on the main fleets |
+| Retention ban | Observers or EMS; port checks; trade checks |
+| Handling rule | Haulback and release condition |
+| Size limit | Length or weight at landing, against maturity |
+| CITES export | Permit, NDF, and quantity |
+
+Write who collects the record, and how often a manager will see it.
+
+## Summary
+
+- Match monitoring to the tier and to the measure.
+- Value of control is high for retention bans and when compliance is weak.
+- Mako catch advice includes dead discards and post-release mortality.
+- Whitetip: landings continue, and haulback mortality is about 50% on longline.
+- Unreported catch, aggregated codes, and missing years are MCS findings that change what a manager can claim.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotcstatus
+- @iotc2025bsh
+- @murua2018era
+- @iotcres1510
+:::
+
+::: {.column width="50%"}
+- @kepdirjen2026
+- @citescop20inf14
+- @kepmen2025protected
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

@@ -1,0 +1,739 @@
+---
+title: "The Kobe Framework of the Tuna RFMOs"
+subtitle: "Scientists, Day 4. Standardisation of advice"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css: ../../assets/kobe-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Stock Assessment 
+
+- The role of **Scientific Advice frameworks** is to
+
+   - Estimate stock status relative to reference points
+   - Conduct forecasts under alternative management actions
+   - Evaluate the impact of uncertainty
+
+### Kobe framework
+
+Used by the tuna RFMOs Scientific Committees to present scientific advice on current status and the outcome of management, considering estimation error and model uncertainty. See [IOTC executive summaries](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc)
+
+- **Main Tools**
+
+  - **Phase Plot:** summarises historical and current status
+  - **Strategy Matrix:** compares outcomes under alternative management actions, e.g. TACs, ...
+
+
+### Commissions
+Decide on reference points and what action to take.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(plyr)
+  library(kobe)
+  library(patchwork)
+  library(FLCore)
+})
+
+stockId = "bsh-iotc"
+dataDir = file.path("..", "..", "..", "data", stockId)
+rdDir = file.path(dataDir, "RData")
+
+kb = readRDS(file.path(rdDir, "kobe.rds"))
+meta = readRDS(file.path(rdDir, "metadata.rds"))
+kb = kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
+
+ph = readRDS(file.path(rdDir, "kobePhase.rds"))
+k2 = readRDS(file.path(rdDir, "kobe2jabba.rds"))
+maj = readRDS(file.path(rdDir, "majuro.rds"))
+jb = readRDS(file.path(rdDir, "kobeJabba.rds"))
+k2i = readRDS(file.path(rdDir, "kobe2iotc.rds"))
+
+stk = readRDS(file.path(rdDir, "flstock.rds"))
+catchEnd = as.numeric(catch(stk)[, as.character(meta$endyr)])
+repLines = readLines(file.path(dataDir, "Report.sso"), warn = FALSE)
+msyLine = grep("^Dead_Catch_MSY", repLines, value = TRUE)[1]
+msySS3 = as.numeric(strsplit(trimws(msyLine), "\\s+")[[1]][2])
+msyJabba = max(as.numeric(k2$catch$scenario), na.rm = TRUE)
+
+endSS3 = kb[nrow(kb), ]
+depEnd = maj$stock[maj$year == meta$endyr][1]
+
+fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+cell = function(km, scenario, year) {
+  km[as.character(km$scenario) == as.character(scenario), as.character(year)]
+}
+
+ptsK = data.frame(
+  stock = ph$kobeCloud$stock,
+  harvest = ph$kobeCloud$harvest,
+  run = factor("MVLN"),
+  stringsAsFactors = FALSE)
+ptsK = ptsK[is.finite(ptsK$stock) & is.finite(ptsK$harvest), ]
+
+trksK = data.frame(
+  stock = ph$kobe$stock,
+  harvest = ph$kobe$harvest,
+  run = factor("MVLN"),
+  year = ph$kobe$year,
+  stringsAsFactors = FALSE)
+trksK = trksK[is.finite(trksK$stock) & is.finite(trksK$harvest), ]
+
+trksM = data.frame(
+  stock = maj$stock,
+  harvest = maj$harvest,
+  run = factor("MVLN"),
+  year = maj$year,
+  stringsAsFactors = FALSE)
+trksM = trksM[is.finite(trksM$stock) & is.finite(trksM$harvest), ]
+
+ptsM = data.frame(
+  stock = ph$majuroCloud$stock,
+  harvest = ph$majuroCloud$harvest,
+  run = factor("MVLN"),
+  stringsAsFactors = FALSE)
+ptsM = ptsM[is.finite(ptsM$stock) & is.finite(ptsM$harvest), ]
+
+plotK2 = function(km, ylab) {
+  yrs = setdiff(names(km), "scenario")
+  raw = as.character(km$scenario)
+  num = suppressWarnings(as.numeric(raw))
+  lab = ifelse(is.finite(num), fmtT(num), raw)
+  long = data.frame(
+    scenario = rep(lab, times = length(yrs)),
+    year = rep(yrs, each = nrow(km)),
+    pct = as.numeric(unlist(km[yrs])),
+    stringsAsFactors = FALSE)
+  long$year = factor(long$year, levels = yrs)
+  long$scenario = factor(long$scenario, levels = rev(unique(lab)))
+  ggplot(long, aes(year, scenario, fill = pct)) +
+    geom_tile(colour = "white") +
+    geom_text(aes(label = pct), size = 2.6) +
+    scale_fill_gradientn(
+      colours = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
+      limits = c(0, 100), name = "P(green) %") +
+    labs(x = NULL, y = ylab) +
+    theme_minimal(10) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+}
+```
+
+
+## Examples 
+
+### Blue Shark
+
++ Executive Summaries
+
+    - [IOTC Stocks](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc)
+    - [IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf): Maximum sustainable yield (MSY) is about 31,000 t.  Advice is no increase in fishing pressure until catch uncertainties are resolved.
+    - [ICCAT Blue Shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf): North Atlantic MSY 32,689 t, TAC 30,000 t. South Atlantic MSY 27,711 t, TAC 27,711 t.
+
+
+## Kobe Phase Plot: IOTC blue shark
+
+[IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf)
+
+:::: columns
+
+::: {.column width="50%"}
+![](../../../figs/kpp-bsh-iotc.png){fig-alt="Kobe Phase Plot for Indian Ocean blue shark"}
+:::
+
+::: {.column width="48%"}
+**Interpretation**
+
+- **X-axis:** SSB/SSB~MSY~; **Y-axis:** F/F~MSY~
+- **Points** show in the most recent year; cloud represents uncertainty
+- **Track** is the history
+- **Quadrants**
+  - **Green:** Biomass $\geq$ B~MSY~ and Exploitation $\leq$ F~MSY~.
+  - **Orange:** Biomass $\geq$ B~MSY~ and Exploitation $>$ F~MSY~.
+  - **Yellow:** Biomass $<$ B~MSY~ and Exploitation $\leq$ F~MSY~.
+  - **Red:** Biomass $<$ B~MSY~ and Exploitation $>$ F~MSY~.
+:::
+
+::::
+
+::: {.caption}
+**Note** 2025 SS3 assessment; MSY reference points come from the assessment, IOTC has not adopted reference points for this stock.
+:::
+
+
+## Kobe II strategy matrix: IOTC blue shark
+
+
+Forecasts for alternative catches (columns) by reference point and projection year (rows); cells are the probability of **violating** a reference point: i.e. B $<$ B~MSY~, or F $>$ F~MSY~.
+
+![](../../../figs/ksm-bsh-iotc.png){fig-alt="IOTC Kobe II strategy matrix for Indian Ocean blue shark" width="92%"}
+
+**Note** 100% is the 2021–2023 average catch (25,877 t). At 140% of that catch (36,228 t), the chance that F~2028~ $>$ F~MSY~ is 1%, and the chance that F~2033~ $>$ F~MSY~ is 10% (course SS3 forecasts, 10 years from 2023; the executive summary uses 2035).
+
+## Kobe Phase Plot: ICCAT North Atlantic blue shark
+
+[ICCAT blue shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf)
+
+:::: columns
+
+::: {.column width="55%"}
+Status in 2021: Axes: B/B~MSY~ and F/F~MSY~.
+
+![](../../../figs/iccat-kobe-bsh-natl.png){fig-alt="ICCAT Kobe plots North Atlantic blue shark" width="92%"}
+:::
+
+::: {.column width="44%"}
+### Two Assessment Models
++ Points and marginal densities combine SS3 and JABBA.
++ Median (blue) is at BMSY and stock is not subject to overfishing.
++ The pie is 49.7% green and 49.6% yellow, with 0.5% red and 0.2% orange. 
++ The chance of being overfished is 50.1%.
+:::
+::::
+
+## Model Uncertainty (provisional) {#model-uncertainty}
+
+**Provisional:** Need to check JABBA
+
+::::: columns
+
+::: {.column width="58%"}
+
+```{r ss3-jabba, echo=FALSE, fig.width=7.6, fig.height=6.4}
+
+cloud = rbind(
+  data.frame(model = "SS3", stock = ptsK$stock, harvest = ptsK$harvest),
+  data.frame(model = "JABBA", stock = jb$cloud$stock, harvest = jb$cloud$harvest))
+cloud = cloud[is.finite(cloud$stock) & is.finite(cloud$harvest), ]
+cloud$model = factor(cloud$model, levels = c("SS3", "JABBA"))
+ends = rbind(
+  data.frame(year = meta$endyr, stock = endSS3$stock, harvest = endSS3$harvest,
+             model = "SS3"),
+  data.frame(
+    year = meta$endyr,
+    stock = jb$track$stock[jb$track$year == meta$endyr][1],
+    harvest = jb$track$harvest[jb$track$year == meta$endyr][1],
+    model = "JABBA"))
+ends$model = factor(ends$model, levels = c("SS3", "JABBA"))
+pal = c(SS3 = "#1b4f72", JABBA = "#b03a2e")
+xmax = max(3, max(cloud$stock, na.rm = TRUE) * 1.05)
+ymax = max(2.5, max(cloud$harvest, na.rm = TRUE) * 1.05)
+bg = data.frame(
+  xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
+  ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
+  fill = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"))
+
+kobePanel = ggplot() +
+  geom_rect(data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            fill = bg$fill, colour = NA, alpha = 0.45) +
+  geom_hline(yintercept = 1, linewidth = 0.4) +
+  geom_vline(xintercept = 1, linewidth = 0.4) +
+  geom_point(data = cloud, aes(stock, harvest, colour = model),
+             alpha = 0.30, size = 0.9) +
+  geom_point(data = ends, aes(stock, harvest, colour = model), size = 3.0) +
+  geom_text(data = ends, aes(stock, harvest, label = year, colour = model),
+            nudge_x = 0.12, nudge_y = 0.09, size = 3.2, show.legend = FALSE) +
+  scale_colour_manual(values = pal, drop = FALSE) +
+  coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+  labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]), colour = NULL) +
+  theme_minimal(12) + theme(legend.position = "right")
+
+marg = function(var, lim) {
+  ggplot(cloud, aes(.data[[var]], fill = model, colour = model)) +
+    geom_density(alpha = 0.35) +
+    geom_vline(xintercept = 1, linewidth = 0.4) +
+    scale_fill_manual(values = pal, drop = FALSE) +
+    scale_colour_manual(values = pal, drop = FALSE) +
+    scale_x_continuous(limits = c(0, lim), expand = c(0, 0)) +
+    guides(fill = "none", colour = "none") +
+    theme_void()
+}
+
+print(
+  marg("stock", xmax) + guide_area() + kobePanel +
+    (marg("harvest", ymax) + coord_flip(expand = FALSE)) +
+    plot_layout(design = "AAAB\nCCCD", guides = "collect",
+                widths = c(4, 4, 4, 1.3), heights = c(1.3, 5)))
+```
+
+:::
+
+::: {.column width="40%"}
+
+### Integrated (SS3) v Biomass-Based (JABBA) assessments
++ 2025 IOTC SS3 assessment, data to 2023.
++ SS3 uses SSB and JABBA uses exploitable biomass, each relative to its own B~MSY~.
++ Points and clouds are the 2023 status from each model. In 2023 the SS3 point is SSB/SSB~MSY~ `r sprintf("%.2f", endSS3$stock)` and F/F~MSY~ `r sprintf("%.2f", endSS3$harvest)`. The JABBA median is B/B~MSY~ `r sprintf("%.2f", jb$track$stock[jb$track$year == meta$endyr])` and F/F~MSY~ `r sprintf("%.2f", jb$track$harvest[jb$track$year == meta$endyr])`.
++ The JABBA cloud is wider than the SS3 cloud. `r sprintf("%.0f", 100 * mean(jb$cloud$stock < 1))`% of JABBA draws are below B~MSY~, and `r sprintf("%.1f", 100 * mean(jb$cloud$harvest > 1))`% are above F~MSY~. The models agree that biomass is above B~MSY~, but they disagree on how far F is below F~MSY~.
+
+:::
+
+:::::
+
+## Model Uncertainty: ICCAT JABBA & SS3
+
+```{r iccat-ss3-jabba-data, include=FALSE}
+naDir = file.path("..", "..", "..", "data", "bsh-natl")
+naMeta = readRDS(file.path(naDir, "RData", "metadata.rds"))
+naKb = readRDS(file.path(naDir, "RData", "kobe.rds"))
+naKb = naKb[naKb$year >= naMeta$startyr & naKb$year <= naMeta$endyr, ]
+naPh = readRDS(file.path(naDir, "RData", "kobePhase.rds"))
+naJb = readRDS(file.path(naDir, "RData", "jabba.rds"))
+naFit = readRDS(file.path(naDir, "jabba", "cache", "fit.rds"))
+naEy = as.character(naMeta$endyr)
+naJB = naFit$draws[["B/Bmsy"]][, naEy]
+naJF = naFit$draws[["F/Fmsy"]][, naEy]
+set.seed(1224)
+naIdx = sample(length(naJB), nrow(naPh$kobeCloud))
+naSsEnd = naKb[nrow(naKb), ]
+```
+
+::::: columns
+
+::: {.column width="58%"}
+
+```{r iccat-ss3-jabba, echo=FALSE, fig.width=7.6, fig.height=6.4}
+
+# 2021 status clouds: SS3 MVLN and JABBA posterior.
+naCloud = rbind(
+  data.frame(model = "SS3", stock = naPh$kobeCloud$stock, harvest = naPh$kobeCloud$harvest),
+  data.frame(model = "JABBA", stock = naJB[naIdx], harvest = naJF[naIdx]))
+naCloud = naCloud[is.finite(naCloud$stock) & is.finite(naCloud$harvest), ]
+naCloud$model = factor(naCloud$model, levels = c("SS3", "JABBA"))
+naEnds = rbind(
+  data.frame(year = naMeta$endyr, stock = naSsEnd$stock, harvest = naSsEnd$harvest,
+             model = "SS3"),
+  data.frame(
+    year = naMeta$endyr,
+    stock = naJb$ts[["B/Bmsy"]][naJb$ts$year == naMeta$endyr][1],
+    harvest = naJb$ts[["F/Fmsy"]][naJb$ts$year == naMeta$endyr][1],
+    model = "JABBA"))
+naEnds$model = factor(naEnds$model, levels = c("SS3", "JABBA"))
+naPal = c(SS3 = "#1b4f72", JABBA = "#b03a2e")
+# Same Kobe limits as the IOTC phase-plot slides: at least 3 and 2.5.
+naXmax = max(3, max(naCloud$stock, na.rm = TRUE) * 1.05)
+naYmax = max(2.5, max(naCloud$harvest, na.rm = TRUE) * 1.05)
+naBg = data.frame(
+  xmin = c(0, 1, 0, 1), xmax = c(1, naXmax, 1, naXmax),
+  ymin = c(1, 1, 0, 0), ymax = c(naYmax, naYmax, 1, 1),
+  fill = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"))
+
+naKobePanel = ggplot() +
+  geom_rect(data = naBg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            fill = naBg$fill, colour = NA, alpha = 0.45) +
+  geom_hline(yintercept = 1, linewidth = 0.4) +
+  geom_vline(xintercept = 1, linewidth = 0.4) +
+  geom_point(data = naCloud, aes(stock, harvest, colour = model),
+             alpha = 0.30, size = 0.9) +
+  geom_point(data = naEnds, aes(stock, harvest, colour = model), size = 3.0) +
+  geom_text(data = transform(naEnds,
+                             stock = stock + ifelse(model == "SS3", 0.10, -0.16),
+                             harvest = harvest + ifelse(model == "SS3", 0.11, -0.10)),
+            aes(stock, harvest, label = year, colour = model),
+            size = 3.2, show.legend = FALSE) +
+  scale_colour_manual(values = naPal, drop = FALSE) +
+  coord_cartesian(xlim = c(0, naXmax), ylim = c(0, naYmax), expand = FALSE) +
+  labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]), colour = NULL) +
+  theme_minimal(12) + theme(legend.position = "right")
+
+# Keep scale limits, not coord_cartesian, so the flipped F margin stays aligned.
+naMarg = function(var, lim) {
+  ggplot(naCloud, aes(.data[[var]], fill = model, colour = model)) +
+    geom_density(alpha = 0.35) +
+    geom_vline(xintercept = 1, linewidth = 0.4) +
+    scale_fill_manual(values = naPal, drop = FALSE) +
+    scale_colour_manual(values = naPal, drop = FALSE) +
+    scale_x_continuous(limits = c(0, lim), expand = c(0, 0)) +
+    guides(fill = "none", colour = "none") +
+    theme_void()
+}
+
+print(
+  naMarg("stock", naXmax) + guide_area() + naKobePanel +
+    (naMarg("harvest", naYmax) + coord_flip(expand = FALSE)) +
+    plot_layout(design = "AAAB\nCCCD", guides = "collect",
+                widths = c(4, 4, 4, 1.3), heights = c(1.3, 5)))
+```
+
+:::
+
+::: {.column width="40%"}
+
+### Integrated (SS3) v Biomass-Based (JABBA) assessments
++ ICCAT 2023 North Atlantic blue shark, data to 2021.
++ SS3 uses SSB and JABBA uses exploitable biomass, each relative to its own B~MSY~.
++ Points and clouds are the 2021 status of each model. In 2021 the SS3 point is SSB/SSB~MSY~ `r sprintf("%.2f", naSsEnd$stock)` and F/F~MSY~ `r sprintf("%.2f", naSsEnd$harvest)`. The JABBA median is B/B~MSY~ `r sprintf("%.2f", median(naJB))` and F/F~MSY~ `r sprintf("%.2f", median(naJF))`.
++ The JABBA cloud is wider than the SS3 cloud. `r sprintf("%.0f", 100 * mean(naJB < 1))`% of JABBA draws are below B~MSY~, and `r sprintf("%.1f", 100 * mean(naJF > 1))`% are above F~MSY~. Both medians sit just above B~MSY~ and below F~MSY~.
+
+:::
+
+:::::
+
+## Targets & Limits
+
+ICCAT 2023 North Atlantic blue shark, data to 2021. The line at 1 is B~MSY~, a target.
+
++ Targets are summarised by central value. In these illustrations, that value is the median.
++ Limit are based on tails
+
+```{r medians-tails, echo=FALSE}
+kc = naPh$kobeCloud
+jc = data.frame(stock = as.numeric(naJB))
+```
+
+::::: columns
+
+::: {.column width="48%"}
+
+```{r median-tail-plot, echo=FALSE, fig.width=5.4, fig.height=4.6}
+pad = function(x) {
+  r = range(x, na.rm = TRUE)
+  d = diff(r)
+  if (!is.finite(d) || d == 0) d = 0.2
+  c(r[1] - 0.08 * d, r[2] + 0.08 * d)
+}
+bDens = rbind(
+  data.frame(value = kc$stock, model = "SS3"),
+  data.frame(value = jc$stock, model = "JABBA"))
+xlimB = pad(bDens$value)
+pal = c(SS3 = "#1b4f72", JABBA = "#b03a2e")
+print(
+  ggplot(bDens, aes(value, colour = model, fill = model)) +
+    geom_density(alpha = 0.35) +
+    geom_vline(xintercept = 1, linewidth = 0.4) +
+    scale_colour_manual(values = pal, drop = FALSE) +
+    scale_fill_manual(values = pal, drop = FALSE) +
+    coord_cartesian(xlim = xlimB, expand = FALSE) +
+    labs(title = "Biomass / BMSY, target at 1", x = NULL, y = NULL) +
+    theme_minimal(13) +
+    theme(legend.position = "bottom", plot.title = element_text(size = 13)))
+```
+
+:::
+
+::: {.column width="48%"}
+
+### SS3 uses SSB/SSB~MSY~. JABBA uses exploitable B/B~MSY~.
+
+- **SS3**, SSB/SSB~MSY~
+  - Median `r sprintf("%.2f", median(kc$stock))`
+  - 5% `r sprintf("%.2f", as.numeric(quantile(kc$stock, 0.05)))`
+  - P(SSB/SSB~MSY~ $<$ 1) = `r sprintf("%.3f", round(mean(kc$stock < 1), 3))`
+
+- **JABBA**, B/B~MSY~
+  - Median `r sprintf("%.2f", median(jc$stock))`
+  - 5% `r sprintf("%.2f", as.numeric(quantile(jc$stock, 0.05)))`
+  - P(B/B~MSY~ $<$ 1) = `r sprintf("%.3f", round(mean(jc$stock < 1), 3))`
+
+:::
+
+:::::
+
+## WCPFC: Majuro plot Example
+
+This is not a blue shark plot, it is an example of a limit, based on depletion.
+
+### Based on depletion
+
+SB/SB~F=0~: spawning biomass relative to spawning biomass when F = 0.
+
+::::: columns
+::: {.column width="55%"}
+![](../../../figs/majuro-wcpfc.png){fig-alt="WCPFC Majuro plot"}
+:::
+
+::: {.column width="45%"}
+- Horizontal axis: depletion. The red zone is below 0.2 SB~F=0~.
+- Vertical axis: F/F~MSY~. Orange is above F~MSY~.
+- One point per stock, with the median marked.
+- Bigeye is left of the limit, and F is above F~MSY~.
+- Yellowfin and skipjack are above the limit. Their medians and bars are below F~MSY~.
+- South Pacific albacore is above the limit. The median F is below F~MSY~, and the bar crosses F~MSY~.
+- Sharks have no agreed depletion reference points, so this plot is not used for blue shark.
+:::
+:::::
+
+
+## Kobe vs Majuro plot: Indian Ocean blue shark
+
+For illustration; 2025 IOTC SS3 assessment. The Majuro panel keeps the four Kobe colours. It is not the published WCPFC plot, and it is not a shark assessment.
+
+::::: columns
+::: {.column width="50%"}
+*Kobe*
+
+SSB/SSB~MSY~
+
+```{r kobe-vs-majuro-k, echo=FALSE, fig.width=10, fig.height=10}
+xlimK = max(3, stats::quantile(ptsK$stock, 0.995, na.rm = TRUE) * 1.05)
+ylimK = max(2.5, stats::quantile(c(ptsK$harvest, ptsM$harvest), 0.995, na.rm = TRUE) * 1.05)
+
+kobePhaseMar2(
+  ptsK, trks = trksK, mns = TRUE, size = 0.9,
+  xlab = expression(SSB / SSB[MSY]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimK, ylim = ylimK,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "steelblue")
+```
+:::
+
+::: {.column width="50%"}
+*Majuro illustration*
+
+SSB/B~0~, with the line at 0.2.
+
+```{r kobe-vs-majuro-m, echo=FALSE, fig.width=10, fig.height=10}
+xlimM = max(1, stats::quantile(c(ptsM$stock, trksM$stock), 0.995, na.rm = TRUE) * 1.05)
+
+kobePhaseMar2(
+  ptsM, trks = trksM, mns = TRUE, size = 0.9,
+  xlab = expression(SSB / B[0]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimM, ylim = ylimK,
+  bref = 0.2, fref = 1,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "steelblue")
+```
+:::
+:::::
+
+
+## Kobe II strategy matrix: ICCAT North Atlantic blue shark
+
+Cells are the chance of **achieving** a target reference point. 
+The IOTC matrix showed the chance of violating one.
+
+**(a)** F $<$ F~MSY~, **(b)** B $>$ B~MSY~ & **(c)** both. TAC 30,000 t, MSY 32,689 t.
+
+![](../../../figs/iccat-k2sm-bsh-natl.png){fig-alt="ICCAT Kobe II strategy matrix for North Atlantic blue shark"}
+
+
+## Kobe Advice Framework
+
+Standardises presentation of status and forecasts. 
+Commission choose reference points, probability, and time frames. 
+
+Illustration based on 2025 Indian Ocean blue shark;  matrix pools SS3 and JABBA with equal weights.
+
+::::: columns
+::: {.column width="50%" .column height="75%"}
+- **Phase plot:** where is the stock now?
+
+```{r comparison-kobe, echo=FALSE, fig.width=5.6, fig.height=4.4}
+xlimK = max(3, stats::quantile(ptsK$stock, 0.995, na.rm = TRUE) * 1.05)
+ylimK = max(2.5, stats::quantile(ptsK$harvest, 0.995, na.rm = TRUE) * 1.05)
+
+kobePhaseMar2(
+  ptsK, trks = trksK, mns = TRUE, size = 0.9,
+  xlab = expression(SSB / SSB[MSY]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimK, ylim = ylimK,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "steelblue")
+```
+:::
+
+::: {.column width="50%"  .column height="75%"}
+- **Strategy matrix:** what happens for a given catch? 
+
+A decision needs a probability and a time frame.
+
+```{r comparison-matrix, echo=FALSE, fig.width=5.8, fig.height=4.2}
+plotK2(k2i$pooled, "Catch (t)")
+```
+
+Cells are P(green): biomass at least B~MSY~ and F at most F~MSY~.
+
+:::
+:::::
+
+## Tuna RFMOs 
+
+### Commissions decide on reference points, probabilities, and time frames
+  
+
+::::: columns
+::: {.column width="50%"}
+- **IOTC**
+  - **Targets:** B~MSY~, F~MSY~
+  - **Limits:** 0.4 B~MSY~, 1.4 F~MSY~. Bigeye 0.5 and 1.3. Skipjack F limit 1.5. Default 0.2 B~0~
+  - **Probability:** targets on average; limits, and staying green, with high probability
+  - **Time frame:** as short as possible. No year in Res. 15/10
+- **ICCAT**
+  - **Targets:** green quadrant
+  - **Limits:** stock-specific
+  - **Probability:** high probability. 60% is common; not set in Rec. 11-13
+  - **Time frame:** as short as possible
+:::
+
+::: {.column width="50%"}
+- **IATTC**
+  - **Targets:** S~MSY~, F~MSY~, or a proxy
+  - **Limits:** S~0.5R0~, F~0.5R0~, h = 0.75
+  - **Probability:** act if limit risk exceeds 10%. Then at least 50% to the target, and limit risk below 10%
+  - **Time frame:** 2 generations or 5 years, whichever is longer
+- **WCPFC**
+  - **Targets:** bigeye and yellowfin, 2012–15 depletion. Skipjack, MP target
+  - **Limits:** 20% SB~F=0~
+  - **Probability:** skipjack on average at the target; limit risk at most 20%. None set for bigeye or yellowfin
+  - **Time frame:** skipjack, 3 years. None set for bigeye or yellowfin
+:::
+:::::
+
+IOTC has not adopted these reference points for sharks.
+
+::: notes
+Sources: IOTC Resolution 15/10, paragraphs 1, 2 and 6, and Annex 1; ICCAT Rec. 11-13; IATTC Resolution C-23-06; WCPFC CMM 2025-02 and the skipjack management procedure. "On average" and "high probability" are not defined as a median or as 50% or 60% in the IOTC and ICCAT texts. The 60% figure is a common framing of ICCAT advice.
+:::
+
+## Summary
+
+::::: columns
+::: {.column width="50%"}
+- **Phase plot**
+  - **Asks:** where is the stock now?
+  - **Contrasts:** biomass relative to B~MSY~, and F relative to F~MSY~
+  - **Output:** quadrant
+  - **Uncertainty:** estimation and model error
+:::
+
+::: {.column width="50%"}
+- **Strategy matrix**
+  - **Asks:** what happens if we do A, B or C?
+  - **Contrasts:** management option by year
+  - **Output:** probability by year
+  - **Uncertainty:** estimation and model error
+:::
+:::::
+
+- Scientists model **uncertainty**
+- Commissions decide on **risks** and targets, limits, probabilities and time frames.
+
+## Ensemble weighting
+
+The blue-shark comparison used two models. What if a larger grid was used? How should candidate models and scenarios be selected, rejected and weighted.
+
+Wang, Punt, Kell and Zhang. Manuscript in revision. Simulated Atlantic yellowfin in Stock Synthesis. Nine candidates: M of 0.2, 0.3 and 0.4, crossed with steepness 0.7, 0.8 and 0.9. True M was 0.32, 0.22 or 0.38.
+
+::::: columns
+::: {.column width="50%"}
+- **What the simulation showed**
+  - Equal weights were accurate when true M sat near the centre of the grid.
+  - Near a grid bound, equal weights were biased, and the bias changed sign between the lower and upper bound.
+  - AIC weights need the same data and the same likelihood. AIC-$\Delta$ did not consistently beat equal weighting. A better fit did not guarantee a better status estimate.
+  - Weights from retrospective patterns added little. Use Mohn's $\rho$ to screen models.
+  - Hindcasts of conditional age-at-length distinguished the models better than hindcasts of CPUE.
+  - A more accurate median did not guarantee calibrated uncertainty.
+:::
+
+::: {.column width="50%"}
+- **For Kobe advice**
+  - Keep equal weighting as the transparent benchmark.
+  - Grid design is already a weight. Each M level is counted once for every steepness it is crossed with.
+  - Screen models before weighting. Weighting cannot repair a hypothesis that no model represents.
+  - Pool the member distributions. Averaging point estimates pulls the tails in.
+  - Report whether a limit probability depends on the edge members and on the weights.
+  - Use the same ensemble for status and for projections, or say why not.
+:::
+:::::
+
+::: notes
+Source: Wang, Punt, Kell and Zhang, ensemble weighting under natural-mortality misspecification, manuscript in revision for ICES Journal of Marine Science. Practice points also from the accompanying note on Kobe advice and operating-model conditioning. The simulation grid brackets the true M in every scenario. Misspecification here means that the truth sits near a bound, not that it lies outside the grid. No single weighting scheme was best for every scenario, quantity and metric.
+:::
+
+## Has the Kobe Framework been a Success?
+
+- Provides a common language for status and projections.
+- Pons et al. (2017): showed that current status depended mostly on biology, price and exploitation history; while enforcement TACs did most to rebuild stocks.
+- ISSF (November 2026): 70% of the 23 major tuna stocks at healthy abundance, none overfished, 96% not experiencing overfishing. 
+- Setting catches requires a harvest control rule.
+
+## Recommendations
+
+- State whether each reference point is a target, threshold or limit.
+- Judge 
+  - targets with a defined central tendancy
+  - limits with a defined risk measure
+- Report how scenarios are chosen, filtered and weighted.
+- Pool model distributions, but do not treat pooling as proof that the tails are calibrated.
+- Use the same model set for status and for projections, or explain why not.
+
+## Next Steps: harvest control rules
+
+The phase plot and the strategy matrix present status and forecasts. They do not choose the catch.
+
+- IOTC has not adopted reference points or a harvest control rule for sharks.
+- For blue shark, the examples presented here are for status and catch options.
+- Resolution 15/10 asks for harvest control rules (HCRs) that meet the targets on average and avoid the limits with a high probability. HCRs are evaluated by management strategy evaluation (MSE).
+- **Harvest Control Rules** should be agreed before the assessment is used.
+  - Data or an assessment go in. A catch or a fishing mortality comes out.
+  - The rule requires definition of targets, limist, probabilities and the time frame.
+- Testing includes the chance that the catch taken differs from the catch advised.
+
+::: caption
+IOTC Resolution 15/10, paragraph 6, asks the Scientific Committee to recommend harvest control rules for IOTC species in relation to agreed reference points. Annex 1 asks for those rules to be assessed by management strategy evaluation, to meet target reference points on average and avoid limit reference points with a high probability. IOTC has not adopted reference points or a harvest control rule for any shark. A Kobe matrix compares catch options. A harvest control rule specifies which option is taken.
+:::
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotc2015kobe
+- @iotc2014kobe
+- @restrepo2016strategies
+- @iotcres1510
+- @iccatrec1113
+- @iccatcompendium2017
+- @iattcres1602
+- @iattcres2306
+- @wcpfccmm202502
+- @wcpfcbigeye
+- @wcpfcstatus
+:::
+
+::: {.column width="50%"}
+- @nzmpi2024yft
+- @nzmpi2024skj
+- @maunder2011kobe
+- @maunder2012kobe
+- @wangrevisionensemble
+- @iccat2026scrs009
+- @iccat2026scrs178
+- @issf2026status
+- @pons2017tuna
+- @iotcstatus
+- @iotc2025bsh
+- @iccat2024bsh
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::
+

@@ -1,6 +1,8 @@
 ---
 title: "SS3 and JABBA3 status compared — North Atlantic blue shark"
 subtitle: "Time series and Kobe plot of B/Bmsy and F/Fmsy from the two models, when the ratios are comparable, and medians versus tails"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -9,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook puts the SS3 model and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`) for North Atlantic blue shark on the same plots. It shows the time series of $B/B_{MSY}$ and $F/F_{MSY}$ (Figures 1 and 2) and the Kobe phase plot for the last assessment year (Figure 3), then asks two questions that decide whether the two sets of ratios can be read side by side:
+This notebook puts the SS3 model [@courtney2023ss3natl] and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`; @fernandez2023jabba) for North Atlantic blue shark on the same plots. It shows the time series of $B/B_{MSY}$ and $F/F_{MSY}$ (Figures 1 and 2) and the Kobe phase plot for the last assessment year (Figure 3), then asks two questions that decide whether the two sets of ratios can be read side by side:
 
 1. When are $SSB/SSB_{MSY}$ and $B/B_{MSY}$, and $F/F_{MSY}$ and $H/H_{MSY}$, comparable?
 2. If the medians agree and so the targets are the same, why can the limits still differ? A limit sits in the tail, and the tail depends on the spread, which process error sets.
@@ -577,3 +579,5 @@ ggplot(dn, aes(value, fill = model, colour = model)) +
 * The SS3 draws are MVLN draws of the status from the Hessian, so they carry the uncertainty in the estimated parameters and nothing else. The JABBA3 draws also include process error, which widens the tails.
 * Comparing tails from the two models says which is more precautionary for a given $p^*$; it does not say which is closer to the stock.
 * The JABBA3 draws are a random subset of `nDraws`, set by `seed`.
+
+# References

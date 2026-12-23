@@ -1,0 +1,42 @@
+/* 04_JABBA.Rmd — extends kobe-slides.css */
+
+.reveal #jabba-io-inputs img,
+.reveal #jabba-io-fit img,
+.reveal #jabba-status-ss3 img,
+.reveal #status-against-ss3 img {
+  display: block;
+  max-height: 500px !important;
+  width: auto !important;
+  max-width: 96% !important;
+  height: auto !important;
+  margin: 0.15em auto 0;
+}
+
+.reveal #jabba-io-fit img {
+  max-height: 575px !important;
+}
+
+.reveal #priors-from-the-om-equilibrium table,
+.reveal #indian-ocean-mode-in-numbers table,
+.reveal #fit-settings-used-in-the-course table,
+.reveal #what-is-saved-for-later-notebooks table {
+  font-size: 0.70em;
+}
+
+.reveal #references li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}
+
+.reveal #how-to-run-04 pre {
+  font-size: 0.62em;
+}
+
+.reveal #bibliography {
+  font-size: 0.58em;
+}
+
+.reveal #bibliography .csl-entry {
+  margin: 0.06em 0 0.1em;
+  line-height: 1.18;
+}

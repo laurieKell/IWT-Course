@@ -1,6 +1,8 @@
 ---
 title: "Pooled SS3 and JABBA Kobe II matrix — North Atlantic blue shark"
 subtitle: "Probability of the green Kobe quadrant under constant catch, from the ICCAT 2023 SS3 model and the JABBA3 recreation"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -9,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook builds a Kobe II strategy matrix that combines the North Atlantic blue shark SS3 model and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`). Both models are projected under the same constant catches, and the probability of the green quadrant ($B \ge B_{MSY}$ and $F \le F_{MSY}$) is pooled with equal weight, as in the ICCAT combined matrices.
+This notebook builds a Kobe II strategy matrix that combines the North Atlantic blue shark SS3 model and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`). Both models are projected under the same constant catches, and the probability of the green quadrant ($B \ge B_{MSY}$ and $F \le F_{MSY}$) is pooled with equal weight, as in the ICCAT combined matrices [@iccat2023bshsa; @iccat2024bsh; @courtney2023ss3natl; @fernandez2023jabba].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -284,3 +286,5 @@ kobe2=list(ss3 = km3, jabba = kmJ, pooled = kmP, weights = c(ss3 = wSs3, jabba =
 dir.create(file.path(dataDir, "RData"), showWarnings = FALSE, recursive = TRUE)
 saveRDS(kobe2, file.path(dataDir, "RData", "kobe2.rds"))
 ```
+
+# References

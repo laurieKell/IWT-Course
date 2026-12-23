@@ -1,0 +1,198 @@
+.reveal {
+  font-size: 18pt;
+}
+
+.reveal .kobe-green { color: #1b7a3a; font-weight: 700; }
+.reveal .kobe-orange { color: #d35400; font-weight: 700; }
+.reveal .kobe-yellow { color: #9a7d0a; font-weight: 700; }
+.reveal .kobe-red { color: #c0392b; font-weight: 700; }
+
+.reveal .slide img {
+  max-height: 620px;
+  width: auto;
+  margin: 0 auto;
+}
+
+.reveal .caption {
+  font-size: 0.62em;
+  line-height: 1.25;
+  margin-top: 0.35em;
+  text-align: left;
+}
+
+.reveal #the-two-tools img,
+.reveal #course-matrix img {
+  max-height: 430px;
+}
+
+.reveal #kobe-plot-with-marginals img {
+  height: auto;
+  width: auto;
+  max-height: 460px;
+}
+
+.reveal #kobe-plot-with-marginals:has(details[open]) img {
+  max-height: 260px;
+}
+
+.reveal #kobe-and-majuro-for-indian-ocean-blue-shark img {
+  max-height: 470px;
+  width: 100%;
+}
+
+.reveal #kobe-and-majuro-for-indian-ocean-blue-shark:has(details[open]) img {
+  max-height: 160px;
+}
+
+.reveal #ss3-and-jabba img {
+  max-height: 500px;
+}
+
+.reveal #ss3-and-jabba:has(details[open]) img {
+  max-height: 200px;
+}
+
+.reveal #targets-limits .columns {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.reveal #targets-limits .column {
+  display: block;
+}
+
+.reveal #targets-limits img {
+  max-height: 430px;
+  width: 100%;
+}
+
+.reveal #targets-limits ul {
+  margin-top: 0.12em;
+  margin-bottom: 0.2em;
+}
+
+.reveal #targets-limits ul ul {
+  margin-top: 0.04em;
+  margin-bottom: 0.22em;
+}
+
+.reveal #ss3-forecast img,
+.reveal #jabba-forecast-f-scenarios img,
+.reveal #jabba-forecast-catch-scenarios img,
+.reveal #jabba-forecast-fine-catch-grid img,
+.reveal #combined-forecast img {
+  max-height: 340px;
+}
+
+.reveal #jabba-forecast-fine-catch-grid img {
+  max-height: 460px;
+}
+
+.reveal #wcpfc-majuro-plot img {
+  max-height: 430px;
+  width: 100%;
+}
+
+.reveal #kobe-phase-plot-iotc-blue-shark img {
+  max-height: 430px;
+  width: auto;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reveal #kobe-phase-plot-iotc-blue-shark ul {
+  margin-top: 0.15em;
+  margin-bottom: 0.12em;
+}
+
+.reveal #kobe-phase-plot-iotc-blue-shark .caption {
+  font-size: 0.58em;
+}
+
+.reveal #kobe-ii-strategy-matrix-iotc-blue-shark img {
+  max-height: 420px;
+}
+
+.reveal .smaller {
+  font-size: 0.82em;
+}
+
+.reveal #kobe-phase-plot-iccat-north-atlantic-blue-shark img {
+  max-height: 500px;
+}
+
+.reveal #kobe-ii-strategy-matrix-iccat-north-atlantic-blue-shark img {
+  max-height: 560px;
+  width: 100%;
+}
+
+.reveal #model-uncertainty img {
+  max-height: 480px;
+  width: 100%;
+}
+
+.reveal #model-uncertainty p {
+  margin-top: 0.1em;
+  margin-bottom: 0.2em;
+}
+
+.reveal #model-uncertainty-iccat-jabba-ss3 img {
+  max-height: 520px;
+  width: 100%;
+}
+
+.reveal #kobe-advice-framework img {
+  max-height: 360px;
+}
+
+.reveal #wcpfc-majuro-plot li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}
+
+.reveal details.code-fold {
+  margin: 0.15em 0 0.25em;
+  font-size: 0.55em;
+}
+
+.reveal details.code-fold pre {
+  max-height: 220px;
+  overflow: auto;
+}
+
+.reveal table {
+  font-size: 0.68em;
+}
+
+.reveal .smaller table {
+  font-size: 0.62em;
+}
+
+.reveal #tuna-rfmos ul,
+.reveal #references ul {
+  margin-top: 0.1em;
+  margin-bottom: 0.2em;
+}
+
+.reveal #tuna-rfmos ul ul,
+.reveal #summary ul ul {
+  margin-top: 0.05em;
+  margin-bottom: 0.25em;
+}
+
+.reveal #references li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}
+
+.reveal #tuna-rfmos p {
+  margin-bottom: 0.15em;
+}
+
+.reveal table th,
+.reveal table td {
+  padding: 0.28em 0.45em;
+  vertical-align: top;
+}

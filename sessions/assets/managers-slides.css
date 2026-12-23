@@ -1,0 +1,30 @@
+/* Manager decks — extends kobe-slides.css */
+
+.reveal .slides section img {
+  max-height: 430px;
+  width: auto;
+  margin: 0 auto;
+}
+
+.reveal .slides table {
+  font-size: 0.70em;
+}
+
+.reveal .smaller table {
+  font-size: 0.66em;
+}
+
+.reveal .slides table td,
+.reveal .slides table th {
+  padding: 0.18em 0.35em;
+  vertical-align: top;
+}
+
+.reveal .caption {
+  font-size: 0.58em;
+}
+
+.reveal #references li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}

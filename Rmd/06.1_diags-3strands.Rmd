@@ -1,6 +1,8 @@
 ---
 title: "Three-strand diagnostics"
 subtitle: "Scientist Day 4. Worked examples from Kell & Cardinale (2026)."
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -9,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook is a checklist of the three diagnostic strands, with worked examples from Kell & Cardinale (2026). It is a sub-document of `06_diags.Rmd`.
+This notebook is a checklist of the three diagnostic strands, with worked examples from @kellcardinale2026strands. It is a sub-document of `06_diags.Rmd`. The cookbook diagnostics are those of @carvalho2021cookbook.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -229,7 +231,7 @@ A converged, well-fitting assessment can still give biased status, fail out of s
 | **External** | Does it predict, or agree with, information that was not used in the fit? |
 | **Robustness** | Do management conclusions hold under pre-specified alternatives? |
 
-Source: the three-strand SCRS note and journal draft (not included in this repository).
+Source: @kellcardinale2026strands.
 
 # Example 1: the example you selected
 
@@ -315,3 +317,5 @@ If Internal is pass and External and Robustness are missing, the product is a fi
 Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in Example 1. Then set it to your IOTC analogue (`blueShark`, `shortfinMako`, or `oceanicWhitetip`) and fill Example 4.
 
 Someone without a case uses `shortfinMako`: Internal partial (ensemble residuals unevenly reported), External partial (mortality and codes), Robustness pass (nine-model weight of evidence is the advice).
+
+# References

@@ -9,7 +9,11 @@
 **/cache/
 Rmd/*_files/
 *.html
-sessions/knit-check/
+!sessions/assets/kobe-colors.html
+Rmd/knit-check/
+
+# Local copies of superseded session drafts
+backup/
 
 # Python
 *.py
@@ -37,6 +41,8 @@ renv/staging/
 scripts/oms-ss.R
 scripts/03_bsh-prior \[conflicted\].R
 scripts/_debug_asem_args.R
+scratch_*.R
+methods/_hess*
 
 # data/: SS3 inputs, reports, flicc cache, and Indonesia elasmo tables
 # (CompReport.sso stays out)
@@ -44,6 +50,8 @@ data/**
 !data/**/
 !data/**/control.ss
 !data/**/data.ss
+!data/**/BSH_IO_DAT.SS
+!data/**/BSH_IO_CTL.SS
 !data/**/forecast.ss
 !data/**/starter.ss
 !data/**/Report.sso
@@ -54,8 +62,16 @@ data/**
 !data/indonesia/elasmo.csv
 !data/indonesia/elasmo_data.csv
 
+# Duplicate IOTC SS3 files dropped at data/ (the stock folder is data/bsh-iotc/)
+/data/BSH_IO_DAT.SS
+/data/BSH_IO_CTL.SS
+/data/forecast.ss
+/data/starter.ss
+/data/ss3.par
+
+# Indian Ocean forecast folders are regenerated locally
+data/bsh-iotc/fwd/
 
 # Offline package bundle (published as a release asset, not committed)
 offline/
 iwt-offline-*.zip
-

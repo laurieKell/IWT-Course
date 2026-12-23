@@ -1,0 +1,23 @@
+/* 03_LifeHistory.Rmd — extends kobe-slides.css; Kobe-only rules stay in kobe-slides.css */
+
+.reveal #life-history-r-prior img,
+.reveal #productivity-score-indonesia img,
+.reveal #size-limit-vs-maturity img {
+  display: block;
+  max-height: 480px !important;
+  width: auto !important;
+  max-width: 96% !important;
+  height: auto !important;
+  margin: 0.2em auto 0;
+}
+
+.reveal #course-path-traits-equilibrium-advice table,
+.reveal #om-equilibrium-r-p-b_mathrmmsyk table,
+.reveal #rebuilding-time table {
+  font-size: 0.72em;
+}
+
+.reveal #references li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}

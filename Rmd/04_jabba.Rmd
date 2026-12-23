@@ -1,6 +1,8 @@
 ---
 title: "JABBA3 for blue shark"
 subtitle: "Catch and exploitable biomass, with priors from the operating-model equilibrium"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -11,6 +13,8 @@ output:
 
 This notebook fits JABBA3 to the catch and exploitable-biomass index of each blue shark operating model (`02_cond-om.Rmd`), with priors from the operating-model equilibrium, and compares the result with the status from the SS3 assessment (`kobe.rds`, from `01_ss-out.Rmd`).
 
+JABBA is the Bayesian surplus-production assessment of @winker2018jabba. JABBA3 is the RTMB implementation, built on TMB [@kristensen2016tmb; @jabba3]. The selectivity form used when lengths enter through exploitable biomass is JABBA-Select [@winker2020jabbselect].
+
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(
@@ -19,6 +23,22 @@ knitr::opts_chunk$set(
 ```
 
 # Libraries and packages
+
++ [Guide](https://henning-winker.github.io/JABBA3/)
+
++ [repos](https://github.com/Henning-Winker/JABBA3)
+
+And for rapid installation from R universe use
+
+```{r}
+repos <- c(
+  hw   = "https://henning-winker.r-universe.dev",
+  flr  = "https://flr.r-universe.dev",
+  CRAN = "https://cloud.r-project.org"
+)
+install.packages("JABBA3", repos = repos)
+```
+
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -238,8 +258,10 @@ ggplot(cmp, aes(year, value, colour = source, linetype = source)) +
              labeller = labeller(stock = labStock)) +
   scale_colour_manual(values = c(JABBA = pal[["navy"]], SS3 = pal[["rust"]])) +
   scale_linetype_manual(values = c(JABBA = "solid", SS3 = "dashed")) +
-  scale_x_continuous(breaks = seq(1950, 2020, 20)) +
+  scale_x_continuous(breaks = seq(1950, 2030, 20)) +
   expand_limits(y = 0) +
   labs(title = "Status", x = "Year", y = NULL) +
   themeOm()
 ```
+
+# References

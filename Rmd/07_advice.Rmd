@@ -1,6 +1,8 @@
 ---
 title: "Kobe advice for blue shark"
 subtitle: "Status, the phase plot, and catch relative to MSY"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook turns the conditioned blue shark operating models and the SS3 status series into advice summaries: Kobe status, the phase plot, and catch relative to MSY.
+
+The advice figures are the Kobe summaries used by the tuna RFMOs [@iotcstatus; @iccatassess; @iotc2025bsh; @iccat2024bsh].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -403,3 +407,5 @@ if (is.null(advice)) {
   cat("The comparison is recent catch against MSY. It is not a catch limit.\n")
 }
 ```
+
+# References

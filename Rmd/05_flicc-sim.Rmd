@@ -1,6 +1,8 @@
 ---
 title: "FLicc on simulated lengths"
 subtitle: "Von Bertalanffy growth, logistic selectivity, then the length fit"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook simulates length compositions from von Bertalanffy growth and logistic selectivity, and then fits `FLicc` to the simulated lengths. The simulator is also used in `09_jabba-len.Rmd`.
+
+FLicc [@flicc] generalises length-based catch-curve and SPR methods [@hordyk2015lbspr; @hordyk2016lbspr; @medley2025fishblicc] and is built on TMB [@kristensen2016tmb].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -285,3 +289,5 @@ knitr::kable(
   digits = 3, align = "r", row.names = FALSE,
   col.names = c("Year", "F simulated", "F estimated", "SPR simulated", "SPR estimated"))
 ```
+
+# References

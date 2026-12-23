@@ -2,10 +2,10 @@
 
 Two notebooks. `02_cond-om.Rmd` turns the blue shark SS3 assessments into operating models. `05_flicc-sim.Rmd` simulates a length sample from a population you chose and fits FLicc to it. In both cases the truth is known before the simpler model is run.
 
-Run them from `Rmd/` with Knit, or from `scripts/` after purling. Both directories sit under `mine`, so `../data` and `../om` resolve either way.
+Run them from `Rmd/` with Knit, or from `scripts/` after purling. Both directories sit under the project folder, so `../data` and `../om` resolve either way.
 
 ```r
-# working directory: mine
+# working directory: the project folder (IWT-Course)
 knitr::purl("Rmd/02_cond-om.Rmd", output = "scripts/02_cond-om.R")
 knitr::purl("Rmd/05_flicc-sim.Rmd", output = "scripts/05_flicc-sim.R")
 ```

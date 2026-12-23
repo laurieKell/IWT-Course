@@ -1,6 +1,8 @@
 ---
 title: "Condition Operating Models"
 subtitle: "Take SS3 assessments and remove residual patterns to simulate stationary processes"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook simplifies SS3 assessment outputs so that selectivity is constant over time, fits a Beverton-Holt stock recruit relationship and calculates equilibrium reference points that are consistent with projections. The conditioned operating models are written to `om/` and used by later notebooks.
+
+The operating models are built in FLR from the Stock Synthesis assessments [@kell2007flr; @methot2013ss3; @ss3om].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -243,7 +247,7 @@ for (id in done) {
       scale_colour_manual(values = c(
         Assessment = pal[["navy"]], Replay = pal[["orange"]])) +
       scale_linetype_manual(values = c(Assessment = "solid", Replay = "dashed")) +
-      scale_x_continuous(breaks = seq(1950, 2020, 20)) +
+      scale_x_continuous(breaks = seq(1950, 2030, 20)) +
       scale_y_continuous(labels = scales::label_comma(),
                          expand = expansion(mult = c(0, 0.05))) +
       expand_limits(y = 0) +
@@ -260,3 +264,5 @@ knitr::kable(
   data.frame(Stock = labStock(done), File = paste0("om/", done, ".rds")),
   align = "ll", col.names = c("Stock", "File"))
 ```
+
+# References

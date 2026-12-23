@@ -1,6 +1,8 @@
 ---
 title: "FLicc on Indian Ocean blue shark lengths"
 subtitle: "SS3 length comps via sstruth::ssLen. Change the marked block for another stock."
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook fits `FLicc` to the length compositions of the Indian Ocean blue shark SS3 assessment, read with `sstruth::ssLen()`, and compares the result with the SS3 terminal status. The marked block can be changed for another stock.
+
+The length fit uses FLicc [@flicc; @medley2025fishblicc]. The SS3 assessment is the Indian Ocean blue shark base case [@rice2025ss3; @iotc2025bsh; @methot2013ss3].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -355,3 +359,5 @@ Then knit again. The objects to recognise are `lfd`, `stkLen`, `fit`, `sprHat`, 
 - Set `selFun="dsnormal"` and note whether SPR moves.  
 - Set `nYears=5` and note whether the terminal SPR moves.  
 - Only then point `ss3Dir` at another stock and set `rebuild=TRUE`.
+
+# References

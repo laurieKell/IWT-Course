@@ -1,0 +1,152 @@
+---
+title: "Risk Tolerance and Catch Advice"
+subtitle: "Managers · Day 2 · Session 3 · Precaution, targets, and limits"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## The decision after status
+
+Day 1 read status. This session asks what risk the manager will accept, and what catch or other control follows.
+
+- Risk is the chance of missing a target or breaching a limit.
+- Advice is a measure that keeps that chance acceptable.
+- Thin data is a reason for stronger control. It is not a reason to accept a higher chance of harm.
+
+Course notes: [hierarchical framework](../../notes/hierarchical-framework-voi-voc.md).
+
+## Risk equivalence
+
+Keep the same risk tolerance across data-poor and data-rich stocks.
+
+- More uncertainty means a more precautionary measure, or stronger MCS, or both.
+- A wider interval is not a licence for a higher catch.
+- Moving to a richer assessment only relaxes controls if uncertainty and compliance both support the same risk.
+
+ERA ranks and MSY advice should rest on the same biology. They should not tell opposite stories without a reason.
+
+## Precaution in manager language
+
+Precaution means: when the evidence is weak, choose the control that still protects the stock if the point estimate is wrong.
+
+- For blue shark, the median is green, and advice is still no increase in catch until the catch series is revised.
+- For shortfin mako, intervals are wide, and advice is a catch at or below 1,217 t.
+- For oceanic whitetip, status is Unknown, and retention is prohibited.
+
+Each line is precaution matched to the evidence on the page.
+
+## Targets and limits
+
+In Kobe language:
+
+- A **target** is where you aim to be: biomass at least B~MSY~, and F at most F~MSY~. The green quadrant is that target region.
+- A **limit** is a line you do not want to cross. Limit risk is judged in the tails, not only at the median.
+
+IOTC Resolution 15/10 asks for harvest control rules that meet targets on average and avoid limits with a high probability ([@iotcres1510]). IOTC has not adopted those reference points for sharks. The Commission still chooses the catch, the ban, and the probability it will accept.
+
+## Blue shark advice
+
+From the 2025 summary ([@iotc2025bsh]):
+
+- Status: F/F~MSY~ 0.39 (0.21–0.57); cSB/SB~MSY~ 2.22 (1.76–2.68).
+- MSY about 30,800 t. Nominal catch about 9,500 t.
+- Advice: no increase in catch until the catch series is revised.
+
+The target region looks occupied. The advice still withholds a catch increase because the catch series is unresolved. Risk here is about the data behind the catch, not only the colour of the median.
+
+## Shortfin mako advice
+
+From the 2025 summary:
+
+- Status: F/F~MSY~ 1.53 (0.65–3.71); B/B~MSY~ 0.96 (0.58–1.41).
+- MSY about 1,930 t.
+- Advice: catch at or below **1,217 t** (40% of 2020–2022) for a **50%** chance of the green quadrant in **10 years**.
+- That catch includes dead discards and post-release mortality.
+
+The Commission still chooses whether 50% in 10 years is the risk it wants. The advice already states a catch, a probability, and a time frame.
+
+## Reading a probability
+
+A 50% chance of green means that, in the forecast, about half of the outcomes sit in the green quadrant and half do not.
+
+Managers can ask for a higher chance, a shorter time, or both. Each of those choices usually means a lower catch, or stronger compliance so that the catch actually taken matches the catch advised.
+
+Mako advice is already explicit. Blue shark advice does not yet name a probability. Ask the Scientific Committee what chance of remaining green is implied by “no increase”.
+
+## When status is Unknown
+
+Silky shark: cautious approach, no catch level, reduce at-vessel and post-release mortality.
+
+Scalloped hammerhead: cautious approach, no catch level. Coastal mortality is high and unmonitored.
+
+Oceanic whitetip and threshers: keep the retention ban. For threshers, hooking mortality is very high, so live release may do little.
+
+Unknown status does not mean unknown action. The advice still names a control. Risk equivalence says that control should be robust.
+
+## Value of information and value of control
+
+- **Value of information:** better data are worth paying for when they would change the control, not only shrink an interval.
+- **Value of control:** better MCS is worth paying for when it holds the outcome even if status is uncertain.
+
+For mako, verifying that dead discards and post-release mortality sit inside the 1,217 t is a control task. For blue shark, revising the catch series is an information task that the advice already names.
+
+Often the choice is a mix of more science and more control.
+
+## What you choose this year
+
+Write four lines for the stock in front of you.
+
+1. Target: green quadrant, a catch hold, or a ban?
+2. Limit: what outcome is unacceptable?
+3. Probability and years: stated, or still missing?
+4. Measure and monitoring: what must be true at sea and in port for the risk to hold?
+
+If any line is blank, the advice is not yet a complete decision.
+
+## Summary
+
+- Risk equivalence: thin data means stronger control, and the same risk tolerance.
+- Precaution matches the measure to the evidence: catch hold, catch cap, or retention ban.
+- Targets aim at the green region. Limits are judged with a stated risk.
+- Blue shark: no increase in catch until the catch series is revised.
+- Shortfin mako: 1,217 t for a 50% chance of green in 10 years, including dead discards and post-release mortality.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotc2025bsh
+- @iotcstatus
+- @iotcres1510
+- @murua2018era
+:::
+
+::: {.column width="50%"}
+- @iotc2015kobe
+- @restrepo2016strategies
+- @pons2017tuna
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

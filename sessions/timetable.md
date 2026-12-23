@@ -6,7 +6,7 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 
 **Examples:** will be made available as R Markdown notebooks using [IOTC shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf), as the worked example. This stock is assessed using Stock Synthesis (SS3), use i) the input data to run data-limited (length based [FLicc](https://github.com/henning-Winker/FLIcc)) and data-moderate (biomass-based [JABBA3](https://github.com/Henning-Winker/JABBA3)) methods; ii) SS3 estimates as the “truth” to validate the simpler methods. The notebooks are the primary resource and will provide the basis of the presentations Shiny apps for managers, and code that scientists can run and adapt.
 
-**Case studies:** IOTC shark stocks (and ICCAT blue shark as the methods check). Notes: [casestudies-iotc](casestudies-iotc.md). Participants are encouraged to bring their own stocks. Attendees can work with the prepared IOTC/ICCAT stocks or adapt the notebooks to their own case studies.
+**Case studies:** IOTC shark stocks (and ICCAT blue shark as the methods check). Notes: [casestudies-iotc](notes/casestudies-iotc.md). Participants are encouraged to bring their own stocks. Attendees can work with the prepared IOTC/ICCAT stocks or adapt the notebooks to their own case studies.
 
 **Notebooks:** numbered under [Rmd/](../Rmd/), starting at [01_ss-out](../Rmd/01_ss-out.Rmd). Open the project and knit from `Rmd/`, as in the [course README](../README.md#getting-started). Full list: [README](../README.md).
 
@@ -42,27 +42,27 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 | Time        | Item                                                      |
 |:------------|:----------------------------------------------------------|
 | 09:00–09:15 | Welcome                                                   |
-| 09:15–10:30 | Session 1. Case studies                                   |
+| 09:15–10:30 | Session 1. Case studies — [slides](slides/managers/M1_CaseStudies.Rmd) |
 | 10:30–10:45 | Coffee                                                    |
-| 10:45–12:00 | Session 1. Kobe framework (status, forecast, uncertainty) |
+| 10:45–12:00 | Session 1. Kobe framework (status, forecast, uncertainty) — [slides](slides/managers/M1_KobeManagers.Rmd) |
 | 12:00–13:00 | Lunch                                                     |
-| 13:00–14:15 | Session 2. CITES & IUCN (local experts)                   |
+| 13:00–14:15 | Session 2. CITES & IUCN (local experts) — [slides](slides/managers/M2_CitesIucn.Rmd) |
 | 14:15–14:30 | Coffee                                                    |
-| 14:30–15:30 | Session 2. Framework comparison                           |
+| 14:30–15:30 | Session 2. Framework comparison — [slides](slides/managers/M2_Frameworks.Rmd) |
 | 15:30–16:00 | Wrap up                                                   |
 
 ### Day 2. From status to a measure
 
 | Time | Item |
-|:----------------------------------------------|:------------------------|
+|:---|:---|
 | 09:00–09:15 | Recap |
-| 09:15–10:30 | Session 3. ERA/PSA ranking |
+| 09:15–10:30 | Session 3. ERA/PSA ranking — [slides](slides/managers/M3_EraPsa.Rmd) |
 | 10:30–10:45 | Coffee |
-| 10:45–12:00 | Session 3. Risk tolerance and catch advice |
+| 10:45–12:00 | Session 3. Risk tolerance and catch advice — [slides](slides/managers/M3_RiskAdvice.Rmd) |
 | 12:00–13:00 | Lunch |
-| 13:00–14:15 | Session 4. MCS |
+| 13:00–14:15 | Session 4. MCS — [slides](slides/managers/M4_Mcs.Rmd) |
 | 14:15–14:30 | Coffee |
-| 14:30–15:30 | Session 4. Stock-by-stock measures and monitoring requirements |
+| 14:30–15:30 | Session 4. Stock-by-stock measures and monitoring requirements — [slides](slides/managers/M4_StockMeasures.Rmd) |
 | 15:30–16:00 | Close |
 
 ## Course 2. Scientists
@@ -70,31 +70,31 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 ### Day 3. Priors, length and biomass methods
 
 | Time | Item | Notebooks |
-|:---------------|:-------------------------------------------------------|:---|
+|:---|:---|:---|
 | 09:00–09:15 | Welcome | [README](../README.md#getting-started) |
-| 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) | [01](../Rmd/01_ss-out.Rmd), [02](../Rmd/02_cond-om.Rmd) |
-| 10:30–10:45 | Coffee | |
-| 10:45–12:00 | Session 1. Priors and reference points | [03](../Rmd/03_bsh-prior.Rmd) |
-| 12:00–13:00 | Lunch | |
-| 13:00–14:15 | Session 2. JABBA — fit, plot, summarise | [04](../Rmd/04_jabba.Rmd) |
-| 14:15–14:30 | Coffee | |
-| 14:30–15:30 | Session 2. FLicc — fit, plot, summarise | [05](../Rmd/05_flicc-sim.Rmd), [05.1](../Rmd/05.1_flicc-bsh-io.Rmd) |
-| 15:30–16:00 | Wrap up | |
+| 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) | [01](../Rmd/01_ss-out.Rmd), [02](../Rmd/02_cond-om.Rmd), [case-study slides](slides/scientists/S1_CaseStudies.Rmd), [operating-model slides](slides/scientists/02_OperatingModel.Rmd) |
+| 10:30–10:45 | Coffee |  |
+| 10:45–12:00 | Session 1. Priors and reference points | [03](../Rmd/03_bsh-prior.Rmd), [slides](slides/scientists/03_LifeHistory.Rmd) |
+| 12:00–13:00 | Lunch |  |
+| 13:00–14:15 | Session 2. JABBA — fit, plot, summarise | [04](../Rmd/04_jabba.Rmd), [slides](slides/scientists/04_JABBA.Rmd) |
+| 14:15–14:30 | Coffee |  |
+| 14:30–15:30 | Session 2. FLicc — fit, plot, summarise | [05](../Rmd/05_flicc-sim.Rmd), [05.1](../Rmd/05.1_flicc-bsh-io.Rmd), [slides](slides/scientists/05_FLicc.Rmd) |
+| 15:30–16:00 | Wrap up |  |
 
 ### Day 4. Diagnostics, truth check, Kobe and forecasts
 
-| Time        | Item                                      | Notebooks |
-|:------------|:------------------------------------------|:---|
-| 09:00–09:15 | Recap                                     | |
-| 09:15–10:30 | Session 3. Sensitivities and diagnostics  | [06](../Rmd/06_diags.Rmd), [06.1](../Rmd/06.1_diags-3strands.Rmd), [06.2](../Rmd/06.2_diags-peelback.Rmd) |
-| 10:30–10:45 | Coffee                                    | |
-| 10:45–12:00 | Session 3. Compare the three oceans       | [08](../Rmd/08_scenarios.Rmd), [09](../Rmd/09_jabba-len.Rmd) |
-| 12:00–13:00 | Lunch                                     | |
-| 13:00–14:15 | Session 4. Kobe — current state           | [07](../Rmd/07_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd) |
-| 14:15–14:30 | Coffee                                    | |
-| 14:30–15:30 | Session 4. Forecasts and advice           | [07.2](../Rmd/07.2_forecast-mvln-bsh-io.Rmd) |
-| 15:30–16:00 | Close                                     | |
+| Time | Item | Notebooks |
+|:---|:---|:---|
+| 09:00–09:15 | Recap |  |
+| 09:15–10:30 | Session 3. Sensitivities and diagnostics | [06](../Rmd/06_diags.Rmd), [06.1](../Rmd/06.1_diags-3strands.Rmd), [06.2](../Rmd/06.2_diags-peelback.Rmd), [slides](slides/scientists/06_Diagnostics.Rmd) |
+| 10:30–10:45 | Coffee |  |
+| 10:45–12:00 | Session 3. Compare the three oceans | [08](../Rmd/08_scenarios.Rmd), [09](../Rmd/09_jabba-len.Rmd), [slides](slides/scientists/08_Oceans.Rmd) |
+| 12:00–13:00 | Lunch |  |
+| 13:00–14:15 | Session 4. Kobe — current state | [07](../Rmd/07_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/07_KobeFramework.Rmd) |
+| 14:15–14:30 | Coffee |  |
+| 14:30–15:30 | Session 4. Forecasts and advice | [07.2](../Rmd/07.2_forecast-mvln-bsh-io.Rmd), [slides](slides/scientists/07_Forecasts.Rmd) |
+| 15:30–16:00 | Close |  |
 
 ### Day 5. Free form (managers and scientists together)
 
-Other prepared stocks, participant cases, and discussion of what transfers to domestic assessments.
+Other prepared stocks, participant cases, and discussion of what transfers to domestic assessments. [Slides](slides/joint/joint_Day5.Rmd).

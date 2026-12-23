@@ -1,0 +1,303 @@
+---
+title: "Forecasts and Advice"
+subtitle: "Scientists, Day 4 Session 4. Forecasts and advice"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## What this session adds {#fc-aim}
+
+Current status is the previous Session 4 block: [Kobe framework](07_KobeFramework.Rmd) and [07](../../../Rmd/07_advice.Rmd). This hour is forecasts and advice ([@iotc2025bsh]; [@walterwinker2020k2sm]).
+
+- Notebook [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) projects Indian Ocean blue shark at $F = 0$ and $F = F_{\mathrm{MSY}}$, and draws the MVLN status cloud from SS3.
+- A Kobe II matrix is advice under constant catch or constant $F$: the probability of staying in the green cell.
+- `07.2` writes no cache. These slides use objects already in `data/bsh-iotc/RData/`.
+- Forecast numbers below are read from those files. None are invented.
+
+Class does not re-run SS3 or a JABBA NUTS fit for this deck.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+rd = file.path("..", "..", "..", "data", "bsh-iotc", "RData")
+hasMeta = file.exists(file.path(rd, "metadata.rds"))
+hasPhase = file.exists(file.path(rd, "kobePhase.rds"))
+hasK2j = file.exists(file.path(rd, "kobe2jabba.rds"))
+hasK2i = file.exists(file.path(rd, "kobe2iotc.rds"))
+hasKobe = file.exists(file.path(rd, "kobe.rds"))
+
+meta = if (hasMeta) readRDS(file.path(rd, "metadata.rds")) else NULL
+ph = if (hasPhase) readRDS(file.path(rd, "kobePhase.rds")) else NULL
+k2 = if (hasK2j) readRDS(file.path(rd, "kobe2jabba.rds")) else NULL
+k2i = if (hasK2i) readRDS(file.path(rd, "kobe2iotc.rds")) else NULL
+kb = if (hasKobe) readRDS(file.path(rd, "kobe.rds")) else NULL
+
+fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
+fmtT = function(x) format(round(as.numeric(x)), big.mark = ",", scientific = FALSE, trim = TRUE)
+
+kbEnd = NULL
+if (!is.null(kb) && !is.null(meta)) {
+  kbEnd = kb[kb$year == meta$endyr, ]
+  if (nrow(kbEnd)) kbEnd = kbEnd[nrow(kbEnd), ] else kbEnd = NULL
+}
+
+cloud = NULL
+if (!is.null(ph) && !is.null(ph$kobeCloud)) {
+  cloud = ph$kobeCloud
+  cloud = cloud[is.finite(cloud$stock) & is.finite(cloud$harvest), ]
+}
+
+plotK2 = function(km, ylab) {
+  yrs = setdiff(names(km), "scenario")
+  raw = as.character(km$scenario)
+  num = suppressWarnings(as.numeric(raw))
+  lab = ifelse(is.finite(num), fmtT(num), raw)
+  long = data.frame(
+    scenario = rep(lab, times = length(yrs)),
+    year = rep(yrs, each = nrow(km)),
+    pct = as.numeric(unlist(km[yrs])),
+    stringsAsFactors = FALSE)
+  long$year = factor(long$year, levels = yrs)
+  long$scenario = factor(long$scenario, levels = rev(unique(lab)))
+  ggplot(long, aes(year, scenario, fill = pct)) +
+    geom_tile(colour = "white") +
+    geom_text(aes(label = pct), size = 2.5) +
+    scale_fill_gradientn(
+      colours = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
+      limits = c(0, 100), name = "P(green) %") +
+    labs(x = NULL, y = ylab) +
+    theme_minimal(11) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+}
+
+hasFmat = !is.null(k2) && is.list(k2) && is.data.frame(k2$f) &&
+  all(c("F=0", "F=Fmsy") %in% as.character(k2$f$scenario))
+hasCatch = !is.null(k2i) && is.list(k2i) && is.data.frame(k2i$pooled)
+```
+
+## Status first, then the forecast {#fc-status}
+
+A forecast starts from the current Kobe point. Indian Ocean SS3 in `r if (!is.null(meta)) meta$endyr else "the end year"`: $B/B_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$stock) else "—"`, $F/F_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$harvest) else "—"`.
+
+- The phase plot answers where the stock is now.
+- The strategy matrix answers what happens under a stated catch or $F$.
+- Uncertainty on status is a cloud. Uncertainty on a measure is a probability in a matrix cell.
+- IOTC has not adopted reference points or a harvest control rule for sharks ([@iotcres1510]). The matrix compares options. It does not choose the catch.
+
+Current-state figures stay on [07_KobeFramework](07_KobeFramework.Rmd).
+
+## What notebook 07.2 actually computes {#fc-072}
+
+[07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) is the worked forecast notebook.
+
+1. Read catch from `flstock.rds` and CPUE from `cpue.rds` for `S1_JPN`, `S3_EU_ESP` and `S4_TWN`.
+2. Fit JABBA3 with the marked Schaefer priors, `ndraws = 500`.
+3. Project 10 years at $F = 0$ and $F = F_{\mathrm{MSY}}$, with process error.
+4. If `Report.sso` has a covariance matrix, draw an MVLN status cloud ([@kell2023kobe]; [@winker2019kobe]).
+5. SS3 is not re-fitted. The notebook writes nothing.
+
+The marked block can be changed for another stock. The default stock is `bsh-iotc`.
+
+## How to run 07.2, and what these slides use instead {#fc-run}
+
+```r
+# working directory: the project folder
+knitr::purl("Rmd/07.2_forecast-mvln-bsh-io.Rmd", output = "scripts/07.2_forecast-mvln-bsh-io.R")
+```
+
+| Product | Live source | Cache used on these slides |
+|:---|:---|:---|
+| MVLN status cloud | `07.2`, from `Report.sso` | `kobePhase.rds` from `01` |
+| $F = 0$ and $F = F_{\mathrm{MSY}}$ | `07.2` trajectories | `kobe2jabba.rds` `$f`, written by `07.1` |
+| Constant-catch advice | Kobe II matrix | `kobe2iotc.rds` `$pooled` |
+| Biomass trajectories | `jbplot_projection` in `07.2` | No trajectory cache. Open the knitted notebook |
+
+If a cache is missing, that plot is omitted. The published advice text still stands.
+
+## MVLN status cloud from the cache {#fc-mvln}
+
+`kobePhase.rds` stores terminal-year joint draws: `iter`, `year`, `stock` ($B/B_{\mathrm{MSY}}$), `harvest` ($F/F_{\mathrm{MSY}}$). That is the status cloud `07.2` redraws from the SS3 report when covariance is present ([@kell2023kobe]).
+
+```{r mvln-plot, echo=FALSE, fig.width=7.2, fig.height=4.6}
+if (is.null(cloud) || !nrow(cloud)) {
+  cat("kobePhase.rds has no Kobe cloud, so the MVLN plot is omitted.\n")
+} else {
+  xmax = max(3, stats::quantile(cloud$stock, 0.995, na.rm = TRUE) * 1.05)
+  ymax = max(2.2, stats::quantile(cloud$harvest, 0.995, na.rm = TRUE) * 1.05)
+  bg = data.frame(
+    xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
+    ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
+    fill = c("#f5b7b1", "#f5cba7", "#f9e79f", "#abebc6"))
+  ggplot() +
+    geom_rect(
+      data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+      fill = bg$fill, colour = NA, alpha = 0.7) +
+    geom_hline(yintercept = 1, linetype = 2, linewidth = 0.4) +
+    geom_vline(xintercept = 1, linetype = 2, linewidth = 0.4) +
+    geom_point(data = cloud, aes(stock, harvest), colour = "#1b4f72", alpha = 0.28, size = 1.1) +
+    coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+    labs(
+      title = paste("MVLN Kobe cloud,", unique(cloud$year)[1]),
+      x = expression(B / B[MSY]), y = expression(F / F[MSY])) +
+    theme_bw(base_size = 13) +
+    theme(panel.grid.minor = element_blank(), plot.title = element_text(face = "bold"))
+}
+```
+
+::: caption
+`r if (!is.null(cloud) && nrow(cloud)) paste0(nrow(cloud), " draws. Median B/Bmsy ", fmt(median(cloud$stock)), ", median F/Fmsy ", fmt(median(cloud$harvest)), ". Share in the green cell: ", fmt(100 * mean(cloud$stock >= 1 & cloud$harvest <= 1), 0), "%.") else "Cloud cache missing."`
+:::
+
+## How to read the cloud {#fc-read-cloud}
+
+- Each point is one joint draw of status in the assessment end year.
+- The median should sit near the SS3 Kobe point from `kobe.rds`.
+- A cloud that stays inside one cell supports a point-status sentence. A cloud that crosses an axis does not.
+- This Indian Ocean cloud is the SS3 approximation already saved by `01`. It is not a JABBA posterior.
+- `07.2` uses the same idea after reading `CoVar` from the report. If covariance is absent, that live block is skipped and the saved cloud remains the figure to read.
+
+## F = 0 and F = Fmsy {#fc-f}
+
+`07.2` plots projected $B/B_{\mathrm{MSY}}$ under $F = 0$ and $F = F_{\mathrm{MSY}}$. No trajectory object is saved. The strategy matrix for those two $F$ scenarios is cached as `kobe2jabba.rds` `$f`, with cells equal to P(green) in percent of draws ([@walterwinker2020k2sm]).
+
+```{r f-matrix, echo=FALSE, fig.width=8.6, fig.height=3.6}
+if (!hasFmat) {
+  cat("kobe2jabba.rds does not contain the F=0 / F=Fmsy matrix, so that plot is omitted. Notebook 07.2 produces the projection.\n")
+} else {
+  print(plotK2(k2$f, "F scenario"))
+}
+```
+
+`r if (hasFmat) paste0("Cached P(green) in ", names(k2$f)[ncol(k2$f)], ": F=0 is ", k2$f[k2$f$scenario == "F=0", ncol(k2$f)], "%; F=Fmsy is ", k2$f[k2$f$scenario == "F=Fmsy", ncol(k2$f)], "%.") else "F-scenario cache missing."`
+
+Read the rows as two harvest options, and the columns as years. A high P(green) under $F = F_{\mathrm{MSY}}$ is a statement about that $F$, not about a named TAC.
+
+## Constant catch: the Kobe II matrix {#fc-catch}
+
+Advice to a commission is usually a catch, not an $F$. `kobe2iotc.rds` `$pooled` is a constant-catch matrix: scenarios 0 to 60,000 t, years 2024–2033, cells P(green). SS3 and JABBA enter with equal weights.
+
+```{r catch-matrix, echo=FALSE, fig.width=8.8, fig.height=4.4}
+if (!hasCatch) {
+  cat("kobe2iotc.rds has no pooled catch matrix, so that plot is omitted.\n")
+} else {
+  print(plotK2(k2i$pooled, "Catch (t)"))
+}
+```
+
+::: caption
+Cells are P(green): biomass at least $B_{\mathrm{MSY}}$ and $F$ at most $F_{\mathrm{MSY}}$. `r if (hasCatch) paste0("Mean of the slide catch levels stored with the matrix: ", fmtT(k2i$catchMean), " t.") else ""`
+:::
+
+## How to read a Kobe II cell {#fc-read-k2}
+
+- Pick a catch row and a year column. The number is the percent of draws in the green cell.
+- A decision needs a probability and a time frame, for example 10 years and 50% or 70%.
+- Low catch rows stay green for longer. High catch rows lose P(green) as the projection runs.
+- Compare the same catch on the SS3 matrix, the JABBA matrix, and the pooled matrix in `kobe2iotc.rds`. Pooling is a presentation choice, not proof that the tails are calibrated.
+- These course matrices report P(green). The published IOTC strategy figure on the Kobe deck reports the chance of violating a reference point. Read the caption before comparing a cell.
+- `07.1` also writes a finer JABBA catch grid in `kobe2jabba.rds` `$catch`. Open that file if you need steps between 0 and the JABBA MSY scale.
+
+The matrix is the forecast product. The trajectory plot in `07.2` shows the same idea as biomass paths.
+
+## Published advice, without a new projection {#fc-published}
+
+From the 2025 IOTC blue shark summary ([@iotc2025bsh]):
+
+- Status: $F/F_{\mathrm{MSY}}$ 0.39 (0.21–0.57); spawning biomass relative to $SB_{\mathrm{MSY}}$ 2.22 (1.76–2.68); MSY about 30,800 t.
+- Advice: no increase in catch until the catch series is revised.
+- Fishery: retained bycatch of tuna and swordfish longline; nominal catch about 9,500 t.
+
+The notebook produces the projection. The summary is the advice text. A green status cloud and a no-increase sentence can sit together when catch scale is uncertain ([@rice2025catch]).
+
+Shortfin mako is the contrasting forecast: catch at or below 1,217 t for a 50% chance of the green quadrant in 10 years, with dead discards and post-release mortality in the catch. That number comes from the mako summary, not from the blue shark cache.
+
+## Catch series is part of the forecast {#fc-catch-series}
+
+A projection inherits the catch history.
+
+- Nominal recent catch in the summary is much lower than the assessment series used in the extract.
+- If projections use the reconstructed series, a green cell can still support "no increase".
+- Record which series entered the fit, which series entered the forecast, and whether discards are included.
+- External evidence on catch scale belongs with the forecast, not only with the residual plot ([@kellcardinale2026strands]).
+
+Do not quote a TAC from a matrix row unless the catch currency matches the advice.
+
+## From the notebook to an advice sentence {#fc-sentence}
+
+In class, write one sentence with four parts:
+
+1. Current cell and year, from `kobe.rds`.
+2. Cloud: does status uncertainty stay in that cell?
+3. Matrix: under which constant catch or $F$ does P(green) stay above the stated tolerance, and in which year?
+4. Caveat: catch series, model, and the fact that IOTC has not adopted the reference points.
+
+Then stop. Choosing the measure is a Commission decision. MCS is whether that measure can be implemented.
+
+## Summary {#fc-summary}
+
+- [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) projects $F = 0$ and $F = F_{\mathrm{MSY}}$ and draws an MVLN cloud. It writes no cache.
+- These slides read `kobePhase.rds` for the status cloud and `kobe2jabba.rds` / `kobe2iotc.rds` for P(green) matrices.
+- Trajectory plots are left to the knitted `07.2` page, so that no JABBA NUTS run is repeated here.
+- Published IOTC advice remains: no increase in catch until the catch series is revised ([@iotc2025bsh]).
+- A Kobe II matrix is advice under constant catch or $F$. It is not a harvest control rule.
+
+Notebook: [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd). Related: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd), [07_KobeFramework](07_KobeFramework.Rmd).
+
+## References {#fc-references}
+
+::::: columns
+::: {.column width="50%"}
+- @iotc2025bsh
+- @walterwinker2020k2sm
+- @kell2023kobe
+- @winker2019kobe
+- @iotc2015kobe
+- @iotc2014kobe
+- @maunder2011kobe
+:::
+
+::: {.column width="50%"}
+- @winker2018jabba
+- @jabba3
+- @rice2025ss3
+- @rice2025catch
+- @kellcardinale2026strands
+- @iotcres1510
+- @iotcstatus
+:::
+:::::
+
+## Bibliography {#fc-bibliography}
+
+::: {#refs}
+:::

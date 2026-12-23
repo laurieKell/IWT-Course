@@ -1,6 +1,8 @@
 ---
 title: "SS3 Stock Assessments"
 subtitle: "Read fitted SS3 assessments and save `R` objects for use by other notebooks"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook reads each fitted SS3 assessment and saves the `R` objects used by the later notebooks, including data frames and `FLR` objects. Those objects support the advice summaries and the pseudo-data used to cross-test data-limited methods.
+
+The assessments are Stock Synthesis [@methot2013ss3], read with r4ss [@taylor2021r4ss]. The saved objects use FLR [@kell2007flr]. Status is placed on the Kobe axes used by the tuna RFMOs [@iotc2025bsh; @iccat2024bsh].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -24,10 +28,12 @@ knitr::opts_chunk$set(
 suppressPackageStartupMessages({
   library(plyr)
   library(r4ss)
+  library(sstruth)
   library(tidyverse)
   library(FLCore)})
 
 source("../methods/readSS3.R")
+source("../methods/kobePhase.R")
 ```
 
 # Running this notebook
@@ -38,7 +44,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-Each SS3 assessment is a folder under `data/` that contains `Report.sso`. `readSS3()` reads that file. The objects in the `Objects` table are written to `data/<stock>/RData/`, one file per row. `02_cond-om.Rmd` reads `flstock.rds` and `flsr.rds`. `04_jabba.Rmd` reads `kobe.rds`, the time series of $B/B_{MSY}$ and $F/F_{MSY}$.
+Each SS3 assessment is a folder under `data/` that contains `Report.sso`. `readSS3()` reads that file. The objects in the `Objects` table are written to `data/<stock>/RData/`, one file per row. `02_cond-om.Rmd` reads `flstock.rds` and `flsr.rds`. `04_jabba.Rmd` reads `kobe.rds`, the time series of $B/B_{MSY}$ and $F/F_{MSY}$. `07.5_kobePhase.Rmd` reads `kobePhase.rds` and `majuro.rds`.
 
 ``` r
 # working directory: the project folder (IWT-Course)
@@ -67,6 +73,8 @@ stockID
 | `report.rds` | `report` | Entire `r4ss::SS_output()` results |
 | `cpue.rds` | `tables$cpue` | CPUE residuals, a data frame |
 | `kobe.rds` | `tables$kobe` | Year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), a data frame |
+| `majuro.rds` | built from `production$kobe` | Year, $SSB/B_0$ (`stock`), $F/F_{MSY}$ (`harvest`), a data frame. Static $B_0$ is the attribute `static_b0` |
+| `kobePhase.rds` | MVLN cloud and the phase tracks | List of data frames: `kobe`, `majuro`, `kobeCloud`, `majuroCloud`. The clouds are terminal-year joint MVLN draws (`iter`, `year`, `stock`, `harvest`) |
 | `production.rds` | `production` | Production function from `FLRebuild::curveSS()` |
 | `flstock.rds` | `flr$flstock` | `FLStock` from `ss3om::readFLSss3()`, after `simplify` |
 | `flsr.rds` | `flr$flsr` | `FLSR` from `ss3om::readFLSRss3()` |
@@ -75,9 +83,18 @@ stockID
 
 `tables` holds the two data frames. `flr` holds the FLR objects. `lenComp` is the list returned by `sstruth::ssLen()` (`db`, `fit`, `controls`, `summary`) with `flq` added: `flq$obs` and `flq$fit` are the same `FLQuants` as `lenObs` and `lenFit`, one `FLQuant` per fleet, with length (`len`), year and sex (unit) as dimensions.
 
+`majuro.rds` uses the years in `production$kobe`, which start later than `kobe.rds`. In both phase clouds, `stock` is the x-axis of that plot: $B/B_{MSY}$ for Kobe and $SSB/B_0$ for Majuro. The Majuro cloud divides each SSB draw by the static $B_0$ point estimate.
+
+```{r phase-settings}
+# joint MVLN draws for kobePhase.rds
+nDraws = 800L
+seed = 2026L
+bLim = 0.2
+```
+
 # Example for a single stock Indian Ocean blue shark (bsh-iotc)
 
-`readSS3()` reads one folder. The names below are the file names in the table.
+`readSS3()` reads one folder. The names below are the files written from that list. `majuro.rds` and `kobePhase.rds` are written in the save loop.
 
 ```{r example-stock}
 ss=readSS3(file.path("../data", "bsh-iotc"))
@@ -97,5 +114,12 @@ for (ssDir in ssDirs) {
   leaves=ss3Leaves(ss)
   for (nm in names(leaves))
     saveRDS(leaves[[nm]], file.path(outDir, paste0(nm, ".rds")))
+  maj = majuroTrack(leaves$production)
+  ph = kobePhase(ssDir, leaves$production, leaves$metadata,
+                 nDraws = nDraws, seed = seed, bLim = bLim)
+  saveRDS(maj, file.path(outDir, "majuro.rds"))
+  saveRDS(ph, file.path(outDir, "kobePhase.rds"))
   unlink(file.path(outDir, paste0(oldNames, ".rds")))}
 ```
+
+# References
