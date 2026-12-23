@@ -198,6 +198,19 @@ IOTC Resolution 15/10 sets a target and limit decision framework for species tha
 
 Use Kobe for stocks that have MSY status. Use the ERA and MCS sessions for stocks whose status is Unknown.
 
+## What-if: production and catch options
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/production")
+shiny::runApp("shiny/catch-options")
+```
+
+Change the production shape, then ask what chance a constant catch gives. A green median does not authorise a catch increase.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - Kobe is a shared language: biomass against B~MSY~, F against F~MSY~, four quadrants.

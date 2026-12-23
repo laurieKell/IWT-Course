@@ -125,6 +125,18 @@ For one stock, fill four lines before choosing a measure.
 
 Then add: what monitoring shows that the chosen measure is working. Day 2 takes that last line.
 
+## What-if: one framework changes
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/frameworks")
+```
+
+Same stock, four questions. Move blue shark to CITES Appendix I and ask whether IOTC status changes.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - IOTC, CITES, IUCN and domestic rules ask different questions of the same shark.
