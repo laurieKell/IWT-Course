@@ -130,6 +130,18 @@ Prompts:
 
 Bring this row to Day 5 if you join the joint session.
 
+## What-if: the measure needs monitoring
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/mcs")
+```
+
+A catch cap that includes dead discards is not checked by landings alone. A retention ban needs observers or cameras.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Closing the two manager days
 
 - Day 1: read the summary; read Kobe; separate CITES and IUCN; compare frameworks.

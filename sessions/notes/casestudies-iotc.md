@@ -4,6 +4,8 @@ IOTC manages blue and shortfin mako, oceanic whitetip, scalloped hammerhead, big
 
 [Stock assessments and executive summaries](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc) can be found on the IOTC website. Currently there is a retention ban for threshers and white tip. The Commission has not yet adopted reference points or a harvest control rule for any shark. Blue shark and shortfin mako have estimate of status relative to $B_{MSY}$ and $F_{MSY}$.
 
+Manager sessions also use the [what-if apps](../../shiny/README.md). From the project folder, run e.g. `shiny::runApp("shiny/status-page")`.
+
 ## Scientific Committee Executive Summaries (2025).
 
 Catch shares are mean retained catch for 2020–2024. IUCN categories and CITES appendices are those printed in the summaries.
