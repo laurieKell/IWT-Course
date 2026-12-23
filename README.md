@@ -17,7 +17,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Day 5 slides](sessions/slides/joint/joint_Day5.Rmd) | Joint close: own cases, transfer, and the expectations check |
 | [Kobe framework slides](sessions/slides/scientists/07_KobeFramework.Rmd) | Scientists, Day 4: IOTC blue shark Kobe advice |
 | [Life history slides](sessions/slides/scientists/03_LifeHistory.Rmd) | Scientists, Day 3: traits, priors, ERA/PSA, size limits |
-| [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Needs `data/lhs.RData`; see [what-if apps](shiny/README.md) |
+| [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `data/lhs.RData`; see [what-if apps](shiny/README.md) |
 | [Operating model slides](sessions/slides/scientists/02_OperatingModel.Rmd) | Scientists, Day 3: condition an SS3 assessment into an OM |
 | [JABBA slides](sessions/slides/scientists/04_JABBA.Rmd) | Scientists, Day 3: JABBA3 fit, status, and OM check |
 | [FLicc slides](sessions/slides/scientists/05_FLicc.Rmd) | Scientists, Day 3: length compositions, F, and SPR |

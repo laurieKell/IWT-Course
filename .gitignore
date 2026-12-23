@@ -61,6 +61,7 @@ data/**
 !data/bsh-natl/jabba/*.csv
 !data/indonesia/elasmo.csv
 !data/indonesia/elasmo_data.csv
+!data/lhs.RData
 
 # Duplicate IOTC SS3 files dropped at data/ (the stock folder is data/bsh-iotc/)
 /data/BSH_IO_DAT.SS

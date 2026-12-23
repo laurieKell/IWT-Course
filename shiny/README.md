@@ -28,7 +28,7 @@ The manager apps need only `shiny` and `ggplot2`, which `scripts/pkgs.R` install
 shiny::runApp("shiny/prior")
 ```
 
-It reads `data/lhs.RData` (an object named `lhs` with `Genus`, `Species`, `r` and `fmsy`). That file is not in the clone, and `.gitignore` keeps `data/**` out of the repo except the listed course files. No current notebook writes it. The old companion notebook `Rmd/04_prior.Rmd` also expected the file; scientists now use [03_bsh-prior](../Rmd/03_bsh-prior.Rmd), which reads FishLife directly and writes `data/bsh-lh-prior.rds`.
+It reads `data/lhs.RData` (an object named `lhs` with `Genus`, `Species`, `r` and `fmsy`). That file is in the clone. `.gitignore` keeps `data/**` out of the repo except the listed course files, including `data/lhs.RData`. Scientists now use [03_bsh-prior](../Rmd/03_bsh-prior.Rmd), which reads FishLife directly and writes `data/bsh-lh-prior.rds`.
 
 ## Questions for class
 

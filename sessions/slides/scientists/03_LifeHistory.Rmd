@@ -367,7 +367,7 @@ Traits (FishLife / local)
 
 Notebooks: [03](../../../Rmd/03_bsh-prior.Rmd), [10](../../../Rmd/10_lh-indonesia.Rmd). Compare with [Kobe framework](07_KobeFramework.Rmd).
 
-Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It needs `data/lhs.RData`, which is not in the clone. See [what-if apps](../../../shiny/README.md).
+Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It reads `data/lhs.RData`. See [what-if apps](../../../shiny/README.md).
 
 ## References
 
