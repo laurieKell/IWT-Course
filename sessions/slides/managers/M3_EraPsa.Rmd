@@ -188,6 +188,18 @@ Notebook [10](../../../Rmd/10_lh-indonesia.Rmd) builds the Indonesia trait table
 
 Life-history material for assessment priors is a scientist session. Managers need the rank, the size rule, and the monitoring that follows.
 
+## What-if: a measure lowers susceptibility
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/psa")
+```
+
+A closed area, a gear change, or a release rule moves susceptibility. Productivity stays where biology puts it. A rank is not a Kobe quadrant.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - ERA Level 2 ranks stocks. It does not place them on a Kobe plot.

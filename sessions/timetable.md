@@ -4,11 +4,13 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 
 **Half day sessions:** based on i) theory, ii) worked example, iii) application, e.g. to other RFMO stocks (prepared in advance) or participant case studies. In the latter case agree a single case study in advance so attendees can collaborate, then on final day let attendees apply methods to their own case studies.
 
-**Examples:** will be made available as R Markdown notebooks using [IOTC shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf), as the worked example. This stock is assessed using Stock Synthesis (SS3), use i) the input data to run data-limited (length based [FLicc](https://github.com/henning-Winker/FLIcc)) and data-moderate (biomass-based [JABBA3](https://github.com/Henning-Winker/JABBA3)) methods; ii) SS3 estimates as the “truth” to validate the simpler methods. The notebooks are the primary resource and will provide the basis of the presentations Shiny apps for managers, and code that scientists can run and adapt.
+**Examples:** will be made available as R Markdown notebooks using [IOTC shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf), as the worked example. This stock is assessed using Stock Synthesis (SS3), use i) the input data to run data-limited (length based [FLicc](https://github.com/henning-Winker/FLIcc)) and data-moderate (biomass-based [JABBA3](https://github.com/Henning-Winker/JABBA3)) methods; ii) SS3 estimates as the “truth” to validate the simpler methods. The notebooks are the primary resource. Manager sessions also use the [what-if apps](../shiny/README.md). Scientists run and adapt the notebooks.
 
 **Case studies:** IOTC shark stocks (and ICCAT blue shark as the methods check). Notes: [casestudies-iotc](notes/casestudies-iotc.md). Participants are encouraged to bring their own stocks. Attendees can work with the prepared IOTC/ICCAT stocks or adapt the notebooks to their own case studies.
 
 **Notebooks:** numbered under [Rmd/](../Rmd/), starting at [01_ss-out](../Rmd/01_ss-out.Rmd). Open the project and knit from `Rmd/`, as in the [course README](../README.md#getting-started). Full list: [README](../README.md).
+
+**What-if apps:** manager sessions use the apps in [shiny/README.md](../shiny/README.md). From the project folder, run e.g. `shiny::runApp("shiny/catch-options")`. Scientists can use [`prior`](../shiny/prior/app.R); it needs `data/lhs.RData`, which is not in the clone.
 
 # Outlines
 
@@ -65,6 +67,17 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 | 14:30–15:30 | Session 4. Stock-by-stock measures and monitoring requirements — [slides](slides/managers/M4_StockMeasures.Rmd) |
 | 15:30–16:00 | Close |
 
+Manager what-if apps, from the project folder: [shiny/README.md](../shiny/README.md).
+
+| Session | App |
+|:---|:---|
+| Case studies | `shiny::runApp("shiny/status-page")` |
+| Kobe framework | `shiny::runApp("shiny/production")`, `shiny::runApp("shiny/catch-options")` |
+| CITES & IUCN, framework comparison | `shiny::runApp("shiny/frameworks")` |
+| ERA/PSA | `shiny::runApp("shiny/psa")` |
+| Risk tolerance | `shiny::runApp("shiny/risk-buffer")`, `shiny::runApp("shiny/catch-options")` |
+| MCS, stock-by-stock measures | `shiny::runApp("shiny/mcs")` |
+
 ## Course 2. Scientists
 
 ### Day 3. Priors, length and biomass methods
@@ -74,7 +87,7 @@ Each day runs 09:00–16:00. Coffee is 15 minutes. Lunch is an hour.
 | 09:00–09:15 | Welcome | [README](../README.md#getting-started) |
 | 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) | [01](../Rmd/01_ss-out.Rmd), [02](../Rmd/02_cond-om.Rmd), [case-study slides](slides/scientists/S1_CaseStudies.Rmd), [operating-model slides](slides/scientists/02_OperatingModel.Rmd) |
 | 10:30–10:45 | Coffee |  |
-| 10:45–12:00 | Session 1. Priors and reference points | [03](../Rmd/03_bsh-prior.Rmd), [slides](slides/scientists/03_LifeHistory.Rmd) |
+| 10:45–12:00 | Session 1. Priors and reference points | [03](../Rmd/03_bsh-prior.Rmd), [slides](slides/scientists/03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) |
 | 12:00–13:00 | Lunch |  |
 | 13:00–14:15 | Session 2. JABBA — fit, plot, summarise | [04](../Rmd/04_jabba.Rmd), [slides](slides/scientists/04_JABBA.Rmd) |
 | 14:15–14:30 | Coffee |  |

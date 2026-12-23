@@ -166,6 +166,18 @@ Before you leave the summary, write one line for each item.
 
 Day 1 later sessions cover Kobe, CITES and IUCN. Day 2 covers ERA, risk, and MCS.
 
+## What-if: status page
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/status-page")
+```
+
+Move the printed interval across 1, or switch to a stock whose status is Unknown. The median cell is not a probability if an interval crosses the line.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - An executive summary is a decision brief. Read status, advice, fishery, method, IUCN and CITES.

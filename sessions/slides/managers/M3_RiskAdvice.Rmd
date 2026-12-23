@@ -121,6 +121,19 @@ Write four lines for the stock in front of you.
 
 If any line is blank, the advice is not yet a complete decision.
 
+## What-if: risk and catch options
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/risk-buffer")
+shiny::runApp("shiny/catch-options")
+```
+
+At 50% accepted risk, thin data costs nothing. Below 50%, thin data gives a lower catch for the same risk. Then read the published catch table for the chance you ask for.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - Risk equivalence: thin data means stronger control, and the same risk tolerance.

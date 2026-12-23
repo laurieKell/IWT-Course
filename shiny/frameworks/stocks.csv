@@ -1,0 +1,9 @@
+ord,stock,known,b,f,iotc,rule,iucn,cites,domestic
+1,Blue shark,yes,2.22,0.39,"No increase in catch until the catch series is revised. No catch limit has been set.",no,Near Threatened,II,"Indonesia 2026: quota of 365,000 animals. Minimum 2.00 m or 17 kg."
+2,Shortfin mako,yes,0.96,1.53,"All removals at or below 1,217 t, including dead discards and post-release mortality.",dead,Endangered,II,"Indonesia 2026: not in the quota schedule."
+3,Oceanic whitetip,no,NA,NA,"Retention prohibited. Reduce haulback mortality.",yes,Critically Endangered,I,"Indonesia 2026: zero quota, including bycatch."
+4,Silky shark,no,NA,NA,"Cautious approach. No catch level.",no,Vulnerable,II,"Indonesia 2026: quota of 80,000 animals. Minimum 2.00 m or 40 kg."
+5,Scalloped hammerhead,no,NA,NA,"Cautious approach. No catch level.",no,Critically Endangered,II,"Indonesia 2026: quota of 7,000 animals. Minimum 2.00 m or 40 kg."
+6,Bigeye thresher,no,NA,NA,"Keep the retention ban.",yes,Vulnerable,II,"Indonesia 2026: not in the quota schedule."
+7,Pelagic thresher,no,NA,NA,"Keep the retention ban.",yes,Endangered,II,"Indonesia 2026: not in the quota schedule. Banned in East Nusa Tenggara."
+8,Porbeagle,no,NA,NA,"No catch limit. Improve reporting.",no,Vulnerable,II,"Not on the Indonesia list used in this course."

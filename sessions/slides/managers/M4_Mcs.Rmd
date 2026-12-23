@@ -139,6 +139,18 @@ Choose the measure first. Then tick the monitoring that matches it.
 
 Write who collects the record, and how often a manager will see it.
 
+## What-if: we cannot see it
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/mcs")
+```
+
+Count discards and unreported catch against the mako advice. Then ask whether observers would see a breach of a retention ban.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - Match monitoring to the tier and to the measure.

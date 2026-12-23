@@ -137,6 +137,18 @@ Indonesian notes in this course treat CITES Appendix II quotas and size rules as
 
 The framework comparison session puts IOTC, CITES, IUCN and domestic rules on one page.
 
+## What-if: one framework changes
+
+From the project folder:
+
+```r
+shiny::runApp("shiny/frameworks")
+```
+
+Change one line: Kobe colour, CITES appendix, IUCN category, or the retention rule. The other lines stay put.
+
+Class notes: [what-if apps](../../../shiny/README.md).
+
 ## Summary
 
 - IUCN is extinction risk. CITES is international trade. IOTC status is the fishery assessment, where one exists.

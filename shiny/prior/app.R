@@ -1,19 +1,24 @@
-# Prior / Fmsy interval — companion to Rmd/04_prior.Rmd
+# Prior / Fmsy interval — companion to Rmd/03_bsh-prior.Rmd
 # Species list comes from data/lhs.RData (FishLife means).
 # A new stock: add a row to lhs.RData, or choose level = stock and type r / Fmsy.
 
 library(shiny)
 library(ggplot2)
 
-lhs_candidates <- c(
+# runApp() sets the working directory to this folder. Also accept the project root.
+lhs_candidates <- unique(normalizePath(c(
   file.path("..", "..", "data", "lhs.RData"),
   file.path("..", "data", "lhs.RData"),
-  file.path("data", "lhs.RData"),
-  "C:/work/courses/iwt/mine/data/lhs.RData",
-  "C:/work/courses/iwt/course/data/lhs.RData"
-)
+  file.path("data", "lhs.RData")
+), winslash = "/", mustWork = FALSE))
 lhs_path <- lhs_candidates[file.exists(lhs_candidates)][1]
-if (is.na(lhs_path)) stop("data/lhs.RData not found.")
+if (is.na(lhs_path)) {
+  stop(
+    "data/lhs.RData not found. The prior app needs that table ",
+    "(object lhs with Genus, Species, r and fmsy). ",
+    "It is not in the course clone. See shiny/README.md."
+  )
+}
 load(lhs_path)
 
 lhs$label <- paste(lhs$Genus, lhs$Species)
@@ -88,7 +93,7 @@ ui <- fluidPage(
         numericInput("fmsy_stock", "FMSY (typed)", value = 0.03, min = 0.001, max = 1, step = 0.001)
       ),
       helpText(
-        "Same logic as Rmd/04_prior.Rmd. Species/genus means come from data/lhs.RData. ",
+        "Same logic as Rmd/03_bsh-prior.Rmd. Species/genus means come from data/lhs.RData. ",
         "Assessment FMSY for Indian Ocean blue shark (~0.18) is not this prior."
       )
     ),
