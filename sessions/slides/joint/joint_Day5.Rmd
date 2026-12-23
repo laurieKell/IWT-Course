@@ -1,0 +1,163 @@
+---
+title: "Cases, Transfer, and Expectations"
+subtitle: "Managers and scientists, Day 5. Own cases, what transfers, and the expectations check"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Today is a joint close {#d5-aim}
+
+Day 5 is managers and scientists together. It is a working day on cases, shared language, and whether the week met what people came for ([aims and objectives](../../notes/aims-objectives-days-1-3-5.md)).
+
+- Mixed teams: a prepared stock, or a dataset someone brought.
+- Each case leaves with **one status story** and **one measure or MCS implication**.
+- The IOTC blue shark notebooks are a template. Many national workloads are coastal, multi-gear, and CITES-listed.
+- Tier honesty: say which product the data can support.
+
+This is not a methods lecture. The notebooks stay on the table as tools.
+
+## Expectations check {#d5-expect}
+
+Day 1 and Day 3 opened with hoped-for outcomes. Close the loop now.
+
+Ask each person, in one sentence:
+
+- What did you hope to take home?
+- What can you now do, or explain, that you could not on Monday?
+- What still needs practice: data prep, pacing, or a run on your own stock?
+
+Questionnaire themes to keep in the room: multi-gear bycatch, NDF, translating uncertain advice, RFMO language versus domestic measures. Capture the remaining gaps. Do not reopen a full methods session.
+
+## Mixed teams {#d5-teams}
+
+Work in small mixed groups. Pair a scientist who can run a notebook with a manager who will ask what the product implies.
+
+Suggested clusters, from what people said they work on:
+
+- Hammerhead or silky shark: lengths, coastal catch, weak indices.
+- Guitarfish and wedgefish: life history, trade, and size or retention rules.
+- Tuna-associated or other multi-gear bycatch.
+- NDF framing for a CITES Appendix II shark or ray.
+
+Agree one case per team before anyone opens R. Blue shark is available if a team has no data. Keep CPUE standardisation out of scope unless a group explicitly needs it.
+
+## One status story, one implication {#d5-bridge}
+
+Scientists show status and uncertainty. Managers push to a measure and to monitoring.
+
+**Status story:** tier, Kobe language if the tier supports it, and the main caveat.
+
+**Measure / MCS implication:** what would be done this year, and what monitoring would show whether it happened.
+
+A ranking, a length proxy, and a Kobe cell are different products. Match the sentence to the product. Do not invent $B/B_{\mathrm{MSY}}$ from an ERA score ([hierarchical framework](../../notes/hierarchical-framework-voi-voc.md)).
+
+## Worked IOTC stories {#d5-iotc}
+
+Use these as the pattern, then replace them with the team case ([casestudies-iotc](../../notes/casestudies-iotc.md); [@iotcstatus]; [@iotc2025bsh]).
+
+::: {.smaller}
+| Case | Status story | Measure / MCS implication |
+|:---|:---|:---|
+| Blue shark | SS3 green cell: B/Bmsy 2.22, F/Fmsy 0.39. Catch series still under revision | No increase in catch until catch is revised. Verify catch and effort on the fleets that carry the index |
+| Shortfin mako | Median near Bmsy, F above Fmsy, wide ensemble | Catch at or below 1,217 t, including dead discards and post-release mortality. Monitor total deaths, not only landings |
+| Oceanic whitetip | Unknown. 2018 ERA. Retention already prohibited | Keep the ban. Monitor haulback mortality, landings despite the ban, and trade. Value of control dominates |
+:::
+
+## What transfers from IOTC blue shark {#d5-transfer}
+
+The blue shark path is: extract a rich assessment, fit JABBA or FLicc, check diagnostics, write Kobe status and a forecast.
+
+What travels to Indonesian multi-gear fisheries:
+
+- Name the data you actually have: species, lengths, catch, index, composition.
+- Keep life history as biology for $r$, $M$, and size limits ([@thorson2020fishlife]; [10](../../../Rmd/10_lh-indonesia.Rmd); [@kepdirjen2026]).
+- Treat reconstructed or mixed-gear catch as a first-order uncertainty, as with IOTC blue shark.
+- Write status in the strongest language the tier supports, then name the MCS that keeps risk from rising.
+
+What does not travel unchanged: one oceanic longline index, a single SS3 truth stock, and a Kobe cell for every shark in a landing site.
+
+## Tier honesty {#d5-tiers}
+
+Match method and advice to the data. Lower tiers stay legitimate ([hierarchical framework](../../notes/hierarchical-framework-voi-voc.md); [@hobday2011eraf]).
+
+::: {.smaller}
+| Tier | Information | Product you may claim |
+|:---|:---|:---|
+| 0 | Species, life history, overlap | ERA/PSA rank, retention or gear measures |
+| 1 | Length samples | SPR or $F$ proxy, size or gear rules |
+| 2 | Catch series | MSY-style status that still leans on priors |
+| 3 | Catch and an index | $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$, forecasts |
+| 4 | Size or age composition | Integrated assessment, same Kobe language |
+:::
+
+Limited data does not justify higher risk. It usually means stronger control, greater precaution, or both. Say the tier you are in, not the tier you wish for.
+
+## Value of information and value of control {#d5-voi}
+
+Two questions for the team, after the status story:
+
+- **Value of information:** would a better catch series, a length programme, or an index change the measure this year?
+- **Value of control:** if status stays uncertain, which control still holds risk: non-retention, a catch or effort cap with verification, a closure, or a catch document?
+
+Often the choice is a mix. Assessment without MCS fails risk equivalence. MCS without a status story can still be the right product at Tier 0, as with oceanic whitetip.
+
+NDF and CITES questions sit beside the RFMO summary. They ask about trade and non-detriment, which a Kobe cell alone does not answer ([@rigby2019bsh]; [@citescop20inf14]).
+
+## Team output {#d5-output}
+
+Each team reports in two minutes:
+
+1. Stock or fishery, and the tier.
+2. Status story, with the main caveat.
+3. Measure or MCS implication for this year.
+4. One thing that would change the product: data, compliance, or a diagnostic.
+
+If the team cannot fill line 2 in Kobe language, that is an honest result. Switch the sentence to a rank, a length proxy, or a ban-plus-monitoring product.
+
+## Close {#d5-close}
+
+- Expectations: met, partly met, or still open. Name the follow-up.
+- Materials to take away: notebooks under `Rmd/`, case-study notes, and the offline bundle.
+- Blue shark remains the worked check. Your own stock is the transfer test.
+- Next practice that came up most often: data hygiene, diagnostics, and turning uncertain advice into a measure.
+
+Thank you. Scientists and managers leave with the same two sentences: what we can say about status, and what we will do about it.
+
+## References {#d5-references}
+
+- @iotc2025bsh
+- @iotcstatus
+- @hobday2011eraf
+- @patrick2009psa
+- @murua2018era
+- @thorson2020fishlife
+- @kepdirjen2026
+- @rigby2019bsh
+- @citescop20inf14
+- @kellcardinale2026strands
+- @iotcres1510
+
+## Bibliography {#d5-bibliography}
+
+::: {#refs}
+:::

@@ -1,6 +1,8 @@
 ---
 title: "Kobe and Majuro phase plots with marginals"
 subtitle: "SS3 MVLN cloud and MLE track for North Atlantic blue shark. Change the stock block for another run."
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -15,7 +17,9 @@ This notebook draws the advice figures for the blue shark SS3 assessments:
 2. **Majuro**: $SSB/B_0$ against $F/F_{MSY}$, with the same layout. The vertical line is $0.2\,SSB/B_0$.
 3. **Production function**: equilibrium yield against SSB, with the historical catch track, for each BSH assessment.
 
-The cloud is a joint multivariate-lognormal sample from the SS3 Hessian (`sstruth::ss3mvln`). The tracks come from `curveSS()`. The phase plots use `kobe::kobePhaseMar2`. SS3 is not re-fitted.
+The cloud is the terminal-year joint MVLN sample saved in `kobePhase.rds`. The Kobe track is in that file, and the Majuro track is `majuro.rds`. Both are written by `01_ss-out.Rmd`. The phase plots use `kobe::kobePhaseMar2`. The production figures still call `curveSS()`. SS3 is not re-fitted.
+
+The MVLN cloud follows @kell2023kobe. The assessment summaries are @iotc2025bsh and @iccat2024bsh.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -48,7 +52,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-This notebook reads `Report.sso` and the covariance from `data/<stock>/`. Nothing is written.
+This notebook reads `kobePhase.rds` and `majuro.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`). The production figures read `Report.sso` from `data/<stock>/`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -66,8 +70,6 @@ For another stock, change only this block. Course folders are `bsh-iotc`, `bsh-n
 stockId = "bsh-natl"
 dataDir = file.path("..", "data", stockId)
 
-nDraws = 800L
-seed = 2026L
 bLim = 0.2
 ```
 
@@ -75,67 +77,47 @@ bLim = 0.2
 
 | Object | Contents |
 |:---|:---|
-| `rep` | `r4ss::SS_output()` with `CoVar` |
-| `crv` | `curveSS()` list, including `kobe` with `stock`, `harvest`, and `ssb_b0` |
-| `mv` | MVLN draws (`kb`) and the MLE track (`mle`) |
+| `ph` | `kobePhase.rds`: tracks and terminal MVLN clouds |
+| `maj` | `majuro.rds`: year, $SSB/B_0$ (`stock`), $F/F_{MSY}$ (`harvest`) |
 | `ptsK`, `ptsM` | Terminal-year draws for the Kobe and Majuro clouds |
-| `trksK`, `trksM` | MLE tracks on the same axes |
+| `trksK`, `trksM` | Tracks on the same axes |
 
 ```{r data, message=FALSE}
-if (!file.exists(file.path(dataDir, "Report.sso")))
-  stop("Report.sso not found in ", dataDir)
+phFile = file.path(dataDir, "RData", "kobePhase.rds")
+majFile = file.path(dataDir, "RData", "majuro.rds")
+if (!file.exists(phFile) || !file.exists(majFile))
+  stop("kobePhase.rds and majuro.rds not found in ", file.path(dataDir, "RData"),
+       ". Run 01_ss-out.Rmd first.")
 
-rep = SS_output(
-  dataDir, covar = TRUE, verbose = FALSE, printstats = FALSE,
-  hidewarn = TRUE, NoCompOK = TRUE)
-if (is.null(rep$CoVar) || !nrow(rep$CoVar))
-  stop("CoVar missing. The MVLN cloud needs an SS3 run with covariance.")
-
-crv = curveSS(dataDir)
-if (is.null(crv$kobe) || !nrow(crv$kobe))
-  stop("curveSS() did not return kobe. Install the current FLRebuild.")
-
-b0 = attr(crv$kobe, "static_b0")
-if (is.null(b0) && "static_b0" %in% names(crv$kobe))
-  b0 = crv$kobe$static_b0[1]
+ph = readRDS(phFile)
+maj = readRDS(majFile)
+b0 = attr(ph, "static_b0")
+ey = attr(ph, "endyr")
 if (!is.finite(b0) || b0 <= 0)
-  stop("Static B0 is missing from curveSS()$kobe.")
+  stop("Static B0 is missing from kobePhase.rds.")
 
-set.seed(seed)
-mv = ss3mvln(rep, mc = nDraws, method = "joint", Fref = "MSY", fwd = FALSE)
+plotPts = function(d) {
+  out = data.frame(
+    stock = d$stock,
+    harvest = d$harvest,
+    run = factor("MVLN"),
+    stringsAsFactors = FALSE)
+  out[is.finite(out$stock) & is.finite(out$harvest), ]
+}
+plotTrk = function(d) {
+  out = data.frame(
+    stock = d$stock,
+    harvest = d$harvest,
+    run = factor("MVLN"),
+    year = d$year,
+    stringsAsFactors = FALSE)
+  out[is.finite(out$stock) & is.finite(out$harvest), ]
+}
 
-ey = max(mv$mle$year, na.rm = TRUE)
-kb = mv$kb[mv$kb$year == ey, , drop = FALSE]
-
-ptsK = data.frame(
-  stock = kb$stock,
-  harvest = kb$harvest,
-  run = factor("MVLN"),
-  stringsAsFactors = FALSE)
-ptsK = ptsK[is.finite(ptsK$stock) & is.finite(ptsK$harvest), ]
-
-ptsM = data.frame(
-  stock = kb$SSB / b0,
-  harvest = kb$harvest,
-  run = factor("MVLN"),
-  stringsAsFactors = FALSE)
-ptsM = ptsM[is.finite(ptsM$stock) & is.finite(ptsM$harvest), ]
-
-trksK = data.frame(
-  stock = crv$kobe$stock,
-  harvest = crv$kobe$harvest,
-  run = factor("MVLN"),
-  year = crv$kobe$year,
-  stringsAsFactors = FALSE)
-trksK = trksK[is.finite(trksK$stock) & is.finite(trksK$harvest), ]
-
-trksM = data.frame(
-  stock = crv$kobe$ssb_b0,
-  harvest = crv$kobe$harvest,
-  run = factor("MVLN"),
-  year = crv$kobe$year,
-  stringsAsFactors = FALSE)
-trksM = trksM[is.finite(trksM$stock) & is.finite(trksM$harvest), ]
+ptsK = plotPts(ph$kobeCloud)
+ptsM = plotPts(ph$majuroCloud)
+trksK = plotTrk(ph$kobe)
+trksM = plotTrk(maj)
 
 mleK = trksK[trksK$year == ey, , drop = FALSE]
 mleM = trksM[trksM$year == ey, , drop = FALSE]
@@ -143,7 +125,7 @@ mleM = trksM[trksM$year == ey, , drop = FALSE]
 
 # Status
 
-Terminal year `r ey`. Static $B_0$ is the unfished SSB used by `curveSS()` (`r format(b0, scientific = FALSE)`). The Majuro cloud divides each SSB draw by that point estimate, so uncertainty in $B_0$ is not in the spread.
+Terminal year `r ey`. Static $B_0$ is the unfished SSB saved with `kobePhase.rds` (`r format(b0, scientific = FALSE)`). The draw count and seed are `r attr(ph, "nDraws")` and `r attr(ph, "seed")`. The Majuro cloud divides each SSB draw by that point estimate, so uncertainty in $B_0$ is not in the spread.
 
 ```{r status}
 knitr::kable(
@@ -266,3 +248,5 @@ for (id in bshIds) {
   print(plotProd(pe, id))
 }
 ```
+
+# References

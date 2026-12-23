@@ -1,0 +1,168 @@
+---
+title: "Stock-by-Stock Measures and Monitoring"
+subtitle: "Managers · Day 2 · Session 4 · From advice to a practical table"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## How to use this table
+
+Each IOTC shark summary already names status, advice, fishery and method. This session turns those lines into a **measure** and a **monitoring** requirement.
+
+Facts below are taken from the 2025 executive-summary notes ([@iotcstatus]). Catch shares are mean retained catch for 2020–2024.
+
+The last row is blank. Fill it for a stock from your own fishery.
+
+## Blue shark and shortfin mako
+
+::: {.smaller}
+
+| Stock | Status type | Current advice | Measure | Monitoring |
+|:---|:---|:---|:---|:---|
+| Blue shark | Quantitative. F/F~MSY~ 0.39 (0.21–0.57); cSB/SB~MSY~ 2.22 (1.76–2.68). IUCN Near Threatened. CITES Appendix II. | No increase in catch until the catch series is revised. | Hold catch. Revise the catch series before any increase. | Catch verification on longline and line fleets. Indonesia is 18% of nominal catch. |
+| Shortfin mako | Quantitative. F/F~MSY~ 1.53 (0.65–3.71); B/B~MSY~ 0.96 (0.58–1.41). IUCN Endangered. CITES Appendix II. | Catch at or below 1,217 t for a 50% chance of green in 10 years, including dead discards and post-release mortality. | Catch cap at 1,217 t, with discards and post-release deaths inside the cap. | Landings, discards, and post-release mortality. Longline 62%, gillnet 27%. |
+
+:::
+
+Blue shark method: SS3 base case, JABBA sensitivities, catch and CPUE 1950–2023. Mako method: JABBA ensemble, nine models, data to 2022.
+
+## Oceanic whitetip and silky shark
+
+::: {.smaller}
+
+| Stock | Status type | Current advice | Measure | Monitoring |
+|:---|:---|:---|:---|:---|
+| Oceanic whitetip | Unknown. 2018 ERA. IUCN Critically Endangered. CITES Appendix I. | Retention prohibited (Resolution 13/06). Landings continue. Reduce haulback mortality (about 50% on longline). | Keep the retention ban. Cut haulback mortality. | Observers or EMS; port and trade checks. Indonesia 62% of catch shares. Purse seine 60%, line 34%. |
+| Silky shark | Unknown. 2018 preliminary assessment too uncertain to use. IUCN Vulnerable. CITES Appendix II. | Cautious approach. No catch level. Reduce at-vessel and post-release mortality. | Cautious control. No catch level on the summary. | At-vessel and post-release mortality. Gillnet 33%, line 29%, longline 21%. Indonesia 26%. |
+
+:::
+
+Whitetip is a ban-plus-handling stock. Silky shark still needs a cautious approach without a published catch number.
+
+## Scalloped hammerhead
+
+::: {.smaller}
+
+| Stock | Status type | Current advice | Measure | Monitoring |
+|:---|:---|:---|:---|:---|
+| Scalloped hammerhead | Unknown. 2018 ERA. IUCN Critically Endangered. CITES Appendix II. | Cautious approach. No catch level. Coastal mortality is high and unmonitored. | Cautious control of coastal catch. Start monitoring where mortality is currently unseen. | Coastal catch, mainly artisanal. Gillnet 54%, line 30%. Mozambique 74%, Kenya 16%. |
+
+:::
+
+The summary names the monitoring gap: coastal mortality is high and unmonitored. A measure that cannot see that catch cannot claim that risk is held.
+
+## Threshers
+
+::: {.smaller}
+
+| Stock | Status type | Current advice | Measure | Monitoring |
+|:---|:---|:---|:---|:---|
+| Bigeye thresher | Unknown. 2018 ERA. IUCN Vulnerable. CITES Appendix II. | Keep the retention ban (Resolution 12/09). Hooking mortality is very high, so live release may do little. | Keep the ban. Treat release as incomplete protection. | Species identity versus the aggregated thresher code (about 383 t). Species catch under 1 t. |
+| Pelagic thresher | Unknown. 2018 ERA. IUCN Endangered. CITES Appendix II. | Keep the retention ban (Resolution 12/09). Same caveat on hooking mortality. | Keep the ban. Same handling caveat. | Reported retained catch is Pakistan gillnet only, 145 t in 2024. Check that other fleets are not landing the species under another code. |
+
+:::
+
+For both threshers, a ban on paper is not enough if hooking mortality is very high.
+
+## Porbeagle
+
+::: {.smaller}
+
+| Stock | Status type | Current advice | Measure | Monitoring |
+|:---|:---|:---|:---|:---|
+| Porbeagle | Unknown. 2018 ERA. IUCN Vulnerable. CITES Appendix II. | No catch limit. Improve reporting. Japanese longline releases this species. | Improve reporting before a catch limit can be judged. | Catch reporting. Catch has not been reported since 2019. Earlier catch: longline, Seychelles and Taiwan,China. |
+
+:::
+
+Porbeagle is often released. The first management task on the summary is reporting, not a published TAC.
+
+## One page: all eight stocks
+
+::: {.smaller}
+
+| Stock | Status type | Advice in one line | Monitoring that matches |
+|:---|:---|:---|:---|
+| Blue shark | Kobe / MSY | No increase in catch until the catch series is revised | Catch verification |
+| Shortfin mako | Kobe / MSY | 1,217 t; 50% green in 10 years; include dead discards | Landings plus discards and post-release deaths |
+| Oceanic whitetip | ERA, Unknown | Keep retention ban; cut haulback mortality | Observers or EMS; landings and trade |
+| Silky shark | Preliminary, too uncertain | Cautious approach; no catch level | At-vessel and post-release mortality |
+| Scalloped hammerhead | ERA, Unknown | Cautious approach; coastal mortality unmonitored | Coastal catch monitoring |
+| Bigeye thresher | ERA, Unknown | Keep retention ban | Species versus aggregated thresher code |
+| Pelagic thresher | ERA, Unknown | Keep retention ban | Retained catch by fleet, including gillnet |
+| Porbeagle | ERA, Unknown | Improve reporting | Restore catch reporting |
+
+:::
+
+## Fill a row for your stock
+
+::: {.smaller}
+
+| Stock | Status type | Current advice | Measure | Monitoring |
+|:---|:---|:---|:---|:---|
+| *Your stock* |  |  |  |  |
+
+:::
+
+Prompts:
+
+1. Is status a Kobe number, an ERA rank, or Unknown?
+2. What does the advice ask for?
+3. Which measure follows: hold, cap, ban, size rule, or reporting?
+4. What record would show that the measure is working?
+
+Bring this row to Day 5 if you join the joint session.
+
+## Closing the two manager days
+
+- Day 1: read the summary; read Kobe; separate CITES and IUCN; compare frameworks.
+- Day 2: use ERA where status is Unknown; set risk; match MCS to the measure; fill the stock table.
+- Scientists on Days 3–4 fit length and biomass methods. Managers use the advice products those methods support.
+- Day 5: own cases, and what transfers to domestic rules.
+
+## Summary
+
+- Two stocks have MSY status. The others are Unknown or too uncertain, and still have advice.
+- Blue shark: hold catch until the catch series is revised.
+- Mako: 1,217 t, counting dead discards and post-release mortality.
+- Whitetip and threshers: keep retention bans, and monitor landings and mortality after capture.
+- Use the blank row for a domestic stock, with status type, advice, measure and monitoring.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotcstatus
+- @iotc2025bsh
+- @murua2018era
+- @iotcres1510
+:::
+
+::: {.column width="50%"}
+- @rigby2019bsh
+- @kepdirjen2026
+- @citescop20inf14
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

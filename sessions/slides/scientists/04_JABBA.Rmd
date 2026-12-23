@@ -1,0 +1,403 @@
+---
+title: "Running JABBA on Blue Shark"
+subtitle: "Scientists, Day 3. Catch, exploitable biomass, and priors from the operating-model equilibrium"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/04_jabba-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Why fit JABBA in this course
+
+JABBA is a Bayesian surplus-production assessment ([@winker2018jabba]). JABBA3 is the RTMB implementation used here ([@jabba3]; [@kristensen2016tmb]).
+
+- **Data-moderate path:** catch plus an index of abundance.
+- **Course check:** the index is exploitable biomass from the conditioned operating model ([02](../../../Rmd/02_cond-om.Rmd)), so the simpler fit can be set beside the SS3 Kobe track.
+- **Advice scale:** status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. IOTC has not adopted those reference points for sharks ([@iotc2025bsh]).
+
+Notebook: [04](../../../Rmd/04_jabba.Rmd). Related: [03](../../../Rmd/03_bsh-prior.Rmd), [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd), [06](../../../Rmd/06_diags.Rmd), [07](../../../Rmd/07_advice.Rmd).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(FLCore)
+  library(ggplot2)
+  library(scales)
+  library(patchwork)
+}))
+suppressWarnings(loadNamespace("icesdata"))
+
+pal = c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+themeJb = function() {
+  theme_bw(base_size = 13) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 13))
+}
+
+fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
+fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+
+omPath = function(id) {
+  p1 = file.path("..", "..", "..", "om", paste0(id, ".rds"))
+  p2 = file.path("..", "..", "..", "data", "om", paste0(id, ".rds"))
+  if (file.exists(p1)) p1 else p2
+}
+
+omIo = readRDS(omPath("bsh-iotc"))
+stkIo = FLCore::simplify(omIo$stk)
+ioMf = model.frame(
+  FLQuants(catch = catch(stkIo), ebiomass = icesdata::ebiomass(stkIo)),
+  drop = TRUE)
+
+kb = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "RData", "kobe.rds"))
+meta = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "RData", "metadata.rds"))
+kbEnd = kb[kb$year == meta$endyr, ]
+kbEnd = kbEnd[nrow(kbEnd), ]
+
+# Prior table from the knitted 04_jabba run (OM equilibrium on the EB scale).
+pr04 = data.frame(
+  Ocean = c("Indian Ocean", "North Atlantic", "South Atlantic"),
+  r = c(0.141, 0.123, 0.144),
+  K = c(514085, 619977, 332659),
+  BmsyK = c(0.388, 0.348, 0.304),
+  B1K = c(0.97, 0.67, 1.13),
+  MSY = c(25324, 29724, 20894))
+
+decodePngs = function(html) {
+  if (!file.exists(html) || !requireNamespace("jsonlite", quietly = TRUE))
+    return(character())
+  txt = paste(readLines(html, warn = FALSE), collapse = "\n")
+  m = gregexpr('src="data:image/png;base64,[^"]+"', txt, perl = TRUE)[[1]]
+  if (m[1] < 0) return(character())
+  lens = attr(m, "match.length")
+  dest = file.path("..", "..", "assets", "jabba-figs")
+  dir.create(dest, showWarnings = FALSE)
+  out = character(length(m))
+  for (i in seq_along(m)) {
+    chunk = substr(txt, m[i], m[i] + lens[i] - 1)
+    b64 = sub(".*base64,", "", chunk)
+    b64 = sub("\"$", "", b64)
+    out[i] = file.path(dest, sprintf("fig%02d.png", i))
+    writeBin(jsonlite::base64_dec(b64), out[i])
+  }
+  out
+}
+
+html04 = file.path("..", "..", "..", "Rmd", "knit-check", "04_jabba.html")
+figs04 = decodePngs(html04)
+hasFitFig = length(figs04) >= 1 && file.exists(figs04[1])
+hasStatusFig = length(figs04) >= 4 && file.exists(figs04[4])
+
+# Mode estimates from the knitted 08_scenarios table, same priors as 04.
+jbMode = data.frame(
+  Ocean = c("Indian Ocean", "North Atlantic", "South Atlantic"),
+  r = c(0.161, 0.132, 0.139),
+  K = c(1022069, 610335, 409237),
+  BmsyK = c(0.388, 0.348, 0.304),
+  BBmsy = c(2.17, 1.10, 0.99),
+  FFmsy = c(0.22, 0.64, 1.37),
+  MSY = c(57204, 31356, 24752))
+```
+
+## What JABBA estimates
+
+The state is **exploitable biomass**. Catch and the index update priors on the production curve ([@winker2018jabba]).
+
+| Quantity | Role in [04](../../../Rmd/04_jabba.Rmd) |
+|:---|:---|
+| $r$ | Production rate on the exploitable-biomass scale |
+| $K$ | Unfished exploitable biomass |
+| $B_{\mathrm{MSY}}/K$ | Shape of the Pella–Tomlinson curve; held at the OM value |
+| $p$ | Pella–Tomlinson shape: $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$ |
+| $B_1/K$ | Initial depletion in the first year of the series |
+| $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$ | Status used for the Kobe comparison |
+
+Catchability $q$ scales the index onto biomass. Process error starts in the first index year (`start = "index"`).
+
+## Where 04 sits
+
+```
+SS3 extract (01)  →  operating model (02)  →  om/<stock>.rds
+                         ↓
+              catch + exploitable biomass + eql
+                         ↓
+              priors (03 optional)  →  JABBA3 fit (04)
+                         ↓
+         diagnostics (06) and status / catch vs MSY (07)
+```
+
+[04](../../../Rmd/04_jabba.Rmd) fits the three blue shark stocks found in `om/`. The worked example on these slides is **Indian Ocean** blue shark.
+
+Selectivity enters through exploitable biomass. That is the JABBA-Select idea ([@winker2020jabbselect]), with the OM supplying the biomass series.
+
+## How to run 04 {#how-to-run-04}
+
+Knit from `Rmd/`, with `IWT-Course.Rproj` open. Paths such as `../om` and `../data` then resolve.
+
+```r
+# from Rmd/
+# knit 04_jabba.Rmd, or:
+knitr::purl("04_jabba.Rmd", output = "../scripts/04_jabba.R")
+```
+
+The fit call in the notebook is short. `ndraws = 0` keeps the posterior mode:
+
+```{r fit-call, eval=FALSE, echo=TRUE}
+fit = jabba3(dat, pr, model, ndraws = 0)
+print(plot(fit))
+```
+
+These slides read the conditioned OM and the knitted `04` figures already on disk. The long NUTS fit belongs to [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd).
+
+## Data: catch and exploitable biomass {#jabba-io-inputs}
+
+[04](../../../Rmd/04_jabba.Rmd) builds `jb3_data()` from the OM stock: catch and `icesdata::ebiomass()`. The index log-SE is **0.2** in every year.
+
+```{r io-inputs, echo=FALSE, fig.width=9.2, fig.height=4.6}
+pCatch = ggplot(ioMf, aes(year, catch / 1000)) +
+  geom_col(fill = pal[["navy"]], width = 0.85) +
+  labs(title = "Catch", x = NULL, y = "Catch (1000 t)") +
+  themeJb()
+pEb = ggplot(ioMf, aes(year, ebiomass / 1000)) +
+  geom_line(colour = pal[["rust"]], linewidth = 0.8) +
+  geom_point(colour = pal[["rust"]], size = 1.3) +
+  labs(title = "Exploitable biomass index", x = NULL, y = "EB (1000 t)") +
+  themeJb()
+print(pCatch + pEb)
+```
+
+Indian Ocean series: `r min(ioMf$year)`–`r max(ioMf$year)`. First-year EB is `r fmtT(ioMf$ebiomass[1])` t. Recent catch in `r meta$endyr` is `r fmtT(ioMf$catch[ioMf$year == meta$endyr])` t.
+
+## Priors from the OM equilibrium {#priors-from-the-om-equilibrium}
+
+JABBA biomass is exploitable biomass, so $K$, $B_{\mathrm{MSY}}/K$, $r$ and $B_1/K$ use that scale ([04](../../../Rmd/04_jabba.Rmd)).
+
+| Prior | From `eql` |
+|:---|:---|
+| $K$ | Exploitable biomass at $F = 0$ |
+| $B_{\mathrm{MSY}}/K$ | EB at the $F$ that maximises yield, divided by $K$ |
+| $r$ | From $F_{\mathrm{MSY}} = \mathrm{MSY}/B_{\mathrm{MSY}}$ and the Pella–Tomlinson shape $p$ implied by that $B_{\mathrm{MSY}}/K$ |
+| $B_1/K$ | EB in the first year, divided by $K$ |
+
+```{r prior-table, echo=FALSE}
+knitr::kable(
+  pr04[, c("Ocean", "r", "K", "BmsyK", "B1K")],
+  digits = c(0, 3, 0, 3, 2),
+  col.names = c("Ocean", "r", "K (t)", "Bmsy/K", "B1/K"))
+```
+
+Shape $p$ follows from $B_{\mathrm{MSY}}/K$ and stays fixed in the `04` fit.
+
+Lognormal CVs in `04`: $r$ 0.25, $K$ 1, $B_1/K$ 0.25. $B_1/K$ can sit a little above 1, because the index and $K$ use slightly different selectivity peaks.
+
+## Fit settings used in the course {#fit-settings-used-in-the-course}
+
+| Item | Setting in [04](../../../Rmd/04_jabba.Rmd) |
+|:---|:---|
+| Production | Pella–Tomlinson, `shape = "pella"` |
+| Shape | $B_{\mathrm{MSY}}/K$ fixed from the OM; $p$ follows from that ratio |
+| Priors | $r$, $K$, $B_1/K$ from `eql`; CVs 0.25, 1, 0.25 |
+| Process variance | Inverse-gamma, shape and rate `c(4, 0.01)` |
+| Index | One EB series, log-SE 0.2 |
+| Start | `start = "index"` |
+| Draws | `ndraws = 0`: posterior **mode** |
+
+The grey bands on the package plot come from the Laplace approximation at that mode. A quadrant probability needs posterior draws.
+
+## Indian Ocean fit {#jabba-io-fit}
+
+Package plot from the knitted [04](../../../Rmd/04_jabba.Rmd) run. Blue points are the EB index. The mode tracks that index closely.
+
+```{r io-fit-fig, echo=FALSE, out.width="92%"}
+if (hasFitFig) {
+  knitr::include_graphics(figs04[1])
+} else {
+  plot.new()
+  text(0.5, 0.5, "Knit 04_jabba.Rmd to refresh the Indian Ocean fit figure", cex = 1.1)
+}
+```
+
+::: {.caption}
+Read $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ on the middle row, then the Kobe panel. Surplus production is on the EB scale of this teaching fit.
+:::
+
+## Status against SS3 {#jabba-status-ss3}
+
+Navy is the JABBA mode. Rust is the SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ in `kobe.rds`. SS3 uses SSB; JABBA uses exploitable biomass, each relative to its own $B_{\mathrm{MSY}}$ ([04](../../../Rmd/04_jabba.Rmd)).
+
+```{r status-fig, echo=FALSE, out.width="94%"}
+if (hasStatusFig) {
+  knitr::include_graphics(figs04[4])
+} else {
+  plot.new()
+  text(0.5, 0.5, "Knit 04_jabba.Rmd to refresh the status comparison", cex = 1.1)
+}
+```
+
+For Indian Ocean, both tracks stay above $B_{\mathrm{MSY}}$ and below $F_{\mathrm{MSY}}$. JABBA $F/F_{\mathrm{MSY}}$ sits lower than the SS3 series in the later years.
+
+## How to read status
+
+The line at 1 is the MSY reference point on each axis.
+
+- **$B/B_{\mathrm{MSY}} \geq 1$:** biomass at or above $B_{\mathrm{MSY}}$.
+- **$F/F_{\mathrm{MSY}} \leq 1$:** fishing mortality at or below $F_{\mathrm{MSY}}$.
+- **Green:** both of those hold. **Red:** both fail. Orange and yellow are the mixed quadrants.
+
+Indian Ocean, assessment year `r meta$endyr`:
+
+- SS3 (`kobe.rds`): SSB/SSB$_{\mathrm{MSY}}$ = `r fmt(kbEnd$stock)`, $F/F_{\mathrm{MSY}}$ = `r fmt(kbEnd$harvest)`.
+- JABBA mode (same settings as `04`, from the knitted `08` and `07` tables): $B/B_{\mathrm{MSY}}$ = 2.17, $F/F_{\mathrm{MSY}}$ = 0.22.
+
+Both points sit in the green quadrant. The mode has no cloud: a probability of being green needs draws.
+
+## Indian Ocean mode in numbers {#indian-ocean-mode-in-numbers}
+
+`04` reports the mode on the plot. The same priors are refitted in [08](../../../Rmd/08_scenarios.Rmd). Indian Ocean values:
+
+```{r mode-table, echo=FALSE}
+ioPrior = pr04[pr04$Ocean == "Indian Ocean", ]
+ioMode = jbMode[jbMode$Ocean == "Indian Ocean", ]
+numTab = data.frame(
+  Quantity = c("r", "K (t)", "Bmsy/K", "B/Bmsy", "F/Fmsy", "MSY (t)"),
+  Prior_or_SS3 = c(
+    fmt(ioPrior$r, 3),
+    fmtT(ioPrior$K),
+    fmt(ioPrior$BmsyK, 3),
+    fmt(kbEnd$stock),
+    fmt(kbEnd$harvest),
+    fmtT(ioPrior$MSY)),
+  JABBA_mode = c(
+    fmt(ioMode$r, 3),
+    fmtT(ioMode$K),
+    fmt(ioMode$BmsyK, 3),
+    fmt(ioMode$BBmsy),
+    fmt(ioMode$FFmsy),
+    fmtT(ioMode$MSY)),
+  check.names = FALSE)
+knitr::kable(
+  numTab,
+  col.names = c("Quantity", "OM prior or SS3", "JABBA mode"))
+```
+
+$B_{\mathrm{MSY}}/K$ stays at the OM value, so $p$ stays fixed. Catch and the EB index update $r$ and $K$. Status $B/B_{\mathrm{MSY}}$ stays close to the SS3 track. JABBA MSY is on the exploitable-biomass scale of this fit; IOTC advice stays with the SS3 executive summary ([@iotc2025bsh]).
+
+## Diagnostics after the fit
+
+[04](../../../Rmd/04_jabba.Rmd) prints `plot(fit)`: biomass, $F$, catch, the EB index, $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$, Kobe, process deviations, and the surplus-production curve and phase.
+
+[06](../../../Rmd/06_diags.Rmd) then refits the same mode (`ndraws = 0`, `osa = FALSE`) and plots:
+
+- Ordinary log residuals of the EB index
+- Process deviations at the mode
+
+One-step-ahead residuals, a hindcast, and a quadrant probability need `osa = TRUE` or posterior draws. Those checks sit in [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd) and [06.2](../../../Rmd/06.2_diags-peelback.Rmd) ([@carvalho2021cookbook]; [@kellcardinale2026strands]).
+
+## What is saved for later notebooks {#what-is-saved-for-later-notebooks}
+
+[04](../../../Rmd/04_jabba.Rmd) writes nothing to disk. Later notebooks rebuild the same mode from `om/<stock>.rds`.
+
+| Notebook | Reads | Uses from the JABBA path |
+|:---|:---|:---|
+| [04](../../../Rmd/04_jabba.Rmd) | `om/<stock>.rds`, `kobe.rds` | Mode fit, `plot(fit)`, SS3 comparison |
+| [06](../../../Rmd/06_diags.Rmd) | `om/<stock>.rds` | Index residuals and process deviations |
+| [07](../../../Rmd/07_advice.Rmd) | `om/`, `kobe.rds` | Mode status, Kobe trajectory, catch vs MSY |
+| [08](../../../Rmd/08_scenarios.Rmd) | `om/` | Three-ocean OM vs JABBA table |
+| [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd) | ICCAT catch and CPUE | NUTS fit cached as `jabba/cache/fit.rds`; summary written to `jabba.rds` |
+
+Keep the 04 settings when the question is “does JABBA recover the OM?”. [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) is a different IOTC JABBA: catch and CPUE, Schaefer curve, and 400 draws.
+
+## 04.1: the North Atlantic NUTS recreation
+
+[04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd) recreates the ICCAT 2023 JABBA assessment from published catch and CPUE ([@fernandez2023jabba]; [@iccat2023bshsa]).
+
+- Priors on $r$ and shape from the assessment papers; $K$ from the JABBA rule.
+- Posterior mode first, then NUTS. The NUTS fit is cached; set `refit = TRUE` only when the cache is missing.
+- Cached NUTS fit: `data/bsh-natl/jabba/cache/fit.rds`, read by [07.3](../../../Rmd/07.3_kobe-bsh-pooled.Rmd) and [07.4](../../../Rmd/07.4_kobe-bsh-natl.Rmd). The posterior summary is also written to `data/bsh-natl/RData/jabba.rds`.
+
+Use 04.1 when the task is a published CPUE assessment. Use 04 when the task is the course OM check.
+
+## What this fit can and cannot say
+
+**Can say**
+
+- Whether a Pella–Tomlinson model fitted to OM catch and EB recovers a $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ track near the SS3 Kobe series.
+- How far the mode moves $r$ and $K$ from the OM priors.
+- Point status and catch relative to the JABBA MSY of that same fit.
+
+**Stays with other products**
+
+- IOTC status and the executive-summary MSY: SS3 Kobe objects and [@iotc2025bsh].
+- Quadrant probabilities and Kobe II matrices: draws, as in [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) and [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd).
+- A TAC: a harvest rule and a Commission decision sit after the assessment ([@iotcres1510]).
+
+Validation here is the check against the conditioned OM ([@kell2021validation]).
+
+## Summary
+
+- JABBA3 in [04](../../../Rmd/04_jabba.Rmd) fits catch and an EB index, with OM priors on $r$, $K$, $B_{\mathrm{MSY}}/K$ and $B_1/K$.
+- The course fit is the posterior mode (`ndraws = 0`). Shape $p$ follows the fixed $B_{\mathrm{MSY}}/K$.
+- Read status as $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. Indian Ocean mode: 2.17 and 0.22 in 2023, green at the point estimate.
+- `04` saves no fit object. `06`, `07` and `08` rebuild the mode from `om/`. `04.1` caches the North Atlantic NUTS fit.
+- Keep SS3 for IOTC advice. Keep JABBA as the biomass-dynamic check.
+
+Notebook: [04](../../../Rmd/04_jabba.Rmd). Compare with [Operating model](02_OperatingModel.Rmd), [Life history](03_LifeHistory.Rmd) and [Kobe framework](07_KobeFramework.Rmd).
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @winker2018jabba
+- @jabba3
+- @kristensen2016tmb
+- @winker2020jabbselect
+- @kell2007flr
+- @methot2013ss3
+- @rice2025ss3
+:::
+
+::: {.column width="50%"}
+- @iotc2025bsh
+- @fernandez2023jabba
+- @iccat2023bshsa
+- @carvalho2021cookbook
+- @kellcardinale2026strands
+- @kell2021validation
+- @iotcres1510
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

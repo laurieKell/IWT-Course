@@ -1,0 +1,322 @@
+---
+title: "Compare the Three Oceans"
+subtitle: "Scientists, Day 4 Session 3. Compare the three oceans"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## What this half-session compares {#oc-aim}
+
+Day 4 Session 3, after diagnostics: compare Indian Ocean, North Atlantic, and South Atlantic blue shark ([@iotc2025bsh]; [@courtney2023ss3natl]; [@cardoso2023ss3satl]).
+
+- Notebook [08](../../../Rmd/08_scenarios.Rmd) reads the conditioned operating models and the SS3 status series.
+- Status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year.
+- OM productivity is $r$ and the Pella–Tomlinson shape $p$, on the exploitable-biomass scale.
+- Notebook [09](../../../Rmd/09_jabba-len.Rmd) shows that lengths can set JABBA selectivity.
+
+These slides use cached `kobe.rds`, `metadata.rds`, and the OM productivity table from [03](../../../Rmd/03_bsh-prior.Rmd). They do not re-run JABBA.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+stockLab = c(
+  "bsh-iotc" = "Indian Ocean",
+  "bsh-natl" = "North Atlantic",
+  "bsh-satl" = "South Atlantic")
+ids = names(stockLab)
+pal = c(
+  "Indian Ocean" = "#1b4f72",
+  "North Atlantic" = "#b03a2e",
+  "South Atlantic" = "#d4762c")
+themeOc = function() {
+  theme_bw(base_size = 13) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 13))
+}
+
+fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
+fmt3 = function(x) sprintf("%.3f", x)
+fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+
+omPath = function(id) {
+  p1 = file.path("..", "..", "..", "om", paste0(id, ".rds"))
+  p2 = file.path("..", "..", "..", "data", "om", paste0(id, ".rds"))
+  if (file.exists(p1)) p1 else if (file.exists(p2)) p2 else NA_character_
+}
+
+readPiece = function(id, file) {
+  p = file.path("..", "..", "..", "data", id, "RData", paste0(file, ".rds"))
+  if (!file.exists(p)) return(NULL)
+  readRDS(p)
+}
+
+termRow = function(id) {
+  meta = readPiece(id, "metadata")
+  kb = readPiece(id, "kobe")
+  ey = if (!is.null(meta) && is.finite(meta$endyr)) as.numeric(meta$endyr) else NA_real_
+  b = NA_real_
+  f = NA_real_
+  if (!is.null(kb) && all(c("year", "stock", "harvest") %in% names(kb))) {
+    e = if (is.finite(ey)) kb[kb$year == ey, ] else kb[which.max(kb$year), ]
+    if (!nrow(e)) e = kb[which.max(kb$year), ]
+    e = e[nrow(e), ]
+    b = e$stock
+    f = e$harvest
+    if (!is.finite(ey)) ey = e$year
+  }
+  data.frame(
+    stock = id,
+    Ocean = unname(stockLab[[id]]),
+    Year = ey,
+    BBmsy = b,
+    FFmsy = f,
+    om = omPath(id),
+    stringsAsFactors = FALSE)
+}
+
+status = do.call(rbind, lapply(ids, termRow))
+status$Ocean = factor(status$Ocean, levels = unname(stockLab))
+
+priorPath = file.path("..", "..", "..", "data", "bsh-lh-prior.rds")
+omEb = NULL
+if (file.exists(priorPath)) {
+  pr = readRDS(priorPath)
+  if (!is.null(pr$omEb)) omEb = pr$omEb
+}
+```
+
+## Three assessments, one species {#oc-three}
+
+| Ocean | Assessment years in the cache | Source |
+|:---|:---|:---|
+| Indian Ocean | `r status$Year[status$stock == "bsh-iotc"]` end year | IOTC SS3 ([@rice2025ss3]; [@iotc2025bsh]) |
+| North Atlantic | `r status$Year[status$stock == "bsh-natl"]` end year | ICCAT SS3 ([@courtney2023ss3natl]; [@iccat2024bsh]) |
+| South Atlantic | `r status$Year[status$stock == "bsh-satl"]` end year | ICCAT SS3 ([@cardoso2023ss3satl]) |
+
+The three folders are the scenarios in `08`. Shortfin mako is left out of that comparison. ICCAT is the methods check named in the timetable, not a second IOTC advice.
+
+Years in `kobe.rds` after the assessment end year are forecast years. `08` does not use them for the status row.
+
+## How to run notebook 08 {#oc-run}
+
+```r
+# working directory: the project folder
+knitr::purl("Rmd/08_scenarios.Rmd", output = "scripts/08_scenarios.R")
+```
+
+- Reads `om/<stock>.rds` from `02`, and `metadata.rds` plus `kobe.rds` from `01`.
+- From this folder the operating models are `r if (all(file.exists(file.path("..", "..", "..", "om", paste0(ids, ".rds"))))) "../../../om/<stock>.rds" else if (all(file.exists(file.path("..", "..", "..", "data", "om", paste0(ids, ".rds"))))) "../../../data/om/<stock>.rds" else "missing for at least one stock"`.
+- OM $r$, $K$, $B_{\mathrm{MSY}}/K$ and MSY come from the equilibrium. SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ come from the assessment end year.
+- `08` then refits JABBA at the mode. These slides skip that fit. Catch-multiplier projections need posterior draws, and `08` does not run them.
+
+Nothing is written by `08`.
+
+## Status at the assessment end year {#oc-table}
+
+SS3 $B/B_{\mathrm{MSY}}$ is `kobe$stock`. $F/F_{\mathrm{MSY}}$ is `kobe$harvest`. The year is `metadata$endyr`.
+
+```{r status-table, echo=FALSE}
+show = data.frame(
+  Ocean = as.character(status$Ocean),
+  Year = status$Year,
+  `B/Bmsy` = vapply(status$BBmsy, function(x) if (is.finite(x)) fmt(x) else "—", character(1)),
+  `F/Fmsy` = vapply(status$FFmsy, function(x) if (is.finite(x)) fmt(x) else "—", character(1)),
+  Cell = vapply(seq_len(nrow(status)), function(i) {
+    b = status$BBmsy[i]; f = status$FFmsy[i]
+    if (!is.finite(b) || !is.finite(f)) return("cache missing")
+    if (b >= 1 && f <= 1) "green"
+    else if (b >= 1 && f > 1) "orange"
+    else if (b < 1 && f <= 1) "yellow"
+    else "red"
+  }, character(1)),
+  check.names = FALSE)
+knitr::kable(show, align = "lrrrl")
+```
+
+`r if (any(!is.finite(status$BBmsy))) "At least one kobe.rds or metadata.rds file is missing, so that ocean is left blank." else "All three kobe.rds files and end years are present."`
+
+## Three end points on the Kobe axes {#oc-kobe}
+
+```{r kobe-plot, echo=FALSE, fig.width=8.4, fig.height=4.6}
+ok = status[is.finite(status$BBmsy) & is.finite(status$FFmsy), ]
+if (!nrow(ok)) {
+  cat("No kobe.rds status is available, so the three-ocean plot is omitted.\n")
+} else {
+  xmax = max(3, max(ok$BBmsy) * 1.15)
+  ymax = max(2.2, max(ok$FFmsy) * 1.15)
+  bg = data.frame(
+    xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
+    ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
+    fill = c("#f5b7b1", "#f5cba7", "#f9e79f", "#abebc6"))
+  ggplot() +
+    geom_rect(
+      data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+      fill = bg$fill, colour = NA, alpha = 0.7) +
+    geom_hline(yintercept = 1, linewidth = 0.4) +
+    geom_vline(xintercept = 1, linewidth = 0.4) +
+    geom_point(data = ok, aes(BBmsy, FFmsy, colour = Ocean), size = 4) +
+    geom_text(
+      data = ok, aes(BBmsy, FFmsy, label = Year, colour = Ocean),
+      nudge_y = 0.08, size = 3.4, show.legend = FALSE) +
+    scale_colour_manual(values = pal, drop = FALSE) +
+    coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+    labs(
+      title = "SS3 status at each assessment end year",
+      x = expression(B / B[MSY]), y = expression(F / F[MSY])) +
+    themeOc()
+}
+```
+
+The Indian Ocean point sits well inside the green cell. The North Atlantic point is close to both axes. The South Atlantic point is overfished and subject to overfishing on this SS3 series. Same species, three histories.
+
+## How to read the three cells {#oc-read}
+
+- **Indian Ocean:** high $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$ well below 1. Advice still waits on the catch series ([@iotc2025bsh]).
+- **North Atlantic:** $B/B_{\mathrm{MSY}}$ just above 1 and $F/F_{\mathrm{MSY}}$ below 1. Small changes in either axis can change the cell ([@iccat2024bsh]).
+- **South Atlantic:** $B/B_{\mathrm{MSY}}$ below 1 and $F/F_{\mathrm{MSY}}$ above 1. The same notebooks, a different Kobe cell.
+- Report the year with the point. Indian Ocean ends in 2023. The Atlantic assessments end in 2021.
+
+Do not average the three $B/B_{\mathrm{MSY}}$ values into one blue shark status.
+
+## OM productivity: $r$ and $p$ {#oc-rp}
+
+`08` reports $r$, $K$, $B_{\mathrm{MSY}}/K$ and MSY from each OM equilibrium. Those values are already stored in `data/bsh-lh-prior.rds` by [03](../../../Rmd/03_bsh-prior.Rmd). Shape $p$ follows $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$. When $B_{\mathrm{MSY}}/K$ is below $1/e$, $p$ is negative.
+
+```{r rp-table, echo=FALSE}
+if (is.null(omEb)) {
+  cat("bsh-lh-prior.rds is missing, so the OM r and p table is omitted. Open notebook 03 or 08 for those quantities.\n")
+} else {
+  knitr::kable(
+    data.frame(
+      Ocean = omEb$label,
+      r = vapply(omEb$r, fmt3, character(1)),
+      K = vapply(omEb$K, fmtT, character(1)),
+      `Bmsy/K` = vapply(omEb$BmsyK, fmt3, character(1)),
+      p = vapply(omEb$p, fmt3, character(1)),
+      MSY = vapply(omEb$MSY, fmtT, character(1)),
+      check.names = FALSE),
+    align = "lrrrrr")
+}
+```
+
+These are exploitable-biomass equilibria after conditioning. They are not the executive-summary MSY, and they are not a JABBA posterior. Flattening selectivity in `02` moves the OM equilibrium relative to the assessment.
+
+## Two biomass scales {#oc-scales}
+
+Keep the scales apart when you compare oceans or methods.
+
+- SS3 Kobe $B/B_{\mathrm{MSY}}$ is spawning biomass relative to its own MSY point.
+- JABBA and the OM $r$, $K$ table are on exploitable biomass.
+- $F/F_{\mathrm{MSY}}$ is the harvest axis on both, each relative to that model's $F_{\mathrm{MSY}}$.
+- A methods check asks whether the simpler fit lands in the same quadrant. It does not require the two $B/B_{\mathrm{MSY}}$ numbers to match.
+
+`08` sets the OM row next to a JABBA mode row. Open the knitted notebook for that second row. These slides keep the cached SS3 status and the cached OM $r$ and $p$.
+
+## Notebook 09: lengths can set JABBA selectivity {#oc-len}
+
+[09](../../../Rmd/09_jabba-len.Rmd) is part of this session. JABBA3 has no length-composition likelihood. Lengths enter as a logistic selectivity, then as an EB/SB curve ([@winker2020jabbselect]; [@winker2018jabba]).
+
+- The notebook simulates one stock: growth, maturity, $M$, catch, an index, and length samples. It reads and writes no files.
+- Pooled lengths give $SL_{50}$ and $SL_{95}$. `jb3_selex()` turns that ogive, plus growth, maturity and weight, into the curve JABBA uses.
+- The state is spawning biomass. Catch and the index are mapped through the curve.
+- Growth, maturity, and $M$ therefore move the JABBA fit even when the surplus-production equation looks unchanged.
+
+This is the length bridge from Day 3 FLicc to a biomass model. It is a simulation, not a fourth ocean.
+
+## What 09 asks you to read {#oc-len-read}
+
+Open [09](../../../Rmd/09_jabba-len.Rmd) and knit it. The figure to read is length composition beside the selectivity passed to JABBA.
+
+- If the ascending limb is poorly sampled, $SL_{50}$ is a weak input.
+- If $M$ or $k$ is wrong, the EB/SB curve moves, and so can $B/B_{\mathrm{MSY}}$.
+- Compare the fitted terminal $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ with the simulated truth printed in the notebook.
+
+No length-JABBA fit is cached under `data/`. These slides omit that figure and leave the knit to the notebook. A missing cache is not filled with a drawn curve.
+
+## What 08 does not do {#oc-not}
+
+- It does not re-run SS3.
+- It does not write a new OM. It reads the conditioned files.
+- It does not project catch multipliers. Those need posterior draws.
+- It does not replace IOTC advice with an Atlantic cell, or the reverse.
+- JABBA rows in the knitted `08` page are a mode fit rebuilt from the OM. This deck does not repeat that fit.
+
+Use `08` to see whether the three truth stocks occupy the same region of the Kobe plot. Then take each ocean's own assessment year and advice text.
+
+## In class {#oc-class}
+
+1. Knit or open [08](../../../Rmd/08_scenarios.Rmd). Confirm the three OM files and the three `kobe.rds` files.
+2. Read the end-year table. Name the cell for each ocean.
+3. Place $r$ and $p$ next to status: similar $r$ can still give different $B/B_{\mathrm{MSY}}$.
+4. Knit [09](../../../Rmd/09_jabba-len.Rmd). Say what lengths changed in the JABBA input.
+5. Write one sentence per ocean: status, year, and one diagnostic caveat from the morning.
+
+## Summary {#oc-summary}
+
+- The three blue shark stocks are the scenarios. Status is SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at `metadata$endyr`.
+- Cached end points: Indian Ocean green and far from the axes; North Atlantic near the axes; South Atlantic in the red cell.
+- OM $r$ and $p$ come from the cached productivity table. They describe the conditioned equilibrium.
+- [09](../../../Rmd/09_jabba-len.Rmd) shows that lengths can set JABBA selectivity through growth and maturity.
+- After lunch, Kobe current state is [07_KobeFramework](07_KobeFramework.Rmd). Forecasts follow in [07_Forecasts](07_Forecasts.Rmd).
+
+Notebooks: [08](../../../Rmd/08_scenarios.Rmd), [09](../../../Rmd/09_jabba-len.Rmd).
+
+## References {#oc-references}
+
+::::: columns
+::: {.column width="50%"}
+- @iotc2025bsh
+- @rice2025ss3
+- @courtney2023ss3natl
+- @cardoso2023ss3satl
+- @iccat2024bsh
+- @iccat2023bshsa
+:::
+
+::: {.column width="50%"}
+- @winker2018jabba
+- @jabba3
+- @winker2020jabbselect
+- @kell2007flr
+- @methot2013ss3
+- @thorson2020fishlife
+:::
+:::::
+
+## Bibliography {#oc-bibliography}
+
+::: {#refs}
+:::

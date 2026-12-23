@@ -1,6 +1,8 @@
 ---
 title: "Kobe plots — Indian Ocean blue shark"
 subtitle: "Phase plot, MVLN cloud, JABBA Kobe, and a Kobe II strategy matrix. Change the marked block for another stock."
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook draws Kobe plots for Indian Ocean blue shark: the phase plot, an MVLN cloud of the SS3 status, a JABBA Kobe plot, and a Kobe II strategy matrix. The marked block can be changed for another stock.
+
+The MVLN cloud approximates the SS3 Kobe posterior [@kell2023kobe; @winker2019kobe]. The Kobe II matrix follows @walterwinker2020k2sm. The assessment status is @iotc2025bsh.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -40,7 +44,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. Nothing is written.
+This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. The Kobe II matrices are written to `data/<stock>/RData/kobe2jabba.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -61,8 +65,8 @@ stockId="bsh-iotc"
 dataDir=file.path("..", "data", stockId)
 ss3Dir=dataDir
 
-# --- JABBA (2017 IOTC base) ---
-indices=c("S2_JPN_LATE", "S3_EU_POR", "S7_REUNION")
+# --- JABBA (2025 IOTC SS3 CPUE with lambda 1) ---
+indices=c("S1_JPN", "S3_EU_ESP", "S4_TWN")
 cv2lsd<-function(cv) sqrt(log(1 + cv^2))
 rPrior=c(0.267, cv2lsd(0.075))
 KPrior=c(600000, cv2lsd(2.0))
@@ -158,6 +162,7 @@ Sub-document of `07_advice.Rmd` (the point status). Kobe-type figures for the ma
 | `projF` | Projections at $F = 0$ and $F = F_{MSY}$ |
 | `projC` | Projections at constant catch from 0 to MSY |
 | `kmF`, `kmC` | Kobe II P(green) matrices, in % of draws |
+| `kobe2jabba.rds` | Written file: `f` is `kmF`, `catch` is `kmC` |
 
 # Example: SS3 phase plot (trajectory)
 
@@ -349,6 +354,18 @@ if (!exists("fit")) {
 }
 ```
 
+# Saving
+
+```{r save}
+if (exists("kmF") && exists("kmC")) {
+  kobe2jabba = list(f = kmF, catch = kmC)
+  dir.create(file.path(dataDir, "RData"), showWarnings = FALSE, recursive = TRUE)
+  saveRDS(kobe2jabba, file.path(dataDir, "RData", "kobe2jabba.rds"))
+} else {
+  message("Kobe II matrices were not built, so kobe2jabba.rds was not written.")
+}
+```
+
 # Example: what each plot is for
 
 | Plot | Audience | Question it answers |
@@ -359,3 +376,5 @@ if (!exists("fit")) {
 | JABBA3 Kobe | Scientists | Same axes from a biomass-dynamic fit to catch and CPUE |
 | K2SM (F scenarios) | Managers | Under $F = 0$ or $F_{MSY}$, chance of the green cell over time |
 | K2SM (catch 0–MSY) | Managers | Which constant catch keeps a stated probability of green |
+
+# References

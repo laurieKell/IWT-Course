@@ -1,6 +1,8 @@
 ---
 title: "Life-history priors for blue shark"
 subtitle: "FishLife, JABBA3, FLRebuild EB r, productivity and SPiCT"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook builds life-history priors for blue shark from `FishLife` and compares them with the productivity of the conditioned operating models (`02_cond-om.Rmd`): $r_{\mathrm{Euler}}$ against $r_{\mathrm{EB}}$, and rebuilding time. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+
+Trait means come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -150,7 +154,7 @@ knitr::kable(
 
 # Example: FLife equilibrium
 
-$t_0$ is chosen so that length at FishLife's age at maturity equals $L_{50}$. FLife then fills selectivity and the stock-recruitment parameters. Natural mortality is FishLife's $M$, held constant across ages. The Gislason formula makes $M$ enormous at the youngest lengths of this shark, and the equilibrium $F_{MSY}$ is then undefined.
+$t_0$ is chosen so that length at FishLife's age at maturity equals $L_{50}$. FLife then fills selectivity and the stock-recruitment parameters. Natural mortality is FishLife's $M$, held constant across ages. The Gislason formula [@gislason2008m] makes $M$ enormous at the youngest lengths of this shark, and the equilibrium $F_{MSY}$ is then undefined.
 
 ```{r flife}
 t0L50<-function(amat, L50, linf, k)
@@ -347,7 +351,7 @@ The life-history $r$ is typically lower and much wider than the operating-model 
 
 # Example: productivity analysis
 
-Aligned with the JABBA3 process-error manuscript (SPMs on EB; lag at $a_{\mathrm{mat}}$; AR(1) PE) and the Rebuild–SPiCT paired comparison ($r_{\mathrm{Euler}}$ vs production $r$; $T_{0.3}$; generation time $\tau$). Doubling time $t_2 = \ln 2 / r$ uses the production $r$ on each row. FishLife's stored $F_{MSY}$ follows Mangel et al. (2013), $F_{\mathrm{MSY}}/M = \sqrt{4h/(1-h)} - 1$.
+Aligned with the JABBA3 process-error manuscript (SPMs on EB; lag at $a_{\mathrm{mat}}$; AR(1) PE) and the Rebuild–SPiCT paired comparison ($r_{\mathrm{Euler}}$ vs production $r$; $T_{0.3}$; generation time $\tau$). Doubling time $t_2 = \ln 2 / r$ uses the production $r$ on each row. FishLife's stored $F_{MSY}$ follows @mangel2013steepness, $F_{\mathrm{MSY}}/M = \sqrt{4h/(1-h)} - 1$.
 
 ```{r productivity}
 fmsyMangel<-function(h, M)
@@ -602,3 +606,5 @@ saveRDS(
       logSd = c(r = lsdR, n = lsdN, bkInit = lsdBk))),
   "../data/bsh-lh-prior.rds")
 ```
+
+# References

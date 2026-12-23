@@ -55,7 +55,7 @@ By the end of Day 1 you should be able to:
 - Have we heard your hoped-for outcomes for the closing day?
 
 ::: notes
-aims.md: open with intros and hoped-for outcomes. Questionnaire themes to prompt: multi-gear bycatch, NDF, translating uncertain advice, RFMO vs domestic.
+Open with intros and hoped-for outcomes. Questionnaire themes to prompt: multi-gear bycatch, NDF, translating uncertain advice, RFMO vs domestic.
 :::
 
 ------------------------------------------------------------------------
@@ -126,7 +126,7 @@ By the end of Day 5 you should be able to:
 - Honest close: what worked, what needs follow-up (data prep, pacing, own-stock runs)
 
 ::: notes
-aims.md closing ritual. Questionnaire: 24/28 may bring data; BSH is template not main national stock. Keep CPUE standardisation out of scope unless a group explicitly needs it.
+Closing ritual: check whether expectations were met. Questionnaire: 24/28 may bring data; BSH is template not main national stock. Keep CPUE standardisation out of scope unless a group explicitly needs it.
 :::
 
 ------------------------------------------------------------------------

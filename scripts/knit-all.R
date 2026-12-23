@@ -36,7 +36,7 @@ if (!rmarkdown::pandoc_available("2.8"))
   stop("pandoc >= 2.8 is required. Install pandoc or RStudio, then re-run.")
 
 rmd_dir <- file.path(root, "Rmd")
-out_dir <- file.path(root, "sessions", "knit-check")
+out_dir <- file.path(root, "Rmd", "knit-check")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 want <- commandArgs(trailingOnly = TRUE)

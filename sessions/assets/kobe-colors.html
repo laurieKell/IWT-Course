@@ -1,0 +1,45 @@
+<script>
+(function () {
+  var re = /\b(green|orange|yellow|red)\b/gi;
+  var skip = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1 };
+
+  function paint(node) {
+    if (node.nodeType === 3) {
+      var text = node.nodeValue;
+      re.lastIndex = 0;
+      if (!re.test(text)) return;
+      re.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var match;
+      while ((match = re.exec(text))) {
+        if (match.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "kobe-" + match[1].toLowerCase();
+        span.textContent = match[0];
+        frag.appendChild(span);
+        last = match.index + match[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      node.parentNode.replaceChild(frag, node);
+      return;
+    }
+    if (node.nodeType !== 1 || skip[node.tagName]) return;
+    Array.prototype.slice.call(node.childNodes).forEach(paint);
+  }
+
+  function run() {
+    document.querySelectorAll(".reveal .slides section").forEach(paint);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", run);
+  } else {
+    run();
+  }
+})();
+</script>

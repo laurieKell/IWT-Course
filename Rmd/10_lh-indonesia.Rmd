@@ -1,6 +1,8 @@
 ---
 title: "Indonesian sharks and rays"
-subtitle: "Life history, size limits, rebuilding and assessment options"
+subtitle: "Life history traits, size limits, productivity priors, and rebuilding potential"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -9,15 +11,51 @@ output:
     toc_depth: 2
 ---
 
-This notebook builds life-history parameters for Indonesian sharks and rays from `FishLife`, and uses them to look at size limits, rebuilding times and assessment options.
+::: {#introduction}
+This notebook retrieves life-history parameters for Indonesian sharks and rays from `FishLife` [@thorson2020fishlife; @thorson2023fishlife], and uses them to derive priors for productivity and other quantities for use in ecological risk assessment and stock assessment, such as population growth rate ($r$) and $F_{\mathrm{MSY}}$.
+
+In data-limited situations traits may be not be available for all stocks by species, instead they can be derived by taxon matching to supply trait means by the nearest taxon (species, genus or family/order)
+:::
+
+```{=html}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var toc = document.getElementById("TOC");
+  var intro = document.getElementById("introduction");
+  if (toc && intro && toc.parentNode === intro.parentNode)
+    toc.parentNode.insertBefore(intro, toc);
+});
+</script>
+```
+
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(
   message = FALSE,
-  fig.width = 9, fig.height = 4.2)
+  fig.width = 9, fig.height = 9)
 ```
 
-# Libraries and packages
+# Running This Notebook
+
+This notebooks can be run using `knit`, or else the code extracted to create an `R` script and then ran, for example using `source("10_lh-indonesia.R")` from `scripts/`, using `knitr::purl`.
+
+By default code is hidden, and can be revealed by using the `Code` tab at the top of the page, or the `show/hide` tab by chunk.
+
+Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), `../data` can be used in paths.
+
+Species lists and summaries are found in `data/indonesia/`, results are written to `data/indonesia/lh-indonesia.rds`.
+
+``` r
+# working directory: the project folder (IWT-Course)
+knitr::purl("Rmd/10_lh-indonesia.Rmd", output = "scripts/10_lh-indonesia.R")
+
+# working directory: scripts
+source("10_lh-indonesia.R")
+```
+
+## Libraries and Packages
+
+The main analysis is conducted using `FishLife` [@thorson2023fishlife], FLife [@flife; @kell2007flr]. SPMpriors [@spmpriors] and JABBA3 [@jabba3].
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages(suppressWarnings({
@@ -30,27 +68,10 @@ suppressPackageStartupMessages(suppressWarnings({
   library(FLBRP)
   library(FLRebuild)
   library(ggplot2)
+  library(GGally)
 }))
 # pRebuild() is in the package but not exported in this FLRebuild build.
 pRebuild=getFromNamespace("pRebuild", "FLRebuild")
-```
-
-# Running this notebook
-
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("10_lh-indonesia.R")` from `scripts/`.
-
-Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
-
-Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
-
-Species lists and data-availability scores sit in `data/indonesia/`. FishLife supplies trait means at the nearest taxon (species, genus or family/order predictive node). Results are written to `data/indonesia/lh-indonesia.rds`.
-
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/10_lh-indonesia.Rmd", output = "scripts/10_lh-indonesia.R")
-
-# working directory: scripts
-source("10_lh-indonesia.R")
 ```
 
 ```{r folders, message=FALSE, warning=FALSE}
@@ -76,6 +97,11 @@ themeOm<-function() {
 
 tryIt<-function(x) tryCatch(x, error = function(e) NULL)
 
+asNum<-function(x) {
+  x=suppressWarnings(as.numeric(x)[[1]])
+  if (length(x) && is.finite(x)) x else NA_real_
+}
+
 # SSB at which expected recruitment is p * R0 (Beverton–Holt, steepness h).
 ssbPRec<-function(h, B0, p = 0.20) {
   alpha=p * (1 - h) / (4 * h - p * (5 * h - 1))
@@ -83,21 +109,123 @@ ssbPRec<-function(h, B0, p = 0.20) {
 }
 ```
 
-# Objects
+## Data Sets
+
+Stocks are summarised by management grouping, (e.g. CITES appendix, IUCN Red List category); 2026 quotas, minimum landing size, and FishBase length at maturity [@fishbase]. Data are found in `data\indonesia\lh-indonesia.rds`
+
+``` r
+list2env(readRDS("data/indonesia/lh-indonesia.rds"), envir = .GlobalEnv)
+```
 
 | Object | Contents |
-|:---|:---|
-| `elasmo`, `avail` | Decree stocks and data-archetype table (`data/indonesia/*.csv`) |
-| `lh` | FishLife trait means by species (natural scale) |
-| `mat`, `size` | Maturity cross-check and minimum-size / $L_m$ ratios |
-| `eqs`, `rebuild` | `FLBRP` equilibria and `pRebuild` times from $0.2 B_0$ |
-| `data/indonesia/lh-indonesia.rds` | Saved list of the above |
+|:-----------------------------------|:-----------------------------------|
+| `elasmo`, `avail` | Stocks and summaries (`data/indonesia/*.csv`) |
+| `lh` | `FishLife` trait means by species, including $r$ |
+| `mat`, `size` | Maturity and minimum-size / $L_m$ ratios |
+| `eqs`, `rebuild`, `flEq` | `FLR` objects i.e. `FLBRP` equilibria, `pRebuild` times from $0.2 B_0$, and equilibrium $F_{\mathrm{MSY}}$ from the `FishLife` traits |
+| `prod` | Comparison of `FishLife` $r$ and $F_{\mathrm{MSY}}$, and alternative demographic rates |
+| `psa` | Patrick productivity scores from the `FishLife` traits and FishBase maximum length |
 
-# Example: stocks under the 2026 decrees
+## Parameters
 
-Stocks are summarised by management grouping, 2026 quotas, minimum landing size, CITES appendix, IUCN Red List category, and FishBase length at maturity.
+Lengths are in centimetres, and rates are per year. The tables below define the parameters used in the chunks that follow.
 
-```{r stocks}
+### Management and FishBase inputs
+
+| Parameter | Code | Definition |
+|:---|:---|:---|
+| 2026 quota | `tac_2026` | National taking quota, numbers of animals. `NA` means the species is not on the schedule. `0` means capture is prohibited or the quota is zero |
+| Minimum landing length | `size_min_m`, `limitCm` | Minimum landing size in metres in the CSV, converted to centimetres for the plot |
+| Minimum landing weight | `size_min_kg` | Minimum landing weight in kilograms, where the decision sets a weight |
+| Length at maturity | `lm_cm`, `L50` | FishBase length at 50% maturity |
+| Maximum length | `lmax_cm` | FishBase maximum length. Used as the PSA size attribute when `length_type` is total length |
+| Length type | `length_type` | Total length (`TL`) or disc width (`WD`) |
+| Limit / \(L_m\) | `ratio` | Minimum landing length divided by FishBase length at maturity. A ratio below 1 allows landing of immature fish |
+
+### FishLife life-history traits
+
+| Parameter | Code | Definition |
+|:---|:---|:---|
+| \(L_\infty\) | `Loo` (`linf`) | Asymptotic length of the von Bertalanffy curve |
+| \(k\) | `k` | von Bertalanffy growth coefficient, per year. This is growth, not carrying capacity |
+| \(W_\infty\) | `Winf` (`winf`) | Asymptotic weight |
+| \(L_{50}\) | `Lm` (`l50`) | Length at 50% maturity from FishLife |
+| \(t_m\), \(a_{\mathrm{mat}}\) | `tm` (`amat`) | Age at 50% maturity |
+| \(t_{\max}\), \(a_{\max}\) | `tmax` (`amax`) | Maximum age. Sets the equilibrium age range, capped between 15 and 80 years |
+| \(M\) | `M` (`m`) | Natural mortality. Held constant across ages in the FLife equilibrium |
+| \(h\) | `h` (`s`) | Beverton–Holt steepness |
+| \(\sigma_R\) | `sigR` | Recruitment standard deviation, from `exp(lnmargsd)`. Defaults to 0.3 if missing |
+| \(\rho\) | `rho` | Recruitment autocorrelation |
+| \(\ln r\) | `lnr` | Mean of the log demographic rate across FishLife draws |
+| \(r\) | `r` | Mean demographic intrinsic rate across FishLife draws. Stored on the natural scale |
+| \(\exp(\ln r)\) | `rExpLn` | Exponential of stored `lnr`. A different number from stored `r` |
+| \(G\) | `G` (`g`) | Generation time stored by FishLife |
+| \(F_{\mathrm{MSY}}\) | `Fmsy` (`fmsy`) | FishLife predictive median fishing mortality at MSY |
+| \(t_2\) | `t2` | Doubling time, \(\ln 2 / r\), from FishLife \(r\) |
+| \(t_0\) | `t0` | Age at length zero. FishLife `get_r()` uses \(-0.1\). SPMpriors and JABBA3 Leslie rates use \(-0.5\), or the age that matches \(L_{50}\) |
+
+### Equilibrium, rebuilding, and production rates
+
+| Parameter | Code | Definition |
+|:---|:---|:---|
+| \(B_0\) | `B0` | Virgin spawning biomass of the FLife equilibrium. Virgin biomass is scaled with `v = 10000` |
+| \(B_{\mathrm{MSY}}\) | `Bmsy` | Spawning biomass at MSY |
+| \(F_{\mathrm{MSY}}\) from FLife | `FmsyFLife` | FLBRP harvest rate at MSY from the FishLife-trait equilibrium |
+| \(F_{\mathrm{MSY,Mangel}}\) | `FmsyMangel` | Closed form \(M(\sqrt{4h/(1-h)}-1)\) |
+| \(SSB_{pR}\) | `SSB_pR` | SSB at which expected recruitment is 20% of virgin recruitment |
+| \(T_{\mathrm{rec}}\) | `Trec_F0`, `Trec_F0_GT` | Years, and generations, to rebuild from \(0.2 B_0\) toward \(B_{\mathrm{MSY}}\) at \(F = 0\) |
+| \(r_{\mathrm{FishLife}}\) | `rFishLife` | Stored FishLife demographic \(r\) |
+| \(r_{\mathrm{SPM}}\) | `rSpm` | Leslie demographic rate at the FishLife means, from `SPMpriors::leslie_r()` |
+| \(r_{\mathrm{Euler}}\) | `rEuler` | Leslie demographic rate at \(F = 0\), from `JABBA3::jb3_leslie()` |
+| \(\lambda\) | — | Dominant eigenvalue of the Leslie matrix. \(r = \log\lambda\) |
+| Generation time | `gt`, `gtSpm` | Generation time from the JABBA3 and SPMpriors Leslie calculations |
+| \(H_{\mathrm{MSY}}\) | `HmsySsb`, `HmsyEb` | Harvest rate \(\mathrm{MSY}/B_{\mathrm{MSY}}\) on spawning biomass or exploitable biomass. `pellatParams()` stores this as `fmsy` |
+| \(B_{\mathrm{MSY}}/K\) | `BmsyKssb`, `BmsyKeb`, `bmsyKSpm` | Biomass at MSY as a fraction of unfished biomass |
+| \(K\) | — | Unfished biomass of the production model, on the same scale as the biomass the model tracks |
+| \(r_{\mathrm{SSB}}\), \(r_{\mathrm{EB}}\) | `rSsb`, `rEb` | Pella–Tomlinson production \(r\) matching the FLife equilibrium on SSB or EB |
+| \(r_{\mathrm{asem}}\) | `rAsem` | Production \(r\) on EB from `JABBA3::jb3_asem_prior()` |
+| \(r_{\mathrm{asem,SPM}}\) | `rAsemSpm` | Production \(r\) from `SPMpriors::asem()` at the FishLife means |
+| \(p\) | — | Pella–Tomlinson shape with \(B_{\mathrm{MSY}}/K = (1+p)^{-1/p}\) |
+| \(m\), shape | `shapeSpm` | JABBA3 / SPMpriors shape, \(m = p+1\) |
+| \(n\) | `nEb` | SPiCT shape, \(n = p+1\), from `spict_n_from_shape()` on EB \(B_{\mathrm{MSY}}/K\) |
+| \(r\) from \(H_{\mathrm{MSY}}\) | `rFromH` | Production \(r\) recovered by `jb3_fmsy2r()` from EB \(H_{\mathrm{MSY}}\) and \(B_{\mathrm{MSY}}/K\) |
+| Selectivity | `SL50`, `SL95`, \(L_c\) | Length at 50% and 95% selection. The asem calls set the 50% length at maturity |
+| Weight at length | \(a\), \(a_W\), \(b_W\) | Length–weight scalar and exponent. \(W = a L^{b}\), with \(b = 3\) in JABBA3 and \(b_W = 3.04\) in SPMpriors |
+
+### Productivity–susceptibility scores
+
+| Parameter | Code | Definition |
+|:---|:---|:---|
+| Productivity score \(P\) | `P` | Mean of the scored Patrick productivity attributes, from 1 (low) to 3 (high) |
+| Susceptibility \(S\) | — | Potential for the fishery to affect the stock. Not scored in this notebook |
+| Vulnerability \(V\) | — | Distance \(\sqrt{(P-3)^2+(S-1)^2}\) from productivity 3 and susceptibility 1 |
+| Attribute scores | `PR`, `PTmax`, `PLmax`, `PK`, `PM`, `PTm` | Patrick bins for \(r\), maximum age, maximum length, \(k\), \(M\), and age at maturity |
+
+### Analysis settings
+
+| Setting | Value | Definition |
+|:---|:---|:---|
+| Rebuilding start | `pRec = 0.20` | Rebuilding starts from 20% of virgin SSB |
+| Rebuilding horizon | `maxYears = 200` | Maximum years allowed for the rebuild |
+| Equilibrium age range | 15 to 80 years | Age range built from FishLife \(t_{\max}\) |
+| Mean \(F\) ages | `minfbar = 1`, `maxfbar = amax - 5` | Ages used for the mean fishing mortality |
+| JABBA3 \(r\) prior | median \(r_{\mathrm{EB}}\), log-SD 0.3 | Worked prior mean and spread |
+| SPiCT \(\log r\) and \(\log n\) | log-SD 0.3 | Worked SPiCT prior spread |
+| SPiCT `logbkfrac` | SD 0.5 | Prior spread on initial biomass relative to \(K\). \(K\) is left unset |
+| PSA length bins | 60 cm and 150 cm | High productivity below 60 cm; low productivity above 150 cm |
+| PSA rate bins | see the ERA section | Low-productivity cut-offs: \(r < 0.16\), \(t_{\max} > 30\), \(k < 0.15\), \(M < 0.20\), \(t_m > 4\) |
+
+# Stocks
+
+Quotas and minimum sizes come from Keputusan Direktur Jenderal Pengelolaan Kelautan No. 3 Tahun 2026 [@kepdirjen2026]. The decision was issued in Jakarta on 7 January 2026 by the Direktorat Jenderal Pengelolaan Kelautan, Ministry of Marine Affairs and Fisheries, and applies until 31 December 2026. It sets national and provincial taking quotas for fish under limited protection and for CITES Appendix II species, under Ministerial Regulation No. 61/PERMEN-KP/2018 and the licensing standard in Ministerial Regulation No. 10 of 2021.
+
+The annex gives each species a national quota, a minimum size, and a quota for each province. The provincial quota is then divided among businesses by the technical implementing units. The annex has three parts: CITES Appendix II species for direct use, species under national limited protection for direct use, and quotas for seed or broodstock.
+
+The 2026 quotas cover 28 of these sharks and rays, the species on the Appendix II direct-use list: requiem sharks, hammerheads, sharpnose sharks, blue shark, guitarfishes and wedgefishes. Quotas are numbers of animals, and the size limit is a minimum length or a minimum weight. Blacktip reef shark, whitetip reef shark, giant shovelnose ray, bowmouth guitarfish and bottlenose wedgefish also have a separate live-use quota. The plots use the direct-use national totals. Guitarfish and wedgefish also have a CITES Appendix II zero export quota and Indonesian reservations, so the plotted quota is the domestic one.
+
+The list has 55 species. The remaining species are fully protected, under zero catch, or CITES-listed with no 2026 quota; those rules are in @kepmen2021protected, @kepmen2025protected and @citescop20inf14. Fully protected species and oceanic whitetip are plotted with a quota of zero. Threshers, makos and devil rays are plotted with no quota.
+
+```{r stocks, fig.height=16}
 elasmo=read.csv(file.path(dataDir, "elasmo.csv"), stringsAsFactors = FALSE)
 avail=read.csv(file.path(dataDir, "elasmo_data.csv"), stringsAsFactors = FALSE)
 
@@ -145,17 +273,32 @@ ggplot(stk, aes(variable, name, fill = status)) +
   theme(strip.text.y = element_text(angle = 0))
 ```
 
-Lengths are centimetres: total length (TL) except for manta, devil rays and whiprays (disc width, WD). Size regulation is the minimum landing length.
+Lengths in centimetres: total length (TL) except for manta, devil rays and whiprays (disc width, WD). Size regulation is the minimum landing length.
 
-```{r tab-groups}
-knitr::kable(
-  as.data.frame.matrix(table(elasmo$management_group, elasmo$iucn)),
-  caption = "Species by management group and IUCN Red List category")
+```{r stocks-iucn, fig.height=5}
+ggplot(elasmo, aes(management_group, fill = iucn)) +
+  geom_bar(position = "stack") +
+  coord_flip() +
+  labs(title = "Species by management group and IUCN Red List category",
+       x = NULL, y = "Species") +
+  themeOm()
 ```
 
-# Example: FishLife life-history priors
+# `FishLife`
 
-Traits are read from `FishLife::FishBase_and_RAM` at the nearest ChildName tip. Species tips are preferred; otherwise the genus predictive node, then a family/order predictive fallback. Doubling time is $t_2 = \ln 2 / r$. $F_{\mathrm{MSY}}$ is the FishLife predictive median at the same taxon.
+Traits are read from `FishLife::FishBase_and_RAM` by species where available, otherwise by genus or family/order predictive node. `FishLife` does not provide $r$ as a raw trait. Instead a Leslie matrix is derived from the life-history traits, and then taking the demographic intrinsic rate from the dominant eigenvalue [@thorson2020fishlife]. 
+
+`FishLife::get_r()` using a maturity ogive, constant $M$, and a plus group, assuming $t_0 = -0.1$ and weight $W = 0.001\,L^{3.04}$, maximum lifetime spawners per spawner $4/(1/h - 1)$. The slope of recruits on spawning output is that quantity divided by unfished spawning biomass per recruit, so the first Leslie row is slope times spawning output and the subdiagonal is $\exp(-M)$. The rate is then
+
+$$
+r = \log \lambda, \qquad \lambda = \max \mathrm{eig}(L).
+$$
+
+The stored column `r` is already on the natural scale. It is the mean of the per-draw rates, not the Leslie rate evaluated at the mean traits. Length, growth, $M$ and $F_{\mathrm{MSY}}$ are stored as logs and are exponentiated here. Steepness and $r$ are not logged. This section reads `r`. Doubling time is $t_2 = \ln 2 / r$ from that `FishLife` $r$. `FishLife` $F_{\mathrm{MSY}}$ is the predictive median at the same taxon. The column $k$ is the von Bertalanffy growth coefficient, not carrying capacity.
+
+`FishLife` $r$ is a predicted demographic intrinsic rate. It is not the Pella–Tomlinson $r$ of a surplus-production model.
+
+## Life-history traits
 
 ```{r fishlife}
 traitNm=c(
@@ -167,7 +310,7 @@ logTrait=c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
 db=FishLife::FishBase_and_RAM
 childNm=db$ParentChild_gz[, "ChildName"]
 
-# Genera absent from FishLife tips fall back to a higher predictive node.
+# Genera absent from `FishLife` tips fall back to a higher predictive node.
 fallback=c(
   Hemiscyllium = "Elasmobranchii_Orectolobiformes_predictive",
   Loxodon      = "Elasmobranchii_Carcharhiniformes_Carcharhinidae_predictive",
@@ -197,7 +340,7 @@ matchTaxon<-function(Genus, Species) {
   c(tax = NA_character_, level = NA_character_)
 }
 
-fishlifeOne<-function(Genus, Species) {
+FishLifeOne<-function(Genus, Species) {
   hit=matchTaxon(Genus, Species)
   if (is.na(hit[["tax"]])) return(NULL)
   row=match(hit[["tax"]], childNm)
@@ -209,40 +352,65 @@ fishlifeOne<-function(Genus, Species) {
   data.frame(
     Genus = Genus, Species = Species,
     taxLevel = hit[["level"]],
-    Loo = unname(nat["linf"]), K = unname(nat["k"]),
+    Loo = unname(nat["linf"]), k = unname(nat["k"]),
+    Winf = unname(nat["winf"]),
     Lm = unname(nat["l50"]), tm = unname(nat["amat"]),
     tmax = unname(nat["amax"]), M = unname(nat["m"]),
     h = unname(nat["s"]),
     sigR = unname(exp(mu["lnmargsd"])),
-    rho = unname(nat["rho"]), r = unname(nat["r"]),
+    rho = unname(nat["rho"]),
+    lnr = unname(nat["lnr"]),
+    r = unname(nat["r"]),
     G = unname(nat["g"]), Fmsy = unname(nat["fmsy"]),
     stringsAsFactors = FALSE)
 }
 
 lh=ldply(seq_len(nrow(spp)), function(i)
-  fishlifeOne(spp$Genus[i], spp$Species[i]))
+  FishLifeOne(spp$Genus[i], spp$Species[i]))
+lh$rExpLn=exp(lh$lnr)
 lh$t2=log(2) / lh$r
-
-knitr::kable(
-  as.data.frame(table(Level = lh$taxLevel)),
-  col.names = c("FishLife match", "Species"),
-  row.names = FALSE)
-
-knitr::kable(
-  transform(
-    lh[, c("Genus", "Species", "taxLevel", "M", "r", "t2", "Fmsy", "K", "h")],
-    name = paste(Genus, Species))[c("name", "taxLevel", "M", "r", "t2", "Fmsy", "K", "h")],
-  digits = 3, row.names = FALSE,
-  col.names = c("Species", "Match", "M", "r", "t2 (y)", "Fmsy", "K", "h"))
-
-pairs(
-  lh[, c("M", "r", "t2", "Fmsy", "K", "h")],
-  main = "FishLife priors for Indonesian sharks and rays")
+lh$name=paste(lh$Genus, lh$Species)
 ```
 
-# Example: maturity — FishBase and FishLife
+```{r fishlife-match, fig.height=4}
+ggplot(lh, aes(taxLevel)) +
+  geom_bar(fill = pal[["navy"]]) +
+  labs(title = "FishLife taxon match",
+       x = NULL, y = "Species") +
+  themeOm()
+```
 
-```{r maturity}
+```{r fishlife-traits, fig.height=8}
+print(ggpairs(
+  lh[, c("M", "r", "t2", "Fmsy", "k", "h")],
+  title = "FishLife traits for Indonesian sharks and rays"))
+```
+
+```{r fishlife-rates, fig.width=9, fig.height=14}
+ordFl=lh$name[order(lh$r, na.last = TRUE)]
+flLong=rbind(
+  data.frame(name = lh$name, quantity = "FishLife r", value = lh$r),
+  data.frame(name = lh$name, quantity = "FishLife Fmsy", value = lh$Fmsy))
+flLong=subset(flLong, is.finite(value) & value > 0)
+flLong$name=factor(flLong$name, levels = ordFl)
+flLong$quantity=factor(flLong$quantity, levels = c("FishLife r", "FishLife Fmsy"))
+
+ggplot(flLong, aes(value, name, colour = quantity)) +
+  geom_point(size = 1.7) +
+  facet_wrap(~ quantity, scales = "free_x") +
+  scale_x_log10() +
+  scale_colour_manual(values = c(
+    "FishLife r" = pal[["navy"]], "FishLife Fmsy" = pal[["green"]])) +
+  labs(title = "FishLife demographic r and Fmsy",
+       subtitle = "Stored FishLife values, ordered by FishLife r",
+       x = NULL, y = NULL) +
+  themeOm() +
+  theme(legend.position = "none")
+```
+
+## Maturity — FishBase and `FishLife`
+
+```{r maturity, fig.height=6}
 mat=merge(
   elasmo[, c("genus", "species", "group", "length_type", "lm_cm", "lmax_cm")],
   lh, by.x = c("genus", "species"), by.y = c("Genus", "Species"))
@@ -258,11 +426,11 @@ ggplot(subset(mat, !is.na(lm_cm) & !is.na(Lm)), aes(lm_cm, Lm, colour = group)) 
   themeOm()
 ```
 
-# Example: size limits relative to maturity
+## Size limits relative to maturity
 
-The decree sets a minimum landing size as a length or a weight. The ratio of the length limit to FishBase length at maturity shows whether immature fish can be landed (ratio $< 1$).
+@kepdirjen2026 sets the minimum landing size as length or weight. The plot uses the length limit. The ratio of that length to FishBase length at maturity shows whether immature fish can be landed (ratio $< 1$).
 
-```{r sizelimit}
+```{r sizelimit, fig.height=10}
 size=transform(
   subset(elasmo, !is.na(size_min_m)),
   limitCm = 100 * size_min_m,
@@ -275,26 +443,21 @@ ggplot(subset(size, !is.na(ratio)), aes(ratio, name, colour = group)) +
   geom_vline(xintercept = 1, linetype = 2) +
   geom_point() +
   labs(title = "Minimum landing length / FishBase Lm",
-       subtitle = "Dashed line: limit equals Lm",
+       subtitle = "Dashed line: limit equals Lm. Ratios below 1 allow landing of immature fish",
        x = "Limit / Lm", y = NULL) +
   themeOm()
-
-knitr::kable(
-  subset(size, ratio < 1)[, c("name", "common_name", "limitCm", "lm_cm", "ratio")],
-  digits = 2, row.names = FALSE,
-  col.names = c("Species", "Common name", "Limit (cm)", "Lm (cm)", "Ratio"))
 ```
 
-# Example: equilibrium dynamics and rebuilding
+## Equilibrium dynamics and rebuilding
 
-Life-history parameters are converted to an `FLBRP` with `FLife::lhPar` and `lhEql`. Rebuilding times use `pRebuild` from $20\%$ of virgin SSB toward $B_{\mathrm{MSY}}$ (99% of $B_{\mathrm{MSY}}$ within the package tolerance). `SSB_pR` is the SSB at which expected recruitment is 20% of virgin.
+Life-history parameters from `FishLife` are converted to an `FLBRP` with `FLife::lhPar` and `lhEql`. Rebuilding times use `pRebuild` from $20\%$ of virgin SSB toward $B_{\mathrm{MSY}}$ (99% of $B_{\mathrm{MSY}}$ within the package tolerance). `SSB_pR` is the SSB at which expected recruitment is 20% of virgin. The equilibrium $F_{\mathrm{MSY}}$ is the FLBRP harvest rate at MSY.
 
-```{r eql}
-# Constant FishLife M (Gislason at small lengths blows up for sharks).
-# Age range from FishLife tmax, capped so long-lived tips still run.
+```{r eql, fig.width=11, fig.height=10}
+# Constant `FishLife` M (Gislason at small lengths blows up for sharks).
+# Age range from `FishLife` tmax, capped so long-lived tips still run.
 eqOne<-function(Genus, Species) {
   row=lh[lh$Genus == Genus & lh$Species == Species, , drop = FALSE]
-  if (!NROW(row) || !is.finite(row$Loo) || !is.finite(row$K) || !is.finite(row$h))
+  if (!NROW(row) || !is.finite(row$Loo) || !is.finite(row$k) || !is.finite(row$h))
     return(NULL)
   if (!is.finite(row$M) || row$M <= 0) return(NULL)
   amax=as.integer(ceiling(row$tmax))
@@ -302,7 +465,7 @@ eqOne<-function(Genus, Species) {
   amax=max(15L, min(80L, amax))
   tryIt({
     pars=FLPar(
-      s = row$h, k = row$K, t50 = row$tm, linf = row$Loo, l50 = row$Lm,
+      s = row$h, k = row$k, t50 = row$tm, linf = row$Loo, l50 = row$Lm,
       sigmaR = ifelse(is.finite(row$sigR) && row$sigR > 0, row$sigR, 0.3))
     pars=lhPar(pars)
     pars["v"]=10000
@@ -327,6 +490,15 @@ okEql<-function(x) {
 }
 eqs=eqs[vapply(eqs, okEql, logical(1))]
 
+flEq=data.frame(
+  name = lh$name,
+  FmsyFishLife = lh$Fmsy,
+  FmsyFLife = vapply(lh$name, function(nm) {
+    if (!nm %in% names(eqs)) return(NA_real_)
+    asNum(refpts(eqs[[nm]])["msy", "harvest"])
+  }, numeric(1)),
+  stringsAsFactors = FALSE)
+
 rebuild=NULL
 if (length(eqs)) {
   rfs=pRebuild(FLBRPs(eqs), pRec = 0.20, maxYears = 200)
@@ -337,35 +509,434 @@ if (length(eqs)) {
   }, .id = "stock")
 }
 
-knitr::kable(
-  data.frame(
-    Item = c("Species with FishLife traits", "Equilibria built",
-             "Median Trec_F0 (y)", "Median GT (y)"),
-    Value = c(
-      nrow(lh),
-      length(eqs),
-      if (is.null(rebuild)) NA else round(median(rebuild$Trec_F0, na.rm = TRUE), 1),
-      if (is.null(rebuild)) NA else round(median(rebuild$GT, na.rm = TRUE), 1))),
-  align = "lr", col.names = c("Item", "Value"), row.names = FALSE)
-
 if (!is.null(rebuild) && NROW(rebuild)) {
   plotDf=subset(rebuild, is.finite(Bmsy) & is.finite(Trec_F0_GT) &
                   Bmsy > 100 & Trec_F0_GT < 5)
-  if (NROW(plotDf))
-    pairs(
-      plotDf[, intersect(
-        c("B0", "Bmsy", "Fmsy", "GT", "SSB_pR", "Trec_F0", "Trec_F0_GT",
-          "Bstar_F0"),
-        names(plotDf))],
-      main = "Equilibrium reference points and rebuilding")
+  if (NROW(plotDf)) {
+    pairDf=plotDf[, intersect(
+      c("B0", "Bmsy", "Fmsy", "GT", "SSB_pR", "Trec_F0", "Trec_F0_GT",
+        "Bstar_F0"),
+      names(plotDf))]
+    varies=vapply(pairDf, function(x) {
+      x=x[is.finite(x)]
+      length(x) > 2 && diff(range(x)) > 1e-8
+    }, logical(1))
+    print(ggpairs(
+      pairDf[, varies, drop = FALSE],
+      title = "Equilibrium reference points and rebuilding",
+      upper = list(continuous = wrap("cor", size = 2.6))))
+  }
 }
 ```
 
-# Example: data availability and assessment methods
+```{r fishlife-fmsy, fig.width=9, fig.height=14}
+fmsyLong=rbind(
+  data.frame(name = flEq$name, source = "FishLife Fmsy", value = flEq$FmsyFishLife),
+  data.frame(name = flEq$name, source = "FLife Fmsy", value = flEq$FmsyFLife))
+fmsyLong=subset(fmsyLong, is.finite(value) & value > 0)
+fmsyLong$name=factor(fmsyLong$name, levels = ordFl)
+fmsyLong$source=factor(fmsyLong$source, levels = c("FishLife Fmsy", "FLife Fmsy"))
+
+ggplot(fmsyLong, aes(value, name, colour = source)) +
+  geom_point(size = 1.7) +
+  scale_x_log10() +
+  scale_colour_manual(values = c(
+    "FishLife Fmsy" = pal[["navy"]], "FLife Fmsy" = pal[["orange"]])) +
+  labs(title = "FishLife Fmsy and the FishLife-trait equilibrium",
+       subtitle = "FLife Fmsy is FLBRP harvest at MSY from an equilibrium built with the FishLife traits",
+       x = "Fmsy", y = NULL) +
+  themeOm()
+```
+
+# Alternative approaches
+
+Surplus-production models (JABBA3, SPiCT) need a production $r$. That $r$ is fixed by the harvest rate at MSY and by $B_{\mathrm{MSY}}/K$. The `FishLife` rate from the previous section is a demographic rate. The methods below are alternative ways to obtain a demographic rate or a production rate from the same `FishLife` traits.
+
+## Leslie matrices
+
+A Leslie matrix is the demographic calculation behind each demographic rate. Survival and spawning output give the matrix, and $r = \log \lambda$. The matrices differ in fecundity, maturity, $t_0$ and the age range.
+
+`FishLife` `get_r()`, used for the stored rate above, applies Beverton–Holt steepness. The stored `FishLife` $r$ is the mean of that calculation over trait draws. Exponentiating the stored `ln_r` does not recover `r`: the `FishLife` access vignette reports the mean of $r$ and the mean of $\ln r$ separately, because $r$ is a nonlinear function of the other traits.
+
+`SPMpriors::leslie_r()` is the Leslie function in the SPMpriors package [@spmpriors] (after McAllister). It uses the same Beverton–Holt slope, $4h/(\mathrm{SBR}_0(1-h))$, with $t_0 = -0.5$, $a_W = 0.01$, $b_W = 3.04$, maturity logistic on length with width $0.1$ times the maturity length, and a plus group. The source comment mentions shark pup numbers, and the matrix still sets the first row to the Beverton–Holt slope times spawning weight. The absolute weight scalar cancels in that slope. The comparison evaluates `leslie_r()` at the `FishLife` trait means, with maximum age equal to `FishLife` $t_{\max}$ and the length–weight scalar taken from `FishLife` $W_\infty/L_\infty^3$. The SPMpriors `FishLife` workflow does not call `leslie_r()`.
+
+`JABBA3::jb3_leslie()` is the Leslie rate used as $r_{\mathrm{Euler}}$. It uses the same origin slope, default $t_0 = -0.5$, logistic maturity at length, weight $W = a L^3$, and a plus group. $t_0$ is set so that length at the `FishLife` age at maturity equals $L_{50}$. The age range runs to the age at which 1% of a cohort survives.
+
+@fortuna2014mobula also set $r = \log \lambda$ from a Leslie matrix, for the giant devil ray *Mobula mobular*. Fecundity comes from litter size and a breeding interval, not from Beverton–Holt steepness. The base case uses one pup, a 1.5-year interval taken from *Mobula birostris*, and $M = 1.5k$. Growth parameters were regressions on related rays: $L_\infty = 880$ cm disc width, length at maturity 320 cm, $k = 0.09$. The reported base case is $r = 0.036$ and a doubling time of 19.5 years, which matches $\ln 2 / 0.036$. The printed doubling-time formula $T_d = \log(2)/\log(1+r)$ is the doubling time of the finite rate $\lambda - 1$. That Leslie rate is not rerun for the Indonesian list: litter size and breeding interval are not in the `FishLife` trait set used here, and the Adriatic devil-ray defaults should not be applied to sharks, sawfish and other rays.
+
+## SPMpriors
+
+`SPMpriors::flmvn_traits()` draws traits from the `FishLife` multivariate normal, including `ln_r`. After the draws it exponentiates the logged columns, so the column it names `r` is $\exp(\ln r)$. Steepness is converted from the logit bound, and the default elasmobranch window is $h$ between 0.2 and 0.6. The default draw count is $2 \times 10^5$. The SPMpriors README says that `FishLife` Leslie $r$ may be used only for a Schaefer model.
+
+For Pella–Tomlinson, `SPMpriors::fl2asem()` passes those draws to `asem()`. That age-structured equilibrium uses logistic maturity and logistic selectivity, default length at first capture equal to length at maturity, $t_0 = -0.5$, and no plus group. The harvest rate is $F_{\mathrm{MSY}} = \mathrm{MSY}/B_{\mathrm{MSY}}$ on exploitable biomass. Shape is chosen so that $B_{\mathrm{MSY}}/K = \mathrm{shape}^{-1/(\mathrm{shape}-1)}$, and
+
+$$
+r = F_{\mathrm{MSY}}\,\frac{\mathrm{shape}-1}{1-1/\mathrm{shape}},
+$$
+
+which equals $F_{\mathrm{MSY}} \times \mathrm{shape}$. The comparison evaluates `asem()` once at the `FishLife` means, with $L_c = L_m$. It does not run `flmvn_traits()` for every Indonesian species: that draw is large, it opens trait plots, and its `r` column is $\exp(\ln r)$.
+
+| Quantity | Basis | Package |
+|:-----------------------|:-----------------------|:-----------------------|
+| $r_{\mathrm{FishLife}}$ | Mean demographic $r$ stored by `FishLife` | `FishLife::FishBase_and_RAM` |
+| $\exp(\ln r)$ | Exponentiated `FishLife` `ln_r`; the `r` column written by `flmvn_traits()` | `FishLife`, `SPMpriors::flmvn_traits()` |
+| $r_{\mathrm{SPM}}$ | Leslie rate at the `FishLife` means | `SPMpriors::leslie_r()` |
+| $r_{\mathrm{Euler}}$ | Leslie rate at $F = 0$, origin slope of Beverton–Holt | `JABBA3::jb3_leslie()` |
+| $F_{\mathrm{MSY,Mangel}}$ | Closed form from $M$ and steepness | @mangel2013steepness |
+| $F_{\mathrm{MSY,FishLife}}$ | `FishLife` predictive median | `FishLife` |
+| $F_{\mathrm{MSY}}$ from FLife | Age-structured equilibrium with `FishLife` traits | `FLife::lhEql()`, `FLBRP::brp()` |
+| $H_{\mathrm{MSY}}$ | $\mathrm{MSY}/B_{\mathrm{MSY}}$ on SSB or on exploitable biomass | `FLBRP::refpts()`, `FLRebuild::refptsEB()` |
+| $r_{\mathrm{SSB}}$, $r_{\mathrm{EB}}$ | Pella–Tomlinson $r$ matching that equilibrium | `FLRebuild::pellatParams()` |
+| $r_{\mathrm{asem}}$ | Same production $r$ on EB, with maturity selectivity | `JABBA3::jb3_asem_prior(state = "EB")` |
+| $r_{\mathrm{asem,SPM}}$ | Production $r$ from the SPMpriors equilibrium at the `FishLife` means | `SPMpriors::asem()` |
+
+## Equations
+
+Euler–Lotka. Survival $l_a$ and spawning output $f_a$ give the Leslie matrix. The intrinsic rate is
+
+$$
+r_{\mathrm{Euler}} = \log \lambda, \qquad \lambda = \max \mathrm{eig}(L).
+$$
+
+Recruitment at the origin of Beverton–Holt uses the slope $4h/(\phi_0(1-h))$. `jb3_leslie()` and the Rebuild–SPiCT Leslie matrix both return $\log\lambda$.
+
+Mangel harvest rate [@mangel2013steepness], from $M$ and steepness $h$:
+
+$$
+F_{\mathrm{MSY}} = M\left(\sqrt{\frac{4h}{1-h}} - 1\right).
+$$
+
+`FishLife` stores its own predictive $F_{\mathrm{MSY}}$. That median need not equal the Mangel value computed from the `FishLife` means of $M$ and $h$.
+
+Pella–Tomlinson shape. With $p$ from $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$,
+
+$$
+r = H_{\mathrm{MSY}}\,\frac{p}{1-(B_{\mathrm{MSY}}/K)^p}, \qquad H_{\mathrm{MSY}} = \frac{\mathrm{MSY}}{B_{\mathrm{MSY}}}.
+$$
+
+JABBA3 writes the same relation as $r = m\,H_{\mathrm{MSY}}$ with $m = p+1$, and converts with `jb3_fmsy2r()`. SPiCT uses $n = p+1$ and
+
+$$
+\mathrm{MSY} = \frac{rK}{n^{n/(n-1)}}, \qquad r = \frac{\mathrm{MSY}}{K}\,n^{n/(n-1)}.
+$$
+
+`FLRebuild::spict_n_from_shape()` maps $B_{\mathrm{MSY}}/K$ to that $n$. Schaefer is $n = 2$ and $r = 2 H_{\mathrm{MSY}}$. The Fox limit is $n \to 1$ and $B_{\mathrm{MSY}}/K = 1/e$. The course Fox shape prior uses $B_{\mathrm{MSY}}/K = 0.4$.
+
+FLBRP `harvest` at MSY is the fishing mortality $F_{\mathrm{MSY}}$. The production conversion uses the harvest rate $H_{\mathrm{MSY}} = \mathrm{MSY}/B_{\mathrm{MSY}}$, which `pellatParams()` stores as `fmsy`.
+
+The biomass in $H_{\mathrm{MSY}}$ and in $K$ must be the biomass the production model tracks. Standard JABBA3 and the Rebuild–SPiCT main fits use exploitable biomass. `pellatParams(eql, "eb")` is that scale. `pellatParams(eql, "ssb")` is the spawning-biomass scale.
+
+$r_{\mathrm{Euler}}/2$ is only a Schaefer fallback for $H_{\mathrm{MSY}}$. JABBA3 recommends the age-structured equilibrium whenever biology and selectivity are available. `FishLife` $r$, including the SPMpriors draw of $\exp(\ln r)$, is the demographic rate. It is not the JABBA3 or SPiCT prior mean.
+
+## Consistency with JABBA3, SPiCT
+
+| Step | JABBA3 (`C:/work/flr/02_others/JABBA3`) | SPiCT | Rebuild–SPiCT |
+|:-----------------|:-----------------|:-----------------|:-----------------|
+| Demographic $r$ | `jb3_leslie()` returns $\log\lambda$ | Not the fitted $r$ | Euler–Lotka on the OM `FLBRP`, same $\log\lambda$ |
+| Production $r$ | $r = m H_{\mathrm{MSY}}$; `jb3_asem_prior()` or `jb3_fmsy2r()` | Recovered as $r = (\mathrm{MSY}/K)\, n^{n/(n-1)}$ | `pellatParams()` mean of `logr` |
+| Shape | `BmsyK`, converted to $m$ | $n = p+1$ | `spict_n_from_shape()` |
+| State | EB for standard JABBA3; SB if Selex | The biomass measured by the index | SSB and EB management procedures |
+| Prior slot | `jb3_priors(r = c(median, logSd))` | `inp$priors$logr = c(log(r), logSd, 1)` | Same `logr` construction |
+
+# Comparison
+
+The alternative rates are computed from the `FishLife` traits and from the `FishLife`-trait equilibrium already built above. The plots compare those rates with the `FishLife` results.
+
+```{r comparison-libraries, message=FALSE, warning=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(SPMpriors)
+  library(JABBA3)
+}))
+```
+
+```{r productivity}
+fmsyMangel<-function(h, M)
+  M * (sqrt(4 * h / (1 - h)) - 1)
+
+t0L50<-function(amat, L50, linf, k)
+  amat + log(1 - L50 / linf) / k
+
+lhParOne<-function(row) {
+  t0=t0L50(row$tm, row$Lm, row$Loo, row$k)
+  if (!is.finite(t0)) t0=-0.5
+  a=if (is.finite(row$Winf) && row$Winf > 0) row$Winf / row$Loo^3 else 0.01
+  c(linf = row$Loo, k = row$k, t0 = t0, M = row$M,
+    L50 = row$Lm, L95 = row$Lm + 0.1 * row$Loo,
+    a = a, b = 3, s = row$h)
+}
+
+spmOne<-function(row) {
+  out=c(rSpm = NA_real_, gtSpm = NA_real_,
+        rAsemSpm = NA_real_, shapeSpm = NA_real_, bmsyKSpm = NA_real_)
+  ok=all(is.finite(c(row$Loo, row$k, row$Lm, row$M, row$h, row$tmax))) &&
+    row$Loo > row$Lm && row$k > 0 && row$M > 0 && row$h > 0 && row$h < 1
+  if (!ok) return(out)
+  aW=if (is.finite(row$Winf) && row$Winf > 0) row$Winf / row$Loo^3 else 0.01
+  maxage=max(2L, as.integer(round(row$tmax)))
+  les=tryIt(SPMpriors::leslie_r(
+    Loo = row$Loo, K = row$k, t0 = -0.5,
+    aW = aW, bW = 3.04, mat = c(row$Lm, 0),
+    maxage = maxage, M = row$M, h = row$h))
+  if (!is.null(les)) {
+    out["rSpm"]=asNum(les$r)
+    out["gtSpm"]=asNum(les$GT)
+  }
+  eq=tryIt(SPMpriors::asem(
+    Loo = row$Loo, K = row$k, t0 = -0.5,
+    aW = aW, bW = 3.04, Lm = row$Lm, tmax = maxage,
+    h = row$h, M = row$M, Lc = row$Lm))
+  if (!is.null(eq)) {
+    out["rAsemSpm"]=asNum(eq$spm$r)
+    out["shapeSpm"]=asNum(eq$spm$shape)
+    out["bmsyKSpm"]=asNum(eq$spm$bmsyk)
+  }
+  out
+}
+
+prodOne<-function(i) {
+  row=lh[i, ]
+  spm=spmOne(row)
+  out=data.frame(
+    name = paste(row$Genus, row$Species),
+    rFishLife = row$r,
+    rExpLn = row$rExpLn,
+    rSpm = unname(spm["rSpm"]),
+    gtSpm = unname(spm["gtSpm"]),
+    rEuler = NA_real_,
+    gt = NA_real_,
+    FmsyFishLife = row$Fmsy,
+    FmsyMangel = fmsyMangel(row$h, row$M),
+    FmsyFLife = NA_real_,
+    HmsySsb = NA_real_,
+    HmsyEb = NA_real_,
+    BmsyKssb = NA_real_,
+    BmsyKeb = NA_real_,
+    rSsb = NA_real_,
+    rEb = NA_real_,
+    rAsem = NA_real_,
+    rAsemSpm = unname(spm["rAsemSpm"]),
+    shapeSpm = unname(spm["shapeSpm"]),
+    bmsyKSpm = unname(spm["bmsyKSpm"]),
+    nEb = NA_real_,
+    stringsAsFactors = FALSE)
+
+  lp=tryIt(lhParOne(row))
+  if (!is.null(lp) && all(is.finite(lp[c("linf", "k", "M", "L50", "s")]))) {
+    les=tryIt(jb3_leslie(lp))
+    if (!is.null(les)) {
+      out$rEuler=asNum(les["r"])
+      out$gt=asNum(les["gt"])
+    }
+    asem=tryIt(jb3_asem_prior(
+      lp,
+      selpar = c(SL50 = row$Lm, SL95 = row$Lm + 0.15 * row$Loo),
+      nsim = 1, state = "EB"))
+    if (!is.null(asem))
+      out$rAsem=asNum(asem$r[["median"]])
+  }
+
+  nm=out$name
+  if (nm %in% names(eqs)) {
+    eq=eqs[[nm]]
+    out$FmsyFLife=asNum(refpts(eq)["msy", "harvest"])
+    ptS=tryIt(pellatParams(eq, "ssb"))
+    ptE=tryIt(pellatParams(eq, "eb"))
+    if (!is.null(ptS)) {
+      out$rSsb=asNum(ptS["r"])
+      out$HmsySsb=asNum(ptS["fmsy"])
+      out$BmsyKssb=asNum(ptS["bmsy"]) / asNum(ptS["k"])
+    }
+    if (!is.null(ptE)) {
+      out$rEb=asNum(ptE["r"])
+      out$HmsyEb=asNum(ptE["fmsy"])
+      out$BmsyKeb=asNum(ptE["bmsy"]) / asNum(ptE["k"])
+      if (is.finite(out$BmsyKeb))
+        out$nEb=asNum(FLRebuild::spict_n_from_shape(out$BmsyKeb))
+    }
+  }
+  out
+}
+
+prod=do.call(rbind, lapply(seq_len(nrow(lh)), prodOne))
+prod$rFromH=NA_real_
+okH=is.finite(prod$HmsyEb) & is.finite(prod$BmsyKeb)
+prod$rFromH[okH]=vapply(which(okH), function(i)
+  asNum(jb3_fmsy2r(prod$HmsyEb[i], BmsyK = prod$BmsyKeb[i])), numeric(1))
+ord=prod$name[order(prod$rFishLife, na.last = TRUE)]
+```
+
+```{r fishlife-r, fig.height=5}
+ggplot(lh, aes(rExpLn, r)) +
+  geom_abline(intercept = 0, slope = 1, linetype = 2) +
+  geom_point(colour = pal[["navy"]]) +
+  labs(title = "FishLife r and exp(ln r)",
+       subtitle = "Dashed line: equality. Stored r is the mean demographic rate; exp(ln r) is a different number",
+       x = expression(exp(ln~r)), y = "FishLife r") +
+  themeOm()
+```
+
+```{r productivity-demo, fig.width=9, fig.height=5}
+long=rbind(
+  data.frame(name = prod$name, source = "FishLife r", value = prod$rFishLife),
+  data.frame(name = prod$name, source = "exp(ln r)", value = prod$rExpLn),
+  data.frame(name = prod$name, source = "SPMpriors Leslie", value = prod$rSpm),
+  data.frame(name = prod$name, source = "r Euler", value = prod$rEuler))
+long=subset(long, is.finite(value) & value > 0)
+long$source=factor(long$source, levels = c(
+  "FishLife r", "exp(ln r)", "SPMpriors Leslie", "r Euler"))
+
+ggplot(long, aes(source, value, fill = source)) +
+  geom_boxplot(outlier.size = 0.8, width = 0.65) +
+  scale_y_log10() +
+  scale_fill_manual(values = c(
+    "FishLife r" = pal[["navy"]], "exp(ln r)" = pal[["potential"]],
+    "SPMpriors Leslie" = pal[["orange"]], "r Euler" = pal[["green"]])) +
+  labs(title = "Demographic r",
+       subtitle = "Stored FishLife r, exp(ln r), and Leslie rates at the FishLife means",
+       x = NULL, y = "r") +
+  themeOm() +
+  theme(legend.position = "none")
+```
+
+```{r productivity-demo-spp, fig.width=9, fig.height=14}
+long$name=factor(long$name, levels = ord)
+
+ggplot(long, aes(value, name, colour = source)) +
+  geom_point(size = 1.6, alpha = 0.9) +
+  scale_x_log10() +
+  scale_colour_manual(values = c(
+    "FishLife r" = pal[["navy"]], "exp(ln r)" = pal[["potential"]],
+    "SPMpriors Leslie" = pal[["orange"]], "r Euler" = pal[["green"]])) +
+  labs(title = "Demographic r by species",
+       subtitle = "FishLife r is the baseline from the first analysis",
+       x = "r", y = NULL) +
+  themeOm()
+```
+
+```{r productivity-prod, fig.width=9, fig.height=5}
+longP=rbind(
+  data.frame(name = prod$name, source = "r SSB", value = prod$rSsb),
+  data.frame(name = prod$name, source = "r EB", value = prod$rEb),
+  data.frame(name = prod$name, source = "r asem", value = prod$rAsem),
+  data.frame(name = prod$name, source = "SPMpriors asem", value = prod$rAsemSpm))
+longP=subset(longP, is.finite(value) & value > 0)
+longP$source=factor(longP$source, levels = c(
+  "r SSB", "r EB", "r asem", "SPMpriors asem"))
+
+ggplot(longP, aes(source, value, fill = source)) +
+  geom_boxplot(outlier.size = 0.8, width = 0.65) +
+  scale_y_log10() +
+  scale_fill_manual(values = c(
+    "r SSB" = pal[["navy"]], "r EB" = pal[["orange"]],
+    "r asem" = pal[["rust"]], "SPMpriors asem" = pal[["green"]])) +
+  labs(title = "Pella-Tomlinson r",
+       subtitle = "SSB and EB are FLife pellatParams. asem rates are age-structured equilibria on exploitable biomass",
+       x = NULL, y = "r") +
+  themeOm() +
+  theme(legend.position = "none")
+```
+
+```{r productivity-prod-spp, fig.width=9, fig.height=14}
+longP$name=factor(longP$name, levels = ord)
+
+ggplot(longP, aes(value, name, colour = source)) +
+  geom_point(size = 1.6, alpha = 0.9) +
+  scale_x_log10() +
+  scale_colour_manual(values = c(
+    "r SSB" = pal[["navy"]], "r EB" = pal[["orange"]],
+    "r asem" = pal[["rust"]], "SPMpriors asem" = pal[["green"]])) +
+  labs(title = "Production r by species",
+       x = "r", y = NULL) +
+  themeOm()
+```
+
+```{r productivity-compare, fig.width=9, fig.height=5}
+cmp=subset(prod, is.finite(rFishLife) & is.finite(rEb) & rFishLife > 0 & rEb > 0)
+ggplot(cmp, aes(rFishLife, rEb)) +
+  geom_abline(intercept = 0, slope = 1, linetype = 2) +
+  geom_point(colour = pal[["navy"]]) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(title = "FishLife demographic r and FLife production r",
+       subtitle = "Dashed line: equality. The production prior uses r EB, not FishLife r",
+       x = "FishLife r", y = "r EB") +
+  themeOm()
+```
+
+```{r productivity-fmsy, fig.width=9, fig.height=5}
+longF=rbind(
+  data.frame(source = "FishLife Fmsy", value = prod$FmsyFishLife),
+  data.frame(source = "Mangel Fmsy", value = prod$FmsyMangel),
+  data.frame(source = "FLife Fmsy", value = prod$FmsyFLife),
+  data.frame(source = "Hmsy EB", value = prod$HmsyEb))
+longF=subset(longF, is.finite(value) & value > 0)
+longF$source=factor(longF$source, levels = c(
+  "FishLife Fmsy", "Mangel Fmsy", "FLife Fmsy", "Hmsy EB"))
+
+ggplot(longF, aes(source, value, fill = source)) +
+  geom_boxplot(outlier.size = 0.8, width = 0.65) +
+  scale_y_log10() +
+  scale_fill_manual(values = c(
+    "FishLife Fmsy" = pal[["navy"]], "Mangel Fmsy" = pal[["green"]],
+    "FLife Fmsy" = pal[["orange"]], "Hmsy EB" = pal[["rust"]])) +
+  labs(title = "Harvest rates",
+       subtitle = "FishLife and FLife Fmsy are the first-analysis rates. Mangel and Hmsy EB are the alternatives",
+       x = NULL, y = "Rate") +
+  themeOm() +
+  theme(legend.position = "none")
+```
+
+```{r productivity-check, fig.width=9, fig.height=5}
+chk=subset(prod, is.finite(rEb) & is.finite(rFromH) & rEb > 0 & rFromH > 0)
+ggplot(chk, aes(rFromH, rEb)) +
+  geom_abline(intercept = 0, slope = 1, linetype = 2) +
+  geom_point(colour = pal[["navy"]]) +
+  labs(title = "pellatParams r and jb3_fmsy2r",
+       subtitle = "Dashed line: equality. Both are the production r from the FLife exploitable-biomass equilibrium",
+       x = "jb3_fmsy2r(Hmsy EB)", y = "pellatParams r EB") +
+  themeOm()
+```
+
+The FLife `pellatParams(eql, "eb")` value and `jb3_fmsy2r(Hmsy, BmsyK)` are the same production $r$ once MSY, $B_{\mathrm{MSY}}$ and $K$ are fixed. The check plot shows that agreement.
+
+`FishLife` $r$ and the Leslie rates at the `FishLife` means are demographic. They need not match each other: the stored `FishLife` rate is a mean over draws, and the Leslie functions use different $t_0$, maturity ogives and age ranges. None of those rates is the SPiCT or JABBA3 prior mean. Using `FishLife` $r$, or $\exp(\ln r)$, directly as `logr` or as `jb3_priors(r = )` mixes the demographic rate with the production rate. SPMpriors allows the `FishLife` Leslie rate only as a Schaefer $r$.
+
+`FishLife` $F_{\mathrm{MSY}}$ is its own predictive median. It need not equal Mangel $F_{\mathrm{MSY}}$ computed from the same mean $M$ and $h$, or the FLife equilibrium $F_{\mathrm{MSY}}$ from the first analysis.
+
+JABBA3 asem $r_{\mathrm{EB}}$ and FLife $r_{\mathrm{EB}}$ are both production rates on exploitable biomass. They differ where FLife fills selectivity and $t_0$ with `lhPar()`, while the asem call uses the JABBA3 length schedule and maturity selectivity. SPMpriors `asem()` is the same production idea, with length at first capture equal to length at maturity and no plus group. Rebuild–SPiCT avoids those gaps by taking $r$ from the conditioned OM equilibrium. A species with no FLife equilibrium has Leslie and asem rates and no `pellatParams` $r$.
+
+SPiCT's own default priors are not these life-history values. Consistency with SPiCT is the parameter map: the prior mean of `logr` is $\log r$ of the production rate, shape is $n$, and a fit reports $r = (\mathrm{MSY}/K)\, n^{n/(n-1)}$.
+
+## Priors
+
+The production prior uses the FLife $r_{\mathrm{EB}}$ and $B_{\mathrm{MSY}}/K$ from the `FishLife`-trait equilibrium. Indonesia has no conditioned operating model in this course, so that equilibrium is the life-history equilibrium. Rebuild–SPiCT and `03_bsh-prior.Rmd` use the same `pellatParams()` map on a conditioned OM.
+
+The fitter slots are `jb3_priors(r = c(median, logSd))` and `jb3_model(BmsyK = )` for JABBA3, and `inp$priors$logr = c(log(r), logSd, 1)` and `inp$priors$logn` for SPiCT.
+
+```{r prior-workflow}
+# One worked prior, blue shark if the equilibrium was built.
+ex=if ("Prionace glauca" %in% prod$name) "Prionace glauca" else prod$name[is.finite(prod$rEb)][1]
+row=prod[prod$name == ex, ]
+rUse=row$rEb
+bkUse=row$BmsyKeb
+nUse=row$nEb
+
+jabbaModel=jb3_model(shape = "pella", BmsyK = bkUse, start = "index")
+jabbaPrior=jb3_priors(r = c(rUse, 0.3), K = "half8", sdb = "fishlife")
+spictPrior=list(
+  logr = c(log(rUse), 0.3, 1),
+  logn = c(log(nUse), 0.3, 1),
+  logK = c(NA_real_, NA_real_, 0),
+  logbkfrac = c(NA_real_, 0.5, 0))
+```
+
+The worked prior is stored in the RDS with the species rates. The log-SD 0.3 on $r$ is the OM-derived default in `03_bsh-prior.Rmd` and Rebuild–SPiCT. The worked SPiCT slot also puts 0.3 on $\log n$. Rebuild–SPiCT instead scales the $\log n$ SD so that $B_{\mathrm{MSY}}/K$ has CV 0.3, because a fixed SD of 0.3 on $\log n$ is tighter in shape. With only `FishLife` traits the $r$ prior should be wider; the point here is the mean and the package slot, not a fitted assessment.
+
+# Data Availability
 
 `elasmo_data.csv` classifies each species into an archetype and records, for each data type, whether data are Available, Potential, Limited or None.
 
-```{r avail}
+```{r avail, fig.height=16}
 dat=avail[, c("genus", "species", "archetype",
               "catch", "cpue", "length", "abundance", "life_history")]
 dat=tidyr::pivot_longer(
@@ -386,11 +957,84 @@ ggplot(dat, aes(variable, name, fill = value)) +
        x = NULL, y = NULL) +
   themeOm() +
   theme(strip.text.y = element_text(angle = 0))
+```
 
-knitr::kable(
-  unique(avail[, c("archetype", "method_primary", "method_secondary", "constraint")]),
-  row.names = FALSE,
-  col.names = c("Archetype", "Primary", "Secondary", "Main constraint"))
+```{r avail-method, fig.width=10, fig.height=7}
+ggplot(avail, aes(archetype, fill = method_primary)) +
+  geom_bar() +
+  coord_flip() +
+  labs(title = "Primary assessment method by archetype",
+       x = NULL, y = "Species") +
+  themeOm() +
+  theme(legend.text = element_text(size = 8)) +
+  guides(fill = guide_legend(ncol = 1, byrow = TRUE))
+```
+
+# ERA and PSA
+
+Ecological risk assessment ranks species by the risk that fishing will deplete them. The semi-quantitative form is a productivity–susceptibility analysis. Productivity is the capacity of the stock to produce MSY and to recover if the population is depleted. Susceptibility is the potential for the fishery to affect the stock, including capture and mortality after release [@patrick2009psa]. @hobday2011eraf place that analysis at Level 2 of an ecological risk assessment: a ranking used before a quantitative assessment.
+
+`FishLife` supplies six of the Patrick productivity attributes [@patrick2009psa]: intrinsic growth rate $r$, maximum age, the von Bertalanffy coefficient $k$, natural mortality, age at maturity, and a length. Maximum size is taken from FishBase maximum length where that length is total length. Disc width is left unscored on the size attribute, because the Patrick bins are length bins. Fecundity, breeding strategy, recruitment pattern and trophic level are also productivity attributes, and they are not in the `FishLife` traits used here.
+
+Each scored attribute is given 1, 2 or 3 with the @patrick2009psa bins, where 3 is high productivity. Low productivity is $r < 0.16$, maximum age $> 30$ years, maximum length $> 150$ cm, $k < 0.15$, $M < 0.20$, and age at maturity $> 4$ years. The mean productivity score $P$ plotted below is the mean of the scored attributes. An attribute with no value is left out of $P$. The bins were set for U.S. fisheries, so the score is a common scale for this list. In the Patrick shark application, $r$ received the highest weight because it combines the other productivity attributes. The plot uses equal weights.
+
+A full analysis also scores susceptibility $S$ and plots $P$ against $S$. Vulnerability $V$ is the distance from $P = 3$ and $S = 1$,
+
+$$
+V = \sqrt{(P - 3)^2 + (S - 1)^2}.
+$$
+
+Susceptibility is not scored here. It needs the overlap of each species with each fishery, selectivity, and survival after release. A productivity score is not a vulnerability rank, and a productivity–susceptibility rank is not a catch limit or a Kobe status. The same traits give $F_{\mathrm{MSY}}$ and rebuilding time, so the ranking and the reference point use the same biology.
+
+Data quality is recorded separately from the risk score. @patrick2009psa use five tiers: best data, adequate data, limited data, very limited data, and no data. Limited data includes an estimate from a similar genus or family. An attribute with no information is left out of the productivity score and included in the data-quality index. `FishLife` values are predictions. A genus or family match is limited data on that scale. The availability plot records whether local catch, CPUE, length, abundance and life-history data exist. Those records are the starting point for the susceptibility scores and the data-quality index.
+
+In `elasmo_data.csv`, a productivity–susceptibility analysis is the primary method for the protected rare species and for the bycatch species with no 2026 schedule. Risk is the probability that a management target is missed or a limit is exceeded. Keeping that risk the same when information is thin means a weaker data-quality score calls for a more precautionary control.
+
+```{r psa, fig.height=14}
+# Patrick et al. (2009) Table 1: 3 = high productivity, 1 = low productivity.
+scoreR<-function(x) ifelse(!is.finite(x), NA_real_,
+  ifelse(x > 0.5, 3, ifelse(x >= 0.16, 2, 1)))
+scoreAge<-function(x, hi, lo) ifelse(!is.finite(x), NA_real_,
+  ifelse(x < hi, 3, ifelse(x <= lo, 2, 1)))
+scoreRate<-function(x, lo, hi) ifelse(!is.finite(x), NA_real_,
+  ifelse(x > hi, 3, ifelse(x >= lo, 2, 1)))
+scoreLen<-function(x) ifelse(!is.finite(x), NA_real_,
+  ifelse(x < 60, 3, ifelse(x <= 150, 2, 1)))
+
+psa=merge(
+  lh[, c("Genus", "Species", "name", "taxLevel", "r", "tm", "tmax", "M", "k")],
+  elasmo[, c("genus", "species", "lmax_cm", "length_type")],
+  by.x = c("Genus", "Species"), by.y = c("genus", "species"), all.x = TRUE)
+psa=merge(
+  psa,
+  avail[, c("genus", "species", "archetype", "method_primary", "life_history")],
+  by.x = c("Genus", "Species"), by.y = c("genus", "species"), all.x = TRUE)
+psa$sizeCm=ifelse(psa$length_type == "TL", psa$lmax_cm, NA_real_)
+psa$PR=scoreR(psa$r)
+psa$PTmax=scoreAge(psa$tmax, 10, 30)
+psa$PLmax=scoreLen(psa$sizeCm)
+psa$PK=scoreRate(psa$k, 0.15, 0.25)
+psa$PM=scoreRate(psa$M, 0.20, 0.40)
+psa$PTm=scoreAge(psa$tm, 2, 4)
+scoreCols=c("PR", "PTmax", "PLmax", "PK", "PM", "PTm")
+psa$nScore=rowSums(is.finite(as.matrix(psa[, scoreCols])))
+psa$P=rowMeans(as.matrix(psa[, scoreCols]), na.rm = TRUE)
+psa$psaPrimary=grepl("PSA", psa$method_primary)
+psa=psa[order(psa$P, psa$name), ]
+psa$name=factor(psa$name, levels = psa$name)
+
+ggplot(psa, aes(P, name, colour = taxLevel, shape = psaPrimary)) +
+  geom_point(size = 2) +
+  scale_x_continuous(limits = c(1, 3), breaks = 1:3) +
+  scale_colour_manual(values = c(
+    species = pal[["navy"]], genus = pal[["orange"]], family = pal[["rust"]])) +
+  scale_shape_manual(values = c("TRUE" = 17, "FALSE" = 16),
+                     labels = c("TRUE" = "PSA primary", "FALSE" = "Other method")) +
+  labs(title = "Productivity score from FishLife traits",
+       subtitle = "Patrick et al. (2009) bins; 1 = low productivity, 3 = high productivity",
+       x = expression(Mean~productivity~score~italic(P)),
+       y = NULL, colour = "Taxon match", shape = NULL) +
+  themeOm()
 ```
 
 ```{r save}
@@ -404,17 +1048,19 @@ saveRDS(
     size = size,
     eqs = eqs,
     rebuild = rebuild,
+    flEq = flEq,
+    prod = prod,
+    psa = psa,
+    jabba = list(model = jabbaModel, prior = jabbaPrior, species = ex),
+    spict = spictPrior,
     date = Sys.Date()),
   file.path(dataDir, "lh-indonesia.rds"))
 ```
 
 Results are saved to `data/indonesia/lh-indonesia.rds`.
 
-# Sources
+# Notes on the sources
 
-- 2026 quotas and minimum sizes: Kepdirjen PK No. 3/2026
-- Full protection: Kepmen KP 1/2021; KKP protected-species leaflet (Kepmen KP 66/2025)
-- Indonesian data and monitoring: CITES CoP20 Inf. 14
-- IUCN category, maximum length and length at maturity: FishBase species summaries
-- $F_{\mathrm{MSY}}$ from steepness: Mangel et al. (2013), Can. J. Fish. Aquat. Sci. 70: 930–940
-- Adapted from the nurmila `lh-indonesia` analysis for the IWT course
+Stored FishLife `r` and `ln_r` are separate means; see the FishLife access vignette. SPMpriors `leslie_r()`, `flmvn_traits()`, `asem()` and `fl2asem()` are the package functions used above. The SPMpriors README restricts FishLife Leslie $r$ to a Schaefer model. JABBA3 life-history $r$ uses `jb3_leslie()`, `jb3_fmsy2r()` and `jb3_asem_prior()`. SPiCT production $r$ and shape $n$ come from Rebuild–SPiCT priors, `FLRebuild::pellatParams()`. Adapted from the nurmila `lh-indonesia` analysis for the IWT course.
+
+# References

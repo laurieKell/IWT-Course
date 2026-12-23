@@ -69,7 +69,7 @@ Notes:
    source("scripts/knit-all.R")
    ```
 
-   The HTML goes to `sessions/knit-check/`. Equations are rendered by the browser itself (MathML), so they show without internet in Chrome or Edge 109 or later, Firefox and Safari.
+   The HTML goes to `Rmd/knit-check/`. Equations are rendered by the browser itself (MathML), so they show without internet in Chrome or Edge 109 or later, Firefox and Safari.
 
 What `INSTALL.cmd` does: installs R 4.6.2 if it is missing (the one step that cannot be an R script), then runs `IWT-Course\scripts\install-offline.R`, which installs Rtools45 and RStudio (if the silent RStudio install fails, the normal installer window opens), copies the course to `C:\IWT-Course`, and installs the packages from `offline\` with no download calls. R may warn that a package was built under a slightly different R 4.6.x, and `haven` may mention `S7`. Both are harmless.
 

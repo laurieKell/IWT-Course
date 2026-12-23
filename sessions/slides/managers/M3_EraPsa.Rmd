@@ -1,0 +1,219 @@
+---
+title: "ERA and PSA Ranking for Managers"
+subtitle: "Managers · Day 2 · Session 3 · Ranking versus MSY reference points"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Ranking is a different product
+
+Ecological risk assessment ranks species by the risk that fishing will deplete them ([@hobday2011eraf]; [@patrick2009psa]).
+
+- A **rank** says which stocks need attention first.
+- An **MSY reference point** says where biomass and F sit relative to B~MSY~ and F~MSY~.
+- A rank is not a Kobe quadrant.
+
+IOTC used a 2018 ecological risk assessment for oceanic whitetip, scalloped hammerhead, the threshers and porbeagle ([@murua2018era]). Those summaries print status as Unknown.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+
+suppressPackageStartupMessages(library(ggplot2))
+
+indoPath = file.path("..", "..", "..", "data", "indonesia", "lh-indonesia.rds")
+hasIndo = file.exists(indoPath)
+if (hasIndo) {
+  indo = readRDS(indoPath)
+  psa = indo$psa
+  sizeLim = indo$size
+  elasmo = indo$elasmo
+  pal = c(navy = "#1b4f72", rust = "#b03a2e", orange = "#d4762c", green = "#1a7a4c")
+  themeEra = theme_bw(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 12))
+} else {
+  psa = sizeLim = elasmo = NULL
+}
+```
+
+## Hobday levels
+
+@hobday2011eraf describe a hierarchy. The course notes place the semi-quantitative ranking at **Level 2**.
+
+| Level | What it is, in manager language | What you get |
+|:---|:---|:---|
+| Level 1 | A first screen: which species and fisheries overlap | A short list of potential concern |
+| Level 2 | Productivity–susceptibility analysis | A vulnerability rank |
+| Level 3 | A quantitative assessment | Status and forecasts, where data allow |
+
+Move to a higher level when the decision needs a number that Level 2 cannot give. Do not treat a Level 2 rank as if it were Level 3 status.
+
+## Patrick P and S
+
+A Level 2 score uses two capital letters ([@patrick2009psa]).
+
+- **Productivity P:** 1 = low, 3 = high. Mean of scored life-history attributes such as growth rate, maximum age, maximum length, growth coefficient, natural mortality, and age at maturity.
+- **Susceptibility S:** how much the fishery can affect the stock: overlap, selectivity, and mortality after release.
+- **Vulnerability:** how far the stock sits from high P and low S.
+
+Low P means the stock recovers slowly. High S means the fishery meets the stock often, or kills many of the animals it meets.
+
+## Vulnerability is not a catch limit
+
+In the course notes, vulnerability is the distance from P = 3 and S = 1:
+
+\[
+V = \sqrt{(P - 3)^2 + (S - 1)^2}.
+\]
+
+A high V flags a stock for precaution and monitoring. It does not give B/B~MSY~, F/F~MSY~, or a TAC.
+
+The same biology that scores P can later support F~MSY~ and rebuilding time. The ranking and the reference point should tell a consistent story unless there is a good reason for a difference.
+
+## What IOTC ERA summaries actually print
+
+For oceanic whitetip, hammerhead, threshers and porbeagle, the 2025 summaries say:
+
+- Status: Unknown.
+- Method: 2018 ecological risk assessment, or no assessment.
+- Advice: a retention ban, a cautious approach, or better reporting.
+
+Use the rank to justify a robust measure. Do not colour a Kobe cell from an ERA score. Oceanic whitetip still needs compliance with the retention ban, and a reduction in haulback mortality of about 50% on longline.
+
+## Indonesia: lowest productivity scores
+
+Mean Patrick **P** from the cached Indonesia life-history file. 1 = low productivity, 3 = high. Susceptibility **S** is not scored in notebook 10, so this plot is P only.
+
+```{r psa-plot, fig.width=8.8, fig.height=5.0}
+if (isTRUE(hasIndo) && !is.null(psa) && nrow(psa) && "P" %in% names(psa)) {
+  pg = psa[is.finite(psa$P), ]
+  if (!is.null(elasmo) && all(c("genus", "species", "common_name") %in% names(elasmo))) {
+    pg$label = elasmo$common_name[match(paste(pg$Genus, pg$Species), paste(elasmo$genus, elasmo$species))]
+    pg$label[is.na(pg$label)] = as.character(pg$name[is.na(pg$label)])
+  } else {
+    pg$label = as.character(pg$name)
+  }
+  pg = pg[order(pg$P, pg$label), ]
+  keep = head(pg, min(12, nrow(pg)))
+  keep$label = factor(keep$label, levels = rev(keep$label))
+  print(
+    ggplot(keep, aes(P, label, colour = taxLevel)) +
+      geom_point(size = 2.8) +
+      scale_colour_manual(values = c(
+        species = pal[["navy"]], genus = pal[["orange"]],
+        family = pal[["rust"]], order = "grey50")) +
+      scale_x_continuous(limits = c(0.9, 3.1), breaks = 1:3) +
+      labs(
+        title = "Lowest Patrick productivity scores on the Indonesia list",
+        subtitle = "Equal attribute weights; colour is the taxon match used for traits",
+        x = "P", y = NULL, colour = "Taxon match") +
+      themeEra)
+} else {
+  plot.new()
+  text(0.5, 0.5, "lh-indonesia.rds was not available for a P plot.", cex = 1.05)
+}
+```
+
+## Size limits versus maturity
+
+Ratio = minimum landing length / length at maturity. A ratio below 1 allows landing of immature fish. Values in the cache sit near 1, not as a percent.
+
+```{r size-plot, fig.width=8.8, fig.height=5.0}
+if (isTRUE(hasIndo) && !is.null(sizeLim) && nrow(sizeLim) && "ratio" %in% names(sizeLim)) {
+  sz = subset(sizeLim, is.finite(ratio))
+  if ("common_name" %in% names(sz)) {
+    sz$label = sz$common_name
+  } else {
+    sz$label = sz$name
+  }
+  sz = sz[order(sz$ratio, sz$label), ]
+  sz$label = factor(sz$label, levels = rev(sz$label))
+  print(
+    ggplot(sz, aes(ratio, label, colour = ratio < 1)) +
+      geom_vline(xintercept = 1, linetype = "dashed", colour = pal[["rust"]]) +
+      geom_point(size = 2.4) +
+      scale_colour_manual(
+        values = c("TRUE" = pal[["rust"]], "FALSE" = pal[["green"]]),
+        labels = c("TRUE" = "Limit below maturity", "FALSE" = "Limit at or above maturity")) +
+      labs(
+        title = "Minimum landing length relative to maturity",
+        subtitle = "Species with a length rule in the 2026 Indonesia cache; dashed line = maturity",
+        x = "Limit / Lm", y = NULL, colour = NULL) +
+      themeEra +
+      theme(legend.position = "top", axis.text.y = element_text(size = 8)))
+} else {
+  plot.new()
+  text(0.5, 0.5, "Size-limit plot needs lh-indonesia.rds with a ratio column.", cex = 1.05)
+}
+```
+
+The 2026 list sets length or weight rules for CITES Appendix II species, including blue shark ([@kepdirjen2026]).
+
+## How to use a rank in a decision
+
+1. Name the tier: ERA, length sample, catch series, or full assessment.
+2. If the product is a rank, choose a robust measure: retention ban, gear rule, or size rule.
+3. Pair the measure with monitoring that can see compliance and mortality after release.
+4. If MSY status later exists, switch the status language to Kobe. Keep the life-history story.
+
+Risk equivalence: thin data means stronger control. A low P does not raise the allowed risk.
+
+## Further reading
+
+Notebook [10](../../../Rmd/10_lh-indonesia.Rmd) builds the Indonesia trait table, Patrick **P**, and size-limit ratios. This deck stands alone for managers. Scientists use the notebook for the trait steps.
+
+Life-history material for assessment priors is a scientist session. Managers need the rank, the size rule, and the monitoring that follows.
+
+## Summary
+
+- ERA Level 2 ranks stocks. It does not place them on a Kobe plot.
+- Patrick **P** is productivity. Patrick **S** is susceptibility. Vulnerability combines both.
+- IOTC ERA stocks have status Unknown. Advice is still a measure: often a retention ban.
+- On the Indonesia cache, low **P** flags slow recovery. A size-limit ratio below 1 allows immature landings.
+- Thin data: stronger control, same risk tolerance.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @hobday2011eraf
+- @patrick2009psa
+- @murua2018era
+- @iotcstatus
+:::
+
+::: {.column width="50%"}
+- @thorson2023fishlife
+- @kepdirjen2026
+- @iotc2025bsh
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

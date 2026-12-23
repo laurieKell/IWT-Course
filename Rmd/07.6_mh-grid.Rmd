@@ -1,6 +1,8 @@
 ---
 title: "M by h grid — blue shark SS3"
 subtitle: "Read the M by h grid, plot production and Kobe status, and build a Kobe II matrix."
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -17,6 +19,8 @@ This notebook reads the $M$ by $h$ grid written by `scripts/run-mh-grid.R`:
 4. Kobe II matrix of $P(\mathrm{green})$.
 
 Age-specific $M$ is scaled by the multiplier. Steepness is fixed at the grid value. The notebook does not run SS3. If the grid folders are missing, run the script first.
+
+The grid is a Stock Synthesis sensitivity on natural mortality and steepness [@methot2013ss3]. The Kobe II matrix uses the same constant-catch forecasts as the advice notebooks [@walterwinker2020k2sm].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -47,7 +51,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-This notebook reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. Nothing is written.
+This notebook reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. The Kobe II matrix is written to `data/<stock>/RData/kobe2mh.rds`.
 
 ```r
 # working directory: scripts
@@ -84,6 +88,7 @@ seed = 2026L
 | `kb` | Kobe series by grid cell |
 | `fcst`, `fcKb` | Constant-catch forecasts and their Kobe series |
 | `k2` | Kobe II matrix of $P(\mathrm{green})$ by cell and catch |
+| `kobe2mh.rds` | Written file: `cells` is `k2`, `pooled` is the wide matrix of mean $P(\mathrm{green})$ in % |
 
 # Grid
 
@@ -274,6 +279,10 @@ k2tab = reshape(k2pool, idvar = "frac", timevar = "year", direction = "wide")
 names(k2tab) = sub("^pGreen\\.", "", names(k2tab))
 k2tab[-1] = round(100 * k2tab[-1])
 knitr::kable(k2tab, caption = paste("Pooled P(green), % —", stockId), row.names = FALSE)
+
+kobe2mh = list(cells = k2, pooled = k2tab)
+dir.create(file.path(dataDir, "RData"), showWarnings = FALSE, recursive = TRUE)
+saveRDS(kobe2mh, file.path(dataDir, "RData", "kobe2mh.rds"))
 ```
 
 ```{r k2sm-plot, fig.width=9, fig.height=5}
@@ -311,3 +320,5 @@ ggplot(k2, aes(year, fracLab, fill = 100 * pGreen)) +
         strip.text = element_text(face = "bold"),
         axis.text.x = element_text(angle = 45, hjust = 1))
 ```
+
+# References

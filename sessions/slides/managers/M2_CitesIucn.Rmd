@@ -1,0 +1,169 @@
+---
+title: "CITES and IUCN for Shark Managers"
+subtitle: "Managers · Day 1 · Session 2 · Listings, NDFs, and IOTC status"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Same stock, different question
+
+An IOTC executive summary prints three lines that look related and answer different questions.
+
+- **IOTC status:** is the stock above or below MSY benchmarks, if an assessment exists?
+- **IUCN:** what is the species' risk of extinction in the wild?
+- **CITES:** may the species be traded internationally, and under what permits?
+
+Blue shark can sit in the green Kobe quadrant and still be Near Threatened and CITES Appendix II ([@iotc2025bsh]; [@rigby2019bsh]).
+
+## IUCN: what the category is
+
+The category on the IOTC summary is the global IUCN category for the species: risk of extinction in the wild.
+
+- The window is the longer of ten years or three generation lengths.
+- For these sharks the usual evidence is a decline in mature animals, or in an index of abundance, while fishing continues.
+- The species takes the highest category whose threshold it meets.
+
+[IUCN assessment process](https://www.iucnredlist.org/assessment/process)
+
+## IUCN categories on the IOTC shark list
+
+| Category | Meaning | Decline criterion | IOTC sharks on the 2025 summaries |
+|:---|:---|:---|:---|
+| Critically Endangered | Extremely high risk | at least 80% | Oceanic whitetip, scalloped hammerhead |
+| Endangered | Very high risk | at least 50% | Shortfin mako, pelagic thresher |
+| Vulnerable | High risk | at least 30% | Silky shark, bigeye thresher, porbeagle |
+| Near Threatened | Close to Vulnerable | does not meet 30% | Blue shark |
+
+A decline whose cause has already ceased is judged against higher thresholds: 50%, 70% and 90%. A very small population, or a calculated extinction probability, can lead to the same three threatened categories.
+
+Least Concern and Data Deficient do not appear on these eight summaries.
+
+## CITES Appendix I
+
+Appendix I lists species threatened with extinction.
+
+- International commercial trade is prohibited.
+- Any cross-border movement needs both an export permit and an import permit.
+
+On the 2025 IOTC shark summaries, oceanic whitetip is the Appendix I species. Status is Unknown. Retention is already prohibited under Resolution 13/06.
+
+A trade ban and an RFMO retention ban can apply to the same animal. Each still needs its own monitoring.
+
+## CITES Appendix II
+
+Appendix II lists species that are not necessarily threatened now, and could become so if trade is not controlled.
+
+- International trade is allowed with an export permit.
+- The exporting country must find that the export will not be detrimental to the survival of the species.
+
+On the 2025 summaries, blue shark, shortfin mako, silky shark, scalloped hammerhead, both threshers and porbeagle are Appendix II.
+
+Appendix II is a trade-control listing. It is not an IOTC catch limit.
+
+## Non-detriment finding
+
+The Appendix II finding is a **non-detriment finding** (NDF) ([CITES NDF guidance](https://cites.org/sites/default/files/documents/COP/20/resolution/E-Res-16-07-R17.pdf)).
+
+A manager asks:
+
+- What evidence supports the finding: RFMO status, ERA rank, catch, or trade records?
+- Does the finding cover the quantity proposed for export?
+- What monitoring would show that later exports remain non-detrimental?
+
+For a stock with IOTC MSY status, the NDF can draw on that status. For an ERA stock, the NDF cannot invent a Kobe quadrant.
+
+## Introduction from the sea
+
+Catch taken on the high seas can enter trade as **introduction from the sea**.
+
+The course notes treat that case in the same way as an export: it also needs a finding that the introduction will not be detrimental to the survival of the species.
+
+That matters for pelagic sharks taken beyond national waters. Landing the catch at home is not the last CITES step if the product will move in international trade, or if the catch is introduced from the sea.
+
+## Blue shark: green, Near Threatened, Appendix II
+
+| Line on the summary | What it says |
+|:---|:---|
+| IOTC status | F/F~MSY~ 0.39 (0.21–0.57); cSB/SB~MSY~ 2.22 (1.76–2.68); green median |
+| Advice | No increase in catch until the catch series is revised |
+| IUCN | Near Threatened |
+| CITES | Appendix II |
+
+The Kobe colour answers an MSY question. The IUCN category answers an extinction-risk question over a long window. Appendix II answers a trade-control question. All three can be true at once.
+
+## Other stocks on the same summaries
+
+- Shortfin mako: IOTC median F above F~MSY~; IUCN Endangered; Appendix II. Catch advice and an NDF both need dead discards and post-release mortality in view.
+- Oceanic whitetip: IOTC status Unknown; Critically Endangered; Appendix I. Retention prohibited; landings continue.
+- Scalloped hammerhead: status Unknown; Critically Endangered; Appendix II. Coastal mortality is high and unmonitored.
+- Threshers: status Unknown; Vulnerable or Endangered; Appendix II. Retention ban under Resolution 12/09.
+
+IUCN can be severe while IOTC status is Unknown. That is a reason for a strong measure, not a reason to wait for a Kobe plot.
+
+## What CITES and IUCN do not decide
+
+- IUCN does not set a TAC or a retention rule.
+- CITES does not replace IOTC advice on catch or bycatch mortality.
+- An NDF does not, by itself, monitor discards at sea.
+- IOTC green status does not delist a species, and does not remove the need for an export permit under Appendix II.
+
+Use each line for the decision it was written for. The next session compares these frameworks with domestic rules.
+
+## Transfer at home
+
+Indonesian notes in this course treat CITES Appendix II quotas and size rules as a domestic layer on top of RFMO advice ([@kepdirjen2026]; [@citescop20inf14]).
+
+- A CITES permit still needs a non-detriment finding.
+- A protected-species decree can prohibit capture even when IOTC status is green or Unknown ([@kepmen2021protected]; [@kepmen2025protected]).
+- Monitoring for an NDF needs catch, and often trade records, not only an RFMO colour.
+
+The framework comparison session puts IOTC, CITES, IUCN and domestic rules on one page.
+
+## Summary
+
+- IUCN is extinction risk. CITES is international trade. IOTC status is the fishery assessment, where one exists.
+- Threatened IUCN categories on these summaries use decline thresholds of 80%, 50% and 30%.
+- Appendix I: commercial trade prohibited; export and import permits for any cross-border movement.
+- Appendix II: export permit plus a non-detriment finding. Introduction from the sea needs the same finding.
+- Blue shark can be green on the Kobe plot, Near Threatened, and Appendix II.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotcstatus
+- @iotc2025bsh
+- @rigby2019bsh
+- @murua2018era
+:::
+
+::: {.column width="50%"}
+- @citescop20inf14
+- @kepdirjen2026
+- @kepmen2021protected
+- @kepmen2025protected
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

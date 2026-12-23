@@ -1,2 +1,6 @@
-IWT_PRESENTATION DECK_WIP 1.2.pptx
-28 res_EN_QuestionnaireResponses.xlsx
+*.pptx
+*QuestionnaireResponses.xlsx
+.Rhistory
+*.html
+!assets/kobe-colors.html
+

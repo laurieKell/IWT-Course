@@ -205,18 +205,27 @@ if (have_git) {
                       include.dirs = FALSE, no.. = TRUE)
   drop <- c(
     "^\\.git/", "^\\.Rproj\\.user/", "^offline/", "^om/",
-    "^sessions/knit-check/", "(^|/)cache/", "^Rmd/.*_files/", "^Rmd/[^/]*\\.html$",
+    "^Rmd/knit-check/", "(^|/)cache/", "^Rmd/.*_files/", "^Rmd/[^/]*\\.html$",
     "^renv/(library|local|cellar|lock|python|sandbox|staging)/",
     "(^|/)\\.Rhistory$", "(^|/)\\.RData$", "^Rplots\\.pdf$",
     "(^|/)(Thumbs\\.db|Desktop\\.ini|\\.DS_Store)$", "~$", "\\.py$",
-    "^scripts/(oms-ss\\.R|_debug_asem_args\\.R|03_bsh-prior \\[conflicted\\]\\.R)$")
+    "^scripts/(oms-ss\\.R|_debug_asem_args\\.R|03_bsh-prior \\[conflicted\\]\\.R|prototypes\\.R)$",
+    "^scratch_.*\\.R$", "^methods/_hess", "^backup/",
+    "^data/bsh-iotc/fwd/",
+    "^sessions/.+\\.html$")
   for (d in drop) files <- files[!grepl(d, files)]
-  # data/ keeps only the SS3 inputs, Report.sso/covar.sso, the FLicc cache and
-  # the Indonesia tables; other SS3 outputs stay out.
+  kobeHtml <- "sessions/assets/kobe-colors.html"
+  if (file.exists(file.path(root, kobeHtml)) && !kobeHtml %in% files)
+    files <- c(files, kobeHtml)
+  # data/ keeps SS3 inputs, Report.sso/covar.sso, the FLicc cache, NATL
+  # forecast/grid folders, JABBA csvs, and the Indonesia tables.
   in_data <- startsWith(files, "data/")
   keep_data <- grepl(paste0(
-    "^data/[^/]+/(control\\.ss|data\\.ss|forecast\\.ss|starter\\.ss|",
-    "Report\\.sso|covar\\.sso|flicc_inputs\\.rds)$|",
+    "^data/[^/]+/(control\\.ss|data\\.ss|BSH_IO_DAT\\.SS|BSH_IO_CTL\\.SS|",
+    "forecast\\.ss|starter\\.ss|Report\\.sso|covar\\.sso|flicc_inputs\\.rds)$|",
+    "^data/bsh-natl/(fwd|mh)/.+/((control|data|forecast|starter)\\.ss|",
+    "Report\\.sso|covar\\.sso)$|",
+    "^data/bsh-natl/jabba/[^/]+\\.csv$|",
     "^data/indonesia/(elasmo|elasmo_data)\\.csv$"), files)
   files <- files[!in_data | keep_data]
   dirs <- unique(dirname(files))
@@ -435,7 +444,7 @@ writeLines(c(
   "",
   steps,
   "",
-  "Full guide: IWT-Course/sessions/offline-bundle.md",
+  "Full guide: IWT-Course/sessions/notes/offline-bundle.md",
   sprintf("Built %s with R %s; %d packages.", format(Sys.Date()),
           paste(R.version$major, R.version$minor, sep = "."), length(pkgs))),
   file.path(out, "START-HERE.txt"))

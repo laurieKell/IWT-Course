@@ -1,0 +1,295 @@
+---
+title: "Case Studies and the SS3 Extract"
+subtitle: "Scientists, Day 3 Session 1. Case studies; SS3 as operating model (IOTC BSH)"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## What this half-session is for {#cs-aim}
+
+Scientists on Days 3–4 fit methods, check diagnostics, and produce Kobe products. Session 1 starts with the case studies and with Stock Synthesis as the known stock ([@methot2013ss3]; [@iotcstatus]).
+
+- **Case studies:** which IOTC sharks have SS3, JABBA, or ERA.
+- **Truth check:** Indian Ocean blue shark SS3 is the stock that later notebooks treat as known.
+- **Extract:** [01](../../../Rmd/01_ss-out.Rmd) reads the fitted SS3 folders and writes `R` objects. Class does not re-run SS3.
+- **Second half:** [Operating model](02_OperatingModel.Rmd) conditions that extract into a stock later notebooks can project.
+
+Notebooks: [01](../../../Rmd/01_ss-out.Rmd), [02](../../../Rmd/02_cond-om.Rmd). Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(FLCore)
+  library(ggplot2)
+}))
+
+pal = c(navy = "#1b4f72", rust = "#b03a2e", orange = "#d4762c", green = "#1a7a4c")
+themeCs = function() {
+  theme_bw(base_size = 13) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 13))
+}
+
+rd = file.path("..", "..", "..", "data", "bsh-iotc", "RData")
+hasMeta = file.exists(file.path(rd, "metadata.rds"))
+hasStk = file.exists(file.path(rd, "flstock.rds"))
+hasCpue = file.exists(file.path(rd, "cpue.rds"))
+hasKobe = file.exists(file.path(rd, "kobe.rds"))
+
+meta = if (hasMeta) readRDS(file.path(rd, "metadata.rds")) else NULL
+kb = if (hasKobe) readRDS(file.path(rd, "kobe.rds")) else NULL
+kbEnd = NULL
+if (!is.null(kb) && !is.null(meta)) {
+  kbEnd = kb[kb$year == meta$endyr, ]
+  if (nrow(kbEnd)) kbEnd = kbEnd[nrow(kbEnd), ] else kbEnd = NULL
+}
+
+fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
+fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+```
+
+## IOTC sharks in the case-study notes {#cs-iotc-table}
+
+IOTC manages several oceanic sharks. Only two have quantitative assessments with $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. The Commission has not adopted reference points or a harvest control rule for any shark ([@iotc2025bsh]; [@iotcstatus]).
+
+::: {.smaller}
+| Stock | Evidence now | Status product |
+|:---|:---|:---|
+| Blue shark | SS3 base case; JABBA sensitivities. Catch and CPUE 1950–2023 | $F/F_{\mathrm{MSY}}$ 0.39; $B/B_{\mathrm{MSY}}$ 2.22. Advice: no increase until the catch series is revised |
+| Shortfin mako | JABBA ensemble, nine models, data to 2022 | $F/F_{\mathrm{MSY}}$ 1.53; $B/B_{\mathrm{MSY}}$ 0.96. Catch at or below 1,217 t for 50% green in 10 years |
+| Silky shark | 2018 preliminary assessment, too uncertain to use | Unknown. Cautious approach; no catch level |
+| Oceanic whitetip, hammerhead, threshers, porbeagle | 2018 ecological risk assessment ([@murua2018era]) | Unknown. Retention bans or cautious reporting, not a Kobe point |
+:::
+
+A small table from the notes is enough here. The executive summaries stay the source for the published numbers.
+
+## Which method sits on which stock {#cs-methods}
+
+The scientist track needs a known stock, a biomass method, a length method, and stocks that stop at a ranking.
+
+- **SS3:** Indian Ocean blue shark is the data-rich assessment ([@rice2025ss3]). North and South Atlantic blue shark SS3 folders are the methods check ([@courtney2023ss3natl]; [@cardoso2023ss3satl]).
+- **JABBA:** IOTC blue shark uses JABBA as a sensitivity. Shortfin mako is assessed with a JABBA ensemble ([@winker2018jabba]).
+- **FLicc:** Day 3 afternoon fits length compositions. Lengths for blue shark are extracted in `01` for that later check ([@flicc]).
+- **ERA/PSA:** stocks with no assessment stay on ranking and susceptibility ([@hobday2011eraf]; [@patrick2009psa]). An ERA rank is not a Kobe cell.
+
+Bring your own stock if you have one. Blue shark is the template, not the only fishery in the room.
+
+## Why blue shark SS3 is the truth check {#cs-truth}
+
+Simpler methods are scored against a stock whose history is treated as known ([@kell2021validation]).
+
+- SS3 uses catch, several CPUE series, and length composition ([@methot2013ss3]; [@taylor2021r4ss]).
+- JABBA in this course sees catch and an index. FLicc sees lengths. The SS3 extract supplies those pieces.
+- The SS3 Kobe series is the status the simpler fits are set beside. Indian Ocean SS3 in `r if (!is.null(meta)) meta$endyr else "the assessment end year"`: $B/B_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$stock) else "—"`, $F/F_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$harvest) else "—"`.
+- ICCAT blue shark is the same species under another RFMO. It checks that the notebooks travel, and it does not replace the IOTC truth stock ([@iccat2024bsh]).
+
+The published IOTC point matches that cache: the executive summary reports $B/B_{\mathrm{MSY}}$ 2.22 and $F/F_{\mathrm{MSY}}$ 0.39 ([@iotc2025bsh]).
+
+## How to run notebook 01 {#cs-run-01}
+
+Open the project. Knit from `Rmd/`, or purl to a script. Paths in the notebook are `../data`. From this slides folder the same objects sit under `../../../data/<stock>/RData/`.
+
+```r
+# working directory: the project folder
+knitr::purl("Rmd/01_ss-out.Rmd", output = "scripts/01_ss-out.R")
+
+# working directory: scripts
+source("01_ss-out.R")
+```
+
+- Each fitted assessment is a folder under `data/` that contains `Report.sso`.
+- `readSS3()` reads that report. The notebook writes one `.rds` file per object.
+- Code in the knitted page is hidden until you open the Code tab.
+- If a later cache is missing, the later notebook skips that panel. Rebuild the extract from `01` rather than re-fitting SS3.
+
+## What 01 extracts, and what it leaves alone {#cs-extracts}
+
+`01` reads a fitted assessment. It writes the pieces later notebooks need ([@sstruth]; [@ss3om]; [@kell2007flr]).
+
+| Piece | File | Used for |
+|:---|:---|:---|
+| Catch, biomass, harvest | `flstock.rds` | OM conditioning, catch plots, some JABBA inputs |
+| CPUE and residuals | `cpue.rds` | Index plots and residual diagnostics |
+| Length compositions | `lenComp.rds`, `lenObs.rds`, `lenFit.rds` | Length checks and FLicc inputs |
+| Status | `kobe.rds` | $B/B_{\mathrm{MSY}}$ (`stock`) and $F/F_{\mathrm{MSY}}$ (`harvest`) |
+| End year and fleets | `metadata.rds` | Cut series at the assessment year |
+
+SS3 itself is not re-run. The report is already on disk. `01` also writes the MVLN status cloud used later for Kobe uncertainty; that is a draw from the saved assessment, not a new SS3 fit.
+
+## Cached catch: Indian Ocean blue shark {#cs-catch}
+
+Catch from `flstock.rds`, cut to the assessment years in `metadata.rds`. This is the series `01` saved. It is not a new SS3 run.
+
+```{r catch-plot, echo=FALSE, fig.width=8.8, fig.height=3.6}
+if (!hasStk || is.null(meta)) {
+  cat("flstock.rds or metadata.rds is missing, so the catch plot is omitted.\n")
+} else {
+  stk = readRDS(file.path(rd, "flstock.rds"))
+  cq = as.data.frame(unitSums(catch(stk)))
+  cq = cq[cq$year >= meta$startyr & cq$year <= meta$endyr, ]
+  ggplot(cq, aes(year, data)) +
+    geom_line(colour = pal[["navy"]], linewidth = 0.8) +
+    geom_point(colour = pal[["navy"]], size = 1.1) +
+    expand_limits(y = 0) +
+    labs(
+      title = "Indian Ocean blue shark catch from the SS3 extract",
+      subtitle = paste(meta$startyr, "to", meta$endyr),
+      x = "Year", y = "Catch (t)") +
+    themeCs()
+}
+```
+
+::: caption
+Last assessment-year catch in the extract: `r if (hasStk && !is.null(meta)) { stk = readRDS(file.path(rd, "flstock.rds")); cq = as.data.frame(unitSums(catch(stk))); cq = cq[cq$year == meta$endyr, ]; if (nrow(cq)) paste0(fmtT(cq$data[1]), " t in ", meta$endyr) else "not in the cache" } else "cache missing"`. Nominal catch in the 2025 summary is about 9,500 t. The assessment series and the nominal series are different objects ([@rice2025catch]; [@iotc2025bsh]).
+:::
+
+## Cached CPUE: the indices 01 saved {#cs-cpue}
+
+`cpue.rds` holds observed and fitted CPUE, and the log residual. Notebook [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) later uses `S1_JPN`, `S3_EU_ESP` and `S4_TWN`.
+
+```{r cpue-plot, echo=FALSE, fig.width=8.8, fig.height=3.6}
+if (!hasCpue) {
+  cat("cpue.rds is missing, so the CPUE plot is omitted.\n")
+} else {
+  u = readRDS(file.path(rd, "cpue.rds"))
+  keep = c("S1_JPN", "S3_EU_ESP", "S4_TWN")
+  u = u[as.character(u$name) %in% keep & is.finite(u$obs), ]
+  if (!nrow(u)) {
+    cat("The named CPUE series are not in the cache, so the plot is omitted.\n")
+  } else {
+    u$name = factor(as.character(u$name), levels = keep)
+    ggplot(u, aes(year, obs, colour = name)) +
+      geom_line(linewidth = 0.7) +
+      geom_point(size = 1.2) +
+      facet_wrap(~name, scales = "free_y", nrow = 1) +
+      scale_colour_manual(values = c(
+        S1_JPN = pal[["navy"]], S3_EU_ESP = pal[["rust"]], S4_TWN = pal[["orange"]])) +
+      labs(
+        title = "Indian Ocean blue shark CPUE from cpue.rds",
+        x = "Year", y = "Observed index") +
+      themeCs() +
+      theme(legend.position = "none")
+  }
+}
+```
+
+Read the figure as data quality: coverage, gaps, and whether the three series tell the same recent story. Residual checks come on Day 4.
+
+## Objects 01 writes for the later notebooks {#cs-objects}
+
+`r if (hasMeta) paste0("Indian Ocean metadata: ", meta$startyr, "–", meta$endyr, ", ", meta$n_fleets, " fleets.") else "metadata.rds is missing."`
+
+| Later notebook | Reads from the extract |
+|:---|:---|
+| [02](../../../Rmd/02_cond-om.Rmd) | `flstock.rds`, `flsr.rds` |
+| [04](../../../Rmd/04_jabba.Rmd) | `kobe.rds` for the SS3 status track |
+| [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd) | length objects from the extract |
+| [06](../../../Rmd/06_diags.Rmd) | `cpue.rds` residuals |
+| [07](../../../Rmd/07_advice.Rmd), [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) | `kobe.rds`, `kobePhase.rds` |
+| [08](../../../Rmd/08_scenarios.Rmd) | `kobe.rds` and `metadata.rds` for each ocean |
+
+`01` loops over every `data/` folder that contains `Report.sso`, including the Atlantic blue shark and shortfin mako folders. The scientist truth check stays Indian Ocean blue shark.
+
+## Second half of Session 1 {#cs-om-pointer}
+
+After coffee the same session conditions the operating model. Use the [Operating model](02_OperatingModel.Rmd) slides and [02](../../../Rmd/02_cond-om.Rmd).
+
+```
+SS3 folder  →  01 reads Report.sso  →  flstock, flsr, kobe, cpue, lengths
+                 →  02 conditions the OM  →  om/<stock>.rds
+                      →  03 priors, 04 JABBA, 05 FLicc, 06 diagnostics, 07–08 advice
+```
+
+- Operating models are at `../../../om/<stock>.rds` or `../../../data/om/<stock>.rds`. The operating-model deck uses whichever exists.
+- `02` holds steepness, fits Beverton–Holt, and flattens selectivity so later projections have one fishery pattern.
+- Assessment advice stays with the SS3 Kobe objects. The OM is the truth the simpler methods are scored against.
+
+## ICCAT blue shark as the methods check {#cs-iccat}
+
+The timetable asks for IOTC sharks as the case studies, and ICCAT blue shark as the methods check.
+
+- Same species, another commission, SS3 folders already under `data/bsh-natl` and `data/bsh-satl`.
+- Day 4 compares the three oceans on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year ([08](../../../Rmd/08_scenarios.Rmd)).
+- North Atlantic status is near the reference point. South Atlantic status is on the other side of both axes. Those differences are why one IOTC green cell is not a general shark result ([@iccat2024bsh]).
+- Do not pool the three oceans into one IOTC advice sentence.
+
+## In class, first half {#cs-class}
+
+1. Walk the case-study table. Name the method and the product for one stock that is not blue shark.
+2. Open [01](../../../Rmd/01_ss-out.Rmd). Confirm that `data/bsh-iotc/Report.sso` is present. If `RData/` is empty, knit `01` first.
+3. Read catch and CPUE from the cache. Say which series a JABBA fit would see.
+4. Say why SS3 is treated as truth here, and what that claim does not cover: catch reconstruction, and stocks that have only an ERA.
+5. Leave the operating-model conditioning for the second half, on [02_OperatingModel](02_OperatingModel.Rmd).
+
+Assisted R is enough. The notebooks hide the code; the objects and the figures are the product.
+
+## Summary {#cs-summary}
+
+- IOTC blue shark and shortfin mako have $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. Other IOTC sharks in the notes have ERA ranks or an unused preliminary assessment.
+- Indian Ocean blue shark SS3 is the truth check because the extract supplies catch, CPUE, lengths, and a Kobe series.
+- [01](../../../Rmd/01_ss-out.Rmd) reads `Report.sso` and writes `data/<stock>/RData/`. SS3 is not re-run.
+- Cached Indian Ocean catch and the three CPUE series used later are on the previous slides.
+- Session 1 continues with the operating model: [02_OperatingModel](02_OperatingModel.Rmd).
+
+## References {#cs-references}
+
+::::: columns
+::: {.column width="50%"}
+- @methot2013ss3
+- @taylor2021r4ss
+- @ss3om
+- @sstruth
+- @kell2007flr
+- @rice2025ss3
+- @rice2025catch
+- @iotc2025bsh
+:::
+
+::: {.column width="50%"}
+- @iotcstatus
+- @winker2018jabba
+- @flicc
+- @murua2018era
+- @hobday2011eraf
+- @patrick2009psa
+- @kell2021validation
+- @courtney2023ss3natl
+- @cardoso2023ss3satl
+- @iccat2024bsh
+:::
+:::::
+
+## Bibliography {#cs-bibliography}
+
+::: {#refs}
+:::

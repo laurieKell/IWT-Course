@@ -1,6 +1,8 @@
 ---
 title: "JABBA3 with simulated lengths"
 subtitle: "Selex: length compositions set the selectivity, then the surplus-production fit"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook simulates length compositions, catch and an exploitable-biomass index, uses the lengths to set the JABBA3 selectivity, and then fits the surplus-production model. The simulator is the one used in `05_flicc-sim.Rmd`.
+
+Lengths enter the surplus-production fit through the JABBA-Select exploitable-biomass curve [@winker2020jabbselect; @winker2018jabba].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -386,3 +390,5 @@ knitr::kable(
   digits = 3, align = "lrr", row.names = FALSE,
   col.names = c("Quantity", "Simulated", "From lengths / fit"))
 ```
+
+# References

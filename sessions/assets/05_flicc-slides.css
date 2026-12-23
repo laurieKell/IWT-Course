@@ -1,0 +1,33 @@
+/* 05_FLicc.Rmd — extends kobe-slides.css */
+
+.reveal #blue-shark-lengths img,
+.reveal #mean-length-of-the-catch img {
+  display: block;
+  max-height: 500px !important;
+  width: auto !important;
+  max-width: 96% !important;
+  height: auto !important;
+  margin: 0.15em auto 0;
+}
+
+.reveal #life-history-held-fixed table,
+.reveal #length-data-flicc-uses table,
+.reveal #fit-steps-in-the-course table,
+.reveal #two-notebooks table {
+  font-size: 0.72em;
+}
+
+.reveal #references li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}
+
+.reveal #fit-steps-in-the-course ol,
+.reveal #run-it-on-your-stock ol {
+  margin-top: 0.2em;
+}
+
+.reveal #fit-steps-in-the-course li,
+.reveal #run-it-on-your-stock li {
+  margin-bottom: 0.16em;
+}

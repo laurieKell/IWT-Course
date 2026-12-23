@@ -2,6 +2,7 @@
 #
 # 1. Constant-catch forecasts of the base assessment, for 07.3.
 # 2. M by h fits and forecasts, for 07.6.
+# Indian Ocean forecasts are a separate job: scripts/run-iotc-fwd.R.
 #
 # Completed runs are skipped. Knit the notebooks afterwards; knitting does
 # not start SS3.

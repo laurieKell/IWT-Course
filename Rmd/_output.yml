@@ -1,0 +1,7 @@
+# Shared html_document options. Put bibliography and link-citations at the
+# top level of each notebook YAML (not under html_document); see 01_ss-out.Rmd.
+html_document:
+  math_method: mathml
+  code_folding: hide
+  toc: true
+  toc_depth: 2

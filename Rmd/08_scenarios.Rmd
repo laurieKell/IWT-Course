@@ -1,6 +1,8 @@
 ---
 title: "Blue shark scenarios"
 subtitle: "Indian Ocean, North Atlantic, and South Atlantic"
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook compares the Indian Ocean, North Atlantic and South Atlantic blue shark, using the conditioned operating models and the SS3 status series.
+
+The three assessments are @iotc2025bsh, @courtney2023ss3natl and @cardoso2023ss3satl, with the ICCAT status summary in @iccat2024bsh.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -277,3 +281,5 @@ if (is.null(tab)) {
       themeOm())
 }
 ```
+
+# References

@@ -1,0 +1,230 @@
+---
+title: "The Kobe Framework for Managers"
+subtitle: "Managers · Day 1 · Session 1 · Status, forecasts, and uncertainty"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/managers-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Why a shared picture
+
+The tuna RFMOs use the Kobe framework so that status and the outcome of management can be shown on one page ([@iotc2015kobe]; [@iotc2014kobe]).
+
+- Scientists estimate status, run forecasts, and show uncertainty.
+- The Commission chooses reference points and the action.
+- Managers need the picture, the interval, and the advice line. Fitting the assessment is a scientist task.
+
+IOTC has not adopted reference points for sharks. B~MSY~ and F~MSY~ on a shark summary are assessment benchmarks.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r kobe-cache, include=FALSE}
+suppressPackageStartupMessages(library(ggplot2))
+
+kbPath = file.path("..", "..", "..", "data", "bsh-iotc", "RData", "kobe.rds")
+phPath = file.path("..", "..", "..", "data", "bsh-iotc", "RData", "kobePhase.rds")
+metaPath = file.path("..", "..", "..", "data", "bsh-iotc", "RData", "metadata.rds")
+hasKobe = file.exists(kbPath) && file.exists(phPath) && file.exists(metaPath)
+
+if (hasKobe) {
+  kb = readRDS(kbPath)
+  ph = readRDS(phPath)
+  meta = readRDS(metaPath)
+  kb = kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
+  endKb = kb[nrow(kb), ]
+  cloud = ph$kobeCloud
+  cloud = cloud[is.finite(cloud$stock) & is.finite(cloud$harvest), ]
+}
+```
+
+## Two axes
+
+- **Horizontal:** biomass relative to B~MSY~. Values above 1 mean biomass is at least the MSY level.
+- **Vertical:** fishing mortality relative to F~MSY~. Values below 1 mean fishing is at most the MSY rate.
+
+A point on the plot is the most recent year. A cloud around that point is uncertainty. A track is the history.
+
+Blue shark 2025: cSB/SB~MSY~ 2.22 (1.76–2.68) and F/F~MSY~ 0.39 (0.21–0.57) ([@iotc2025bsh]).
+
+Shortfin mako 2025: B/B~MSY~ 0.96 (0.58–1.41) and F/F~MSY~ 1.53 (0.65–3.71).
+
+## Four quadrants, and what each implies
+
+| Quadrant | Biomass | Fishing | Typical measure |
+|:---|:---|:---|:---|
+| green | at least B~MSY~ | at most F~MSY~ | Hold fishing, if catch and compliance support the picture |
+| orange | at least B~MSY~ | above F~MSY~ | Cut fishing pressure so F falls |
+| yellow | below B~MSY~ | at most F~MSY~ | Keep F low so biomass can rebuild |
+| red | below B~MSY~ | above F~MSY~ | Cut F and rebuild biomass |
+
+A quadrant is a status summary. The measure still depends on uncertainty, catch quality, and whether the Commission has adopted the reference points.
+
+## Blue shark: published status
+
+The 2025 summary places the median in the green quadrant.
+
+- Biomass is well above B~MSY~. The whole printed biomass interval, 1.76–2.68, stays above 1.
+- Fishing mortality is below F~MSY~. The whole printed F interval, 0.21–0.57, stays below 1.
+- MSY is about 30,800 t. Nominal catch is about 9,500 t.
+
+**Advice remains:** no increase in catch until the catch series is revised.
+
+A green cell does not by itself authorise a catch increase. Read the advice line with the plot.
+
+## Blue shark phase plot
+
+```{r kobe-plot, fig.width=8.4, fig.height=5.2}
+if (isTRUE(hasKobe)) {
+  xmax = max(3, max(c(kb$stock, cloud$stock), na.rm = TRUE) * 1.05)
+  ymax = max(2.5, max(c(kb$harvest, cloud$harvest), na.rm = TRUE) * 1.05)
+  bg = data.frame(
+    xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
+    ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
+    fill = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"))
+  print(
+    ggplot() +
+      geom_rect(data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+                fill = bg$fill, colour = NA, alpha = 0.45) +
+      geom_hline(yintercept = 1, linewidth = 0.35) +
+      geom_vline(xintercept = 1, linewidth = 0.35) +
+      geom_point(data = cloud, aes(stock, harvest),
+                 colour = "#1b4f72", alpha = 0.18, size = 0.8) +
+      geom_path(data = kb, aes(stock, harvest), colour = "#1b4f72", linewidth = 0.6) +
+      geom_point(data = endKb, aes(stock, harvest), colour = "#1b4f72", size = 3) +
+      coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+      labs(
+        x = "Biomass / BMSY",
+        y = "F / FMSY",
+        caption = "Course SS3 cache for Indian Ocean blue shark, 1950–2023. Cloud: estimation uncertainty.") +
+      theme_minimal(14))
+} else {
+  plot.new()
+  text(0.5, 0.5, "Cached kobe.rds was not readable.", cex = 1.1)
+}
+```
+
+::: {.caption}
+Interpret the published 2025 summary with this picture: median in green. The course cache is a teaching illustration of the same assessment history. IOTC has not adopted these reference points for the stock.
+:::
+
+## Shortfin mako: median and interval
+
+The mako median is B/B~MSY~ 0.96 and F/F~MSY~ 1.53.
+
+- Biomass median is just below B~MSY~. The interval 0.58–1.41 crosses 1.
+- F median is above F~MSY~. The interval 0.65–3.71 also crosses 1.
+- MSY is about 1,930 t.
+
+On the median, the stock is in the red quadrant. The intervals show that biomass and F could sit on either side of the MSY lines. Advice therefore uses a probability: a 50% chance of the green quadrant in 10 years, if catch stays at or below 1,217 t.
+
+## Uncertainty on the page
+
+Read three things together.
+
+1. The **median** (or point estimate).
+2. The **interval** in brackets.
+3. Whether the interval **crosses** 1 on either axis.
+
+For blue shark, both intervals stay on the green side of 1. For mako, both intervals cross 1. The same Kobe language is used. The risk of a wrong quadrant is larger for mako.
+
+Managers do not need the model that produced the cloud. They do need to ask whether the advice is based on the median only, or on a stated probability.
+
+## Kobe II: a strategy table
+
+A phase plot asks: where is the stock now?
+
+A strategy table asks: what happens if catch is A, B or C, in later years?
+
+Cells are probabilities. For mako, the published advice already has that shape:
+
+- Catch at or below 1,217 t, which is 40% of 2020–2022.
+- A 50% chance of the green quadrant.
+- A 10-year window.
+- Dead discards and post-release mortality counted in the catch.
+
+A table without a chosen probability and a chosen year is a forecast. It is not yet a decision.
+
+## What the Scientific Committee does
+
+The Scientific Committee:
+
+- Reviews the assessment or the ecological risk assessment.
+- Reports status relative to B~MSY~ and F~MSY~ where those estimates exist.
+- States uncertainty.
+- Writes the advice line on the executive summary.
+
+For sharks, that advice currently includes catch restraint, catch caps with a probability, retention bans, and requests to reduce mortality after capture. The Committee does not adopt the measure. The Commission does.
+
+## What the Commission decides
+
+The Commission decides:
+
+- Whether to adopt reference points and a harvest control rule.
+- The measure: catch limit, retention ban, handling rule.
+- The risk it will accept: for example, 50% for mako, or a higher chance of staying green.
+- The time frame.
+
+IOTC Resolution 15/10 sets a target and limit decision framework for species that have adopted reference points ([@iotcres1510]). Sharks do not yet have those adopted points. Commission choice still sits with the catch, the ban, and the monitoring.
+
+## What a quadrant does not decide
+
+- A green quadrant does not set a TAC by itself. Blue shark advice is still no increase in catch.
+- An ERA stock has no quadrant. Oceanic whitetip status is Unknown.
+- IUCN and CITES do not change colour because the Kobe median is green. Blue shark remains Near Threatened and CITES Appendix II.
+- Domestic quotas and protected-species rules still apply at home ([@kepdirjen2026]).
+
+Use Kobe for stocks that have MSY status. Use the ERA and MCS sessions for stocks whose status is Unknown.
+
+## Summary
+
+- Kobe is a shared language: biomass against B~MSY~, F against F~MSY~, four quadrants.
+- Blue shark 2025: green median, intervals on the green side of 1, advice still no increase in catch.
+- Shortfin mako 2025: median in red, intervals cross 1, advice is 1,217 t for a 50% chance of green in 10 years.
+- The phase plot is status. The strategy table is a forecast under catch options.
+- Scientists estimate and forecast. The Commission chooses reference points, risk, time frame, and the measure.
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @iotc2015kobe
+- @iotc2014kobe
+- @iotcstatus
+- @iotc2025bsh
+:::
+
+::: {.column width="50%"}
+- @iotcres1510
+- @restrepo2016strategies
+- @winker2019kobe
+- @kepdirjen2026
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

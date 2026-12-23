@@ -1,0 +1,35 @@
+/* 02_OperatingModel.Rmd — extends kobe-slides.css */
+
+.reveal #selectivity-and-maturity img,
+.reveal #why-selectivity-is-flattened img,
+.reveal #spawning-and-exploitable-biomass img,
+.reveal #stock-recruitment img,
+.reveal #replay-check img,
+.reveal #assessment-f-and-om-f img {
+  display: block;
+  max-height: 460px !important;
+  width: auto !important;
+  max-width: 96% !important;
+  height: auto !important;
+  margin: 0.15em auto 0;
+}
+
+.reveal #steepness-held-at-the-ss3-value table,
+.reveal #equilibrium-reference-points table,
+.reveal #saved-objects table,
+.reveal #how-the-om-feeds-later-notebooks table {
+  font-size: 0.72em;
+}
+
+.reveal #references li {
+  margin-bottom: 0.12em;
+  line-height: 1.15;
+}
+
+.reveal #conditioning-steps ol {
+  margin-top: 0.2em;
+}
+
+.reveal #conditioning-steps li {
+  margin-bottom: 0.18em;
+}

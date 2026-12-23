@@ -1,0 +1,468 @@
+---
+title: "Conditioning an Operating Model"
+subtitle: "Scientists, Day 3. From a fitted SS3 assessment to a stock that later notebooks can project"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/02_operatingmodel-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Why an operating model
+
+An **operating model** (OM) is a population that can be projected. In this course the OM is the blue shark assessment, rewritten so that later notebooks can treat it as known truth ([@kell2007flr]; [@methot2013ss3]).
+
+- **Assessment:** estimates history and status from catch, indices, and composition.
+- **Operating model:** keeps that biology and fishery history, then removes pieces that a projection cannot replay cleanly.
+- **Use:** priors, simulated observations, and a check of simpler methods against a known stock.
+
+The Commission has not adopted reference points for IOTC sharks. The OM still needs equilibrium benchmarks so projections and simpler models have a common scale ([@iotc2025bsh]).
+
+Notebook: [02](../../../Rmd/02_cond-om.Rmd). Read the assessment first: [01](../../../Rmd/01_ss-out.Rmd).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(FLCore)
+  library(FLBRP)
+  library(FLasher)
+  library(ggplot2)
+  library(scales)
+}))
+suppressWarnings(loadNamespace("icesdata"))
+
+stockLab = c(
+  "bsh-iotc" = "Indian Ocean",
+  "bsh-natl" = "North Atlantic",
+  "bsh-satl" = "South Atlantic")
+ids = names(stockLab)
+
+pal = c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+themeOm = function() {
+  theme_bw(base_size = 13) +
+    theme(
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 13))
+}
+
+omPath = function(id) {
+  p1 = file.path("..", "..", "..", "om", paste0(id, ".rds"))
+  p2 = file.path("..", "..", "..", "data", "om", paste0(id, ".rds"))
+  if (file.exists(p1)) p1 else p2
+}
+
+fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
+fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+
+oms = lapply(setNames(ids, ids), function(id) readRDS(omPath(id)))
+stka = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "RData", "flstock.rds"))
+meta = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "RData", "metadata.rds"))
+kb = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "RData", "kobe.rds"))
+kbEnd = kb[kb$year == meta$endyr, ]
+kbEnd = kbEnd[nrow(kbEnd), ]
+
+srSs3 = lapply(setNames(ids, ids), function(id) {
+  readRDS(file.path("..", "..", "..", "data", id, "RData", "flsr.rds"))
+})
+steepS = vapply(srSs3, function(sr) as.numeric(params(sr)["s"]), numeric(1))
+
+omIo = oms[["bsh-iotc"]]
+stkIo = omIo$stk
+eqlIo = omIo$eql
+srIo = omIo$sr
+rpIo = refpts(eqlIo)
+
+# Replay is not saved. Rebuild it from the cached OM, as 02 does.
+replayOne = function(om) {
+  stk = om$stk
+  sr = om$sr
+  suppressWarnings(ffwd(
+    stk, f = fbar(stk)[, -1], sr = sr, deviances = exp(residuals(sr))))
+}
+stkReplay = replayOne(omIo)
+```
+
+## Assessment, then operating model
+
+The scientists’ path uses the SS3 assessment as the stock that data-limited and data-moderate methods are checked against.
+
+```
+SS3 folder  →  01 reads Report.sso  →  flstock, flsr
+                 →  02 conditions the OM  →  om/<stock>.rds
+                      →  03 priors, 04 JABBA, 06 diagnostics, 07 advice, 08 scenarios
+```
+
+- Class does **not** re-run SS3. The fitted folders are already under `data/`.
+- `01` writes the FLR stock and the SS3 stock-recruit object.
+- `02` writes the conditioned OM. Later notebooks read `om/<stock>.rds`, not the SS3 folder.
+
+Worked example: Indian Ocean blue shark, `bsh-iotc`, years `r meta$startyr`–`r meta$endyr` ([@rice2025ss3]; [@ss3om]).
+
+## What “conditioning” means
+
+Conditioning is **not** a new fit to the data. It takes the assessment stock and makes a projection model whose equilibrium matches the stock-recruit curve used later.
+
+In [02](../../../Rmd/02_cond-om.Rmd) that means:
+
+- Keep numbers, catch, maturity, weights, and natural mortality from the SS3 extract.
+- Hold steepness **$s$** at the SS3 value. Do not re-estimate it.
+- Fit a Beverton-Holt curve, then rewrite harvest so **selectivity is the same in every year**.
+- Replay that harvest. The replay is the check, not a second assessment.
+
+The OM is a **stationary** version of the assessment: one selection pattern, one stock-recruit curve, reference points that a forecast can use.
+
+::: notes
+Stationary here means the projection pieces do not keep the assessment’s year-to-year selectivity changes. Recruitment residuals from the fitted curve are kept, so the historical recruitment deviations can still be replayed.
+:::
+
+## Inputs from the SS3 extract
+
+`02` reads two files written by `01`, for each blue shark stock. Shortfin mako is left out.
+
+| File | Object | What `02` uses |
+|:---|:---|:---|
+| `flstock.rds` | `FLStock` | Numbers, catch, harvest, maturity, weights, $M$ |
+| `flsr.rds` | `FLSR` | SS3 steepness $s$ (and the SS3 $R_0$) |
+
+Indian Ocean SS3 stock-recruit parameters in the cache: $s$ = `r fmt(steepS[["bsh-iotc"]], 2)`, $R_0$ = `r fmtT(as.numeric(params(srSs3[["bsh-iotc"]])["R0"]))`.
+
+Three stocks are conditioned: Indian Ocean, North Atlantic, and South Atlantic ([@courtney2023ss3natl]; [@cardoso2023ss3satl]).
+
+## Conditioning steps {#conditioning-steps}
+
+These are the steps in `02`, in order. The notebook hides the code; the sequence is what matters.
+
+1. Read `flstock.rds` and `flsr.rds` for each blue shark stock.
+2. Look at mean catch selectivity, maturity, spawning biomass, and exploitable biomass.
+3. Fix steepness $s$ and unfished spawners per recruit. Estimate virgin biomass with `fmle` on Beverton-Holt in steepness form (`bevholtSV`).
+4. Rewrite the fit as $a$ and $b$ (`ab()`), then fill equilibrium reference points (`brp()`).
+5. Replace harvest at age by **mean catch selectivity $\times$ annual mean $F$**.
+6. Replay that $F$ with `ffwd`, using recruitment multipliers $\exp(\mathrm{residuals})$.
+7. Save `list(stk, eql, sr)` to `om/<stock>.rds`.
+
+## Selectivity and maturity {#selectivity-and-maturity}
+
+Mean catch selectivity by age, from the Indian Ocean assessment stock. Maturity is divided by its maximum, so the dashed curve peaks at 1. Same figure as `02`.
+
+```{r sel-mat, echo=FALSE, fig.width=8.8, fig.height=4.5}
+csIo = catch.sel(stka)
+sel = as.numeric(apply(csIo, 1, mean))
+mat = as.numeric(apply(mat(stka), 1, mean))
+mat = mat / max(mat)
+ages = as.numeric(dimnames(csIo)$age)
+selDf = rbind(
+  data.frame(age = ages, value = sel, series = "Selectivity"),
+  data.frame(age = ages, value = mat, series = "Maturity"))
+selDf$series = factor(selDf$series, levels = c("Selectivity", "Maturity"))
+
+ggplot(selDf, aes(age, value, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(
+    Selectivity = pal[["navy"]], Maturity = pal[["rust"]])) +
+  scale_linetype_manual(values = c(Selectivity = "solid", Maturity = "dashed")) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Indian Ocean blue shark: selectivity and maturity",
+    x = "Age", y = NULL) +
+  themeOm()
+```
+
+Selectivity peaks near age `r ages[which.max(sel)]`. Maturity is later: age `r ages[which.max(mat >= 0.5)]` is the first age at or above half the maturity maximum.
+
+## Why selectivity is flattened {#why-selectivity-is-flattened}
+
+The assessment harvest pattern is **not** the same in every year. `02` replaces it with one mean pattern so a projection has a single fishery selectivity.
+
+```{r sel-years, echo=FALSE, fig.width=8.8, fig.height=4.5}
+cs = catch.sel(stka)
+ages = as.numeric(dimnames(cs)$age)
+nY = dim(cs)[2]
+selY = data.frame(
+  age = rep(ages, 3),
+  value = c(
+    as.numeric(cs[, 1]),
+    as.numeric(cs[, nY]),
+    as.numeric(apply(cs, 1, mean))),
+  series = factor(
+    rep(c("First year", "Last year", "Mean used by the OM"), each = length(ages)),
+    levels = c("First year", "Last year", "Mean used by the OM")))
+
+ggplot(selY, aes(age, value, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.85) +
+  scale_colour_manual(values = c(
+    "First year" = pal[["navy"]],
+    "Last year" = pal[["rust"]],
+    "Mean used by the OM" = pal[["orange"]])) +
+  scale_linetype_manual(values = c(
+    "First year" = "dotted", "Last year" = "dashed",
+    "Mean used by the OM" = "solid")) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Indian Ocean catch selectivity: first year, last year, and the mean",
+    subtitle = paste0(meta$startyr, " and ", meta$endyr, "; OM harvest uses the mean"),
+    x = "Age", y = "Selectivity") +
+  themeOm()
+```
+
+## Spawning and exploitable biomass {#spawning-and-exploitable-biomass}
+
+SSB is mature biomass. Exploitable biomass (EB) is numbers $\times$ catch weight $\times$ selectivity (`icesdata::ebiomass`). JABBA later tracks EB, not SSB ([04](../../../Rmd/04_jabba.Rmd)).
+
+```{r biomass, echo=FALSE, fig.width=8.8, fig.height=4.5}
+bio = as.data.frame(
+  FLQuants(stkIo, SSB = ssb, EB = icesdata::ebiomass),
+  drop = TRUE)
+bio$series = factor(
+  ifelse(bio$qname == "SSB", "Spawning biomass", "Exploitable biomass"),
+  levels = c("Spawning biomass", "Exploitable biomass"))
+
+ggplot(bio, aes(year, data, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.85) +
+  scale_colour_manual(values = c(
+    "Spawning biomass" = pal[["navy"]],
+    "Exploitable biomass" = pal[["green"]])) +
+  scale_linetype_manual(values = c(
+    "Spawning biomass" = "solid",
+    "Exploitable biomass" = "dashed")) +
+  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05))) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Indian Ocean OM: spawning and exploitable biomass",
+    x = "Year", y = "Tonnes") +
+  themeOm()
+```
+
+In `r meta$endyr`, SSB is `r fmtT(as.numeric(ssb(stkIo)[, as.character(meta$endyr)]))` t and EB is `r fmtT(as.numeric(icesdata::ebiomass(stkIo)[, as.character(meta$endyr)]))` t.
+
+## Steepness held at the SS3 value {#steepness-held-at-the-ss3-value}
+
+`02` prints $s$ from `flsr.rds` and does **not** estimate it. The Beverton-Holt fit frees virgin biomass only.
+
+```{r steep-table, echo=FALSE}
+stTab = data.frame(
+  Stock = unname(stockLab[ids]),
+  s = as.numeric(steepS[ids]),
+  stringsAsFactors = FALSE)
+knitr::kable(stTab, digits = 2, col.names = c("Stock", "Steepness s"), align = "lr")
+```
+
+After the fit, `ab()` stores the curve as $a$, $b$, and unfished spawners per recruit. Indian Ocean OM: $a$ = `r fmtT(as.numeric(params(srIo)["a"]))`, $b$ = `r fmtT(as.numeric(params(srIo)["b"]))`, $\mathrm{spr}_0$ = `r fmt(as.numeric(params(srIo)["spr0"]), 1)`.
+
+$s$ is steepness. It is not the Pella-Tomlinson shape $p$ used later for surplus production.
+
+## Stock-recruitment {#stock-recruitment}
+
+Points are assessment recruits and SSB. The line is the fitted Beverton-Holt mean. Indian Ocean SSB stays high, so the curve is almost flat: that is why $s$ is taken from SS3 rather than estimated from this cloud.
+
+```{r sr-plot, echo=FALSE, fig.width=8.8, fig.height=4.6}
+mf = model.frame(FLQuants(srIo, rec = rec, ssb = ssb), drop = TRUE)
+fit = as.numeric(fitted(srIo))
+curve = data.frame(ssb = mf$ssb, rec = fit)
+curve = curve[order(curve$ssb), ]
+
+ggplot(mf, aes(ssb, rec)) +
+  geom_point(size = 2.1, colour = pal[["navy"]], alpha = 0.85) +
+  geom_line(data = curve, aes(ssb, rec), colour = pal[["rust"]], linewidth = 0.9) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(
+    title = "Indian Ocean OM: recruits and the Beverton-Holt curve",
+    subtitle = paste0("Steepness s fixed at ", fmt(steepS[["bsh-iotc"]], 2)),
+    x = "Spawning biomass (t)", y = "Recruits") +
+  themeOm()
+```
+
+## Assessment $F$ and OM $F$ {#assessment-f-and-om-f}
+
+After the rewrite, harvest at age is mean selectivity times the assessment mean $F$. Mean $F$ on the saved OM is then an average over ages `r range(stkIo, "minfbar")`–`r range(stkIo, "maxfbar")`, so the **level** of mean $F$ changes even though catch on the stock object is unchanged.
+
+```{r f-compare, echo=FALSE, fig.width=8.8, fig.height=4.5}
+yrs = as.numeric(dimnames(stkIo@m)$year)
+fDf = rbind(
+  data.frame(year = yrs, F = as.numeric(fbar(stka)), series = "Assessment"),
+  data.frame(year = yrs, F = as.numeric(fbar(stkIo)), series = "OM"))
+fDf$series = factor(fDf$series, levels = c("Assessment", "OM"))
+
+ggplot(fDf, aes(year, F, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.85) +
+  scale_colour_manual(values = c(Assessment = pal[["navy"]], OM = pal[["orange"]])) +
+  scale_linetype_manual(values = c(Assessment = "solid", OM = "dashed")) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Indian Ocean mean F: assessment and conditioned OM",
+    x = "Year", y = "Mean F") +
+  themeOm()
+```
+
+## Replay check {#replay-check}
+
+`02` projects the rewritten stock from the second year, with the same mean $F$ and the stock-recruit residuals. **Assessment** is the saved OM stock. **Replay** is that projection. The replay stock is not written to disk; this slide rebuilds it from `om/bsh-iotc.rds`.
+
+```{r replay, echo=FALSE, fig.width=10.4, fig.height=4.4}
+oneSeries = function(obj, series) {
+  df = as.data.frame(FLQuants(
+    obj,
+    Rec = rec,
+    SSB = ssb,
+    Catch = catch,
+    F = fbar), drop = TRUE)
+  df$series = series
+  df
+}
+metricLab = c(
+  Rec = "Recruits", SSB = "SSB (t)", Catch = "Catch (t)", F = "Mean F")
+df = rbind(oneSeries(stkIo, "Assessment"), oneSeries(stkReplay, "Replay"))
+df$qname = factor(df$qname, levels = names(metricLab))
+df$series = factor(df$series, levels = c("Assessment", "Replay"))
+
+ggplot(df, aes(year, data, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~qname, nrow = 1, scales = "free_y",
+             labeller = as_labeller(metricLab)) +
+  scale_colour_manual(values = c(
+    Assessment = pal[["navy"]], Replay = pal[["orange"]])) +
+  scale_linetype_manual(values = c(Assessment = "solid", Replay = "dashed")) +
+  scale_x_continuous(breaks = seq(1950, 2030, 20)) +
+  scale_y_continuous(labels = scales::label_comma(),
+                     expand = expansion(mult = c(0, 0.05))) +
+  expand_limits(y = 0) +
+  labs(title = "Indian Ocean: assessment stock and constant-selectivity replay",
+       x = "Year", y = NULL) +
+  themeOm()
+```
+
+Mean $F$ matches by construction. Recruits stay close. SSB and catch drift: flattening selectivity changes who is removed, even at the same mean $F$. That drift is the cost of the rewrite.
+
+## Equilibrium reference points {#equilibrium-reference-points}
+
+`brp()` fills `eql` from the conditioned stock and the Beverton-Holt curve. These are **OM** benchmarks on the spawning-stock scale. They are not a replacement for the SS3 Kobe series.
+
+```{r ref-table, echo=FALSE}
+refTab = do.call(rbind, lapply(ids, function(id) {
+  rp = refpts(oms[[id]]$eql)
+  data.frame(
+    Stock = unname(stockLab[id]),
+    Fmsy = as.numeric(rp["msy", "harvest"]),
+    MSY = as.numeric(rp["msy", "yield"]),
+    SSBmsy = as.numeric(rp["msy", "ssb"]),
+    SSB0 = as.numeric(rp["virgin", "ssb"]),
+    stringsAsFactors = FALSE)
+}))
+knitr::kable(
+  refTab, digits = c(0, 3, 0, 0, 0),
+  col.names = c("Stock", "F_MSY", "MSY (t)", "SSB_MSY (t)", "SSB_0 (t)"),
+  align = "lrrrr")
+```
+
+Indian Ocean OM MSY is `r fmtT(as.numeric(rpIo["msy", "yield"]))` t. The 2025 SS3 Kobe point in `r meta$endyr` is SSB/SSB~MSY~ `r fmt(kbEnd$stock)` and $F$/$F_{\mathrm{MSY}}$ `r fmt(kbEnd$harvest)`. Use `kobe.rds` for assessment status.
+
+`03` and `04` convert `eql` to exploitable-biomass $r$, $K$, and $B_{\mathrm{MSY}}/K$. Shape $p$ belongs to that production curve.
+
+## Saved objects {#saved-objects}
+
+Each stock is one file, `om/<stock>.rds`.
+
+| Object | Contents |
+|:---|:---|
+| `stk` | Assessment stock after harvest is rewritten to constant selectivity |
+| `eql` | `FLBRP` after `brp()`: virgin, MSY, and related equilibria |
+| `sr` | Beverton-Holt `FLSR` in $a$, $b$ form, with $\mathrm{spr}_0$ |
+
+The replay stock is **not** saved. Catch, SSB, and recruits on `stk` still match the `01` extract. Harvest and mean $F$ do not, because selectivity was flattened.
+
+## How the OM feeds later notebooks {#how-the-om-feeds-later-notebooks}
+
+| Notebook | Reads | Uses |
+|:---|:---|:---|
+| [03](../../../Rmd/03_bsh-prior.Rmd) | `eql` | EB $r$, $p$, $B_{\mathrm{MSY}}/K$; compare with FishLife |
+| [04](../../../Rmd/04_jabba.Rmd) | `stk`, `eql` | Catch, EB index, priors for $r$, $K$, $B_1/K$ |
+| [06](../../../Rmd/06_diags.Rmd) | `stk`, `eql` | JABBA mode fit beside SS3 index residuals |
+| [07](../../../Rmd/07_advice.Rmd) | `eql` | MSY next to recent catch; status still from `kobe.rds` |
+| [08](../../../Rmd/08_scenarios.Rmd) | `eql` | Three-ocean OM vs JABBA table |
+
+This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule ([@iotcres1510]). These notebooks stop at conditioning, simpler fits, and scenarios.
+
+## What the OM can and cannot say
+
+**Can say**
+
+- Biology and fishery pieces taken from the SS3 extract: maturity, mean selectivity, catch, biomass, steepness $s$.
+- A Beverton-Holt curve and equilibrium points consistent with that simplified stock.
+- Catch and EB series that a surplus-production model can treat as truth.
+- Whether a constant-selectivity replay still tracks the assessment history.
+
+**Cannot say**
+
+- A new IOTC status. Keep SSB/SSB~MSY~ and $F$/$F_{\mathrm{MSY}}$ from the SS3 Kobe series.
+- That OM MSY equals the executive-summary MSY. Flattening selectivity moves the OM equilibrium.
+- Process or observation error beyond the recruitment residuals already on `sr`.
+- A tested harvest rule. No closed-loop MSE is run in `02`.
+
+Validation of simpler methods against this OM is the next step ([@kell2021validation]).
+
+## Summary
+
+- An OM is a projectable stock. Here it is the SS3 assessment, conditioned.
+- Conditioning holds $s$, fits Beverton-Holt, flattens selectivity, and checks a replay.
+- Saved files: `om/<stock>.rds` with `stk`, `eql`, and `sr`.
+- Later notebooks take priors, JABBA inputs, diagnostics, and three-ocean comparisons from those files.
+- Assessment advice stays with the SS3 Kobe objects. The OM is the truth those checks are scored against.
+
+Notebook: [02](../../../Rmd/02_cond-om.Rmd). Related: [01](../../../Rmd/01_ss-out.Rmd), [03](../../../Rmd/03_bsh-prior.Rmd), [04](../../../Rmd/04_jabba.Rmd), [08](../../../Rmd/08_scenarios.Rmd). Compare with [Life history](03_LifeHistory.Rmd) and [Kobe framework](07_KobeFramework.Rmd).
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @kell2007flr
+- @methot2013ss3
+- @ss3om
+- @taylor2021r4ss
+- @flbrp
+- @flasher
+- @rice2025ss3
+:::
+
+::: {.column width="50%"}
+- @iotc2025bsh
+- @courtney2023ss3natl
+- @cardoso2023ss3satl
+- @winker2018jabba
+- @jabba3
+- @kell2021validation
+- @iotcres1510
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

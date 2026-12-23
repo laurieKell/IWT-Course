@@ -1,0 +1,350 @@
+---
+title: "Running FLicc"
+subtitle: "Scientists, Day 3. Length compositions, life history, and spawning potential"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/05_flicc-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## What FLicc is for
+
+**FLicc** is a length-interval catch-curve model. The package name is `FLicc` [@flicc]. It generalises length-based catch-curve and SPR methods [@hordyk2015lbspr; @hordyk2016lbspr; @medley2025fishblicc] and is built on TMB [@kristensen2016tmb].
+
+- **Data:** length compositions, plus life history held fixed.
+- **Estimates:** selectivity, fishing mortality $F$, and spawning potential ratio (SPR).
+- **Advice product:** a Tier 1 proxy. SPR near 0.4 is a common target.
+- **Course check:** Indian Ocean blue shark lengths from the SS3 assessment, then compare with SS3 status ([@rice2025ss3]; [@iotc2025bsh]).
+
+Notebooks: [05](../../../Rmd/05_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages({
+  library(FLCore)
+  suppressWarnings(library(ggplotFL))
+  library(FLicc)
+  library(ggplot2)
+})
+
+pal = c(
+  navy = "#1b4f72", rust = "#b03a2e",
+  orange = "#d4762c", green = "#1a7a4c")
+
+fmt = function(x, d = 3) sprintf(paste0("%.", d, "f"), x)
+
+cache = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "flicc_inputs.rds"))
+lfdDf = cache$lfdDf
+lhDf = cache$lhDf
+meta = cache$meta
+lhVal = function(nm) lhDf$value[lhDf$param == nm]
+
+yrsAll = sort(unique(lfdDf$year))
+yearsFit = yrsAll[yrsAll >= max(yrsAll) - 9]
+fitDf = lfdDf[lfdDf$year %in% yearsFit, ]
+
+meanLen = do.call(rbind, lapply(split(lfdDf, lfdDf$year), function(d) {
+  data.frame(
+    year = d$year[1],
+    meanL = sum(d$len * d$data) / sum(d$data),
+    modeL = d$len[which.max(d$data)],
+    stringsAsFactors = FALSE)
+}))
+
+kb = readRDS(file.path("..", "..", "..", "data", "bsh-iotc", "RData", "kobe.rds"))
+kbEnd = kb[kb$year == 2023, ]
+
+lhPar = FLPar(
+  linf = lhVal("linf"), k = lhVal("k"), M = lhVal("M"),
+  L50 = lhVal("L50"), a = lhVal("a"), b = lhVal("b"))
+lfdFit = FLQuantLen(
+  lfd_long_to_wide(fitDf), unit = "cm", midL = isTRUE(meta$midL))
+```
+
+## Two notebooks {#two-notebooks}
+
+| Notebook | Lengths | Life history | What you learn |
+|:---|:---|:---|:---|
+| [05](../../../Rmd/05_flicc-sim.Rmd) | Simulated, seed 5, 2016–2020 | Known, held fixed | Does FLicc recover selectivity, $F$, and SPR? |
+| [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd) | SS3 female comps, fleet `F3_OTHER_LL` | Same SS3 run, held fixed | How to run the blue shark case from cache |
+
+`05` writes no files. `05.1` reads `data/bsh-iotc/flicc_inputs.rds`. Rebuild from SS3 only if that cache is missing, or `rebuild = TRUE` ([@sstruth]; [@taylor2021r4ss]).
+
+The class path uses the cache. SS3 is already fitted; this session fits FLicc to the lengths.
+
+## Length data FLicc uses {#length-data-flicc-uses}
+
+Blue shark extract in `flicc_inputs.rds`:
+
+```{r length-meta, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Item = c(
+      "Fleet", "Sex",       "Years in cache", "Fit window (last 10 years)",
+      "ESS per year", "Length bins (mid, cm)", "Bin convention"),
+    Value = c(
+      paste0(meta$fleet, " (", meta$fleetName, ")"),
+      paste0(meta$sex, " (female)"),
+      paste0(min(yrsAll), ", ", min(yrsAll[yrsAll > min(yrsAll)]), "–", max(yrsAll)),
+      paste(range(yearsFit), collapse = "–"),
+      meta$ess,
+      paste(range(lfdDf$len), collapse = "–"),
+      "mid-points; midL = TRUE"),
+    stringsAsFactors = FALSE),
+  col.names = c("Item", "Value"))
+```
+
+Observed SS3 proportions are turned into counts and rescaled to ESS 500 per year. FLicc’s Dirichlet–multinomial default wants counts or ESS around 500+. Bins at or above $L_\infty$ are dropped when the cache is built.
+
+## Blue shark lengths, 2014–2023 {#blue-shark-lengths}
+
+Terminal ten years of `F3_OTHER_LL` females, scaled to the year maximum. This is the window `05.1` fits (`nYears = 10`).
+
+```{r bsh-lfd, echo=FALSE, fig.width=11.2, fig.height=5.15}
+plot_lfd(lfdFit, type = "relmax", len_by = 50, ncol = 5) +
+  theme(
+    axis.text.x = element_text(size = 8),
+    strip.text = element_text(size = 11),
+    legend.position = "none")
+```
+
+Look for one main mode, modest year-to-year change, and few fish beyond $L_\infty$. 2022 and 2023 are the years to inspect first.
+
+## Mean length of the catch {#mean-length-of-the-catch}
+
+Mean length from the cached compositions. The dashed line is $L_{50}$ from the same SS3 run (`r fmt(lhVal("L50"), 0)` cm).
+
+```{r mean-length, echo=FALSE, fig.width=9.4, fig.height=4.7}
+ggplot(meanLen, aes(year, meanL)) +
+  geom_line(colour = pal[["navy"]], linewidth = 0.8) +
+  geom_point(colour = pal[["navy"]], size = 2.2) +
+  geom_hline(
+    yintercept = lhVal("L50"), linetype = "dashed",
+    colour = pal[["rust"]], linewidth = 0.7) +
+  scale_x_continuous(breaks = seq(2002, 2023, 3)) +
+  labs(
+    title = "Indian Ocean blue shark, F3_OTHER_LL, females",
+    subtitle = "Dashed line: L50 from SS3 life history",
+    x = "Year", y = "Mean length (cm)") +
+  theme_bw(13) +
+  theme(panel.grid.minor = element_blank())
+```
+
+In 2023 the cached mode is `r meanLen$modeL[meanLen$year == 2023]` cm and mean length is `r fmt(meanLen$meanL[meanLen$year == 2023], 0)` cm, below $L_{50}$. That sample needs a look before SPR is read.
+
+## Life history held fixed {#life-history-held-fixed}
+
+`05.1` takes female growth, $M$, maturity, and weight–length from the SS3 `Growth_Parameters` table. $M$ is the mean of age-0 and plus-group values. FLicc does **not** estimate these.
+
+```{r lh-table, echo=FALSE}
+lhShow = data.frame(
+  Parameter = c(
+    "Linf (cm)", "k", "M", "L50 (cm)",
+    "Weight-length a", "Weight-length b"),
+  Value = c(
+    fmt(lhVal("linf"), 1), fmt(lhVal("k"), 3), fmt(lhVal("M"), 3),
+    fmt(lhVal("L50"), 0), format(lhVal("a"), scientific = TRUE, digits = 3),
+    fmt(lhVal("b"), 3)),
+  Role = c(
+    "Asymptotic length; bins at or above Linf are unused",
+    "von Bertalanffy growth",
+    "Natural mortality, held constant",
+    "Length at 50% maturity; SPR uses spawners",
+    "Weight at length",
+    "Weight at length"),
+  stringsAsFactors = FALSE)
+knitr::kable(lhShow, align = "lrl")
+```
+
+A miss on $L_\infty$, $k$, or $M$ moves $F$ and SPR. Length CV is set to 0.10 in the fit.
+
+## From lengths to a length stock
+
+The notebook objects to recognise:
+
+| Object | How it is built | Role |
+|:---|:---|:---|
+| `lfdDf` | Cache, or `sstruth::ssLen()` | Long table: `len`, `year`, `data`, `qname` |
+| `lfd` | `FLQuantLen(lfd_long_to_wide(lfdDf), midL = TRUE)` | Length frequencies |
+| `lhPar` | `FLPar` from `lhDf` | Fixed life history |
+| `stkLen` | `stocklen(lfd, lhPar, m_model = "constant")` | Length-structured stock |
+| `fit` | `fiticc(lfd, stkLen, ...)` | FLicc fit |
+
+`plot_lfd(lfd, type = "relmax")` is the composition check. `FLCore` objects use FLR [@kell2007flr].
+
+## Simulated lengths {#simulated-lengths}
+
+`05` builds one stock with `simFishery()` (seed 5). Growth uses FLife (`vonB`, `invALK`) [@flife]: $L_\infty = 80$ cm, $k = 0.25$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Selectivity is logistic at 35 and 46 cm. Length CV is 0.10.
+
+Apical $F$ rises from 0.10 to 0.45 over 1990–2004, then stays at 0.45. Length samples are 2016–2020, 500 fish per year, multinomial draws from the equilibrium catch.
+
+Life history stays at the simulated values. FLicc estimates selectivity, $F$, and SPR. The same simulator is copied in [09](../../../Rmd/09_jabba-len.Rmd).
+
+This notebook is the place to see a length fit against a known truth, before the blue shark cache.
+
+## Fit steps in the course {#fit-steps-in-the-course}
+
+Both notebooks call `fiticc()`. Life history stays fixed. Selectivity is logistic for these longline examples.
+
+```{r fit-settings, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Setting = c(
+      "sel_fun", "catch_by_gear", "years", "CVL",
+      "obs_model", "dm_theta", "maxsd",
+      "newton / n_restart", "se"),
+    Simulation = c(
+      "logistic", "1", "2016–2020 (all length years)", "0.10",
+      "dm", "saturating", "3",
+      "1 / 1", "TRUE"),
+    BlueShark = c(
+      "logistic", "1", "last 10 years in the cache", "0.10",
+      "dm", "saturating", "3",
+      "package default", "package default"),
+    stringsAsFactors = FALSE),
+  col.names = c("Setting", "05 simulation", "05.1 blue shark"))
+```
+
+Use `"dsnormal"` only when a dome is expected. A longline default in this course is `"logistic"`.
+
+## Convergence before SPR
+
+After `fit = fiticc(...)`, run `flicc_convergence(fit)`.
+
+- Each check should show `passed = TRUE`.
+- Overall `ok` is required before reading SPR.
+- `warning`: usable, but check the gradient or decrement.
+- `fail`: do not use the fit.
+
+Then plot:
+
+- `plot_len(fit)` — observed and fitted lengths
+- `plot_sel(fit)` — estimated selectivity
+- `plot_spr(fit, ci = TRUE)` — SPR by year, with intervals (`05.1`)
+
+The FLicc fit itself is **not** stored in `flicc_inputs.rds`. Knit [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd) to refresh `fit`, `sprHat`, and `fHat`.
+
+## How to read the result
+
+`05.1` records terminal values with:
+
+```r
+sprHat = as.numeric(sprcur_flicc(fit))
+fHat   = as.numeric(fcur_flicc(fit))
+```
+
+- **SPR** is spawners per recruit, fished over unfished. Near 0.4 is a common target. The notebook expects SPR of order 0.3–0.6 for this fleet window.
+- **$F$** is the length-model fishing mortality, on the scale of the fitted years.
+- **Selectivity** should match the gear. A forced dome on this longline is a red flag.
+- **Kobe axes stay with the assessment.** FLicc does not write $B/B_{\mathrm{MSY}}$ or $F/F_{\mathrm{MSY}}$.
+
+`05` also tabulates simulated and estimated SL50, SL95, $F$, and SPR, so you can see the recovery error when truth is known.
+
+## External context: SS3 {#external-context-ss3}
+
+The cache stores `ss3B` and `ss3F` for a side-by-side table. In the current file both are missing, because `smry.RData` was not present when the extract was written. `05.1` then prints an em dash in those rows.
+
+SS3 status for this stock lives in the `01` extract, `data/bsh-iotc/RData/kobe.rds` ([@methot2013ss3]; [@iotc2025bsh]):
+
+- 2023 SSB/SSB~MSY~ = `r fmt(kbEnd$stock, 2)`
+- 2023 $F$/$F_{\mathrm{MSY}}$ = `r fmt(kbEnd$harvest, 2)`
+
+Those ratios are **external context**. They are a check on the length fit, and they stay on the Kobe plot from the assessment notebooks.
+
+## Three-strand checklist
+
+The blue shark notebook uses the same three strands as the later diagnostics ([@kellcardinale2026strands]).
+
+| Strand | What you just did | Red flag |
+|:---|:---|:---|
+| Internal | `flicc_convergence()`, `plot_len()`, `plot_sel()` | Failed convergence; residuals piled in the tail; dome forced on a longline |
+| External | Life history and lengths from the same SS3 run; SS3 status beside SPR | $L_\infty$ below the largest fish kept; SPR contradicts every other signal without a reason |
+| Robustness | Change `selFun`, `ess`, or `nYears` and re-knit | The advice sentence flips when selectivity or ESS changes |
+
+On the current cache, start the external check with the 2022–2023 compositions and with mean length against $L_{50}$.
+
+## Limits of a length-only method
+
+FLicc uses lengths and fixed life history. It does **not** use the catch series or the CPUE index.
+
+- Status is an SPR or $F$ proxy, tied to the length sample and the assumed $M$, growth, and maturity.
+- One fleet and one sex (`F3_OTHER_LL`, females) is not the whole Indian Ocean catch.
+- Equilibrium and selectivity assumptions sit behind the catch curve. A shift in the length sample, as in 2023, can move SPR.
+- Representative sampling by sex, fleet, and area is part of the data, not a detail ([VoI / VoC](../../notes/hierarchical-framework-voi-voc.md)).
+- A Kobe quadrant and a catch forecast need a higher tier: JABBA or SS3.
+
+Use FLicc to read the length signal. Keep harvest advice on the assessment that has catch and indices.
+
+## Run it on your stock {#run-it-on-your-stock}
+
+Copy `05.1`. Change only the marked block.
+
+1. **`stockId` / `ss3Dir`** — cache `flicc_inputs.rds`, or an SS3 folder with `Report.sso` and `CompReport.sso`.
+2. **`fleet` / `sex`** — from `FleetNames` and the sex code in the length table.
+3. **`selFun`** — `"logistic"` for asymptotic gears; `"dsnormal"` when a dome is expected.
+4. **`ess` / `nYears`** — keep ESS at least 500 unless you have a reason.
+5. **`rebuild = TRUE`** — re-extract with `sstruth::ssLen()` instead of the cache.
+
+Then knit. Confirm overall convergence `ok`, look at `plot_len()` and `plot_sel()`, and only then read `sprHat` and `fHat`.
+
+## Summary
+
+- **FLicc** (`FLicc`) fits length compositions with life history held fixed, and returns selectivity, $F$, and SPR.
+- **`05`** is the simulation with known truth. **`05.1`** is Indian Ocean blue shark from `flicc_inputs.rds`.
+- Check the lengths first: mode, year-to-year change, and fish beyond $L_\infty$. The current cache flags 2022–2023.
+- Read SPR only after `flicc_convergence()` is `ok`. SPR near 0.4 is a common target.
+- A length-only fit is a Tier 1 proxy. Kobe status stays with SS3 or JABBA.
+
+Notebooks: [05](../../../Rmd/05_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Compare with [Life histories](03_LifeHistory.Rmd) and [Kobe framework](07_KobeFramework.Rmd).
+
+## References
+
+::::: columns
+::: {.column width="50%"}
+- @flicc
+- @hordyk2015lbspr
+- @hordyk2016lbspr
+- @medley2025fishblicc
+- @kristensen2016tmb
+- @flife
+:::
+
+::: {.column width="50%"}
+- @sstruth
+- @taylor2021r4ss
+- @methot2013ss3
+- @rice2025ss3
+- @iotc2025bsh
+- @kell2007flr
+- @kellcardinale2026strands
+:::
+:::::
+
+## Bibliography
+
+::: {#refs}
+:::

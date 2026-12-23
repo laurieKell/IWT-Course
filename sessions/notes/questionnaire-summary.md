@@ -1,7 +1,7 @@
 # Pre-course questionnaire summary
 
-Source: `28 res_EN_QuestionnaireResponses.xlsx` (28 respondents).  
-Compared with `timetable.md` and `aims.md`.
+Source: the pre-course questionnaire, 28 respondents. The raw spreadsheet is kept out of the repository because it includes names.  
+Compared with `../timetable.md` and `aims-objectives-days-1-3-5.md`.
 
 ## Who is in the room
 
@@ -113,10 +113,10 @@ Planned shape: Managers Days 1–2 (advice, CITES/IUCN, ERA/PSA, MCS) → Scient
 | Data prep, gaps, NA, QC | Gap | Not a dedicated block — add short starter + offline manual |
 | R paced for beginners | Risk | 19/28 low R confidence; several asked not to rush |
 | CPUE standardisation | Out of scope | Interest exists; keep as awareness unless Day 5 expands |
-| Day 1 intros + Day 5 expectations check | aims.md | Use welcome/wrap slots; prompt from themes above |
+| Day 1 intros + Day 5 expectations check | aims-objectives-days-1-3-5.md | Use welcome/wrap slots; prompt from themes above |
 
 ## Recommended focus tweaks
 
-1. **Day 1** — Open with self-introductions and hoped-for outcomes (`aims.md`); key prompts to data limits, NDF, bycatch, and R confidence. Capture expectations for a last-day check-back.
+1. **Day 1** — Open with self-introductions and hoped-for outcomes (`aims-objectives-days-1-3-5.md`); key prompts to data limits, NDF, bycatch, and R confidence. Capture expectations for a last-day check-back.
 2. **Days 3–4** — Prefixed data-prep vignette (gaps/NA, length QC) before FLicc; keep knit-ready notebooks; pair advanced helpers with beginners.
 3. **Day 5** — Cluster national cases (hammerhead/silky length, guitarfish, tuna-bycatch sharks, NDF advice). Use BSH notebooks as templates, not the only stock.

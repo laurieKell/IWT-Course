@@ -1,0 +1,21 @@
+/* Shared plot sizing for the scientist and joint decks created with kobe-slides.css.
+   auto-stretch is off so knitr figures keep their aspect ratio; cap height so
+   captions and notes stay inside 1280x720. */
+
+.reveal .slide img {
+  display: block;
+  max-height: 430px !important;
+  width: auto !important;
+  max-width: 96% !important;
+  height: auto !important;
+  margin: 0.12em auto 0;
+}
+
+.reveal #dg-cpue img,
+.reveal #dg-process img {
+  max-height: 460px !important;
+}
+
+.reveal table {
+  font-size: 0.66em;
+}

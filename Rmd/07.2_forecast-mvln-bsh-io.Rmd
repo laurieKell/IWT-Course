@@ -1,6 +1,8 @@
 ---
 title: "Forecasts and MVLN — Indian Ocean blue shark"
 subtitle: "F = 0 and F = FMSY with JABBA3; MVLN status cloud from SS3. Change the marked block for another stock."
+bibliography: ../references.bib
+link-citations: true
 output:
   html_document:
     math_method: mathml
@@ -10,6 +12,8 @@ output:
 ---
 
 This notebook projects Indian Ocean blue shark at $F = 0$ and $F = F_{MSY}$ with JABBA3, and draws the MVLN status cloud from SS3. The marked block can be changed for another stock.
+
+The projections use JABBA3 [@winker2018jabba; @jabba3]. The MVLN cloud is the joint approximation of SS3 uncertainty [@kell2023kobe; @walterwinker2020k2sm].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -64,10 +68,10 @@ stockId="bsh-iotc"
 dataDir=file.path("..", "data", stockId)
 ss3Dir=dataDir
 
-# --- 2017 JABBA base CPUE ---
-indices=c("S2_JPN_LATE", "S3_EU_POR", "S7_REUNION")
+# --- 2025 IOTC SS3 CPUE with lambda 1 ---
+indices=c("S1_JPN", "S3_EU_ESP", "S4_TWN")
 
-# --- 2017 JABBA priors (Schaefer) ---
+# --- JABBA priors (Schaefer) ---
 cv2lsd<-function(cv) sqrt(log(1 + cv^2))
 rPrior=c(0.267, cv2lsd(0.075))
 KPrior=c(600000, cv2lsd(2.0))
@@ -264,3 +268,5 @@ if (!isTRUE(runMvln)) {
   }
 }
 ```
+
+# References
