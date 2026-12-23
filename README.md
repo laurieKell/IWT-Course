@@ -35,7 +35,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
    source("scripts/pkgs.R")
    ```
 
-   It ends with "All course packages are installed." On macOS and Linux it builds seven packages from GitHub, which takes a few minutes.
+   It ends with "All course packages are installed." On macOS and Linux it builds seven packages from GitHub, which takes a few minutes. Notebooks only load packages; if one is missing they stop and point back to `source("scripts/pkgs.R")`.
 
    No internet (Windows, R 4.6 only): see [Offline bundle](sessions/notes/offline-bundle.md). Short version: download `iwt-offline-win-r4.6.zip` from the [offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), unzip it inside the `IWT-Course` folder so that `IWT-Course/offline/` exists, then run `source("scripts/pkgs.R")`. It should end with "All course packages are installed (offline)." To build your own USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), double-click `scripts/make-bundle.cmd` (or run `source("scripts/make-offline-bundle.R")`); see the offline-bundle notes.
 4. Run the course in this order, from the project folder.

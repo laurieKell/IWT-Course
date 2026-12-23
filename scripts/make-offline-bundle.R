@@ -128,7 +128,7 @@ if (nzchar(stick)) {                          # fail now, not after a 20 minute 
 out <- if (length(args)) normalizePath(args[[1]], winslash = "/", mustWork = FALSE) else
   file.path(dirname(root), "IWT-USB")
 
-# Same list as the offline branch of scripts/pkgs.R, plus FishLife.
+# Same list as the offline branch of scripts/pkgs.R, plus FishLife and SPMpriors.
 roots <- c(
   "tidyverse", "plyr", "scales", "knitr", "rmarkdown",
   "MASS", "patchwork", "shiny",
@@ -136,7 +136,7 @@ roots <- c(
   "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
   "r4ss", "JABBA3", "rstan", "tmbstan",
   "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
-  "kobe", "rfishbase", "FishLife")
+  "kobe", "rfishbase", "FishLife", "GGally", "jsonlite", "SPMpriors")
 
 # --- 1. what to bundle -------------------------------------------------------
 ip <- installed.packages()

@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 suppressPackageStartupMessages({
   library(ggplot2)
   if (!requireNamespace("tidyr", quietly = TRUE))
-    stop("Install tidyr for the Kobe II heatmaps")
+    stop("Install tidyr. Run source(\"scripts/pkgs.R\") from the project folder.")
   library(tidyr)
   # Optional packages: each panel below checks for its package and skips if absent.
   for (pkg in c("r4ss", "sstruth", "FLCore", "JABBA3"))

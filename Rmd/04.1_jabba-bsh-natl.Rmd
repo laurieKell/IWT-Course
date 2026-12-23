@@ -23,24 +23,17 @@ knitr::opts_chunk$set(
 # Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+# NUTS needs rstan and tmbstan, which JABBA3 suggests and does not install.
+need=c("JABBA3", "ggplot2", "rstan", "tmbstan")
+miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss))
+  stop("Install ", paste(miss, collapse = ", "),
+       ". Run source(\"scripts/pkgs.R\") from the project folder.",
+       " On Windows the NUTS fit also needs Rtools.")
 suppressPackageStartupMessages({
   library(JABBA3)
   library(ggplot2)
 })
-
-# NUTS needs tmbstan, which JABBA3 suggests and does not install.
-need=c("rstan", "tmbstan")
-miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
-if (length(miss)) {
-  cran=getOption("repos")[["CRAN"]]
-  if (is.null(cran) || is.na(cran) || identical(cran, "@CRAN@"))
-    cran="https://cloud.r-project.org"
-  install.packages(miss, repos = cran)
-}
-miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
-if (length(miss))
-  stop("Install ", paste(miss, collapse = " and "),
-       " before the NUTS fit. On Windows this also needs Rtools.")
 ```
 
 # Running this notebook
@@ -51,7 +44,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-This notebook reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`. The first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit needs `rstan` and `tmbstan`; the notebook installs them from CRAN if they are missing. On Windows that fit also needs Rtools. The fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
+This notebook reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`. The first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit needs `rstan` and `tmbstan`, installed by `source("scripts/pkgs.R")`. On Windows that fit also needs Rtools. The fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)

@@ -52,7 +52,8 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
   need=c("r4ss")
   miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
-    stop("Install: ", paste(miss, collapse = ", "))
+    stop("Install ", paste(miss, collapse = ", "),
+         ". Run source(\"scripts/pkgs.R\") from the project folder.")
 
   if (!requireNamespace("r4ss", quietly = TRUE))
     stop("Package r4ss is required")

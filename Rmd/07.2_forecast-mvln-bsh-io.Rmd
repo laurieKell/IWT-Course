@@ -27,9 +27,9 @@ knitr::opts_chunk$set(
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   if (!requireNamespace("JABBA3", quietly = TRUE))
-    stop("Install JABBA3")
+    stop("Install JABBA3. Run source(\"scripts/pkgs.R\") from the project folder.")
   if (!requireNamespace("r4ss", quietly = TRUE))
-    stop("Install r4ss")
+    stop("Install r4ss. Run source(\"scripts/pkgs.R\") from the project folder.")
   library(JABBA3)
   library(r4ss)
   library(ggplot2)
