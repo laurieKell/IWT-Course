@@ -7,7 +7,8 @@
 # pinned in renv.lock. This needs a compiler (Xcode command line tools on
 # macOS; build-essential on Linux) and GSL (brew install gsl; libgsl-dev).
 #
-# FishLife is pure R; this script downloads the pinned snapshot and installs it.
+# FishLife and SPMpriors are pure R; this script downloads the pinned
+# GitHub snapshots and installs them. GGally and jsonlite come from CRAN.
 #
 # Offline (Windows, R 4.6): unzip iwt-offline-win-r4.6.zip inside the
 # IWT-Course folder, so that offline/bin/windows/contrib/4.6/PACKAGES exists.
@@ -61,7 +62,7 @@ if (offline) {
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
     "r4ss", "JABBA3", "rstan", "tmbstan",
     "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
-    "kobe", "rfishbase"
+    "kobe", "rfishbase", "GGally", "jsonlite"
   ), repos = repos, type = "binary")
 
   # FishLife is pure R. Current bundles carry it as a binary; older ones as a
@@ -73,11 +74,21 @@ if (offline) {
     install.packages("FishLife", repos = repos, type = "binary")
   }
 
+  # SPMpriors is GitHub-only. Current bundles can carry a binary; a source
+  # archive installs without Rtools.
+  spm_src <- file.path(off_dir, "src", "contrib", "SPMpriors_1.0.4.tar.gz")
+  if (file.exists(spm_src)) {
+    install.packages(spm_src, repos = NULL, type = "source")
+  } else if (!requireNamespace("SPMpriors", quietly = TRUE)) {
+    install.packages("SPMpriors", repos = repos, type = "binary")
+  }
+
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
             "rstan", "tmbstan",
             "diags", "sstruth", "ss3diags2", "FLicc", "icesdata",
-            "FLRebuild", "kobe", "FishLife")
+            "FLRebuild", "kobe", "FishLife",
+            "GGally", "jsonlite", "SPMpriors", "shiny", "ggplot2", "dplyr")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
     stop("These packages did not install: ", paste(miss, collapse = ", "))
@@ -115,6 +126,7 @@ if (offline) {
     "MASS", "patchwork", "shiny",
     "mvtnorm", "shape", "sem", "ape", "reshape2",
     "emdbook", "coda", "data.table", "tidyr", "magrittr",
+    "dplyr", "ggplot2", "GGally", "jsonlite",
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
     "r4ss", "JABBA3", "rstan", "tmbstan"
   ), repos = repos)
@@ -177,10 +189,21 @@ if (offline) {
     )
   }
 
+  # SPMpriors is GitHub-only and pure R. Notebook 10 loads it.
+  if (!requireNamespace("SPMpriors", quietly = TRUE) ||
+      packageVersion("SPMpriors") < "1.0.4") {
+    install.packages(
+      "https://github.com/Henning-Winker/SPMpriors/archive/1959f3a9666853d66434ba93552f87b8e9762463.tar.gz",
+      repos = NULL,
+      type = "source"
+    )
+  }
+
   # Stop with a clear message if anything the notebooks load is still missing.
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
-            "rstan", "tmbstan", names(course), "FishLife")
+            "rstan", "tmbstan", names(course), "FishLife",
+            "GGally", "jsonlite", "SPMpriors", "shiny", "ggplot2", "dplyr")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
     stop("These packages did not install: ", paste(miss, collapse = ", "))

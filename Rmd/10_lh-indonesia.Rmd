@@ -58,6 +58,12 @@ source("10_lh-indonesia.R")
 The main analysis is conducted using `FishLife` [@thorson2023fishlife], FLife [@flife; @kell2007flr]. SPMpriors [@spmpriors] and JABBA3 [@jabba3].
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+need=c("FishLife", "plyr", "tidyr", "dplyr", "FLCore", "FLife", "FLBRP",
+       "FLRebuild", "ggplot2", "GGally", "SPMpriors", "JABBA3")
+miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss))
+  stop("Install ", paste(miss, collapse = ", "),
+       ". Run source(\"scripts/pkgs.R\") from the project folder.")
 suppressPackageStartupMessages(suppressWarnings({
   library(FishLife)
   library(plyr)

@@ -28,19 +28,14 @@ knitr::opts_chunk$set(
 
 + [repos](https://github.com/Henning-Winker/JABBA3)
 
-And for rapid installation from R universe use
-
-```{r}
-repos <- c(
-  hw   = "https://henning-winker.r-universe.dev",
-  flr  = "https://flr.r-universe.dev",
-  CRAN = "https://cloud.r-project.org"
-)
-install.packages("JABBA3", repos = repos)
-```
-
+Install the course packages once, from the project folder: `source("scripts/pkgs.R")`. This notebook only loads them.
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+need=c("FLCore", "FLBRP", "JABBA3", "ggplot2", "icesdata")
+miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss))
+  stop("Install ", paste(miss, collapse = ", "),
+       ". Run source(\"scripts/pkgs.R\") from the project folder.")
 suppressPackageStartupMessages({
   library(FLCore)
   # FLBRP loads ggplotFL, which warns that FLCore::%+% replaces ggplot2::%+%.
@@ -60,7 +55,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../om` and `../data` can be used in paths.
 
-Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`); nothing is written to disk.
+Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`); nothing is written to disk. JABBA3 is installed by `source("scripts/pkgs.R")`. On Windows the first fit also needs Rtools, because JABBA3 compiles the model.
 
 ```r
 # working directory: the project folder (IWT-Course)

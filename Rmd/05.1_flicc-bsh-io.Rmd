@@ -144,7 +144,8 @@ if (haveCache) {
 } else {
   if (!requireNamespace("sstruth", quietly = TRUE) ||
       !requireNamespace("r4ss", quietly = TRUE)) {
-    stop("Need sstruth and r4ss to rebuild from SS3, or point cache at flicc_inputs.rds.")
+    stop("Need sstruth and r4ss to rebuild from SS3, or point cache at flicc_inputs.rds. ",
+         "Run source(\"scripts/pkgs.R\") from the project folder.")
   }
   suppressPackageStartupMessages({
     library(sstruth)

@@ -322,7 +322,8 @@ findSS3Runs<-function(path) {
   miss=c("r4ss", "FLRebuild", "mvtnorm")
   miss=miss[!vapply(miss, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss))
-    stop("Install for MVLN probabilities: ", paste(miss, collapse = ", "))
+    stop("Install ", paste(miss, collapse = ", "),
+         " for MVLN probabilities. Run source(\"scripts/pkgs.R\") from the project folder.")
   invisible(.ss3KobeProbs())
 }
 
