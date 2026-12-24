@@ -209,7 +209,7 @@ if (have_git) {
     "^renv/(library|local|cellar|lock|python|sandbox|staging)/",
     "(^|/)\\.Rhistory$", "(^|/)\\.RData$", "^Rplots\\.pdf$",
     "(^|/)(Thumbs\\.db|Desktop\\.ini|\\.DS_Store)$", "~$", "\\.py$",
-    "^scripts/(oms-ss\\.R|_debug_asem_args\\.R|03_bsh-prior \\[conflicted\\]\\.R|prototypes\\.R)$",
+    "^scripts/(oms-ss\\.R|_debug_asem_args\\.R|03.0_bsh-prior \\[conflicted\\]\\.R|prototypes\\.R)$",
     "^scratch_.*\\.R$", "^methods/_hess", "^backup/",
     "^data/bsh-iotc/fwd/",
     "^sessions/.+\\.html$")

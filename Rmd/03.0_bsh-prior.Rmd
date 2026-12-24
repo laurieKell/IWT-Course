@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook builds life-history priors for blue shark from `FishLife` and compares them with the productivity of the conditioned operating models (`02_cond-om.Rmd`): $r_{\mathrm{Euler}}$ against $r_{\mathrm{EB}}$, and rebuilding time. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+This notebook builds life-history priors for blue shark from `FishLife` and compares them with the productivity of the conditioned operating models (`02.0_cond-om.Rmd`): $r_{\mathrm{Euler}}$ against $r_{\mathrm{EB}}$, and rebuilding time. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
 
 Trait means come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness.
 
@@ -41,20 +41,20 @@ pRebuild=getFromNamespace("pRebuild", "FLRebuild")
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("03_bsh-prior.R")` from `scripts/`.
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("03.0_bsh-prior.R")` from `scripts/`.
 
 Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds` (from `02_cond-om.Rmd`) give $r_{\mathrm{EB}}$ via `FLRebuild::pellatParams(..., "eb")`. Productivity contrasts $r_{\mathrm{Euler}}$ with $r_{\mathrm{EB}}$; rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds` (from `02.0_cond-om.Rmd`) give $r_{\mathrm{EB}}$ via `FLRebuild::pellatParams(..., "eb")`. Productivity contrasts $r_{\mathrm{Euler}}$ with $r_{\mathrm{EB}}$; rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
 
 ```r
 # working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/03_bsh-prior.Rmd", output = "scripts/03_bsh-prior.R")
+knitr::purl("Rmd/03.0_bsh-prior.Rmd", output = "scripts/03.0_bsh-prior.R")
 
 # working directory: scripts
-source("03_bsh-prior.R")
+source("03.0_bsh-prior.R")
 ```
 
 ```{r folders, message=FALSE, warning=FALSE}
@@ -117,7 +117,7 @@ bmsykToN<-function(bmsyk) {
 
 SPMs track **exploitable biomass** (EB: numbers $\times$ weight $\times$ selectivity scaled to a maximum of 1), as in JABBA3 and SPiCT. Two growth rates must not be mixed: $r_{\mathrm{Euler}}$ is the demographic intrinsic rate at $F = 0$ (Euler–Lotka / Leslie); $r_{\mathrm{EB}}$ is the Pella–Tomlinson production parameter on the EB scale. Relative productivity is $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$.
 
-`04_jabba.Rmd` takes $r_{\mathrm{EB}}$ and $K$ from each OM equilibrium. This notebook adds the FishLife / `jb3_asem_prior()` life-history route, FLRebuild `pellatParams(eql, "eb")` for the three blue shark stocks, and adapters for JABBA3 and SPiCT.
+`04.0_jabba.Rmd` takes $r_{\mathrm{EB}}$ and $K$ from each OM equilibrium. This notebook adds the FishLife / `jb3_asem_prior()` life-history route, FLRebuild `pellatParams(eql, "eb")` for the three blue shark stocks, and adapters for JABBA3 and SPiCT.
 
 The taxon is matched in `FishLife::FishBase_and_RAM`. Lengths, $k$, $M$, maximum age and $F_{MSY}$ are stored as logs. Steepness and $r$ are on the natural scale.
 
@@ -293,7 +293,7 @@ knitr::kable(
 
 # Example: r from BSH exploitable biomass (FLRebuild)
 
-For each conditioned blue shark stock, $r$ is derived on the **exploitable biomass** scale with `FLRebuild::pellatParams(eql, "eb")`. That path uses `refptsEB()` so virgin and MSY biomasses are EB, then maps $B_{MSY}/K$, MSY and $F_{MSY}$ to Pella–Tomlinson $r$ and $p$. The same quantity is what `04_jabba.Rmd` feeds into `jb3_fmsy2r()`; here FLRebuild is the house implementation.
+For each conditioned blue shark stock, $r$ is derived on the **exploitable biomass** scale with `FLRebuild::pellatParams(eql, "eb")`. That path uses `refptsEB()` so virgin and MSY biomasses are EB, then maps $B_{MSY}/K$, MSY and $F_{MSY}$ to Pella–Tomlinson $r$ and $p$. The same quantity is what `04.0_jabba.Rmd` feeds into `jb3_fmsy2r()`; here FLRebuild is the house implementation.
 
 ```{r om-eb}
 omEbOne<-function(id) {
@@ -316,7 +316,7 @@ omEbOne<-function(id) {
 
 omEb=do.call(rbind, lapply(names(stockLab), omEbOne))
 if (is.null(omEb) || NROW(omEb) == 0)
-  stop("No om/<stock>.rds found; knit 02_cond-om.Rmd first")
+  stop("No om/<stock>.rds found; knit 02.0_cond-om.Rmd first")
 
 knitr::kable(
   transform(omEb, stock = label)[c("stock", "r", "K", "BmsyK", "p", "MSY", "Fmsy")],
@@ -347,7 +347,7 @@ if (NROW(marks) > 0)
 p
 ```
 
-The life-history $r$ is typically lower and much wider than the operating-model EB values. That is the prior the catch and index in `04_jabba.Rmd` would be pulling against if the FishLife route is used instead of the OM equilibrium.
+The life-history $r$ is typically lower and much wider than the operating-model EB values. That is the prior the catch and index in `04.0_jabba.Rmd` would be pulling against if the FishLife route is used instead of the OM equilibrium.
 
 # Example: productivity analysis
 

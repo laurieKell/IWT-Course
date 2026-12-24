@@ -63,7 +63,7 @@ IUCN does not set a TAC, a retention ban, or a CITES permit. A high category is 
 
 ## Domestic rules in Indonesia
 
-Course notes for the Indonesia list ([@kepdirjen2026]; notebook [10](../../../Rmd/10_lh-indonesia.Rmd)):
+Course notes for the Indonesia list ([@kepdirjen2026]; notebook [10](../../../Rmd/10.0_lh-indonesia.Rmd)):
 
 - Keputusan Direktur Jenderal Pengelolaan Kelautan No. 3 Tahun 2026 sets national taking quotas and size rules for listed fish, including CITES Appendix II species.
 - Quotas are numbers of animals. Size limits are a minimum length or a minimum weight.

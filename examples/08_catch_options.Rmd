@@ -1,0 +1,51 @@
+---
+title: "Catch options from a Kobe II table"
+subtitle: "Read the published matrix and plot P(B at least BMSY)"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads the same CSV as the catch-options Shiny app. Change the stock name and year. The app is `shiny/catch-options`.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+```
+
+## Change this block
+
+```{r inputs}
+csv = file.path("..", "shiny", "catch-options", "kobe2.csv")
+stock = "Indian Ocean blue shark (IOTC 2025)"
+year = 2035
+need = 60
+```
+
+## Table and plot
+
+```{r plot}
+library(ggplot2)
+k2 = read.csv(csv, stringsAsFactors = FALSE)
+d = k2[k2$stock == stock & k2$year == year, ]
+if (!nrow(d)) stop("No rows for that stock and year.")
+d = d[order(d$catch), ]
+pass = d$catch[d$p_b >= need]
+limit = if (length(pass)) max(pass) else NA_real_
+
+knitr::kable(
+  data.frame(
+    Stock = stock,
+    Year = year,
+    `Need P(B)` = need,
+    `Largest catch meeting it` = limit,
+    check.names = FALSE),
+  row.names = FALSE)
+
+ggplot(d, aes(catch, p_b)) +
+  geom_hline(yintercept = need, linetype = 2) +
+  geom_line(colour = "#1b4f72") +
+  geom_point(colour = "#1b4f72") +
+  labs(x = "Catch (t)", y = "P(B at least BMSY), %", title = stock) +
+  theme_bw()
+```

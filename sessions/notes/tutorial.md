@@ -1,26 +1,26 @@
 # Tutorial: an operating model, then a length fit
 
-Two notebooks. `02_cond-om.Rmd` turns the blue shark SS3 assessments into operating models. `05_flicc-sim.Rmd` simulates a length sample from a population you chose and fits FLicc to it. In both cases the truth is known before the simpler model is run.
+Two notebooks. `02.0_cond-om.Rmd` turns the blue shark SS3 assessments into operating models. `05.0_flicc-sim.Rmd` simulates a length sample from a population you chose and fits FLicc to it. In both cases the truth is known before the simpler model is run.
 
 Run them from `Rmd/` with Knit, or from `scripts/` after purling. Both directories sit under the project folder, so `../data` and `../om` resolve either way.
 
 ```r
 # working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/02_cond-om.Rmd", output = "scripts/02_cond-om.R")
-knitr::purl("Rmd/05_flicc-sim.Rmd", output = "scripts/05_flicc-sim.R")
+knitr::purl("Rmd/02.0_cond-om.Rmd", output = "scripts/02.0_cond-om.R")
+knitr::purl("Rmd/05.0_flicc-sim.Rmd", output = "scripts/05.0_flicc-sim.R")
 ```
 
 ```r
 # working directory: scripts
-source("02_cond-om.R")
-source("05_flicc-sim.R")
+source("02.0_cond-om.R")
+source("05.0_flicc-sim.R")
 ```
 
 `05` does not read the operating models. Run `02` first if you want the saved stocks; run `05` on its own if you only want the length exercise.
 
 ## 1. Condition the operating models
 
-`02` reads `flstock.rds` and `flsr.rds` written by `01_ss-out.Rmd`. Shortfin mako is left out. The three blue shark stocks are Indian Ocean (`bsh-iotc`), North Atlantic (`bsh-natl`), and South Atlantic (`bsh-satl`).
+`02` reads `flstock.rds` and `flsr.rds` written by `01.0_ss-out.Rmd`. Shortfin mako is left out. The three blue shark stocks are Indian Ocean (`bsh-iotc`), North Atlantic (`bsh-natl`), and South Atlantic (`bsh-satl`).
 
 Look at three figures before the fit.
 
@@ -40,11 +40,11 @@ Each stock is saved as `om/<stock>.rds`, a list of three objects.
 | `eql` | Equilibrium reference points (`FLBRP` after `brp()`) |
 | `sr` | Beverton-Holt `FLSR` in \(a\), \(b\) form |
 
-`04_jabba.Rmd` reads these files. Its priors for \(r\), \(K\), and \(B_{MSY}/K\) come from exploitable biomass on `eql`, not from spawning biomass.
+`04.0_jabba.Rmd` reads these files. Its priors for \(r\), \(K\), and \(B_{MSY}/K\) come from exploitable biomass on `eql`, not from spawning biomass.
 
 ## 2. Simulate lengths and run FLicc
 
-`05` builds one stock with `sim_fishery` (seed 5) and does not open `data/` or `om/`. The same function is copied in `09_jabba-len.Rmd`.
+`05` builds one stock with `sim_fishery` (seed 5) and does not open `data/` or `om/`. The same function is copied in `09.0_jabba-len.Rmd`.
 
 Growth is von Bertalanffy: \(L_\infty = 80\) cm, \(k = 0.25\), \(t_0 = -0.1\). Natural mortality is 0.30. Maturity is logistic at 45 and 52 cm. Weight is \(10^{-5} L^{3}\). Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15, with a plus group.
 
@@ -67,4 +67,4 @@ Life history was not estimated. A miss on \(L_\infty\), \(k\), or \(M\) would mo
 
 The operating model is the assessment, rewritten so selectivity is constant and the stock-recruit curve is Beverton-Holt with the assessment steepness. The replay figure is the check that this rewrite still tracks recruitment, biomass, catch, and \(F\).
 
-The length exercise is the same idea on a population you simulated. FLicc should return a selectivity close to 35 and 46 cm and an SPR close to the equilibrium value. `09_jabba-len.Rmd` takes the same length sample, turns it into a logistic selectivity with `jb3_selex()`, and fits a surplus-production model. That fit is on a different scale: it does not use the length composition as a likelihood.
+The length exercise is the same idea on a population you simulated. FLicc should return a selectivity close to 35 and 46 cm and an SPR close to the equilibrium value. `09.0_jabba-len.Rmd` takes the same length sample, turns it into a logistic selectivity with `jb3_selex()`, and fits a surplus-production model. That fit is on a different scale: it does not use the length composition as a likelihood.

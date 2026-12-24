@@ -29,7 +29,7 @@ execute:
 
 Day 4 Session 3 is sensitivities and diagnostics. A fitted model is not yet advice. The check is whether the fit is self-consistent, whether it agrees with evidence outside the likelihood, and whether the advice holds under a stated alternative ([@kellcardinale2026strands]; [@carvalho2021cookbook]).
 
-- Notebook [06](../../../Rmd/06_diags.Rmd): SS3 index residuals, production process residuals, and a JABBA mode fit.
+- Notebook [06](../../../Rmd/06.0_diags.Rmd): SS3 index residuals, production process residuals, and a JABBA mode fit.
 - [06.1](../../../Rmd/06.1_diags-3strands.Rmd): Internal, External, Robustness checklist.
 - [06.2](../../../Rmd/06.2_diags-peelback.Rmd): retrospective, hindcast, and backtest.
 - Sensitivities: growth, maturity, and $M$, which move $r$, selectivity, and $F_{\mathrm{MSY}}$.
@@ -114,7 +114,7 @@ Self-test (simulate from the fitted model and refit) stays Internal. A residual 
 
 ```r
 # working directory: the project folder
-knitr::purl("Rmd/06_diags.Rmd", output = "scripts/06_diags.R")
+knitr::purl("Rmd/06.0_diags.Rmd", output = "scripts/06.0_diags.R")
 ```
 
 - `06` reads `cpue.rds`, `production.rds`, and the conditioned OM. Nothing is written.
@@ -154,7 +154,7 @@ if (is.null(uAll) || !nrow(uAll)) {
 - Indian Ocean indices in the cache include `S1_JPN`, `S3_EU_ESP` and `S4_TWN`, the series later forecasts use.
 - OSA residuals, with the correct properties for composition data, are a further Internal check ([@trijoulet2023osa]). `06` does not compute them for the JABBA mode (`osa = FALSE`).
 
-Open the knitted [06](../../../Rmd/06_diags.Rmd) page for the runs-test table. These slides keep the figure from the cache.
+Open the knitted [06](../../../Rmd/06.0_diags.Rmd) page for the runs-test table. These slides keep the figure from the cache.
 
 ## Internal: production process residuals {#dg-process}
 
@@ -189,7 +189,7 @@ A run of positive or negative process residuals says the production curve is mis
 
 - The course JABBA fit is the mode, not a NUTS posterior. Ordinary log residuals are defined at that mode.
 - One-step-ahead residuals, a posterior predictive check, a hindcast MASE, and a Kobe quadrant probability need `osa = TRUE` or posterior draws. `06` does not compute them.
-- `04` saves no fit object. There is no JABBA residual `.rds` in `data/bsh-iotc/RData/`. These slides therefore omit the JABBA residual figure and point to [06](../../../Rmd/06_diags.Rmd).
+- `04` saves no fit object. There is no JABBA residual `.rds` in `data/bsh-iotc/RData/`. These slides therefore omit the JABBA residual figure and point to [06](../../../Rmd/06.0_diags.Rmd).
 - Read a JABBA residual the same way as the SS3 panel: sign runs, trend, and whether the process deviation sits near zero.
 
 SS3 uses spawning biomass. JABBA uses exploitable biomass. Agreement on the green quadrant is a Robustness cross-test, not a claim that the two biomasses are the same series.
@@ -220,9 +220,9 @@ The timetable pairs sensitivities with diagnostics. Growth, maturity, and natura
 
 Where to look in the course, without a new SS3 run on these slides:
 
-- [03](../../../Rmd/03_bsh-prior.Rmd) compares FishLife $r$ with OM $r$ on exploitable biomass ([@thorson2020fishlife]).
-- [09](../../../Rmd/09_jabba-len.Rmd) turns lengths, growth, and maturity into JABBA selectivity ([@winker2020jabbselect]).
-- [10](../../../Rmd/10_lh-indonesia.Rmd) stores Indonesian $k$, $M$, and length at maturity.
+- [03](../../../Rmd/03.0_bsh-prior.Rmd) compares FishLife $r$ with OM $r$ on exploitable biomass ([@thorson2020fishlife]).
+- [09](../../../Rmd/09.0_jabba-len.Rmd) turns lengths, growth, and maturity into JABBA selectivity ([@winker2020jabbselect]).
+- [10](../../../Rmd/10.0_lh-indonesia.Rmd) stores Indonesian $k$, $M$, and length at maturity.
 - [07.6](../../../Rmd/07.6_mh-grid.Rmd) reads an SS3 $M$ by steepness grid if those folders exist. If the grid is missing, knit `07.6` only after the script has written it.
 
 A sensitivity that moves the Kobe cell or the catch advice is Robustness. A sensitivity that only moves a nuisance residual stays Internal.
@@ -259,7 +259,7 @@ Then set [06.2](../../../Rmd/06.2_diags-peelback.Rmd) to `retrospective`, `hindc
 - Internal residuals and process error are cached for the three blue shark stocks. Read those panels before arguing about status.
 - Peel-back figures are not cached. The notebooks describe the procedure; they do not invent a $\rho$ or a MASE on these slides.
 - JABBA residual plots live in the knitted `06` page, after the mode fit. Class can open that page. These slides do not re-run the fit.
-- After coffee, [Oceans](08_Oceans.Rmd) compares the three assessments on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. Diagnostics tell you how hard to lean on each point.
+- After coffee, [Oceans](S3_02_Oceans.Rmd) compares the three assessments on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. Diagnostics tell you how hard to lean on each point.
 
 ## Summary {#dg-summary}
 
@@ -269,7 +269,7 @@ Then set [06.2](../../../Rmd/06.2_diags-peelback.Rmd) to `retrospective`, `hindc
 - Sensitivities to growth, maturity, and $M$ belong with Robustness when they can move $r$, $F_{\mathrm{MSY}}$, or the advice.
 - For Indian Ocean blue shark, catch-series uncertainty is the advice driver even when Internal fits look acceptable.
 
-Notebooks: [06](../../../Rmd/06_diags.Rmd), [06.1](../../../Rmd/06.1_diags-3strands.Rmd), [06.2](../../../Rmd/06.2_diags-peelback.Rmd).
+Notebooks: [06](../../../Rmd/06.0_diags.Rmd), [06.1](../../../Rmd/06.1_diags-3strands.Rmd), [06.2](../../../Rmd/06.2_diags-peelback.Rmd).
 
 ## References {#dg-references}
 

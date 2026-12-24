@@ -38,20 +38,20 @@ suppressWarnings(loadNamespace("icesdata"))
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("07_advice.R")` from `scripts/`.
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("07.0_advice.R")` from `scripts/`.
 
 Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
 
-This notebook reads the conditioned operating models `om/<stock>.rds` written by `02_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/07_advice.Rmd", output = "scripts/07_advice.R")
+knitr::purl("Rmd/07.0_advice.Rmd", output = "scripts/07.0_advice.R")
 
 # working directory: scripts
-source("07_advice.R")
+source("07.0_advice.R")
 ```
 
 ```{r folders}
@@ -121,7 +121,7 @@ stockID
 
 # Objects
 
-The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kobe.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
+The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kobe.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04.0_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
 
 A share of outcomes in the quadrant needs posterior draws. This notebook does not launch an MCMC, and it does not set a TAC. The MVLN cloud and the Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Projections at \(F = 0\) and \(F = F_{MSY}\) are `07.2_forecast-mvln-bsh-io.Rmd`. MSY is a benchmark: the Commission has not adopted reference points for these sharks.
 

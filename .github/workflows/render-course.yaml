@@ -50,25 +50,7 @@ jobs:
         run: Rscript scripts/pkgs.R
 
       - name: Render notebooks in order
-        shell: Rscript {0}
-        run: |
-          files <- sort(list.files("Rmd", pattern = "[.]Rmd$", full.names = TRUE))
-          failed <- character()
-          for (f in files) {
-            message("::group::", basename(f))
-            ok <- tryCatch({
-              rmarkdown::render(f, envir = new.env(), quiet = TRUE)
-              TRUE
-            }, error = function(e) {
-              message("::error file=", f, "::", conditionMessage(e))
-              FALSE
-            })
-            message("::endgroup::")
-            if (!ok) failed <- c(failed, basename(f))
-          }
-          if (length(failed))
-            stop("Notebooks that failed: ", paste(failed, collapse = ", "))
-          message("All ", length(files), " notebooks rendered.")
+        run: Rscript scripts/knit-all.R
 
       - name: Upload rendered notebooks
         if: always()

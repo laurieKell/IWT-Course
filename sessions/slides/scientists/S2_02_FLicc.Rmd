@@ -15,7 +15,7 @@ format:
     margin: 0.08
     css:
       - ../../assets/kobe-slides.css
-      - ../../assets/05_flicc-slides.css
+      - ../../assets/flicc-slides.css
     include-after-body: ../../assets/kobe-colors.html
     code-fold: true
 execute:
@@ -33,7 +33,7 @@ execute:
 - **Advice product:** a Tier 1 proxy. SPR near 0.4 is a common target.
 - **Course check:** Indian Ocean blue shark lengths from the SS3 assessment, then compare with SS3 status ([@rice2025ss3]; [@iotc2025bsh]).
 
-Notebooks: [05](../../../Rmd/05_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
+Notebooks: [05](../../../Rmd/05.0_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -89,7 +89,7 @@ lfdFit = FLQuantLen(
 
 | Notebook | Lengths | Life history | What you learn |
 |:---|:---|:---|:---|
-| [05](../../../Rmd/05_flicc-sim.Rmd) | Simulated, seed 5, 2016–2020 | Known, held fixed | Does FLicc recover selectivity, $F$, and SPR? |
+| [05](../../../Rmd/05.0_flicc-sim.Rmd) | Simulated, seed 5, 2016–2020 | Known, held fixed | Does FLicc recover selectivity, $F$, and SPR? |
 | [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd) | SS3 female comps, fleet `F3_OTHER_LL` | Same SS3 run, held fixed | How to run the blue shark case from cache |
 
 `05` writes no files. `05.1` reads `data/bsh-iotc/flicc_inputs.rds`. Rebuild from SS3 only if that cache is missing, or `rebuild = TRUE` ([@sstruth]; [@taylor2021r4ss]).
@@ -202,7 +202,7 @@ The notebook objects to recognise:
 
 Apical $F$ rises from 0.10 to 0.45 over 1990–2004, then stays at 0.45. Length samples are 2016–2020, 500 fish per year, multinomial draws from the equilibrium catch.
 
-Life history stays at the simulated values. FLicc estimates selectivity, $F$, and SPR. The same simulator is copied in [09](../../../Rmd/09_jabba-len.Rmd).
+Life history stays at the simulated values. FLicc estimates selectivity, $F$, and SPR. The same simulator is copied in [09](../../../Rmd/09.0_jabba-len.Rmd).
 
 This notebook is the place to see a length fit against a known truth, before the blue shark cache.
 
@@ -319,7 +319,7 @@ Then knit. Confirm overall convergence `ok`, look at `plot_len()` and `plot_sel(
 - Read SPR only after `flicc_convergence()` is `ok`. SPR near 0.4 is a common target.
 - A length-only fit is a Tier 1 proxy. Kobe status stays with SS3 or JABBA.
 
-Notebooks: [05](../../../Rmd/05_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Compare with [Life histories](03_LifeHistory.Rmd) and [Kobe framework](07_KobeFramework.Rmd).
+Notebooks: [05](../../../Rmd/05.0_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Compare with [Life histories](S1_03_LifeHistory.Rmd) and [Kobe framework](S4_01_KobeFramework.Rmd).
 
 ## References
 

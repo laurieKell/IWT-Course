@@ -37,7 +37,7 @@ knitr::opts_chunk$set(
 
 # Running This Notebook
 
-This notebooks can be run using `knit`, or else the code extracted to create an `R` script and then ran, for example using `source("10_lh-indonesia.R")` from `scripts/`, using `knitr::purl`.
+This notebooks can be run using `knit`, or else the code extracted to create an `R` script and then ran, for example using `source("10.0_lh-indonesia.R")` from `scripts/`, using `knitr::purl`.
 
 By default code is hidden, and can be revealed by using the `Code` tab at the top of the page, or the `show/hide` tab by chunk.
 
@@ -47,10 +47,10 @@ Species lists and summaries are found in `data/indonesia/`, results are written 
 
 ``` r
 # working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/10_lh-indonesia.Rmd", output = "scripts/10_lh-indonesia.R")
+knitr::purl("Rmd/10.0_lh-indonesia.Rmd", output = "scripts/10.0_lh-indonesia.R")
 
 # working directory: scripts
-source("10_lh-indonesia.R")
+source("10.0_lh-indonesia.R")
 ```
 
 ## Libraries and Packages
@@ -915,7 +915,7 @@ SPiCT's own default priors are not these life-history values. Consistency with S
 
 ## Priors
 
-The production prior uses the FLife $r_{\mathrm{EB}}$ and $B_{\mathrm{MSY}}/K$ from the `FishLife`-trait equilibrium. Indonesia has no conditioned operating model in this course, so that equilibrium is the life-history equilibrium. Rebuild–SPiCT and `03_bsh-prior.Rmd` use the same `pellatParams()` map on a conditioned OM.
+The production prior uses the FLife $r_{\mathrm{EB}}$ and $B_{\mathrm{MSY}}/K$ from the `FishLife`-trait equilibrium. Indonesia has no conditioned operating model in this course, so that equilibrium is the life-history equilibrium. Rebuild–SPiCT and `03.0_bsh-prior.Rmd` use the same `pellatParams()` map on a conditioned OM.
 
 The fitter slots are `jb3_priors(r = c(median, logSd))` and `jb3_model(BmsyK = )` for JABBA3, and `inp$priors$logr = c(log(r), logSd, 1)` and `inp$priors$logn` for SPiCT.
 
@@ -936,7 +936,7 @@ spictPrior=list(
   logbkfrac = c(NA_real_, 0.5, 0))
 ```
 
-The worked prior is stored in the RDS with the species rates. The log-SD 0.3 on $r$ is the OM-derived default in `03_bsh-prior.Rmd` and Rebuild–SPiCT. The worked SPiCT slot also puts 0.3 on $\log n$. Rebuild–SPiCT instead scales the $\log n$ SD so that $B_{\mathrm{MSY}}/K$ has CV 0.3, because a fixed SD of 0.3 on $\log n$ is tighter in shape. With only `FishLife` traits the $r$ prior should be wider; the point here is the mean and the package slot, not a fitted assessment.
+The worked prior is stored in the RDS with the species rates. The log-SD 0.3 on $r$ is the OM-derived default in `03.0_bsh-prior.Rmd` and Rebuild–SPiCT. The worked SPiCT slot also puts 0.3 on $\log n$. Rebuild–SPiCT instead scales the $\log n$ SD so that $B_{\mathrm{MSY}}/K$ has CV 0.3, because a fixed SD of 0.3 on $\log n$ is tighter in shape. With only `FishLife` traits the $r$ prior should be wider; the point here is the mean and the package slot, not a fitted assessment.
 
 # Data Availability
 

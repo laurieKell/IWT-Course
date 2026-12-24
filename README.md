@@ -6,6 +6,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 |:---|:---|
 | [Timetable](sessions/timetable.md) | Five days: managers, then scientists |
 | [Tutorial](sessions/notes/tutorial.md) | Operating model, then a simulated length fit |
+| [Simple examples](examples/README.md) | Short Rmds that purl to adaptable R scripts |
 | [References](sessions/references.md) | Software and papers |
 | [`references.bib`](references.bib) | Shared BibTeX file cited by the notebooks |
 | [Case studies](sessions/notes/casestudies-iotc.md) | Stocks used in class |
@@ -14,13 +15,13 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Manager slides](sessions/timetable.md#course-1-managers) | Days 1–2: executive summaries, Kobe, CITES and IUCN, ERA/PSA, risk, MCS |
 | [What-if apps](shiny/README.md) | Days 1–2: one Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
 | [Scientist slides](sessions/timetable.md#course-2-scientists) | Days 3–4: case studies, operating model, priors, JABBA, FLicc, diagnostics, oceans, Kobe, forecasts |
-| [Day 5 slides](sessions/slides/joint/joint_Day5.Rmd) | Joint close: own cases, transfer, and the expectations check |
-| [Kobe framework slides](sessions/slides/scientists/07_KobeFramework.Rmd) | Scientists, Day 4: IOTC blue shark Kobe advice |
-| [Life history slides](sessions/slides/scientists/03_LifeHistory.Rmd) | Scientists, Day 3: traits, priors, ERA/PSA, size limits |
+| [Day 5 slides](sessions/slides/joint/D5_01_Joint.Rmd) | Joint close: own cases, transfer, and the expectations check |
+| [Kobe framework slides](sessions/slides/scientists/S4_01_KobeFramework.Rmd) | Scientists, Day 4: IOTC blue shark Kobe advice |
+| [Life history slides](sessions/slides/scientists/S1_03_LifeHistory.Rmd) | Scientists, Day 3: traits, priors, ERA/PSA, size limits |
 | [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `data/lhs.RData`; see [what-if apps](shiny/README.md) |
-| [Operating model slides](sessions/slides/scientists/02_OperatingModel.Rmd) | Scientists, Day 3: condition an SS3 assessment into an OM |
-| [JABBA slides](sessions/slides/scientists/04_JABBA.Rmd) | Scientists, Day 3: JABBA3 fit, status, and OM check |
-| [FLicc slides](sessions/slides/scientists/05_FLicc.Rmd) | Scientists, Day 3: length compositions, F, and SPR |
+| [Operating model slides](sessions/slides/scientists/S1_02_OperatingModel.Rmd) | Scientists, Day 3: condition an SS3 assessment into an OM |
+| [JABBA slides](sessions/slides/scientists/S2_01_JABBA.Rmd) | Scientists, Day 3: JABBA3 fit, status, and OM check |
+| [FLicc slides](sessions/slides/scientists/S2_02_FLicc.Rmd) | Scientists, Day 3: length compositions, F, and SPR |
 
 ## Getting started
 
@@ -46,17 +47,17 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
    source("scripts/run-ss3.R")
    ```
 
-   Or from a terminal: `Rscript scripts/run-ss3.R`. This runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. The constant-catch forecasts are written under `data/bsh-natl/fwd/`, and the `M` by `h` fits and forecasts under `data/bsh-natl/mh/`. A folder that already has `Report.sso` and `covar.sso` is skipped. The clone already contains those results, so this step finishes without calling `ss3.exe`. `07.3` reads the base forecasts. `07.6` reads the grid. Indian Ocean constant-catch forecasts are `scripts/run-iotc-fwd.R`; they write `data/bsh-iotc/fwd/` and `data/bsh-iotc/RData/kobe2iotc.rds`. Session figures for IOTC are `scripts/export-iotc-figs.R` after `01_ss-out` and `run-iotc-fwd`.
+   Or from a terminal: `Rscript scripts/run-ss3.R`. This runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. The constant-catch forecasts are written under `data/bsh-natl/fwd/`, and the `M` by `h` fits and forecasts under `data/bsh-natl/mh/`. A folder that already has `Report.sso` and `covar.sso` is skipped. The clone already contains those results, so this step finishes without calling `ss3.exe`. `07.3` reads the base forecasts. `07.6` reads the grid. Indian Ocean constant-catch forecasts are `scripts/run-iotc-fwd.R`; they write `data/bsh-iotc/fwd/` and `data/bsh-iotc/RData/kobe2iotc.rds`. Session figures for IOTC are `scripts/export-iotc-figs.R` after `01.0_ss-out` and `run-iotc-fwd`.
 
-   Then knit the notebooks. `04.1` fits JABBA3 with NUTS and needs `tmbstan`; that fit is about 8 minutes on a fresh clone, because the cache is not in the repo. `01_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `metadata`, the entire results `report`, the length compositions `lenComp`, the data frames `cpue`, `kobe` and `majuro`, the phase object `kobePhase`, the production function `production`, and the `FLR` objects `flstock`, `flsr`, `lenObs` and `lenFit`. `02_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. `07.1` writes the JABBA Kobe II matrices `kobe2jabba`. `07.3` writes the pooled matrix `kobe2`. `07.6` writes the grid matrix `kobe2mh`. From `Rmd/` the data path is `../data/<stock>`.
+   Then knit the notebooks. `04.1` fits JABBA3 with NUTS and needs `tmbstan`; that fit is about 8 minutes on a fresh clone, because the cache is not in the repo. `01.0_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `metadata`, the entire results `report`, the length compositions `lenComp`, the data frames `cpue`, `kobe` and `majuro`, the phase object `kobePhase`, the production function `production`, and the `FLR` objects `flstock`, `flsr`, `lenObs` and `lenFit`. `02.0_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. `07.1` writes the JABBA Kobe II matrices `kobe2jabba`. `07.3` writes the pooled matrix `kobe2`. `07.6` writes the grid matrix `kobe2mh`. From `Rmd/` the data path is `../data/<stock>`.
 
-   Knit them one by one in numbered order, or knit every notebook in one go. `knit-all.R` uses course order, so `07_advice` runs before `07.1`. HTML goes under `Rmd/knit-check/`, with a pass/fail summary:
+   Knit them one by one in numbered order, or knit every notebook in one go. `knit-all.R` uses course order, so `07.0_advice` runs before `07.1`. HTML goes under `Rmd/`, with a pass/fail summary:
 
    ```r
    source("scripts/knit-all.R")
    ```
 
-   Or from a terminal: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04_jabba 05_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
+   Or from a terminal: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04.0_jabba 05.0_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
 
 `renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
 
@@ -85,26 +86,26 @@ Citations use the shared BibTeX file `references.bib`. In a notebook, write `@me
 
 | Notebook | What it does |
 |:---|:---|
-| [01_ss-out](Rmd/01_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts, including the Kobe and Majuro phase objects |
-| [02_cond-om](Rmd/02_cond-om.Rmd) | Condition the blue shark operating models |
-| [03_bsh-prior](Rmd/03_bsh-prior.Rmd) | Life-history prior for \(r\) |
-| [04_jabba](Rmd/04_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |
+| [01.0_ss-out](Rmd/01.0_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts, including the Kobe and Majuro phase objects |
+| [02.0_cond-om](Rmd/02.0_cond-om.Rmd) | Condition the blue shark operating models |
+| [03.0_bsh-prior](Rmd/03.0_bsh-prior.Rmd) | Life-history prior for \(r\) |
+| [04.0_jabba](Rmd/04.0_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |
 | [04.1_jabba-bsh-natl](Rmd/04.1_jabba-bsh-natl.Rmd) | Recreation of the ICCAT 2023 North Atlantic blue shark JABBA assessment from catch and CPUE |
-| [05_flicc-sim](Rmd/05_flicc-sim.Rmd) | Simulate lengths and fit FLicc |
+| [05.0_flicc-sim](Rmd/05.0_flicc-sim.Rmd) | Simulate lengths and fit FLicc |
 | [05.1_flicc-bsh-io](Rmd/05.1_flicc-bsh-io.Rmd) | FLicc on Indian Ocean blue shark lengths |
-| [06_diags](Rmd/06_diags.Rmd) | Index residuals and process deviations |
+| [06.0_diags](Rmd/06.0_diags.Rmd) | Index residuals and process deviations |
 | [06.1_diags-3strands](Rmd/06.1_diags-3strands.Rmd) | Three-strand diagnostic checklist |
 | [06.2_diags-peelback](Rmd/06.2_diags-peelback.Rmd) | Retrospective, hindcast, and backtest |
-| [07_advice](Rmd/07_advice.Rmd) | Kobe status, phase plot, catch relative to MSY |
+| [07.0_advice](Rmd/07.0_advice.Rmd) | Kobe status, phase plot, catch relative to MSY |
 | [07.1_kobe-bsh-io](Rmd/07.1_kobe-bsh-io.Rmd) | MVLN cloud, JABBA Kobe, Kobe II strategy matrix |
 | [07.2_forecast-mvln-bsh-io](Rmd/07.2_forecast-mvln-bsh-io.Rmd) | Projections at \(F = 0\) and \(F = F_{MSY}\) |
 | [07.3_kobe-bsh-pooled](Rmd/07.3_kobe-bsh-pooled.Rmd) | North Atlantic Kobe II matrix pooling the SS3 and JABBA3 models (SS3 constant-catch forecasts from `scripts/run-ss3-fwd.R`, JABBA3 from `04.1`) |
 | [07.4_kobe-bsh-natl](Rmd/07.4_kobe-bsh-natl.Rmd) | North Atlantic SS3 and JABBA3 on the same Kobe plots; SSB vs exploitable biomass |
-| [07.5_kobePhase](Rmd/07.5_kobePhase.Rmd) | Kobe and Majuro phase plots from `kobePhase.rds`, with production functions for each BSH assessment |
+| [07.5_kobe-phase](Rmd/07.5_kobe-phase.Rmd) | Kobe and Majuro phase plots from `kobePhase.rds`, with production functions for each BSH assessment |
 | [07.6_mh-grid](Rmd/07.6_mh-grid.Rmd) | M by h grid: production and Kobe plots, forecasts, and Kobe II matrix (SS3 runs from `scripts/run-mh-grid.R`) |
-| [08_scenarios](Rmd/08_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
-| [09_jabba-len](Rmd/09_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
-| [10_lh-indonesia](Rmd/10_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife traits, size limits, demographic and production priors, rebuilding |
+| [08.0_scenarios](Rmd/08.0_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
+| [09.0_jabba-len](Rmd/09.0_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
+| [10.0_lh-indonesia](Rmd/10.0_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife traits, size limits, demographic and production priors, rebuilding |
 
 `07.1` and `07.2` use the Indian Ocean extract, `data/bsh-iotc`.
 `10` reads `data/indonesia/elasmo.csv` and `elasmo_data.csv`.

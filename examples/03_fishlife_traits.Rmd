@@ -1,0 +1,47 @@
+---
+title: "FishLife traits"
+subtitle: "Look up one species and print the trait means"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads FishLife means. Change the taxon string for another species. The full prior notebook is `Rmd/03.0_bsh-prior.Rmd`.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE)
+```
+
+## Change this block
+
+```{r inputs}
+taxon = "Elasmobranchii_Carcharhiniformes_Carcharhinidae_Prionace_glauca"
+```
+
+## Trait means
+
+```{r traits}
+suppressPackageStartupMessages(library(FishLife))
+db = FishLife::FishBase_and_RAM
+row = match(taxon, db$ParentChild_gz[, "ChildName"])
+if (is.na(row)) stop("Taxon not found in FishLife: ", taxon)
+
+traitNm = c(
+  "linf", "k", "winf", "amax", "amat", "m", "l50", "temperature",
+  "lnvar", "rho", "lnmasps", "lnmargsd", "s", "logits", "fmsym",
+  "fmsy", "lnr", "r", "lhg", "g")
+logTrait = c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
+mu = db$beta_gv[row, ]
+names(mu) = traitNm
+natural = mu
+natural[logTrait] = exp(mu[logTrait])
+
+knitr::kable(
+  data.frame(
+    Trait = c("Linf (cm)", "k", "L50 (cm)", "M", "Steepness", "r", "Fmsy"),
+    Value = round(c(
+      natural["linf"], natural["k"], natural["l50"], natural["m"],
+      natural["s"], natural["r"], natural["fmsy"]), 3)),
+  row.names = FALSE)
+```

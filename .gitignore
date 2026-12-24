@@ -8,9 +8,12 @@
 # knitr / renders
 **/cache/
 Rmd/*_files/
+examples/*_files/
+examples/*.R
 *.html
 !sessions/assets/kobe-colors.html
 Rmd/knit-check/
+*.log
 
 # Local copies of superseded session drafts
 backup/
@@ -72,6 +75,7 @@ data/**
 
 # Indian Ocean forecast folders are regenerated locally
 data/bsh-iotc/fwd/
+data/**/refit/
 
 # Offline package bundle (published as a release asset, not committed)
 offline/

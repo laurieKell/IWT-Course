@@ -1,0 +1,51 @@
+---
+title: "Operating-model MSY"
+subtitle: "Read one conditioned stock and print the equilibrium yield"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads `om/<stock>.rds` written by `02.0_cond-om.Rmd`. Change the stock id for another ocean.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-iotc"
+omFile = file.path("..", "om", paste0(stockId, ".rds"))
+```
+
+## Equilibrium reference points
+
+```{r read}
+suppressPackageStartupMessages(library(FLCore))
+om = readRDS(omFile)
+rp = refpts(om$eql)
+knitr::kable(
+  data.frame(
+    Stock = stockId,
+    MSY = round(as.numeric(rp["msy", "yield"])),
+    Bmsy = round(as.numeric(rp["msy", "biomass"])),
+    Fmsy = round(as.numeric(rp["msy", "harvest"]), 3)),
+  row.names = FALSE)
+```
+
+## Catch and spawning biomass
+
+```{r plot}
+library(ggplot2)
+cq = as.data.frame(catch(om$stk))
+sb = as.data.frame(ssb(om$stk))
+df = rbind(
+  data.frame(year = cq$year, value = cq$data, series = "Catch"),
+  data.frame(year = sb$year, value = sb$data, series = "SSB"))
+ggplot(df, aes(year, value, colour = series)) +
+  geom_line() +
+  labs(x = NULL, y = "Tonnes", title = stockId, colour = NULL) +
+  theme_bw()
+```

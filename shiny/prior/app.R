@@ -1,4 +1,4 @@
-# Prior / Fmsy interval — companion to Rmd/03_bsh-prior.Rmd
+# Prior / Fmsy interval — companion to Rmd/03.0_bsh-prior.Rmd
 # Species list comes from data/lhs.RData (FishLife means).
 # A new stock: add a row to lhs.RData, or choose level = stock and type r / Fmsy.
 
@@ -93,7 +93,7 @@ ui <- fluidPage(
         numericInput("fmsy_stock", "FMSY (typed)", value = 0.03, min = 0.001, max = 1, step = 0.001)
       ),
       helpText(
-        "Same logic as Rmd/03_bsh-prior.Rmd. Species/genus means come from data/lhs.RData. ",
+        "Same logic as Rmd/03.0_bsh-prior.Rmd. Species/genus means come from data/lhs.RData. ",
         "Assessment FMSY for Indian Ocean blue shark (~0.18) is not this prior."
       )
     ),
