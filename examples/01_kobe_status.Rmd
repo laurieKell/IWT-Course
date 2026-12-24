@@ -1,0 +1,51 @@
+---
+title: "SS3 Kobe status"
+subtitle: "Read the assessment end-year B/BMSY and F/FMSY"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads `kobe.rds` and `metadata.rds` written by `01.0_ss-out.Rmd`. Change the stock id, then purl the file if you want a plain R script.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-iotc"
+dataDir = file.path("..", "data", stockId, "RData")
+```
+
+## Read the extract
+
+```{r read}
+kb = readRDS(file.path(dataDir, "kobe.rds"))
+meta = readRDS(file.path(dataDir, "metadata.rds"))
+kb = kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
+end = kb[nrow(kb), ]
+knitr::kable(
+  data.frame(
+    Stock = stockId,
+    Year = end$year,
+    `B/Bmsy` = round(end$stock, 2),
+    `F/Fmsy` = round(end$harvest, 2),
+    check.names = FALSE),
+  row.names = FALSE)
+```
+
+## Plot the track
+
+```{r plot}
+library(ggplot2)
+ggplot(kb, aes(stock, harvest)) +
+  geom_hline(yintercept = 1, linewidth = 0.3) +
+  geom_vline(xintercept = 1, linewidth = 0.3) +
+  geom_path(colour = "#1b4f72") +
+  geom_point(data = end, size = 3, colour = "#b03a2e") +
+  labs(x = "B / Bmsy", y = "F / Fmsy", title = stockId) +
+  theme_bw()
+```

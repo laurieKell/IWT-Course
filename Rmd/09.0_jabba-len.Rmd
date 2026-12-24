@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook simulates length compositions, catch and an exploitable-biomass index, uses the lengths to set the JABBA3 selectivity, and then fits the surplus-production model. The simulator is the one used in `05_flicc-sim.Rmd`.
+This notebook simulates length compositions, catch and an exploitable-biomass index, uses the lengths to set the JABBA3 selectivity, and then fits the surplus-production model. The simulator is the one used in `05.0_flicc-sim.Rmd`.
 
 Lengths enter the surplus-production fit through the JABBA-Select exploitable-biomass curve [@winker2020jabbselect; @winker2018jabba].
 
@@ -36,7 +36,7 @@ suppressPackageStartupMessages({
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("09_jabba-len.R")` from `scripts/`.
+Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("09.0_jabba-len.R")` from `scripts/`.
 
 Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
 
@@ -46,10 +46,10 @@ This notebook reads and writes no files. The lengths, catch and exploitable-biom
 
 ```r
 # working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/09_jabba-len.Rmd", output = "scripts/09_jabba-len.R")
+knitr::purl("Rmd/09.0_jabba-len.Rmd", output = "scripts/09.0_jabba-len.R")
 
 # working directory: scripts
-source("09_jabba-len.R")
+source("09.0_jabba-len.R")
 ```
 
 ```{r folders, message=FALSE, warning=FALSE}
@@ -70,7 +70,7 @@ themeOm<-function() {
 
 # Objects
 
-The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population. The simulator is copied here so this file runs on its own. `05_flicc-sim.Rmd` fits FLicc to the same lengths.
+The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population. The simulator is copied here so this file runs on its own. `05.0_flicc-sim.Rmd` fits FLicc to the same lengths.
 
 | Object | Contents |
 |:---|:---|
@@ -88,7 +88,7 @@ The lengths are simulated. JABBA3 has no length-composition likelihood, so the l
 One stock. Growth is von Bertalanffy: $L_\infty = 80$ cm, $k = 0.25$, $t_0 = -0.1$. $M = 0.30$. Maturity is logistic at 45 and 52 cm. Weight is $10^{-5} L^{3}$. Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15. Apical $F$ rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the 2016–2020 length samples are an equilibrium catch. Each of those years is a sample of 500 fish. Catch and the index run from 1996 to 2020. The seed is 5.
 
 ```{r simulate}
-# Same inputs and simulator as 05_flicc-sim.Rmd.
+# Same inputs and simulator as 05.0_flicc-sim.Rmd.
 simFishery<-function(seed = 5) {
   set.seed(seed)
   par=c(

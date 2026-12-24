@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook is a checklist of the three diagnostic strands, with worked examples from @kellcardinale2026strands. It is a sub-document of `06_diags.Rmd`. The cookbook diagnostics are those of @carvalho2021cookbook.
+This notebook is a checklist of the three diagnostic strands, with worked examples from @kellcardinale2026strands. It is a sub-document of `06.0_diags.Rmd`. The cookbook diagnostics are those of @carvalho2021cookbook.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -35,7 +35,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Sub-document of `06_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+Sub-document of `06.0_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
 
 ```r
 # working directory: the project folder (IWT-Course)

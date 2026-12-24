@@ -31,10 +31,10 @@ Scientists on Days 3–4 fit methods, check diagnostics, and produce Kobe produc
 
 - **Case studies:** which IOTC sharks have SS3, JABBA, or ERA.
 - **Truth check:** Indian Ocean blue shark SS3 is the stock that later notebooks treat as known.
-- **Extract:** [01](../../../Rmd/01_ss-out.Rmd) reads the fitted SS3 folders and writes `R` objects. Class does not re-run SS3.
-- **Second half:** [Operating model](02_OperatingModel.Rmd) conditions that extract into a stock later notebooks can project.
+- **Extract:** [01](../../../Rmd/01.0_ss-out.Rmd) reads the fitted SS3 folders and writes `R` objects. Class does not re-run SS3.
+- **Second half:** [Operating model](S1_02_OperatingModel.Rmd) conditions that extract into a stock later notebooks can project.
 
-Notebooks: [01](../../../Rmd/01_ss-out.Rmd), [02](../../../Rmd/02_cond-om.Rmd). Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
+Notebooks: [01](../../../Rmd/01.0_ss-out.Rmd), [02](../../../Rmd/02.0_cond-om.Rmd). Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -121,10 +121,10 @@ Open the project. Knit from `Rmd/`, or purl to a script. Paths in the notebook a
 
 ```r
 # working directory: the project folder
-knitr::purl("Rmd/01_ss-out.Rmd", output = "scripts/01_ss-out.R")
+knitr::purl("Rmd/01.0_ss-out.Rmd", output = "scripts/01.0_ss-out.R")
 
 # working directory: scripts
-source("01_ss-out.R")
+source("01.0_ss-out.R")
 ```
 
 - Each fitted assessment is a folder under `data/` that contains `Report.sso`.
@@ -211,18 +211,18 @@ Read the figure as data quality: coverage, gaps, and whether the three series te
 
 | Later notebook | Reads from the extract |
 |:---|:---|
-| [02](../../../Rmd/02_cond-om.Rmd) | `flstock.rds`, `flsr.rds` |
-| [04](../../../Rmd/04_jabba.Rmd) | `kobe.rds` for the SS3 status track |
+| [02](../../../Rmd/02.0_cond-om.Rmd) | `flstock.rds`, `flsr.rds` |
+| [04](../../../Rmd/04.0_jabba.Rmd) | `kobe.rds` for the SS3 status track |
 | [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd) | length objects from the extract |
-| [06](../../../Rmd/06_diags.Rmd) | `cpue.rds` residuals |
-| [07](../../../Rmd/07_advice.Rmd), [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) | `kobe.rds`, `kobePhase.rds` |
-| [08](../../../Rmd/08_scenarios.Rmd) | `kobe.rds` and `metadata.rds` for each ocean |
+| [06](../../../Rmd/06.0_diags.Rmd) | `cpue.rds` residuals |
+| [07](../../../Rmd/07.0_advice.Rmd), [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) | `kobe.rds`, `kobePhase.rds` |
+| [08](../../../Rmd/08.0_scenarios.Rmd) | `kobe.rds` and `metadata.rds` for each ocean |
 
 `01` loops over every `data/` folder that contains `Report.sso`, including the Atlantic blue shark and shortfin mako folders. The scientist truth check stays Indian Ocean blue shark.
 
 ## Second half of Session 1 {#cs-om-pointer}
 
-After coffee the same session conditions the operating model. Use the [Operating model](02_OperatingModel.Rmd) slides and [02](../../../Rmd/02_cond-om.Rmd).
+After coffee the same session conditions the operating model. Use the [Operating model](S1_02_OperatingModel.Rmd) slides and [02](../../../Rmd/02.0_cond-om.Rmd).
 
 ```
 SS3 folder  →  01 reads Report.sso  →  flstock, flsr, kobe, cpue, lengths
@@ -239,17 +239,17 @@ SS3 folder  →  01 reads Report.sso  →  flstock, flsr, kobe, cpue, lengths
 The timetable asks for IOTC sharks as the case studies, and ICCAT blue shark as the methods check.
 
 - Same species, another commission, SS3 folders already under `data/bsh-natl` and `data/bsh-satl`.
-- Day 4 compares the three oceans on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year ([08](../../../Rmd/08_scenarios.Rmd)).
+- Day 4 compares the three oceans on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year ([08](../../../Rmd/08.0_scenarios.Rmd)).
 - North Atlantic status is near the reference point. South Atlantic status is on the other side of both axes. Those differences are why one IOTC green cell is not a general shark result ([@iccat2024bsh]).
 - Do not pool the three oceans into one IOTC advice sentence.
 
 ## In class, first half {#cs-class}
 
 1. Walk the case-study table. Name the method and the product for one stock that is not blue shark.
-2. Open [01](../../../Rmd/01_ss-out.Rmd). Confirm that `data/bsh-iotc/Report.sso` is present. If `RData/` is empty, knit `01` first.
+2. Open [01](../../../Rmd/01.0_ss-out.Rmd). Confirm that `data/bsh-iotc/Report.sso` is present. If `RData/` is empty, knit `01` first.
 3. Read catch and CPUE from the cache. Say which series a JABBA fit would see.
 4. Say why SS3 is treated as truth here, and what that claim does not cover: catch reconstruction, and stocks that have only an ERA.
-5. Leave the operating-model conditioning for the second half, on [02_OperatingModel](02_OperatingModel.Rmd).
+5. Leave the operating-model conditioning for the second half, on [S1_02_OperatingModel](S1_02_OperatingModel.Rmd).
 
 Assisted R is enough. The notebooks hide the code; the objects and the figures are the product.
 
@@ -257,9 +257,9 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 
 - IOTC blue shark and shortfin mako have $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. Other IOTC sharks in the notes have ERA ranks or an unused preliminary assessment.
 - Indian Ocean blue shark SS3 is the truth check because the extract supplies catch, CPUE, lengths, and a Kobe series.
-- [01](../../../Rmd/01_ss-out.Rmd) reads `Report.sso` and writes `data/<stock>/RData/`. SS3 is not re-run.
+- [01](../../../Rmd/01.0_ss-out.Rmd) reads `Report.sso` and writes `data/<stock>/RData/`. SS3 is not re-run.
 - Cached Indian Ocean catch and the three CPUE series used later are on the previous slides.
-- Session 1 continues with the operating model: [02_OperatingModel](02_OperatingModel.Rmd).
+- Session 1 continues with the operating model: [S1_02_OperatingModel](S1_02_OperatingModel.Rmd).
 
 ## References {#cs-references}
 

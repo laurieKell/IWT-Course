@@ -15,7 +15,7 @@ format:
     margin: 0.08
     css:
       - ../../assets/kobe-slides.css
-      - ../../assets/03_lifehistory-slides.css
+      - ../../assets/life-history-slides.css
     include-after-body: ../../assets/kobe-colors.html
     code-fold: true
 execute:
@@ -34,7 +34,7 @@ Scientific advice is **tiered**: the method should match the data ([VoI / VoC fr
 
 **Course thread:** Indian Ocean blue shark (IOTC) for priors and JABBA; Indonesian sharks and rays for ERA/PSA and size limits ([@kepdirjen2026]).
 
-Notebooks: [03](../../../Rmd/03_bsh-prior.Rmd), [10](../../../Rmd/10_lh-indonesia.Rmd).
+Notebooks: [03](../../../Rmd/03.0_bsh-prior.Rmd), [10](../../../Rmd/10.0_lh-indonesia.Rmd).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -117,7 +117,7 @@ Stress that life history answers “what is plausible?” — not “what is the
 - **Local studies** — best when available; often sparse for sharks.
 - **FishBase** — maturity length, $L_{\max}$, taxonomy ([@fishbase] via regional lists).
 - **FishLife** — predictive multivariate model for all fishes [@thorson2020fishlife; @thorson2023fishlife].
-- **Taxon matching** — species → genus → family when a tip is missing ([10](../../../Rmd/10_lh-indonesia.Rmd)).
+- **Taxon matching** — species → genus → family when a tip is missing ([10](../../../Rmd/10.0_lh-indonesia.Rmd)).
 :::
 
 ::: {.column width="48%"}
@@ -129,7 +129,7 @@ Stored traits include $\ln L_\infty$, $\ln k$, $\ln M$, $L_{50}$, $a_{\mathrm{ma
 
 Covariance among traits → draws for **prior uncertainty**, not a single plug-in vector.
 
-Course cache: `data/bsh-lh-prior.rds` from [03](../../../Rmd/03_bsh-prior.Rmd).
+Course cache: `data/bsh-lh-prior.rds` from [03](../../../Rmd/03.0_bsh-prior.Rmd).
 :::
 :::::
 
@@ -193,7 +193,7 @@ See [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd).
 
 ## Blue shark: $r$ priors on EB {#life-history-r-prior}
 
-FishLife draws (asem) vs **OM-derived** $r_{\mathrm{EB}}$ from conditioned blue shark stocks ([02](../../../Rmd/02_cond-om.Rmd), [03](../../../Rmd/03_bsh-prior.Rmd)).
+FishLife draws (asem) vs **OM-derived** $r_{\mathrm{EB}}$ from conditioned blue shark stocks ([02](../../../Rmd/02.0_cond-om.Rmd), [03](../../../Rmd/03.0_bsh-prior.Rmd)).
 
 ```{r r-prior-plot, echo=FALSE, fig.width=8.6, fig.height=4.8}
 marks = transform(
@@ -221,7 +221,7 @@ ggplot(sim, aes(r)) +
   themeLh()
 ```
 
-Life-history $r$ is **lower and wider** than OM $r$. At Tier 2, catch and index must **update** those priors ([@winker2018jabba]; [04](../../../Rmd/04_jabba.Rmd)).
+Life-history $r$ is **lower and wider** than OM $r$. At Tier 2, catch and index must **update** those priors ([@winker2018jabba]; [04](../../../Rmd/04.0_jabba.Rmd)).
 
 ## OM equilibrium: $r$, $p$, $B_{\mathrm{MSY}}/K$
 
@@ -243,7 +243,7 @@ SPiCT uses $n = p + 1$ with $B_{\mathrm{MSY}}/K = n^{-1/(n-1)}$.
 | Route | When to use | $r$ / shape | $K$ / $B_1/K$ |
 |:---|:---|:---|:---|
 | **FishLife asem** | No conditioned OM | Median EB $r$, log-SD from draws; $B_{\mathrm{MSY}}/K$ median | JABBA3 `half8`; SPiCT `logK` off |
-| **OM equilibrium** | After [02](../../../Rmd/02_cond-om.Rmd) | $r_{\mathrm{EB}}$, log-SD **0.3** | OM $K$; `bkinit` log-SD **0.5** |
+| **OM equilibrium** | After [02](../../../Rmd/02.0_cond-om.Rmd) | $r_{\mathrm{EB}}$, log-SD **0.3** | OM $K$; `bkinit` log-SD **0.5** |
 
 JABBA3 [@jabba3]: Pella model, lag at $a_{\mathrm{mat}}$, $\rho = 0.75$.
 
@@ -270,14 +270,14 @@ IATTC shark limits often phrase risk in **generations**; $\tau$ links years to g
 @hobday2011eraf **Level 2** — productivity–susceptibility analysis [@patrick2009psa]:
 
 - **Productivity P** (1 = low, 3 = high): mean of scored attributes ($r$, $t_{\max}$, $L_{\max}$, $k$, $M$, $t_m$).
-- **Susceptibility S:** fishery overlap, selectivity, post-release mortality — **not scored** in [10](../../../Rmd/10_lh-indonesia.Rmd).
+- **Susceptibility S:** fishery overlap, selectivity, post-release mortality — **not scored** in [10](../../../Rmd/10.0_lh-indonesia.Rmd).
 - **Vulnerability:** distance from $P = 3$, $S = 1$.
 
 **P is not MSY status.** A low **P** does not automatically justify a TAC; it prioritises precaution and MCS.
 
 ## Indonesia: lowest productivity scores {#productivity-score-indonesia}
 
-Mean Patrick **P** from FishLife traits on the Indonesia list ([10](../../../Rmd/10_lh-indonesia.Rmd)). Colour is the taxon match. The lowest scores are the species where a precautionary ranking matters most.
+Mean Patrick **P** from FishLife traits on the Indonesia list ([10](../../../Rmd/10.0_lh-indonesia.Rmd)). Colour is the taxon match. The lowest scores are the species where a precautionary ranking matters most.
 
 ```{r psa-plot, echo=FALSE, fig.width=8.8, fig.height=5.4}
 if (hasIndo && nrow(psa)) {
@@ -298,7 +298,7 @@ if (hasIndo && nrow(psa)) {
     themeLh()
 } else {
   plot.new()
-  text(0.5, 0.5, "Knit 10_lh-indonesia.Rmd to refresh lh-indonesia.rds", cex = 1.1)
+  text(0.5, 0.5, "Knit 10.0_lh-indonesia.Rmd to refresh lh-indonesia.rds", cex = 1.1)
 }
 ```
 
@@ -340,7 +340,7 @@ IOTC use of the same traits: **ERA ranking** where the fishery is data-limited, 
 | 2. Traits → equilibrium | FLife + optional FishLife draws | FLife per species |
 | 3. Production parameters | $r_{\mathrm{EB}}$, $p$, $B_{\mathrm{MSY}}/K$ | Same + Patrick **P** |
 | 4. Assessment hook | JABBA / SS3 priors & PE settings | PSA primary for many rows |
-| 5. Advice product | Kobe status & catch options ([07](../../../Rmd/07_advice.Rmd)) | Rankings, quotas, size rules |
+| 5. Advice product | Kobe status & catch options ([07](../../../Rmd/07.0_advice.Rmd)) | Rankings, quotas, size rules |
 
 **Can say (with data tier honesty):** plausible $r$ and $F_{\mathrm{MSY}}$ ranges; rebuilding order-of-magnitude; relative productivity; whether size rules protect spawners.
 
@@ -365,7 +365,7 @@ Traits (FishLife / local)
 - **PSA P** ranks productivity; **Kobe** needs higher tiers — complementary, not interchangeable.
 - **Size limits** vs $L_m$ are a direct management use of the same traits.
 
-Notebooks: [03](../../../Rmd/03_bsh-prior.Rmd), [10](../../../Rmd/10_lh-indonesia.Rmd). Compare with [Kobe framework](07_KobeFramework.Rmd).
+Notebooks: [03](../../../Rmd/03.0_bsh-prior.Rmd), [10](../../../Rmd/10.0_lh-indonesia.Rmd). Compare with [Kobe framework](S4_01_KobeFramework.Rmd).
 
 Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It reads `data/lhs.RData`. See [what-if apps](../../../shiny/README.md).
 

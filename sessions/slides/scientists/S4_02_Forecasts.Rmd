@@ -27,7 +27,7 @@ execute:
 
 ## What this session adds {#fc-aim}
 
-Current status is the previous Session 4 block: [Kobe framework](07_KobeFramework.Rmd) and [07](../../../Rmd/07_advice.Rmd). This hour is forecasts and advice ([@iotc2025bsh]; [@walterwinker2020k2sm]).
+Current status is the previous Session 4 block: [Kobe framework](S4_01_KobeFramework.Rmd) and [07](../../../Rmd/07.0_advice.Rmd). This hour is forecasts and advice ([@iotc2025bsh]; [@walterwinker2020k2sm]).
 
 - Notebook [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) projects Indian Ocean blue shark at $F = 0$ and $F = F_{\mathrm{MSY}}$, and draws the MVLN status cloud from SS3.
 - A Kobe II matrix is advice under constant catch or constant $F$: the probability of staying in the green cell.
@@ -114,7 +114,7 @@ A forecast starts from the current Kobe point. Indian Ocean SS3 in `r if (!is.nu
 - Uncertainty on status is a cloud. Uncertainty on a measure is a probability in a matrix cell.
 - IOTC has not adopted reference points or a harvest control rule for sharks ([@iotcres1510]). The matrix compares options. It does not choose the catch.
 
-Current-state figures stay on [07_KobeFramework](07_KobeFramework.Rmd).
+Current-state figures stay on [S4_01_KobeFramework](S4_01_KobeFramework.Rmd).
 
 ## What notebook 07.2 actually computes {#fc-072}
 
@@ -271,7 +271,7 @@ Then stop. Choosing the measure is a Commission decision. MCS is whether that me
 - Published IOTC advice remains: no increase in catch until the catch series is revised ([@iotc2025bsh]).
 - A Kobe II matrix is advice under constant catch or $F$. It is not a harvest control rule.
 
-Notebook: [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd). Related: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd), [07_KobeFramework](07_KobeFramework.Rmd).
+Notebook: [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd). Related: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd), [S4_01_KobeFramework](S4_01_KobeFramework.Rmd).
 
 ## References {#fc-references}
 

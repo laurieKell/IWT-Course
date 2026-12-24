@@ -1,0 +1,64 @@
+---
+title: "FLicc on cached lengths"
+subtitle: "Fit one fleet of Indian Ocean blue shark lengths"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads `data/bsh-iotc/flicc_inputs.rds` and fits FLicc. Change `nYears` or the cache path for another extract. The full notebook is `Rmd/05.1_flicc-bsh-io.Rmd`.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+## Change this block
+
+```{r inputs}
+cache = file.path("..", "data", "bsh-iotc", "flicc_inputs.rds")
+nYears = 10
+selFun = "logistic"
+```
+
+## Fit
+
+```{r fit}
+suppressPackageStartupMessages({
+  library(FLCore)
+  library(FLicc)
+})
+inp = readRDS(cache)
+lfd = FLQuantLen(lfd_long_to_wide(inp$lfdDf), unit = "cm", midL = isTRUE(inp$meta$midL))
+lhPar = FLPar(
+  linf = inp$lhDf$value[inp$lhDf$param == "linf"],
+  k    = inp$lhDf$value[inp$lhDf$param == "k"],
+  M    = inp$lhDf$value[inp$lhDf$param == "M"],
+  L50  = inp$lhDf$value[inp$lhDf$param == "L50"],
+  a    = inp$lhDf$value[inp$lhDf$param == "a"],
+  b    = inp$lhDf$value[inp$lhDf$param == "b"])
+stkLen = stocklen(lfd, lhPar, m_model = "constant")
+yrs = as.numeric(dimnames(lfd[[1]])$year)
+yearsFit = yrs[yrs >= max(yrs) - (nYears - 1)]
+
+fit = fiticc(
+  lfd, stkLen,
+  sel_fun = selFun,
+  catch_by_gear = 1,
+  years = yearsFit,
+  settings = list(CVL = 0.1, obs_model = "dm", dm_theta = "saturating", maxsd = 3),
+  verbose = FALSE)
+flicc_convergence(fit)
+```
+
+## Terminal F and SPR
+
+```{r result}
+knitr::kable(
+  data.frame(
+    Year = max(yearsFit),
+    F = round(tail(as.numeric(fit$report$Fap), 1), 3),
+    SPR = round(tail(as.numeric(fit$report$spr), 1), 3)),
+  row.names = FALSE)
+plot_len(fit)
+```

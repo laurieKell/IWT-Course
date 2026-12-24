@@ -44,7 +44,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. The Kobe II matrices are written to `data/<stock>/RData/kobe2jabba.rds`.
+This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. The Kobe II matrices are written to `data/<stock>/RData/kobe2jabba.rds`. The JABBA Kobe track and terminal cloud are written to `kobeJabba.rds` for the Kobe framework slides.
 
 ```r
 # working directory: the project folder (IWT-Course)
@@ -60,7 +60,7 @@ For another stock, change only this block.
 
 ```{r inputs}
 # --- stock and paths ---
-# Extracts from 01_ss-out: data/<stock>/RData/{kobe,cpue,flstock,metadata}.rds
+# Extracts from 01.0_ss-out: data/<stock>/RData/{kobe,cpue,flstock,metadata}.rds
 stockId="bsh-iotc"
 dataDir=file.path("..", "data", stockId)
 ss3Dir=dataDir
@@ -150,7 +150,7 @@ u=readRDS(file.path(dataDir, "RData", "cpue.rds"))
 
 # Objects
 
-Sub-document of `07_advice.Rmd` (the point status). Kobe-type figures for the managers and scientists courses: the SS3 phase plot, an MVLN cloud, a JABBA3 Kobe, and Kobe II strategy matrices from $F = 0$ / $F = F_{MSY}$ and from constant-catch grids $0,\ldots,\mathrm{MSY}$. Forecasts at $F = 0$ and $F = F_{MSY}$ are `07.2_forecast-mvln-bsh-io.Rmd`. SS3 is not re-fitted.
+Sub-document of `07.0_advice.Rmd` (the point status). Kobe-type figures for the managers and scientists courses: the SS3 phase plot, an MVLN cloud, a JABBA3 Kobe, and Kobe II strategy matrices from $F = 0$ / $F = F_{MSY}$ and from constant-catch grids $0,\ldots,\mathrm{MSY}$. Forecasts at $F = 0$ and $F = F_{MSY}$ are `07.2_forecast-mvln-bsh-io.Rmd`. SS3 is not re-fitted.
 
 | Object | Contents |
 |:---|:---|
@@ -163,6 +163,7 @@ Sub-document of `07_advice.Rmd` (the point status). Kobe-type figures for the ma
 | `projC` | Projections at constant catch from 0 to MSY |
 | `kmF`, `kmC` | Kobe II P(green) matrices, in % of draws |
 | `kobe2jabba.rds` | Written file: `f` is `kmF`, `catch` is `kmC` |
+| `kobeJabba.rds` | Written file: JABBA `track` (`year`, `stock`, `harvest`) and terminal `cloud` |
 
 # Example: SS3 phase plot (trajectory)
 
@@ -357,12 +358,32 @@ if (!exists("fit")) {
 # Saving
 
 ```{r save}
+dir.create(file.path(dataDir, "RData"), showWarnings = FALSE, recursive = TRUE)
 if (exists("kmF") && exists("kmC")) {
   kobe2jabba = list(f = kmF, catch = kmC)
-  dir.create(file.path(dataDir, "RData"), showWarnings = FALSE, recursive = TRUE)
   saveRDS(kobe2jabba, file.path(dataDir, "RData", "kobe2jabba.rds"))
 } else {
   message("Kobe II matrices were not built, so kobe2jabba.rds was not written.")
+}
+if (exists("fit") && !is.null(fit$draws) && !is.null(fit$draws[["B/Bmsy"]])) {
+  ey = as.character(meta$endyr)
+  bb = fit$draws[["B/Bmsy"]]
+  ff = fit$draws[["F/Fmsy"]]
+  if (!ey %in% colnames(bb))
+    ey = colnames(bb)[ncol(bb)]
+  kobeJabba = list(
+    track = data.frame(
+      year = fit$years,
+      stock = fit$ts$est[fit$ts$quant == "B/Bmsy"],
+      harvest = fit$ts$est[fit$ts$quant == "F/Fmsy"]),
+    cloud = data.frame(
+      stock = as.numeric(bb[, ey]),
+      harvest = as.numeric(ff[, ey])))
+  kobeJabba$cloud = kobeJabba$cloud[
+    is.finite(kobeJabba$cloud$stock) & is.finite(kobeJabba$cloud$harvest), ]
+  saveRDS(kobeJabba, file.path(dataDir, "RData", "kobeJabba.rds"))
+} else {
+  message("No JABBA posterior draws, so kobeJabba.rds was not written.")
 }
 ```
 

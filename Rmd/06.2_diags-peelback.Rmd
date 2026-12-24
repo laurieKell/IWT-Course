@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook is a checklist for the peel-back diagnostics: the retrospective (Mohn's rho), the hindcast (MASE against a persistence forecast) and the backtest (the assessment and harvest control rule replayed on history). Choose one in the marked block and match the result to the table for that procedure. It is a sub-document of `06_diags.Rmd`.
+This notebook is a checklist for the peel-back diagnostics: the retrospective (Mohn's rho), the hindcast (MASE against a persistence forecast) and the backtest (the assessment and harvest control rule replayed on history). Choose one in the marked block and match the result to the table for that procedure. It is a sub-document of `06.0_diags.Rmd`.
 
 Retrospective patterns are those discussed by @hurtadoferro2015retro. Hindcast prediction skill is @kell2016hindcast and @kell2021validation. The three procedures sit in the external and robustness strands of @kellcardinale2026strands.
 
@@ -37,7 +37,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../methods` can be used in paths.
 
-Sub-document of `06_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+Sub-document of `06.0_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
 
 ```r
 # working directory: the project folder (IWT-Course)

@@ -184,7 +184,7 @@ Risk equivalence: thin data means stronger control. A low P does not raise the a
 
 ## Further reading
 
-Notebook [10](../../../Rmd/10_lh-indonesia.Rmd) builds the Indonesia trait table, Patrick **P**, and size-limit ratios. This deck stands alone for managers. Scientists use the notebook for the trait steps.
+Notebook [10](../../../Rmd/10.0_lh-indonesia.Rmd) builds the Indonesia trait table, Patrick **P**, and size-limit ratios. This deck stands alone for managers. Scientists use the notebook for the trait steps.
 
 Life-history material for assessment priors is a scientist session. Managers need the rank, the size rule, and the monitoring that follows.
 

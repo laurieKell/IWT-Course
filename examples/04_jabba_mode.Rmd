@@ -1,0 +1,61 @@
+---
+title: "JABBA3 mode fit"
+subtitle: "Fit one operating model at the posterior mode"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example fits JABBA3 to catch and exploitable biomass from `om/<stock>.rds`. `ndraws = 0` keeps the mode. The full notebook is `Rmd/04.0_jabba.Rmd`.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-iotc"
+omFile = file.path("..", "om", paste0(stockId, ".rds"))
+```
+
+## Data and priors
+
+```{r data}
+suppressPackageStartupMessages({
+  library(FLCore)
+  library(JABBA3)
+  library(ggplot2)
+})
+suppressWarnings(loadNamespace("icesdata"))
+
+om = readRDS(omFile)
+stk = FLCore::simplify(om$stk)
+mf = model.frame(
+  FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+  drop = TRUE)
+
+cv2lsd = function(cv) sqrt(log(1 + cv^2))
+rp = refpts(om$eql)
+# Short prior: OM MSY and a wide K. Replace with the OM equilibrium route in 04.
+dat = jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")],
+               data.frame(year = mf$year, ebiomass = 0.2), stock = stockId)
+pr = jb3_priors(
+  dat,
+  r = c(0.15, cv2lsd(0.25)),
+  K = c(5e5, cv2lsd(1)),
+  bkinit = c(1, cv2lsd(0.25)),
+  sdb = "igamma")
+mod = jb3_model(shape = "pella", BmsyK = 0.4, start = "index")
+```
+
+## Fit and plot
+
+```{r fit}
+fit = jabba3(dat, pr, mod, ndraws = 0)
+print(plot(fit, "simple") + labs(title = stockId))
+
+st = fit$ts[fit$ts$quant %in% c("B/Bmsy", "F/Fmsy") & fit$ts$year == max(fit$years), ]
+knitr::kable(st[, c("year", "quant", "est")], digits = 2, row.names = FALSE)
+```

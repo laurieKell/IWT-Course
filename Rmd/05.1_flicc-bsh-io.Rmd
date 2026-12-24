@@ -121,7 +121,7 @@ rebuild=FALSE
 
 # Example: purpose
 
-The simulated length example is `05_flicc-sim.Rmd`. This file is the blue shark SS3 case.
+The simulated length example is `05.0_flicc-sim.Rmd`. This file is the blue shark SS3 case.
 
 SS3 is not run here. A finished SS3 folder supplies length compositions through `sstruth::ssLen()`. FLicc is fitted to those lengths with life history taken from the same SS3 run. The product is selectivity, current $F$, and spawning potential (SPR). The Kobe lines stay blank.
 

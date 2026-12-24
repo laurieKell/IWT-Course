@@ -1,6 +1,6 @@
 # Knit every course notebook from Rmd/ and report failures.
 # Usage (project root): Rscript scripts/knit-all.R
-# Optional args: one or more basenames, e.g. Rscript scripts/knit-all.R 04_jabba 05_flicc-sim
+# Optional args: one or more basenames, e.g. Rscript scripts/knit-all.R 04.0_jabba 05.0_flicc-sim
 
 root <- local({
   args <- commandArgs(trailingOnly = FALSE)
@@ -36,8 +36,9 @@ if (!rmarkdown::pandoc_available("2.8"))
   stop("pandoc >= 2.8 is required. Install pandoc or RStudio, then re-run.")
 
 rmd_dir <- file.path(root, "Rmd")
-out_dir <- file.path(root, "Rmd", "knit-check")
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+out_dir <- rmd_dir
+summary_dir <- file.path(root, "Rmd", "knit-check")
+dir.create(summary_dir, recursive = TRUE, showWarnings = FALSE)
 
 want <- commandArgs(trailingOnly = TRUE)
 all_rmd <- sort(list.files(rmd_dir, pattern = "[.]Rmd$", full.names = TRUE))
@@ -49,8 +50,8 @@ if (length(want)) {
     stop("No matching Rmd among: ", paste(want, collapse = ", "))
 }
 
-# Course order: 07_advice before 07.1 ... 07.6, then 08.
-# Plain filename sort puts 07.1 ahead of 07_advice because "." sorts before "_".
+# Course order: 07.0_advice before 07.1 ... 07.6, then 08.0.
+# Parent notebooks use .0 so a plain filename sort matches this order.
 course_key <- function(path) {
   bn <- sub("[.]Rmd$", "", basename(path))
   m <- regmatches(bn, regexec("^([0-9]+)(?:\\.([0-9]+))?", bn))[[1]]
@@ -100,7 +101,7 @@ for (i in seq_along(all_rmd)) {
 }
 
 setwd(old_wd)
-summary_path <- file.path(out_dir, "knit-summary.csv")
+summary_path <- file.path(summary_dir, "knit-summary.csv")
 utils::write.csv(results, summary_path, row.names = FALSE)
 message("\n==== summary ====")
 print(results[, c("file", "ok", "seconds", "error")], right = FALSE, row.names = FALSE)

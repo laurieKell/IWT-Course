@@ -29,12 +29,12 @@ execute:
 
 Day 4 Session 3, after diagnostics: compare Indian Ocean, North Atlantic, and South Atlantic blue shark ([@iotc2025bsh]; [@courtney2023ss3natl]; [@cardoso2023ss3satl]).
 
-- Notebook [08](../../../Rmd/08_scenarios.Rmd) reads the conditioned operating models and the SS3 status series.
+- Notebook [08](../../../Rmd/08.0_scenarios.Rmd) reads the conditioned operating models and the SS3 status series.
 - Status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year.
 - OM productivity is $r$ and the Pella–Tomlinson shape $p$, on the exploitable-biomass scale.
-- Notebook [09](../../../Rmd/09_jabba-len.Rmd) shows that lengths can set JABBA selectivity.
+- Notebook [09](../../../Rmd/09.0_jabba-len.Rmd) shows that lengths can set JABBA selectivity.
 
-These slides use cached `kobe.rds`, `metadata.rds`, and the OM productivity table from [03](../../../Rmd/03_bsh-prior.Rmd). They do not re-run JABBA.
+These slides use cached `kobe.rds`, `metadata.rds`, and the OM productivity table from [03](../../../Rmd/03.0_bsh-prior.Rmd). They do not re-run JABBA.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -134,7 +134,7 @@ Years in `kobe.rds` after the assessment end year are forecast years. `08` does 
 
 ```r
 # working directory: the project folder
-knitr::purl("Rmd/08_scenarios.Rmd", output = "scripts/08_scenarios.R")
+knitr::purl("Rmd/08.0_scenarios.Rmd", output = "scripts/08.0_scenarios.R")
 ```
 
 - Reads `om/<stock>.rds` from `02`, and `metadata.rds` plus `kobe.rds` from `01`.
@@ -213,7 +213,7 @@ Do not average the three $B/B_{\mathrm{MSY}}$ values into one blue shark status.
 
 ## OM productivity: $r$ and $p$ {#oc-rp}
 
-`08` reports $r$, $K$, $B_{\mathrm{MSY}}/K$ and MSY from each OM equilibrium. Those values are already stored in `data/bsh-lh-prior.rds` by [03](../../../Rmd/03_bsh-prior.Rmd). Shape $p$ follows $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$. When $B_{\mathrm{MSY}}/K$ is below $1/e$, $p$ is negative.
+`08` reports $r$, $K$, $B_{\mathrm{MSY}}/K$ and MSY from each OM equilibrium. Those values are already stored in `data/bsh-lh-prior.rds` by [03](../../../Rmd/03.0_bsh-prior.Rmd). Shape $p$ follows $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$. When $B_{\mathrm{MSY}}/K$ is below $1/e$, $p$ is negative.
 
 ```{r rp-table, echo=FALSE}
 if (is.null(omEb)) {
@@ -247,7 +247,7 @@ Keep the scales apart when you compare oceans or methods.
 
 ## Notebook 09: lengths can set JABBA selectivity {#oc-len}
 
-[09](../../../Rmd/09_jabba-len.Rmd) is part of this session. JABBA3 has no length-composition likelihood. Lengths enter as a logistic selectivity, then as an EB/SB curve ([@winker2020jabbselect]; [@winker2018jabba]).
+[09](../../../Rmd/09.0_jabba-len.Rmd) is part of this session. JABBA3 has no length-composition likelihood. Lengths enter as a logistic selectivity, then as an EB/SB curve ([@winker2020jabbselect]; [@winker2018jabba]).
 
 - The notebook simulates one stock: growth, maturity, $M$, catch, an index, and length samples. It reads and writes no files.
 - Pooled lengths give $SL_{50}$ and $SL_{95}$. `jb3_selex()` turns that ogive, plus growth, maturity and weight, into the curve JABBA uses.
@@ -258,7 +258,7 @@ This is the length bridge from Day 3 FLicc to a biomass model. It is a simulatio
 
 ## What 09 asks you to read {#oc-len-read}
 
-Open [09](../../../Rmd/09_jabba-len.Rmd) and knit it. The figure to read is length composition beside the selectivity passed to JABBA.
+Open [09](../../../Rmd/09.0_jabba-len.Rmd) and knit it. The figure to read is length composition beside the selectivity passed to JABBA.
 
 - If the ascending limb is poorly sampled, $SL_{50}$ is a weak input.
 - If $M$ or $k$ is wrong, the EB/SB curve moves, and so can $B/B_{\mathrm{MSY}}$.
@@ -278,10 +278,10 @@ Use `08` to see whether the three truth stocks occupy the same region of the Kob
 
 ## In class {#oc-class}
 
-1. Knit or open [08](../../../Rmd/08_scenarios.Rmd). Confirm the three OM files and the three `kobe.rds` files.
+1. Knit or open [08](../../../Rmd/08.0_scenarios.Rmd). Confirm the three OM files and the three `kobe.rds` files.
 2. Read the end-year table. Name the cell for each ocean.
 3. Place $r$ and $p$ next to status: similar $r$ can still give different $B/B_{\mathrm{MSY}}$.
-4. Knit [09](../../../Rmd/09_jabba-len.Rmd). Say what lengths changed in the JABBA input.
+4. Knit [09](../../../Rmd/09.0_jabba-len.Rmd). Say what lengths changed in the JABBA input.
 5. Write one sentence per ocean: status, year, and one diagnostic caveat from the morning.
 
 ## Summary {#oc-summary}
@@ -289,10 +289,10 @@ Use `08` to see whether the three truth stocks occupy the same region of the Kob
 - The three blue shark stocks are the scenarios. Status is SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at `metadata$endyr`.
 - Cached end points: Indian Ocean green and far from the axes; North Atlantic near the axes; South Atlantic in the red cell.
 - OM $r$ and $p$ come from the cached productivity table. They describe the conditioned equilibrium.
-- [09](../../../Rmd/09_jabba-len.Rmd) shows that lengths can set JABBA selectivity through growth and maturity.
-- After lunch, Kobe current state is [07_KobeFramework](07_KobeFramework.Rmd). Forecasts follow in [07_Forecasts](07_Forecasts.Rmd).
+- [09](../../../Rmd/09.0_jabba-len.Rmd) shows that lengths can set JABBA selectivity through growth and maturity.
+- After lunch, Kobe current state is [S4_01_KobeFramework](S4_01_KobeFramework.Rmd). Forecasts follow in [S4_02_Forecasts](S4_02_Forecasts.Rmd).
 
-Notebooks: [08](../../../Rmd/08_scenarios.Rmd), [09](../../../Rmd/09_jabba-len.Rmd).
+Notebooks: [08](../../../Rmd/08.0_scenarios.Rmd), [09](../../../Rmd/09.0_jabba-len.Rmd).
 
 ## References {#oc-references}
 

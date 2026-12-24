@@ -232,7 +232,7 @@ readSS3Fn<-function(ss3Dir,covar          = FALSE,
       lenFit  = lenFit))
 }
 
-# One object per file written by 01_ss-out.Rmd.
+# One object per file written by 01.0_ss-out.Rmd.
 ss3Leaves<-function(ss) {
   list(
     metadata   = ss$inputs$metadata,

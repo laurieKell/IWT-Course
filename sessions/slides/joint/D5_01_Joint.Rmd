@@ -90,7 +90,7 @@ The blue shark path is: extract a rich assessment, fit JABBA or FLicc, check dia
 What travels to Indonesian multi-gear fisheries:
 
 - Name the data you actually have: species, lengths, catch, index, composition.
-- Keep life history as biology for $r$, $M$, and size limits ([@thorson2020fishlife]; [10](../../../Rmd/10_lh-indonesia.Rmd); [@kepdirjen2026]).
+- Keep life history as biology for $r$, $M$, and size limits ([@thorson2020fishlife]; [10](../../../Rmd/10.0_lh-indonesia.Rmd); [@kepdirjen2026]).
 - Treat reconstructed or mixed-gear catch as a first-order uncertainty, as with IOTC blue shark.
 - Write status in the strongest language the tier supports, then name the MCS that keeps risk from rising.
 

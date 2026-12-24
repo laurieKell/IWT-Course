@@ -1,0 +1,46 @@
+---
+title: "Kobe phase plot"
+subtitle: "Draw the SS3 track and the terminal MVLN cloud"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads `kobePhase.rds` written by `01.0_ss-out.Rmd`. Change the stock id for another assessment. The full notebook is `Rmd/07.5_kobe-phase.Rmd`.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, fig.width = 6.5, fig.height = 6)
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-iotc"
+dataDir = file.path("..", "data", stockId, "RData")
+```
+
+## Plot
+
+```{r plot}
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(plyr)
+  library(kobe)
+})
+ph = readRDS(file.path(dataDir, "kobePhase.rds"))
+meta = readRDS(file.path(dataDir, "metadata.rds"))
+pts = data.frame(stock = ph$kobeCloud$stock, harvest = ph$kobeCloud$harvest)
+pts = pts[is.finite(pts$stock) & is.finite(pts$harvest), ]
+trks = ph$kobe[ph$kobe$year >= meta$startyr & ph$kobe$year <= meta$endyr, ]
+trks$run = factor("MVLN")
+pts$run = factor("MVLN")
+
+kobePhaseMar2(
+  pts, trks = trks, mns = TRUE, size = 0.9,
+  xlab = expression(B / B[MSY]),
+  ylab = expression(F / F[MSY]),
+  xlim = 3, ylim = 2.5,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "steelblue")
+```

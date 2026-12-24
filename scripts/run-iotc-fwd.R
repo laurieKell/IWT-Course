@@ -2,7 +2,7 @@
 #
 # SS3 is not re-fitted: each scenario starts from ss3.par (use_par = 1) and runs
 # `ss3 -maxfn 0`. Forecasts are written under data/bsh-iotc/fwd/.
-# The Kobe II matrix used by sessions/slides/scientists/07_KobeFramework.Rmd is written to
+# The Kobe II matrix used by sessions/slides/scientists/S4_01_KobeFramework.Rmd is written to
 # data/bsh-iotc/RData/kobe2iotc.rds.
 #
 # From the project folder:
@@ -146,7 +146,7 @@ km3 = data.frame(scenario = as.character(matrixCatches), round(scale * k3[, yr3]
 
 if (!file.exists(file.path(rdDir, "flstock.rds")) ||
     !file.exists(file.path(rdDir, "cpue.rds")))
-  stop("Knit 01_ss-out.Rmd before the JABBA part of this script.")
+  stop("Knit 01.0_ss-out.Rmd before the JABBA part of this script.")
 stk = readRDS(file.path(rdDir, "flstock.rds"))
 u = readRDS(file.path(rdDir, "cpue.rds"))
 meta = readRDS(file.path(rdDir, "metadata.rds"))

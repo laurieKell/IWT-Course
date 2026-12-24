@@ -15,7 +15,7 @@ format:
     margin: 0.08
     css:
       - ../../assets/kobe-slides.css
-      - ../../assets/02_operatingmodel-slides.css
+      - ../../assets/operating-model-slides.css
     include-after-body: ../../assets/kobe-colors.html
     code-fold: true
 execute:
@@ -34,7 +34,7 @@ An **operating model** (OM) is a population that can be projected. In this cours
 
 The Commission has not adopted reference points for IOTC sharks. The OM still needs equilibrium benchmarks so projections and simpler models have a common scale ([@iotc2025bsh]).
 
-Notebook: [02](../../../Rmd/02_cond-om.Rmd). Read the assessment first: [01](../../../Rmd/01_ss-out.Rmd).
+Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Read the assessment first: [01](../../../Rmd/01.0_ss-out.Rmd).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -130,7 +130,7 @@ Worked example: Indian Ocean blue shark, `bsh-iotc`, years `r meta$startyr`–`r
 
 Conditioning is **not** a new fit to the data. It takes the assessment stock and makes a projection model whose equilibrium matches the stock-recruit curve used later.
 
-In [02](../../../Rmd/02_cond-om.Rmd) that means:
+In [02](../../../Rmd/02.0_cond-om.Rmd) that means:
 
 - Keep numbers, catch, maturity, weights, and natural mortality from the SS3 extract.
 - Hold steepness **$s$** at the SS3 value. Do not re-estimate it.
@@ -234,7 +234,7 @@ ggplot(selY, aes(age, value, colour = series, linetype = series)) +
 
 ## Spawning and exploitable biomass {#spawning-and-exploitable-biomass}
 
-SSB is mature biomass. Exploitable biomass (EB) is numbers $\times$ catch weight $\times$ selectivity (`icesdata::ebiomass`). JABBA later tracks EB, not SSB ([04](../../../Rmd/04_jabba.Rmd)).
+SSB is mature biomass. Exploitable biomass (EB) is numbers $\times$ catch weight $\times$ selectivity (`icesdata::ebiomass`). JABBA later tracks EB, not SSB ([04](../../../Rmd/04.0_jabba.Rmd)).
 
 ```{r biomass, echo=FALSE, fig.width=8.8, fig.height=4.5}
 bio = as.data.frame(
@@ -402,11 +402,11 @@ The replay stock is **not** saved. Catch, SSB, and recruits on `stk` still match
 
 | Notebook | Reads | Uses |
 |:---|:---|:---|
-| [03](../../../Rmd/03_bsh-prior.Rmd) | `eql` | EB $r$, $p$, $B_{\mathrm{MSY}}/K$; compare with FishLife |
-| [04](../../../Rmd/04_jabba.Rmd) | `stk`, `eql` | Catch, EB index, priors for $r$, $K$, $B_1/K$ |
-| [06](../../../Rmd/06_diags.Rmd) | `stk`, `eql` | JABBA mode fit beside SS3 index residuals |
-| [07](../../../Rmd/07_advice.Rmd) | `eql` | MSY next to recent catch; status still from `kobe.rds` |
-| [08](../../../Rmd/08_scenarios.Rmd) | `eql` | Three-ocean OM vs JABBA table |
+| [03](../../../Rmd/03.0_bsh-prior.Rmd) | `eql` | EB $r$, $p$, $B_{\mathrm{MSY}}/K$; compare with FishLife |
+| [04](../../../Rmd/04.0_jabba.Rmd) | `stk`, `eql` | Catch, EB index, priors for $r$, $K$, $B_1/K$ |
+| [06](../../../Rmd/06.0_diags.Rmd) | `stk`, `eql` | JABBA mode fit beside SS3 index residuals |
+| [07](../../../Rmd/07.0_advice.Rmd) | `eql` | MSY next to recent catch; status still from `kobe.rds` |
+| [08](../../../Rmd/08.0_scenarios.Rmd) | `eql` | Three-ocean OM vs JABBA table |
 
 This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule ([@iotcres1510]). These notebooks stop at conditioning, simpler fits, and scenarios.
 
@@ -436,7 +436,7 @@ Validation of simpler methods against this OM is the next step ([@kell2021valida
 - Later notebooks take priors, JABBA inputs, diagnostics, and three-ocean comparisons from those files.
 - Assessment advice stays with the SS3 Kobe objects. The OM is the truth those checks are scored against.
 
-Notebook: [02](../../../Rmd/02_cond-om.Rmd). Related: [01](../../../Rmd/01_ss-out.Rmd), [03](../../../Rmd/03_bsh-prior.Rmd), [04](../../../Rmd/04_jabba.Rmd), [08](../../../Rmd/08_scenarios.Rmd). Compare with [Life history](03_LifeHistory.Rmd) and [Kobe framework](07_KobeFramework.Rmd).
+Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_ss-out.Rmd), [03](../../../Rmd/03.0_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd), [08](../../../Rmd/08.0_scenarios.Rmd). Compare with [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S4_01_KobeFramework.Rmd).
 
 ## References
 

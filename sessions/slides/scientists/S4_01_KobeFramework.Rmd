@@ -64,6 +64,15 @@ stockId = "bsh-iotc"
 dataDir = file.path("..", "..", "..", "data", stockId)
 rdDir = file.path(dataDir, "RData")
 
+needIo = c(
+  "kobe.rds", "metadata.rds", "kobePhase.rds", "kobe2jabba.rds",
+  "majuro.rds", "kobeJabba.rds", "kobe2iotc.rds", "flstock.rds")
+missIo = needIo[!file.exists(file.path(rdDir, needIo))]
+if (length(missIo))
+  stop(
+    "Missing ", paste(missIo, collapse = ", "), " in ", rdDir, ". ",
+    "Knit 01.0_ss-out.Rmd, then 07.1_kobe-bsh-io.Rmd, then run scripts/run-iotc-fwd.R.")
+
 kb = readRDS(file.path(rdDir, "kobe.rds"))
 meta = readRDS(file.path(rdDir, "metadata.rds"))
 kb = kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
@@ -298,6 +307,17 @@ print(
 
 ```{r iccat-ss3-jabba-data, include=FALSE}
 naDir = file.path("..", "..", "..", "data", "bsh-natl")
+needNa = c(
+  file.path(naDir, "RData", "metadata.rds"),
+  file.path(naDir, "RData", "kobe.rds"),
+  file.path(naDir, "RData", "kobePhase.rds"),
+  file.path(naDir, "RData", "jabba.rds"),
+  file.path(naDir, "jabba", "cache", "fit.rds"))
+missNa = needNa[!file.exists(needNa)]
+if (length(missNa))
+  stop(
+    "Missing ", paste(basename(missNa), collapse = ", "),
+    ". Knit 01.0_ss-out.Rmd and 04.1_jabba-bsh-natl.Rmd.")
 naMeta = readRDS(file.path(naDir, "RData", "metadata.rds"))
 naKb = readRDS(file.path(naDir, "RData", "kobe.rds"))
 naKb = naKb[naKb$year >= naMeta$startyr & naKb$year <= naMeta$endyr, ]

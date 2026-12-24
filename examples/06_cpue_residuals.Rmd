@@ -1,0 +1,36 @@
+---
+title: "CPUE residuals"
+subtitle: "Plot SS3 index residuals for one stock"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads `cpue.rds` written by `01.0_ss-out.Rmd`. Change the stock id for another assessment. The full notebook is `Rmd/06.0_diags.Rmd`.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-iotc"
+cpueFile = file.path("..", "data", stockId, "RData", "cpue.rds")
+```
+
+## Residuals
+
+```{r plot}
+library(ggplot2)
+u = readRDS(cpueFile)
+u = u[is.finite(u$residual), ]
+ggplot(u, aes(year, residual)) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  geom_point(colour = "#1b4f72") +
+  geom_line(colour = "#1b4f72") +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = NULL, y = "Residual", title = stockId) +
+  theme_bw()
+```

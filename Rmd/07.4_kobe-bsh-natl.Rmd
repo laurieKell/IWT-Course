@@ -44,7 +44,7 @@ Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab fo
 
 Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
 
-This notebook reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
+This notebook reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
 
 ```r
 # working directory: the project folder (IWT-Course)
