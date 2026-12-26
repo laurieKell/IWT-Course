@@ -90,9 +90,9 @@ if (hasIndo) {
 fmt = function(x, d = 3) sprintf(paste0("%.", d, "f"), x)
 ```
 
-## What are life-history parameters?
+## Traits, parameters and derived rates
 
-Biological rates and sizes that describe **growth**, **reproduction**, **natural mortality**, and **recovery**:
+Traits describe **growth**, **maturation**, **reproduction** and **survival**. Rates and reference points are derived from them:
 
 | Group | Examples | Typical use |
 |:---|:---|:---|
@@ -102,7 +102,7 @@ Biological rates and sizes that describe **growth**, **reproduction**, **natural
 | Recruitment | Steepness $h$, $\sigma_R$ | $B_{\mathrm{MSY}}/K$, $F_{\mathrm{MSY}}$, process error |
 | Productivity | $r_{\mathrm{Euler}}$, $r_{\mathrm{EB}}$, $F_{\mathrm{MSY}}$ | SPM priors, rebuilding, Patrick $r$ bin |
 
-They are **inputs** to assessment models, not substitutes for catch, indices, or composition.
+Traits and steepness are **inputs**. Rates and reference points are **derived**. Neither is a substitute for catch, indices, or composition.
 
 ::: notes
 Stress that life history answers “what is plausible?” — not “what is the stock status?” without fisheries data.
@@ -143,16 +143,16 @@ When a species is absent from the FishLife tree, the notebook climbs to a **pare
 
 Indonesia: 55 elasmobranchs; CITES Appendix II quotas and size rules in 2026 [@kepdirjen2026].
 
-## Two growth rates: do not mix them
+## Two population rates: do not mix them
 
 Surplus production models (JABBA3, SPiCT) track **exploitable biomass** (EB).
 
 | Symbol | Definition | Typical route |
 |:---|:---|:---|
-| $r_{\mathrm{Euler}}$ | Demographic intrinsic rate at $F = 0$ (Leslie / Euler–Lotka) | `jb3_leslie()`, FishLife stored $r$ |
+| $r_{\mathrm{Euler}}$ | Maximum intrinsic rate of increase, at low abundance and $F = 0$ (Leslie / Euler–Lotka) | `jb3_leslie()`, FishLife stored $r$ |
 | $r_{\mathrm{EB}}$ | Pella–Tomlinson $r$ on the EB scale | `jb3_asem_prior()`, `pellatParams(eql, "eb")` |
 
-Relative productivity: $\log(r_{\mathrm{EB}} / r_{\mathrm{Euler}})$.
+Log ratio of the two rates: $\log(r_{\mathrm{EB}} / r_{\mathrm{Euler}})$.
 
 Blue shark (FishLife mean): $r_{\mathrm{Euler}}$ = `r fmt(rEuler)`; median $r_{\mathrm{EB}}$ = `r fmt(rEbLh)` → $\log$ ratio ≈ `r fmt(log(rEbLh / rEuler))`.
 
