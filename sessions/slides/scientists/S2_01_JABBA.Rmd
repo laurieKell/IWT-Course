@@ -342,7 +342,7 @@ Keep the 04 settings when the question is “does JABBA recover the OM?”. [07.
 [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd) recreates the ICCAT 2023 JABBA assessment from published catch and CPUE ([@fernandez2023jabba]; [@iccat2023bshsa]).
 
 - Priors on $r$ and shape from the assessment papers; $K$ from the JABBA rule.
-- Posterior mode first, then NUTS. The NUTS fit is cached; set `refit = TRUE` only when the cache is missing.
+- Posterior mode first, then NUTS. The NUTS fit is cached; set `refit = TRUE` when the cache is missing or when the data, priors or model settings change.
 - Cached NUTS fit: `data/bsh-natl/jabba/cache/fit.rds`, read by [07.3](../../../Rmd/07.3_kobe-bsh-pooled.Rmd) and [07.4](../../../Rmd/07.4_kobe-bsh-natl.Rmd). The posterior summary is also written to `data/bsh-natl/RData/jabba.rds`.
 
 Use 04.1 when the task is a published CPUE assessment. Use 04 when the task is the course OM check.
