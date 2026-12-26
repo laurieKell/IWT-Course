@@ -1,6 +1,6 @@
 ---
-title: "Condition Operating Models"
-subtitle: "Take SS3 assessments and remove residual patterns to simulate stationary processes"
+title: "Operating Model Conditioning"
+subtitle: "Use SS3 assessments to set up simulation models"
 bibliography: ../references.bib
 link-citations: true
 output:
@@ -11,18 +11,26 @@ output:
     toc_depth: 2
 ---
 
-This notebook simplifies SS3 assessment outputs so that selectivity is constant over time, fits a Beverton-Holt stock recruit relationship and calculates equilibrium reference points that are consistent with projections. The conditioned operating models are written to `om/` and used by later notebooks.
+This notebook simplifies the SS3 blue shark assessment outputs, fits a Beverton-Holt stock-recruit relationship, modifies selectivity so that it is constant over time, and calculates equilibrium reference points that are consistent with long-term projections. The conditioned operating models are saved to `om/` for use by later notebooks.
 
-The operating models are built in FLR from the Stock Synthesis assessments [@kell2007flr; @methot2013ss3; @ss3om].
+The operating models are implemented in FLR using the Stock Synthesis assessments [@kell2007flr; @methot2013ss3; @ss3om].
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(
   message = FALSE,
+  warning = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the [`FLR`](https://flrproject.org/) objects `flstock.rds` and `flsr.rds` written by `01.0_ss-out.Rmd` under `data/<stock>/RData/`. The conditioned stock is written to `om/<stock>.rds`.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages(suppressWarnings({
@@ -33,14 +41,8 @@ suppressPackageStartupMessages(suppressWarnings({
   library(ggplot2)
 }))
 
-suppressWarnings(loadNamespace("icesdata"))
+invisible(suppressWarnings(loadNamespace("icesdata")))
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the [`FLR`](https://flrproject.org/) objects `flstock.rds` and `flsr.rds` written by `01.0_ss-out.Rmd` under `data/<stock>/RData/`. The conditioned stock is written to `om/<stock>.rds`.
 
 ```{r folders, message=FALSE, warning=FALSE}
 stockID=list.files("../data")
@@ -57,26 +59,6 @@ srrs=FLSRs(lapply(setNames(stockID, stockID), readOne, file = "flsr.rds"))
 
 source("../methods/course-style.R")
 asStock<-function(x) factor(x, levels = stockID)
-
-stockID
-```
-
-# Objects
-
-Blue shark only. Steepness stays at the SS3 value.
-
-| Object | Contents |
-|:---|:---|
-| `stk` | Assessment stock, with harvest set to mean catch selectivity times annual mean F |
-| `eql` | Equilibrium reference points (`FLBRP`, after `brp()`) |
-| `sr` | Beverton-Holt `FLSR` in $a$, $b$ form |
-| `om/<stock>.rds` | Saved list(`stk`, `eql`, `sr`) for later notebooks |
-
-# Example: selectivity and maturity
-
-Mean catch selectivity by age. Maturity is divided by its maximum, so the curve peaks at 1.
-
-```{r sel-mat}
 eachStock<-function(fn) {
   do.call(rbind, lapply(stockID, function(id) {
     df=fn(stks[[id]])
@@ -85,6 +67,39 @@ eachStock<-function(fn) {
   }))
 }
 
+stockID
+```
+
+## Objects
+
+| Object | Contents |
+|:---|:---|
+| `stks`, `srrs` | Assessment `FLStock` and SS3 `FLSR` objects read from `data/<stock>/RData/` |
+| `stk` | Conditioned stock, with harvest set to mean catch selectivity times annual mean F |
+| `eql` | Equilibrium reference points (`FLBRP`, after `brp()`) |
+| `sr` | Beverton-Holt `FLSR` in $a$, $b$ form |
+| `om/<stock>.rds` | Saved list(`stk`, `eql`, `sr`) for later notebooks |
+
+Operating models are conditioned for the three blue shark stocks, steepness is fixed at the SS3 value.
+
+# Spawning stock and exploitable biomass
+
+Age-structured advice is usually based on spawning biomass, while surplus-production advice is based on exploitable biomass, so biomass and $B_{MSY}$ values are in different units [@kell2026riskequiv].
+
+Spawning stock biomass (SSB) is the mature biomass and the Beverton-Holt stock-recruitment relationship fitted later in this notebook uses SSB. Exploitable biomass is the biomass available to the fishery (numbers times catch weight times selectivity summed over age). JABBA  (`04.0_jabba.Rmd`) is fitted to catch and an exploitable-biomass index, so its virgin biomass $B_0$ and $B_{MSY}$ are on that scale [@winker2018jabba].
+
+The two biomasses take different slices from a stock, selectivity and maturity-at-age decide which ages enter each slice.
+
+## Selectivity and maturity
+
+Selectivity is the proportion at age taken by the, and maturity is the proportion that spawn, i.e. are fish allowed to spawn before they are caught, and their overlap determines how spawning biomass and exploitable biomass are related.
+
+When fish are selected before they mature, the catch includes juveniles that have not yet contributed to spawning biomass. Dome-shaped selectivity leaves older spawners in the spawning stock after they have become less available to the fishery. When individuals are selected after maturity, they can reproduce before they are caught, and a stock can generally sustain higher fishing pressure.
+
+Surplus-production model by treating production as responding to current exploitable biomass omits lags between produxtion and fishing [@winker2020jabbselect; @winker2026processerror]. Lags in production are set by age at maturity and by selection relative to maturity. Surplus-production fits that omit these lags may be optimistic about rebuilding a depleted stock [@winker2026processerror].
+
+
+```{r sel-mat}
 selMat=eachStock(function(x) {
   model.frame(
     FLQuants(
@@ -113,11 +128,13 @@ ggplot(sel, aes(age, value, colour = series, linetype = series)) +
   themeOm()
 ```
 
-# Example: spawning and exploitable biomass
+**Figure 02.0.**`r iFig=iFig+1; iFig` Mean catch selectivity by age. Maturity is divided by its maximum, so the curve peaks at 1. In these blue shark assessments, selectivity reaches one half before maturity in all three stocks, and earliest in the North Atlantic.
 
-Exploitable biomass uses selectivity-weighted catch weights (`icesdata::ebiomass`). Each stock keeps its own scale.
+## Biomass Trajectories
 
-```{r biomass}
+In an age-structured stock, spawning biomass rebuilds after young fish grow and mature. A biomass model adds surplus production to its own biomass in the same step, so recovery on the two scales can differ even when both models use the same catch [@kell2026riskequiv; @winker2026processerror].
+
+```{r biomass, fig.width=12, fig.height=3.6}
 bio=eachStock(function(x) {
   as.data.frame(FLQuants(x, SSB = ssb, EB = icesdata::ebiomass), drop = TRUE)
 })
@@ -141,11 +158,13 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
   themeOm()
 ```
 
-# Example: condition and save
+**Figure 02.0.**`r iFig=iFig+1; iFig` Spawning biomass and exploitable biomass, in tonnes. Each stock keeps its own vertical scale. Because selectivity rises before maturity in these stocks, exploitable biomass includes fish that are not yet mature. Where selectivity is dome-shaped, spawning biomass includes older fish that the fishery takes less fully. In the North and South Atlantic, exploitable biomass is larger than spawning biomass. In the Indian Ocean the two series are closer in tonnes.
 
-`bevholtSV` is Beverton-Holt in steepness and virgin biomass. Steepness `s` is fixed at the SS3 value, and `spr0` at the stock's spawners per recruit with no fishing. `fmle` estimates virgin biomass. `ab()` rewrites the fit as $a$ and $b$, and `brp()` fills the reference points.
+# Operating Models
 
-Harvest at age is then replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. `ffwd` replays that F from the second year, with recruitment deviances `exp(residuals)`. In the figure, Assessment is that stock. Replay is the projection.
+Beverton-Holt stock recruitment relationships were fitted parameterised in terms of steepness and virgin biomass. Steepness `s` was fixed at the SS3 value, and `spr0` at the stock's spawners per recruit with no fishing, and virgin biomass was estimated. 
+
+The estimates of selectivity-at-age by year is replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. `ffwd` replays that F from the second year, with recruitment deviances `exp(residuals)`.
 
 ```{r steepness}
 sSs3<-function(sr) {
@@ -166,7 +185,7 @@ knitr::kable(
   digits = 2, align = "lr")
 ```
 
-```{r condition, fig.width=12, fig.height=3.6}
+```{r condition, fig.width=11, fig.height=6.2, results='asis'}
 metricLab=c(
   Recruitment = "Recruitment",
   SSB = "Spawning biomass (t)",
@@ -203,25 +222,40 @@ for (id in done) {
   devs=exp(residuals(sr))
   # ffwd warns that age-0 SSB is ignored when maturity at age 0 is positive.
   stk2=suppressWarnings(ffwd(stk, f = fbar(stk)[,-1], sr = sr, deviances = devs))
+  # South Atlantic age-0 catch weight is 0. After the replay that weight is NA,
+  # and ebiomass() then drops those years even though age-0 selectivity is 0.
+  wtMiss=!is.finite(catch.wt(stk2))
+  if (any(wtMiss))
+    catch.wt(stk2)[wtMiss]=catch.wt(stk)[wtMiss]
 
-  df=rbind(oneSeries(stk, "Assessment", id), oneSeries(stk2, "Replay", id))
+  df=rbind(oneSeries(stk, "Assessment", id), oneSeries(stk2, "Operating Model", id))
   df$qname=factor(df$qname, levels = names(metricLab))
-  df$series=factor(df$series, levels = c("Assessment", "Replay"))
+  df$series=factor(df$series, levels = c("Assessment", "Operating Model"))
 
   print(
     ggplot(df, aes(year, data, colour = series, linetype = series)) +
-      geom_line(linewidth = 0.7) +
-      facet_wrap(~qname, nrow = 1, scales = "free_y",
+      geom_line(data = df[df$series == "Operating Model", ], linewidth = 0.7) +
+      geom_line(data = df[df$series == "Assessment", ], linewidth = 0.7) +
+      facet_wrap(~qname, ncol = 3, scales = "free_y",
                  labeller = as_labeller(metricLab)) +
-      scale_colour_manual(values = c(
-        Assessment = pal[["navy"]], Replay = pal[["orange"]])) +
-      scale_linetype_manual(values = c(Assessment = "solid", Replay = "dashed")) +
+      scale_colour_manual(
+        values = c("Assessment" = pal[["navy"]], "Operating Model" = pal[["orange"]]),
+        breaks = c("Assessment", "Operating Model")) +
+      scale_linetype_manual(
+        values = c("Assessment" = "solid", "Operating Model" = "solid"),
+        breaks = c("Assessment", "Operating Model")) +
       scale_x_continuous(breaks = seq(1950, 2030, 20)) +
       scale_y_continuous(labels = scales::label_comma(),
                          expand = expansion(mult = c(0, 0.05))) +
       expand_limits(y = 0) +
       labs(title = labStock(id), x = "Year", y = NULL) +
       themeOm())
+
+  iFig=iFig+1
+  cat(
+    "\n\n**Figure 02.0.**", iFig, " ", labStock(id),
+    ". Assessment is the conditioned stock. Operating Model is the projection from the second year. Panels are recruitment, spawning biomass, exploitable biomass, catch, and mean F.\n\n",
+    sep = "")
 
   saveRDS(list(stk = stk, eql = eql, sr = sr),
           file.path("../om", paste0(id, ".rds")))
@@ -233,5 +267,7 @@ knitr::kable(
   data.frame(Stock = labStock(done), File = paste0("om/", done, ".rds")),
   align = "ll", col.names = c("Stock", "File"))
 ```
+
+Later notebooks read `om/<stock>.rds`. `03.2_bsh-prior.Rmd` uses the equilibrium for life-history priors. `04.0_jabba.Rmd` fits catch and exploitable biomass, with priors from that equilibrium.
 
 # References

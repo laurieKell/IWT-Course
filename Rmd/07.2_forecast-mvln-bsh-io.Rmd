@@ -20,9 +20,16 @@ The projections use JABBA3 [@winker2018jabba; @jabba3]. The MVLN cloud is the jo
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the SS3 extracts `flstock.rds`, `metadata.rds` and `cpue.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -38,12 +45,6 @@ suppressPackageStartupMessages({
   if (requireNamespace("sstruth", quietly = TRUE))
     library(sstruth)})
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the SS3 extracts `flstock.rds`, `metadata.rds` and `cpue.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN block. Nothing is written.
 
 ## Change this block
 
@@ -93,7 +94,7 @@ ss3Candidates=c(
 ss3Dir=ss3Candidates[file.exists(file.path(ss3Candidates, "Report.sso"))][1]
 ```
 
-# Objects
+## Objects
 
 Sub-document of `07.0_advice.Rmd`. The Kobe phase plot, MVLN cloud, and Kobe II strategy matrix are `07.1_kobe-bsh-io.Rmd`. Two uncertainty products for the scientist track: JABBA3 projections at $F = 0$ and $F = F_{MSY}$ (process error, posterior draws), and MVLN on the SS3 asymptotic covariance (`sstruth::ss3mvln`) for the status cloud. SS3 is not re-fitted. Catch and CPUE come from `flstock.rds` and `cpue.rds`; the SS3 report needs `CoVar` for the MVLN block.
 
@@ -178,6 +179,8 @@ proj=jb3_project(
 proj
 jbplot_projection(proj)
 ```
+
+**Figure 07.2.**`r iFig=iFig+1; iFig` JABBA3 projections at F = 0 and F = Fmsy. Uncertainty is the fit draws plus AR(1) process error.
 
 End-year medians by scenario:
 

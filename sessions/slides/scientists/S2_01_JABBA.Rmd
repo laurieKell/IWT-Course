@@ -32,7 +32,7 @@ JABBA is a Bayesian surplus-production assessment ([@winker2018jabba]). JABBA3 i
 - **Course check:** the index is exploitable biomass from the conditioned operating model ([02](../../../Rmd/02.0_cond-om.Rmd)), so the simpler fit can be set beside the SS3 Kobe track.
 - **Advice scale:** status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. IOTC has not adopted those reference points for sharks ([@iotc2025bsh]).
 
-Notebook: [04](../../../Rmd/04.0_jabba.Rmd). Related: [03](../../../Rmd/03.0_bsh-prior.Rmd), [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd), [06](../../../Rmd/06.0_diags.Rmd), [07](../../../Rmd/07.0_advice.Rmd).
+Notebook: [04](../../../Rmd/04.0_jabba.Rmd). Related: [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04.1](../../../Rmd/04.1_jabba-bsh-natl.Rmd), [06](../../../Rmd/06.0_diags.Rmd), [07](../../../Rmd/07.0_advice.Rmd).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(

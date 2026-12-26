@@ -34,7 +34,7 @@ Day 4 Session 3, after diagnostics: compare Indian Ocean, North Atlantic, and So
 - OM productivity is $r$ and the Pella–Tomlinson shape $p$, on the exploitable-biomass scale.
 - Notebook [09](../../../Rmd/09.0_jabba-len.Rmd) shows that lengths can set JABBA selectivity.
 
-These slides use cached `kobe.rds`, `metadata.rds`, and the OM productivity table from [03](../../../Rmd/03.0_bsh-prior.Rmd). They do not re-run JABBA.
+These slides use cached `kobe.rds`, `metadata.rds`, and the OM productivity table from [03.2](../../../Rmd/03.2_bsh-prior.Rmd). They do not re-run JABBA.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -213,7 +213,7 @@ Do not average the three $B/B_{\mathrm{MSY}}$ values into one blue shark status.
 
 ## OM productivity: $r$ and $p$ {#oc-rp}
 
-`08` reports $r$, $K$, $B_{\mathrm{MSY}}/K$ and MSY from each OM equilibrium. Those values are already stored in `data/bsh-lh-prior.rds` by [03](../../../Rmd/03.0_bsh-prior.Rmd). Shape $p$ follows $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$. When $B_{\mathrm{MSY}}/K$ is below $1/e$, $p$ is negative.
+`08` reports $r$, $K$, $B_{\mathrm{MSY}}/K$ and MSY from each OM equilibrium. Those values are already stored in `data/bsh-lh-prior.rds` by [03.2](../../../Rmd/03.2_bsh-prior.Rmd). Shape $p$ follows $B_{\mathrm{MSY}}/K = (1+p)^{-1/p}$. When $B_{\mathrm{MSY}}/K$ is below $1/e$, $p$ is negative.
 
 ```{r rp-table, echo=FALSE}
 if (is.null(omEb)) {

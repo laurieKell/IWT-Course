@@ -1,6 +1,6 @@
 ---
 title: "Life-history priors for blue shark"
-subtitle: "FishLife, JABBA3, FLRebuild EB r, productivity and SPiCT"
+subtitle: "Data-rich example: FishLife, the operating-model equilibrium, JABBA3 and SPiCT"
 bibliography: ../references.bib
 link-citations: true
 output:
@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook builds life-history priors for blue shark from `FishLife` and compares them with the productivity of the conditioned operating models (`02.0_cond-om.Rmd`): $r_{\mathrm{Euler}}$ against $r_{\mathrm{EB}}$, and rebuilding time. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+This notebook is the data-rich prior example. It is a sub-document of `03.0_priors.Rmd`. It builds life-history priors for blue shark from `FishLife` and compares them with the productivity of the conditioned operating models (`02.0_cond-om.Rmd`): $r_{\mathrm{Euler}}$ against $r_{\mathrm{EB}}$, and rebuilding time. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
 
 Trait means come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness.
 
@@ -20,9 +20,16 @@ Trait means come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds` (from `02.0_cond-om.Rmd`) give $r_{\mathrm{EB}}$ via `FLRebuild::pellatParams(..., "eb")`. Productivity contrasts $r_{\mathrm{Euler}}$ with $r_{\mathrm{EB}}$; rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages(suppressWarnings({
@@ -38,12 +45,6 @@ suppressPackageStartupMessages(suppressWarnings({
 # pRebuild() is in the package but not exported in this FLRebuild build.
 pRebuild=getFromNamespace("pRebuild", "FLRebuild")
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds` (from `02.0_cond-om.Rmd`) give $r_{\mathrm{EB}}$ via `FLRebuild::pellatParams(..., "eb")`. Productivity contrasts $r_{\mathrm{Euler}}$ with $r_{\mathrm{EB}}$; rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
 
 ```{r folders, message=FALSE, warning=FALSE}
 source("../methods/course-style.R")
@@ -63,12 +64,12 @@ bmsykToN<-function(bmsyk) {
 }
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
 | `db`, `taxon`, `row` | `FishLife::FishBase_and_RAM` and the matched blue shark row |
-| `mu`, `cov`, `natural` | FishLife means (some on log scale), covariance, natural-scale means |
+| `mu`, `cov`, `lhMn` | FishLife means (some on log scale), covariance, natural-scale means |
 | `par`, `eq`, `growth` | `FLife` `FLPar`, `FLBRP` equilibrium, von Bertalanffy lengths |
 | `sim` | FishLife draws through `jb3_asem_prior()` ($H_{MSY}$, $B_{MSY}/K$, $r$) |
 | `omEb` | Per-stock EB Pella–Tomlinson $r$, $K$, $B_{MSY}/K$, $p$ (`pellatParams(eql, "eb")`) |
@@ -106,16 +107,16 @@ names(mu)=traitNm
 cov=db$Cov_gvv[row, , ]
 dimnames(cov)=list(traitNm, traitNm)
 
-natural=mu
-natural[logTrait]=exp(mu[logTrait])
+lhMn=mu
+lhMn[logTrait]=exp(mu[logTrait])
 
 knitr::kable(
   data.frame(
     Trait = c("Linf (cm)", "k", "L50 (cm)", "Age at maturity", "M",
               "Steepness", "r", "Fmsy"),
     Value = round(c(
-      natural["linf"], natural["k"], natural["l50"], natural["amat"],
-      natural["m"], natural["s"], natural["r"], natural["fmsy"]), 3)),
+      lhMn["linf"], lhMn["k"], lhMn["l50"], lhMn["amat"],
+      lhMn["m"], lhMn["s"], lhMn["r"], lhMn["fmsy"]), 3)),
   align = "lr", col.names = c("Trait", "FishLife mean"))
 ```
 
@@ -141,19 +142,19 @@ lhParams<-function(linf, k, t0, M, L50, a, h, amax = NULL) {
   v
 }
 
-linf=unname(natural["linf"])
-k=unname(natural["k"])
-L50=unname(natural["l50"])
-amat=unname(natural["amat"])
-h=unname(natural["s"])
-winf=unname(natural["winf"])
+linf=unname(lhMn["linf"])
+k=unname(lhMn["k"])
+L50=unname(lhMn["l50"])
+amat=unname(lhMn["amat"])
+h=unname(lhMn["s"])
+winf=unname(lhMn["winf"])
 t0=t0L50(amat, L50, linf, k)
 a=lwA(winf, linf)
 
 par=lhPar(FLPar(linf = linf, k = k, t0 = t0, l50 = L50, s = h, a = a, b = 3))
 eq=brp(lhEql(
   par,
-  m = unname(natural["m"]),
+  m = unname(lhMn["m"]),
   range = c(min = 0, max = 30, minfbar = 1, maxfbar = 20, plusgroup = 30)))
 
 age=0:30
@@ -166,7 +167,7 @@ knitr::kable(
     Item = c("t0", "a50", "FLife Fmsy", "FishLife Fmsy"),
     Value = round(c(
       c(par["t0"]), c(par["a50"]),
-      c(refpts(eq)["msy", "harvest"]), unname(natural["fmsy"])), 3)),
+      c(refpts(eq)["msy", "harvest"]), unname(lhMn["fmsy"])), 3)),
   align = "lr", col.names = c("Item", "Value"))
 ```
 
@@ -179,6 +180,8 @@ ggplot(growth, aes(age, length)) +
        x = "Age", y = "Length (cm)") +
   themeOm()
 ```
+
+**Figure 03.2.**`r iFig=iFig+1; iFig` Von Bertalanffy length at age from the FishLife means. The dashed line is FishLife length at 50% maturity.
 
 # Example: JABBA3 life-history prior
 
@@ -242,7 +245,7 @@ rMedLh=asScalar(stats::median(sim$r, na.rm = TRUE))
 rSdLh=asScalar(stats::sd(log(sim$r), na.rm = TRUE))
 
 leslieR=asScalar(jb3_leslie(lhParams(
-  linf, k, t0, M = natural["m"], L50 = L50, a = a, h = h))["r"])
+  linf, k, t0, M = lhMn["m"], L50 = L50, a = a, h = h))["r"])
 
 knitr::kable(
   data.frame(
@@ -314,7 +317,7 @@ if (NROW(marks) > 0)
 p
 ```
 
-The life-history $r$ is typically lower and much wider than the operating-model EB values. That is the prior the catch and index in `04.0_jabba.Rmd` would be pulling against if the FishLife route is used instead of the OM equilibrium.
+**Figure 03.2.**`r iFig=iFig+1; iFig` Life-history r prior from FishLife draws passed through JABBA3. The solid line is the FishLife/JABBA3 median. Dashed lines are the FLRebuild exploitable-biomass r of each stock. The life-history r is typically lower and much wider than the operating-model EB values. That is the prior the catch and index in 04.0_jabba.Rmd would be pulling against if the FishLife route is used instead of the OM equilibrium.
 
 # Example: productivity analysis
 
@@ -332,8 +335,8 @@ prodFl=data.frame(
   rKind = "rEuler",
   r = rEuler,
   t2 = log(2) / rEuler,
-  Fmsy = unname(natural["fmsy"]),
-  FmsyMangel = fmsyMangel(unname(natural["s"]), unname(natural["m"])),
+  Fmsy = unname(lhMn["fmsy"]),
+  FmsyMangel = fmsyMangel(unname(lhMn["s"]), unname(lhMn["m"])),
   BmsyK = NA_real_,
   logRatio = NA_real_,
   stringsAsFactors = FALSE)
@@ -344,7 +347,7 @@ prodAsem=data.frame(
   r = rMedLh,
   t2 = log(2) / rMedLh,
   Fmsy = median(sim$Fmsy),
-  FmsyMangel = fmsyMangel(unname(natural["s"]), unname(natural["m"])),
+  FmsyMangel = fmsyMangel(unname(lhMn["s"]), unname(lhMn["m"])),
   BmsyK = bmsykLh,
   logRatio = log(rMedLh / rEuler),
   stringsAsFactors = FALSE)
@@ -403,6 +406,8 @@ ggplot(prodLong, aes(source, value, fill = source)) +
   theme(axis.text.x = element_text(angle = 30, hjust = 1),
         legend.position = "none")
 ```
+
+**Figure 03.2.**`r iFig=iFig+1; iFig` Blue shark productivity by source. Panels are r, doubling time in years, and the log ratio of exploitable-biomass r to demographic r. FishLife / Leslie is demographic r. The other sources are production r on exploitable biomass.
 
 ```{r rebuild}
 # T_0.3: start at 0.3 Bmsy (SPM / Rebuild–SPiCT convention), rebuild at F = 0.
@@ -481,7 +486,7 @@ canonicalOm=do.call(rbind, lapply(seq_len(nrow(omEb)), function(i) {
 canonical=rbind(canonicalLh, canonicalOm)
 
 # Age at 50% maturity from FishLife (production lag for JABBA3)
-amatLag=max(1L, as.integer(round(unname(natural["amat"]))))
+amatLag=max(1L, as.integer(round(unname(lhMn["amat"]))))
 
 # JABBA3: Pella + lag at amat + AR(1) rho = 0.75; FishLife sdb prior
 jabbaModel=jb3_model(

@@ -220,9 +220,9 @@ The timetable pairs sensitivities with diagnostics. Growth, maturity, and natura
 
 Where to look in the course, without a new SS3 run on these slides:
 
-- [03](../../../Rmd/03.0_bsh-prior.Rmd) compares FishLife $r$ with OM $r$ on exploitable biomass ([@thorson2020fishlife]).
+- [03.2](../../../Rmd/03.2_bsh-prior.Rmd) compares FishLife $r$ with OM $r$ on exploitable biomass ([@thorson2020fishlife]).
 - [09](../../../Rmd/09.0_jabba-len.Rmd) turns lengths, growth, and maturity into JABBA selectivity ([@winker2020jabbselect]).
-- [10](../../../Rmd/10.0_lh-indonesia.Rmd) stores Indonesian $k$, $M$, and length at maturity.
+- [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) stores Indonesian $k$, $M$, and length at maturity.
 - [07.6](../../../Rmd/07.6_mh-grid.Rmd) reads an SS3 $M$ by steepness grid if those folders exist. If the grid is missing, knit `07.6` only after the script has written it.
 
 A sensitivity that moves the Kobe cell or the catch advice is Robustness. A sensitivity that only moves a nuisance residual stays Internal.

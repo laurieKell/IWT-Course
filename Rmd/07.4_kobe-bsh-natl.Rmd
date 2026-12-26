@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook puts the SS3 model [@courtney2023ss3natl] and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`; @fernandez2023jabba) for North Atlantic blue shark on the same plots. It shows the time series of $B/B_{MSY}$ and $F/F_{MSY}$ (Figures 1 and 2) and the Kobe phase plot for the last assessment year (Figure 3), then asks two questions that decide whether the two sets of ratios can be read side by side:
+This notebook puts the SS3 model [@courtney2023ss3natl] and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`; @fernandez2023jabba) for North Atlantic blue shark on the same plots. It shows the time series of $B/B_{MSY}$ and $F/F_{MSY}$ (Figures 07.4.1 and 07.4.2) and the Kobe phase plot for the last assessment year (Figure 07.4.3), then asks two questions that decide whether the two sets of ratios can be read side by side:
 
 1. When are $SSB/SSB_{MSY}$ and $B/B_{MSY}$, and $F/F_{MSY}$ and $H/H_{MSY}$, comparable?
 2. If the medians agree and so the targets are the same, why can the limits still differ? A limit sits in the tail, and the tail depends on the spread, which process error sets.
@@ -21,9 +21,16 @@ This notebook puts the SS3 model [@courtney2023ss3natl] and the JABBA3 recreatio
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -34,13 +41,8 @@ suppressPackageStartupMessages({
   if (requireNamespace("JABBA3", quietly = TRUE))
     library(JABBA3)
 })
+source("../methods/course-style.R")
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the SS3 run in `data/<stock>/` (`Report.sso` and `covar.sso`), the SS3 extracts `kobe.rds` and `metadata.rds` in `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
 
 ```{r inputs}
 stockId="bsh-natl"
@@ -56,7 +58,7 @@ qs=c(0.05, 0.25, 0.5, 0.75, 0.95)
 pal=c(SS3 = "#b03a2e", JABBA3 = "#1b4f72")
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
@@ -179,31 +181,27 @@ trendMarg<-function(q, d, pt, yr, ylab, ylim) {
 
 # Historical status
 
-## Figure 1: biomass
-
-Ribbons are the 25-75% and 5-95% ranges of the draws and the line is the median. The dashed line is the SS3 point estimate. The density on the right is the status in the last assessment year.
+## Figure 07.4.1: biomass
 
 ```{r fig1, fig.width=9, fig.height=4.2}
 trendMarg(qB, dB, mle("stock"), ey,
           expression(B / B[MSY]), 3)
 ```
 
-**Figure 1.** $SSB/SSB_{MSY}$ from SS3 (MVLN draws) and $B/B_{MSY}$ from JABBA3, `r meta$startyr` to `r ey`, with the status in `r ey` on the right.
+**Figure 07.4.**`r iFig=iFig+1; iFig` SSB/SSBmsy from SS3 (MVLN draws) and B/Bmsy from JABBA3, `r meta$startyr` to `r ey`, with the status in `r ey` on the right. Ribbons are the 25-75% and 5-95% ranges of the draws and the line is the median. The dashed line is the SS3 point estimate.
 
-## Figure 2: harvest
+## Figure 07.4.2: harvest
 
 ```{r fig2, fig.width=9, fig.height=4.2}
 trendMarg(qF, dF, mle("harvest"), ey,
           expression(F / F[MSY]), 2)
 ```
 
-**Figure 2.** $F/F_{MSY}$ from SS3 (MVLN draws) and JABBA3 (catch over exploitable biomass, relative to its value at MSY), with the status in `r ey` on the right.
+**Figure 07.4.**`r iFig=iFig+1; iFig` F/Fmsy from SS3 (MVLN draws) and JABBA3 (catch over exploitable biomass, relative to its value at MSY), with the status in `r ey` on the right.
 
 # Current status
 
-## Figure 3: Kobe phase plot
-
-Each point is a draw of the status in `r ey`: $B/B_{MSY}$ against $F/F_{MSY}$, with the density of each on the margins.
+## Figure 07.4.3: Kobe phase plot
 
 ```{r fig3, fig.width=7, fig.height=6}
 cloud=rbind(
@@ -244,11 +242,9 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 } else {
   print(kobe + theme(legend.position = "bottom"))
 }
-
-
 ```
 
-**Figure 3.** Kobe phase plot of the status in `r ey` from SS3 (MVLN draws) and JABBA3, with the marginal densities of $B/B_{MSY}$ (top) and $F/F_{MSY}$ (right).
+**Figure 07.4.**`r iFig=iFig+1; iFig` Kobe phase plot of the status in `r ey` from SS3 (MVLN draws) and JABBA3, with the marginal densities of B/Bmsy (top) and F/Fmsy (right). Each point is a draw.
 
 # When are the ratios comparable?
 
@@ -271,7 +267,7 @@ ggplot(rt, aes(year, ratio)) +
   theme_bw(11)
 ```
 
-**Figure 4.** Ratio of the median $B/B_{MSY}$ from JABBA3 to the median $SSB/SSB_{MSY}$ from SS3. A flat line at one means the two are comparable; a trend means that the biomass JABBA3 tracks and SSB are not proportional.
+**Figure 07.4.**`r iFig=iFig+1; iFig` Ratio of the median B/Bmsy from JABBA3 to the median SSB/SSBmsy from SS3. A flat line at one means the two are comparable. A trend means that the biomass JABBA3 tracks and SSB are not proportional.
 
 ## SSB and exploitable biomass in SS3
 
@@ -344,6 +340,29 @@ ts3=rep$timeseries[rep$timeseries$Yr %in% bioYr$year, ]
 stopifnot(
   isTRUE(all.equal(bioYr$SSB, ts3$SpawnBio, tolerance = 1e-3)),
   isTRUE(all.equal(bioYr$Total, ts3$Bio_all, tolerance = 1e-3)))
+
+bEy=bioAt(ey)
+mnAge=c(
+  Exploitable = sum(ages * bEy$exploit) / sum(bEy$exploit),
+  SSB = sum(ages * bEy$ssb) / sum(bEy$ssb),
+  Total = sum(ages * bEy$total) / sum(bEy$total))
+
+up<-function(v, thr) {
+  i=which(v >= thr)[1]
+  if(is.na(i)) NA else if(i == 1) ages[1] else ages[i - 1] + (thr - v[i - 1]) / (v[i] - v[i - 1])
+}
+down<-function(v, thr) {
+  j=max(which(v >= thr))
+  if(j == length(v)) NA else ages[j] + (v[j] - thr) / (v[j] - v[j + 1])
+}
+a50sel=do.call(rbind, lapply(meta$startyr:ey, function(y) {
+  s=selAt(y)
+  fec=wtAt(-2, y, 1)
+  data.frame(year = y,
+    a50 = up(fec, 0.5 * max(fec)),
+    selF = up(s$f, 0.5), selM = up(s$m, 0.5),
+    selFdown = down(s$f, 0.5))
+}))
 ```
 
 ### Maturity and selectivity at age
@@ -386,7 +405,7 @@ ggplot() +
   theme_bw(11) + theme(legend.position = "bottom")
 ```
 
-**Figure 5.** Maturity times fecundity at age (females) and fishery selectivity at age, in `r ey`. The grey lines are the selectivities of the individual fleets and the blue line is the fishery as a whole (fishing mortality at age summed over fleets, scaled to its maximum).
+**Figure 07.4.**`r iFig=iFig+1; iFig` Maturity times fecundity at age (females) and fishery selectivity at age, in `r ey`. The grey lines are the selectivities of the individual fleets and the blue line is the fishery as a whole (fishing mortality at age summed over fleets, scaled to its maximum).
 
 ### Where the biomass sits by age
 
@@ -405,11 +424,9 @@ ggplot(ba, aes(age, value, colour = what)) +
   coord_cartesian(xlim = c(0, 20)) +
   labs(x = "Age", y = "Share of the biomass", colour = NULL) +
   theme_bw(11) + theme(legend.position = "bottom")
-
-mnAge=sapply(split(ba, ba$what), function(d) sum(d$age * d$value))
 ```
 
-**Figure 6.** Share of the total, exploitable and spawning biomass at each age in `r ey`. The mean age is `r sprintf("%.1f", mnAge[["Exploitable"]])` for the exploitable biomass, `r sprintf("%.1f", mnAge[["Spawning (SSB)"]])` for SSB and `r sprintf("%.1f", mnAge[["Total"]])` for the total biomass.
+**Figure 07.4.**`r iFig=iFig+1; iFig` Share of the total, exploitable and spawning biomass at each age in `r ey`. The mean age is `r sprintf("%.1f", mnAge[["Exploitable"]])` for the exploitable biomass, `r sprintf("%.1f", mnAge[["SSB"]])` for SSB and `r sprintf("%.1f", mnAge[["Total"]])` for the total biomass.
 
 ### Through time
 
@@ -443,32 +460,13 @@ ggplot(tl, aes(year, value, colour = what, linetype = what)) +
   theme_bw(11) + theme(legend.position = "bottom")
 ```
 
-**Figure 7.** SS3 spawning, exploitable and total biomass, with the JABBA3 median biomass (dashed), in tonnes (left) and relative to SSB (right). The exploitable-to-SSB ratio is `r sprintf("%.2f", bioYr$Exploitable[1] / bioYr$SSB[1])` in `r meta$startyr` and `r sprintf("%.2f", bioYr$Exploitable[nrow(bioYr)] / bioYr$SSB[nrow(bioYr)])` in `r ey`.
+**Figure 07.4.**`r iFig=iFig+1; iFig` SS3 spawning, exploitable and total biomass, with the JABBA3 median biomass (dashed), in tonnes (left) and relative to SSB (right). The exploitable-to-SSB ratio is `r sprintf("%.2f", bioYr$Exploitable[1] / bioYr$SSB[1])` in `r meta$startyr` and `r sprintf("%.2f", bioYr$Exploitable[nrow(bioYr)] / bioYr$SSB[nrow(bioYr)])` in `r ey`.
 
 ### Age at 50% maturity and at 50% selectivity
 
 The two ages can be followed year by year. $a_{50}$ is the age at which the female maturity times fecundity reaches half of its maximum, and $sel_{50}$ is the age at which the fishery selectivity first reaches half of its maximum (linear interpolation between ages). Selectivity is the fishery-wide curve used above, so $sel_{50}$ changes with the mix of fleets and with how hard each one fishes. Female selectivity is dome-shaped, so the age at which it falls back to 50% is added as a dotted line; the male curve never falls below one half.
 
 ```{r fig-a50-sel50, fig.width=8, fig.height=4}
-# age at which a curve crosses a threshold, on the way up and on the way down
-up<-function(v, thr) {
-  i=which(v >= thr)[1]
-  if(is.na(i)) NA else if(i == 1) ages[1] else ages[i - 1] + (thr - v[i - 1]) / (v[i] - v[i - 1])
-}
-down<-function(v, thr) {
-  j=max(which(v >= thr))
-  if(j == length(v)) NA else ages[j] + (v[j] - thr) / (v[j] - v[j + 1])
-}
-
-a50sel=do.call(rbind, lapply(meta$startyr:ey, function(y) {
-  s=selAt(y)
-  fec=wtAt(-2, y, 1)
-  data.frame(year = y,
-    a50 = up(fec, 0.5 * max(fec)),
-    selF = up(s$f, 0.5), selM = up(s$m, 0.5),
-    selFdown = down(s$f, 0.5))
-}))
-
 ag=rbind(
   data.frame(what = "a50 (maturity x fecundity)", year = a50sel$year, age = a50sel$a50),
   data.frame(what = "sel50 females", year = a50sel$year, age = a50sel$selF),
@@ -489,7 +487,7 @@ ggplot(ag, aes(year, age, colour = what, linetype = what)) +
   theme_bw(11) + theme(legend.position = "bottom")
 ```
 
-**Figure 8.** Age at 50% of the maximum maturity times fecundity (green, females) and age at 50% of the maximum fishery selectivity (blue) by year. The dotted line is the age at which the female selectivity falls back to 50%. $a_{50}$ is `r sprintf("%.1f", a50sel$a50[1])` in every year, since the fecundity-at-age in this model does not change. Female $sel_{50}$ goes from `r sprintf("%.1f", a50sel$selF[1])` in `r meta$startyr` to `r sprintf("%.1f", a50sel$selF[nrow(a50sel)])` in `r ey`.
+**Figure 07.4.**`r iFig=iFig+1; iFig` Age at 50% of the maximum maturity times fecundity (green, females) and age at 50% of the maximum fishery selectivity (blue) by year. The dotted line is the age at which the female selectivity falls back to 50%. a50 is `r sprintf("%.1f", a50sel$a50[1])` in every year, since the fecundity-at-age in this model does not change. Female sel50 goes from `r sprintf("%.1f", a50sel$selF[1])` in `r meta$startyr` to `r sprintf("%.1f", a50sel$selF[nrow(a50sel)])` in `r ey`.
 
 ## Harvest rate and instantaneous F
 
@@ -511,11 +509,9 @@ ggplot(hf, aes(H, F, colour = year)) +
   labs(x = expression(H / H[MSY]),
        y = expression(F / F[MSY] ~ "with" ~ F == -log(1 - H)), colour = NULL) +
   theme_bw(11)
-
-
 ```
 
-**Figure 9.** JABBA3 $H/H_{MSY}$ against $F/F_{MSY}$ calculated from the same draws with $F = -\log(1 - H)$. The red line is equality.
+**Figure 07.4.**`r iFig=iFig+1; iFig` JABBA3 H/Hmsy against F/Fmsy calculated from the same draws with F = -log(1 - H). The red line is equality.
 
 ```{r h-vs-f-table}
 knitr::kable(
@@ -559,11 +555,11 @@ ggplot(dn, aes(value, fill = model, colour = model)) +
   theme_bw(11) + theme(legend.position = "bottom")
 ```
 
-**Figure 10.** Distribution of the status in `r ey` by model. Solid lines are medians and dashed lines the 5% quantile, the limit that would be set at $p^* = 0.05$. The medians can be close while the 5% quantiles differ.
+**Figure 07.4.**`r iFig=iFig+1; iFig` Distribution of the status in `r ey` by model. Solid lines are medians and dashed lines the 5% quantile, the limit that would be set at p* = 0.05. The medians can be close while the 5% quantiles differ.
 
 # Notes
 
-* SS3 biomass is spawning-stock biomass and JABBA3's is exploitable biomass, so the two $B/B_{MSY}$ are not the same quantity unless the check in Figure 4 holds.
+* SS3 biomass is spawning-stock biomass and JABBA3's is exploitable biomass, so the two $B/B_{MSY}$ are not the same quantity unless the check in Figure 07.4.4 holds.
 * The SS3 draws are MVLN draws of the status from the Hessian, so they carry the uncertainty in the estimated parameters and nothing else. The JABBA3 draws also include process error, which widens the tails.
 * Comparing tails from the two models says which is more precautionary for a given $p^*$; it does not say which is closer to the stock.
 * The JABBA3 draws are a random subset of `nDraws`, set by `seed`.

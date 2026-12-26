@@ -20,9 +20,16 @@ JABBA is the Bayesian surplus-production assessment of @winker2018jabba. JABBA3 
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`); nothing is written to disk. JABBA3 is installed by `source("scripts/pkgs.R")`. On Windows the first fit also needs Rtools, because JABBA3 compiles the model.
+
+## Libraries and packages
 
 + [Guide](https://henning-winker.github.io/JABBA3/)
 
@@ -47,28 +54,21 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`); nothing is written to disk. JABBA3 is installed by `source("scripts/pkgs.R")`. On Windows the first fit also needs Rtools, because JABBA3 compiles the model.
-
 ```{r folders}
 stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 
 source("../methods/course-style.R")
-source("../methods/jabba-mode.R")
 
 stockID
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
 | `stockID` | Blue shark stocks found in `om/` |
 | `stockLab`, `labStock()` | Stock codes and their plot labels, from `methods/course-style.R` |
-| `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors, from `methods/jabba-mode.R` |
+| `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors |
 | `priors` | Per stock: `dat` (`jb3_data()`), `pr` (`jb3_priors()`), `model` (`jb3_model()`) and a summary row |
 | `tab` | Prior values for each stock |
 | `fits` | `jabba3()` fits at the posterior mode |
@@ -88,8 +88,53 @@ JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$
 The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
 
 ```{r priors}
-# priorOne(), cv and pellaR() are in methods/jabba-mode.R.
-priors=lapply(setNames(stockID, stockID), priorOne)
+cv=list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd=function(cv) sqrt(log(1 + cv^2))
+
+priors=list()
+for (id in stockID) {
+  om=readRDS(file.path("../om", paste0(id, ".rds")))
+  eql=om$eql
+
+  # ebiomass() is NaN on an FLBRP at F = 0, so exploitable biomass
+  # is numbers times catch weight times selectivity on the F grid.
+  sel=c(landings.sel(eql))
+  sel=sel / max(sel)
+  n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
+  curve=data.frame(
+    f = c(fbar(eql)),
+    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+  rp=refpts(eql)
+  fmsy=c(rp["msy", "harvest"])
+  msy=c(rp["msy", "yield"])
+  i=which.min(abs(curve$f - fmsy))
+  K=curve$eb[which.min(curve$f)]
+  ebmsy=curve$eb[i]
+  BmsyK=ebmsy / K
+  r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
+
+  stk=FLCore::simplify(om$stk)
+  mf=model.frame(
+    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+    drop = TRUE)
+  B1K=mf$ebiomass[which.min(mf$year)] / K
+
+  se=data.frame(year = mf$year, ebiomass = 0.2)
+  dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  pr=jb3_priors(
+    dat,
+    r = c(r, cv2lsd(cv$r)),
+    K = c(K, cv2lsd(cv$K)),
+    bkinit = c(B1K, cv2lsd(cv$bk)),
+    sdb = "igamma",
+    igamma = c(4, 0.01))
+  model=jb3_model(shape = "pella", BmsyK = BmsyK, start = "index")
+
+  priors[[id]]=list(
+    id = id, dat = dat, pr = pr, model = model,
+    tab = data.frame(
+      stock = id, r = r, K = K, BmsyK = BmsyK, B1K = B1K, MSY = msy))
+}
 tab=do.call(rbind, lapply(priors, `[[`, "tab"))
 
 knitr::kable(
@@ -107,18 +152,35 @@ knitr::kable(
 
 `ndraws = 0` keeps the posterior mode.
 
-```{r fit, fig.width=9, fig.height=7}
-# quietNa() is in methods/jabba-mode.R.
-fits=lapply(priors, function(p) {
+```{r fit, fig.width=9, fig.height=7, results='asis'}
+fits=list()
+for (p in priors) {
   fit=jabba3(p$dat, p$pr, p$model, ndraws = 0)
-  print(quietNa(plot(fit)) + labs(title = labStock(p$id)))
-  fit
-})
+  # The production curve is NaN at B = 0. Drop those rows when drawing.
+  fig=plot(fit) + labs(title = labStock(p$id))
+  fig$layers=lapply(fig$layers, function(l) {
+    l$geom_params$na.rm=TRUE
+    l
+  })
+  if (length(fig$patches$plots))
+    fig$patches$plots=lapply(fig$patches$plots, function(g) {
+      g$layers=lapply(g$layers, function(l) {
+        l$geom_params$na.rm=TRUE
+        l
+      })
+      g
+    })
+  print(fig)
+  iFig=iFig+1
+  cat(
+    "\n\n**Figure 04.0.**", iFig, " ", labStock(p$id),
+    ". JABBA3 fit at the posterior mode to catch and the exploitable-biomass index. The panels show biomass, fishing mortality, catch, the index fit, B/Bmsy, F/Fmsy, the Kobe plot, process deviations, and the surplus-production curve.\n\n",
+    sep = "")
+  fits[[p$id]]=fit
+}
 ```
 
 # Example: compare with SS3
-
-Navy is the JABBA mode. Rust is the SS3 $B/B_{MSY}$ and $F/F_{MSY}$ in `kobe.rds`. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
 
 ```{r compare, fig.width=9, fig.height=5.5}
 statusSeries<-function(year, bOverBmsy, fOverFmsy, stock) {
@@ -155,5 +217,7 @@ ggplot(cmp, aes(year, value, colour = source, linetype = source)) +
   labs(title = "Status", x = "Year", y = NULL) +
   themeOm()
 ```
+
+**Figure 04.0.**`r iFig=iFig+1; iFig` B/Bmsy and F/Fmsy by stock. Navy is the JABBA mode. Rust is the SS3 series in kobe.rds. The horizontal line is 1. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
 
 # References

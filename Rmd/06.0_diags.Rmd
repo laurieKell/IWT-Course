@@ -20,9 +20,16 @@ The residual checks follow the integrated-assessment diagnostics cookbook [@carv
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `cpue.rds` (index residuals), `production.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -36,12 +43,6 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `cpue.rds` (index residuals), `production.rds` (`curveSS` production curve), and `Report.sso` as a fallback for the residuals. Nothing is written.
-
 ```{r folders}
 
 if (is.null(grDevices::dev.list()))
@@ -51,7 +52,6 @@ stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 stockID=stockID[!startsWith(stockID, "sma")]
 
 source("../methods/course-style.R")
-source("../methods/jabba-mode.R")
 asStock<-function(x) factor(x, levels = stockID)
 
 readPiece<-function(id, file) {
@@ -71,7 +71,7 @@ stackRows<-function(xs) {
 stockID
 ```
 
-# Objects
+## Objects
 
 Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `cpue.rds`. The production residuals are `production.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04.0_jabba.Rmd`.
 
@@ -204,7 +204,13 @@ if (is.null(uAll)) {
         subtitle = sprintf("All fleets in each panel. RMSE %.0f%%. Rust line is the loess mean.", rmse),
         x = "Year", y = "log residual") +
       themeOm())
+}
+```
 
+**Figure 06.0.**`r iFig=iFig+1; iFig` SS3 index residuals by stock. Each panel shows every fleet. The rust line is the loess mean.
+
+```{r ss-resid-runs}
+if (!is.null(uAll)) {
   runTab=stackRows(lapply(split(uAll, uAll$stock), function(d) {
     runsOne(as.character(d$stock[1]), d)
   }))
@@ -227,7 +233,7 @@ A failed index is a red flag for that series. It is not, by itself, a failed ass
 
 `production.rds` is `FLRebuild::curveSS`. The process residual is `pe` (log scale), or `pe2` when `pe` is absent. SSB and catch are scaled by the curve's $B_{MSY}$ and MSY.
 
-```{r production, fig.width=9, fig.height=6}
+```{r production, fig.width=9, fig.height=6, results='asis'}
 prodOne<-function(id) {
   prdfn=readPiece(id, "production")
   if (is.null(prdfn) || is.null(prdfn$tseries) || is.null(prdfn$refpts)) {
@@ -273,6 +279,11 @@ if (is.null(prod)) {
         labs(title = "SS3 production, scaled to the curveSS reference points",
              x = "Year", y = NULL) +
         themeOm())
+    iFig=iFig+1
+    cat(
+      "\n\n**Figure 06.0.**", iFig,
+      " SSB/Bmsy and catch/MSY, scaled to the curveSS reference points. The horizontal line is 1.\n\n",
+      sep = "")
   }
 
   pe=prod[is.finite(prod$pe), ]
@@ -289,6 +300,11 @@ if (is.null(prod)) {
              subtitle = "pe from curveSS. Unstructured scatter around zero is the robustness check on this object.",
              x = "Year", y = "Process residual") +
         themeOm())
+    iFig=iFig+1
+    cat(
+      "\n\n**Figure 06.0.**", iFig,
+      " SS3 production process residual from curveSS. Unstructured scatter around zero is the robustness check on this object.\n\n",
+      sep = "")
   }
 }
 ```
@@ -297,11 +313,46 @@ if (is.null(prod)) {
 
 Same exploitable-biomass fit as `04.0_jabba.Rmd`: Pella-Tomlinson priors from the operating-model equilibrium, `ndraws = 0`. One-step-ahead residuals are turned off. Ordinary log residuals of the index, and process deviations when JABBA returns them, are the mode diagnostics.
 
-```{r jabba-mode, fig.width=9, fig.height=4.5}
-# fitMode() is in methods/jabba-mode.R.
+```{r jabba-mode, fig.width=9, fig.height=4.5, results='asis'}
+cv=list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd=function(cv) sqrt(log(1 + cv^2))
 
 fits=lapply(setNames(stockID, stockID), function(id) {
-  tryCatch(fitMode(id), error = function(e) {
+  tryCatch({
+    om=readRDS(file.path("../om", paste0(id, ".rds")))
+    eql=om$eql
+    sel=c(landings.sel(eql))
+    sel=sel / max(sel)
+    n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
+    curve=data.frame(
+      f = c(fbar(eql)),
+      eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+    rp=refpts(eql)
+    fmsy=c(rp["msy", "harvest"])
+    msy=c(rp["msy", "yield"])
+    i=which.min(abs(curve$f - fmsy))
+    K=curve$eb[which.min(curve$f)]
+    ebmsy=curve$eb[i]
+    BmsyK=ebmsy / K
+    r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
+
+    stk=FLCore::simplify(om$stk)
+    mf=model.frame(
+      FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+      drop = TRUE)
+    B1K=mf$ebiomass[which.min(mf$year)] / K
+    se=data.frame(year = mf$year, ebiomass = 0.2)
+    dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+    pr=jb3_priors(
+      dat,
+      r = c(r, cv2lsd(cv$r)),
+      K = c(K, cv2lsd(cv$K)),
+      bkinit = c(B1K, cv2lsd(cv$bk)),
+      sdb = "igamma",
+      igamma = c(4, 0.01))
+    model=jb3_model(shape = "pella", BmsyK = BmsyK, start = "index")
+    jabba3(dat, pr, model, ndraws = 0, osa = FALSE)
+  }, error = function(e) {
     message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
     NULL
   })
@@ -345,6 +396,11 @@ if (is.null(jbRes)) {
         subtitle = "Ordinary log residual of exploitable biomass. The fit is the mode (ndraws = 0), not a posterior.",
         x = "Year", y = "log residual") +
       themeOm())
+  iFig=iFig+1
+  cat(
+    "\n\n**Figure 06.0.**", iFig,
+    " JABBA index residuals. Ordinary log residual of exploitable biomass. The fit is the mode, not a posterior.\n\n",
+    sep = "")
 }
 
 jbDev=stackRows(lapply(stockID, devOne))
@@ -364,8 +420,15 @@ if (is.null(jbDev)) {
         subtitle = "Point estimates at the mode. A band around them needs posterior draws.",
         x = "Year", y = "Process deviation") +
       themeOm())
+  iFig=iFig+1
+  cat(
+    "\n\n**Figure 06.0.**", iFig,
+    " JABBA process deviations at the mode. A band around them needs posterior draws.\n\n",
+    sep = "")
 }
+```
 
+```{r jabba-mode-note}
 cat(
   "The JABBA fit is the posterior mode (ndraws = 0, osa = FALSE).\n",
   "Ordinary index residuals and process deviations are defined at that mode.\n",

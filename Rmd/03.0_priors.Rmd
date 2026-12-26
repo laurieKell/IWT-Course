@@ -1,0 +1,108 @@
+---
+title: "Life-history priors"
+subtitle: "Demographic and productivity rates"
+bibliography: ../references.bib
+link-citations: true
+output:
+  html_document:
+    math_method: mathml
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+This notebook uses life-history traits to develop priors for surplus-production assessments. The data-limited example is based on Indonesian sharks and rays (`03.1_lh-indonesia.Rmd`). The data-rich example is blue shark (`03.2_bsh-prior.Rmd`), where the same rates can be compared with the conditioned operating model (`02.0_cond-om.Rmd`).
+
+Traits come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness. JABBA3 and SPiCT use production rate, not the demographic rate.
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+```
+
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads FishLife trait means and writes no files. `03.1_lh-indonesia.Rmd` writes `data/indonesia/lh-indonesia.rds`. `03.2_bsh-prior.Rmd` reads the operating models in `om/` and writes `data/bsh-lh-prior.rds`.
+
+## Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(FishLife)
+})
+```
+
+## Objects
+
+| Object | Contents |
+|:---|:---|
+| `db`, `taxon`, `row` | `FishLife::FishBase_and_RAM` and the matched blue shark row |
+| `lhMn` | FishLife means on the natural scale |
+| `03.1` | Indonesian list: principles, choices, uncertainty and robustness for the trait-based prior and the productivity score |
+| `03.2` | Blue shark life-history prior, OM exploitable-biomass $r$, and the JABBA3 and SPiCT prior lists |
+
+# Traits
+
+Priors for rates are based on individual growth, maturity, natural mortality and the steepness of the stock recruitment relationship. FishLife returns means for these by a taxon. When the species is missing, the match moves to the genus, then the family or order. `03.1` performs matching for a list of species. For stocks (i.e. blue shark), matched are at species level.
+
+Lengths, $k$, $M$, maximum age and $F_{MSY}$ are stored as logs. Steepness and $r$ are on the natural scale.
+
+```{r traits}
+traitNm=c(
+  "linf", "k", "winf", "amax", "amat", "m", "l50", "temperature",
+  "lnvar", "rho", "lnmasps", "lnmargsd", "s", "logits", "fmsym",
+  "fmsy", "lnr", "r", "lhg", "g")
+logTrait=c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
+
+db=FishLife::FishBase_and_RAM
+taxon="Elasmobranchii_Carcharhiniformes_Carcharhinidae_Prionace_glauca"
+row=match(taxon, db$ParentChild_gz[, "ChildName"])
+if (is.na(row)) stop("Prionace glauca was not found in FishLife")
+
+mu=db$beta_gv[row, ]
+names(mu)=traitNm
+lhMn=mu
+lhMn[logTrait]=exp(mu[logTrait])
+
+knitr::kable(
+  data.frame(
+    Trait = c("Linf (cm)", "k", "L50 (cm)", "Age at maturity", "M",
+              "Steepness", "r", "Fmsy"),
+    Value = round(c(
+      lhMn["linf"], lhMn["k"], lhMn["l50"], lhMn["amat"],
+      lhMn["m"], lhMn["s"], lhMn["r"], lhMn["fmsy"]), 3)),
+  align = "lr", col.names = c("Trait", "FishLife mean"))
+```
+
+# Rates
+
+Growth rates can be calculated based on different assumptions and must not be mixed.
+
+$r_{\mathrm{Euler}}$ is the demographic intrinsic rate at $F = 0$. It is the Leslie, or Euler–Lotka, rate from survival and spawning output. The FishLife $r$ in the table is this type of rate.
+
+$r_{\mathrm{EB}}$ is the Pella–Tomlinson production parameter on exploitable biomass. Surplus-production models track exploitable biomass: numbers times weight times selectivity scaled to a maximum of 1. JABBA3 and SPiCT need this production rate.
+
+FishLife $F_{MSY}$ is the Mangel harvest rate from mean $M$ and steepness. It is not the $F_{MSY}$ of a fitted stock, and it is not the production $r$.
+
+A production rate is read from an equilibrium. With traits only, that equilibrium is built from the FishLife means, as in `03.1`. With a conditioned assessment, the same map is applied to the operating-model equilibrium, as in `03.2`. The two production rates can then be compared.
+
+## Priors
+
+JABBA3 takes the production $r$ as a median and a log-scale SD, together with $B_{MSY}/K$. SPiCT takes $\log r$ and shape $n$, with $B_{MSY}/K = n^{-1/(n-1)}$.
+
+The spread depends on the quality of the inputs, i.e. the information available.
+
+| Case | Prior mean | Spread |
+|:---|:---|:---|
+| Data-limited | Production $r$ from the trait equilibrium | Wider than the operating-model default, because the traits are a prediction |
+| Data-rich | Production $r$ from the operating-model equilibrium | Log-SD 0.3 on $r$, the Rebuild–SPiCT default used in `03.2` |
+
+`03.1_lh-indonesia.Rmd` builds the trait table, size limits, the demographic and production rates, and a prior for a data-limited example. The same traits are also scored for productivity. The scoring choices, the consequences of those choices, the comparison of taxa by length at maturity over maximum length, and the production $r$ beside that score are in that notebook. Species values are saved for expert review of a stock prior. `03.2_bsh-prior.Rmd` builds the blue shark life-history prior, compares it with the three operating models.
+
+04.0_jabba.Rmd` uses the operating-model equilibrium to derive the prior.
+
+# References

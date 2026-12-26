@@ -20,9 +20,16 @@ The length fit uses FLicc [@flicc; @medley2025fishblicc]. The SS3 assessment is 
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the length extract from the cache `data/<stockId>/flicc_inputs.rds`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back. `smry.RData` is read for the SS3 terminal status if it is present. For another stock, change `stockId` and `ss3Dir` in the folders chunk and the settings in the change block.
+
+## Libraries and packages
 
 `sstruth` and `r4ss` are only needed to rebuild the length extract from SS3, so they are loaded in the `extract` chunk when the cache is missing or `rebuild` is `TRUE`.
 
@@ -40,13 +47,8 @@ suppressPackageStartupMessages({
   library(FLicc)
 })
 theme_set(theme_bw(base_size = 12))
+source("../methods/course-style.R")
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the length extract from the cache `data/<stockId>/flicc_inputs.rds`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back. `smry.RData` is read for the SS3 terminal status if it is present. For another stock, change `stockId` and `ss3Dir` in the folders chunk and the settings in the change block.
 
 ## Change this block
 
@@ -92,7 +94,7 @@ selFun="logistic"  # longline: asymptotic; use "dsnormal" for dome
 rebuild=FALSE
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
@@ -261,7 +263,7 @@ stkLen=stocklen(lfd, lhPar, m_model = "constant")
 plot_lfd(lfd, type = "relmax")
 ```
 
-Check one main mode, no sudden year-to-year jumps, and almost no fish beyond $L_{\infty}$.
+**Figure 05.1.**`r iFig=iFig+1; iFig` Indian Ocean blue shark length frequencies by year, scaled to the maximum count in each year. Check one main mode, no sudden year-to-year jumps, and almost no fish beyond L-infinity.
 
 # Example: fit FLicc
 
@@ -294,11 +296,25 @@ All rows should show `passed = TRUE`. Overall `ok` is required before reading SP
 
 # Example: results
 
-```{r results, fig.width=8, fig.height=4.5, message=FALSE}
+```{r results-len, fig.width=8, fig.height=4.5, message=FALSE}
 plot_len(fit)
-plot_sel(fit)
-plot_spr(fit, ci = TRUE)
+```
 
+**Figure 05.1.**`r iFig=iFig+1; iFig` Observed and fitted length frequencies.
+
+```{r results-sel, fig.width=8, fig.height=4.5, message=FALSE}
+plot_sel(fit)
+```
+
+**Figure 05.1.**`r iFig=iFig+1; iFig` Estimated selectivity.
+
+```{r results, fig.width=8, fig.height=4.5, message=FALSE}
+plot_spr(fit, ci = TRUE)
+```
+
+**Figure 05.1.**`r iFig=iFig+1; iFig` Spawning potential ratio by year, with the interval. SPR near 0.4 is a common target. A Kobe point is not written from this fit.
+
+```{r results-table}
 sprHat=as.numeric(sprcur_flicc(fit))
 fHat=as.numeric(fcur_flicc(fit))
 
@@ -320,7 +336,7 @@ knitr::kable(
 )
 ```
 
-SPR near 0.4 is a common target. A Kobe point is **not** written from this fit. The SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ rows are External context only.
+The SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ rows are external context only.
 
 # Example: three-strand checklist
 

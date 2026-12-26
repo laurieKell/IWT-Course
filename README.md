@@ -50,7 +50,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
    Or from a terminal: `Rscript scripts/run-ss3.R`. This runs `scripts/run-ss3-fwd.R` and then `scripts/run-mh-grid.R`. The constant-catch forecasts are written under `data/bsh-natl/fwd/`, and the `M` by `h` fits and forecasts under `data/bsh-natl/mh/`. A folder that already has `Report.sso` and `covar.sso` is skipped. The clone already contains those results, so this step finishes without calling `ss3.exe`. `07.3` reads the base forecasts. `07.6` reads the grid. Indian Ocean constant-catch forecasts are `scripts/run-iotc-fwd.R`; they write `data/bsh-iotc/fwd/` and `data/bsh-iotc/RData/kobe2iotc.rds`. Session figures for IOTC are `scripts/export-iotc-figs.R` after `01.0_ss-out` and `run-iotc-fwd`.
 
-   Then knit the notebooks. `04.1` fits JABBA3 with NUTS and needs `tmbstan`; that fit is about 8 minutes on a fresh clone, because the cache is not in the repo. `01.0_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `metadata`, the entire results `report`, the length compositions `lenComp`, the data frames `cpue`, `kobe` and `majuro`, the phase object `kobePhase`, the production function `production`, and the `FLR` objects `flstock`, `flsr`, `lenObs` and `lenFit`. `02.0_cond-om` then writes the operating models to `om/`, which `03`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. `07.1` writes the JABBA Kobe II matrices `kobe2jabba`. `07.3` writes the pooled matrix `kobe2`. `07.6` writes the grid matrix `kobe2mh`. From `Rmd/` the data path is `../data/<stock>`.
+   Then knit the notebooks. `04.1` fits JABBA3 with NUTS and needs `tmbstan`; that fit is about 8 minutes on a fresh clone, because the cache is not in the repo. `01.0_ss-out` comes first. It reads each stock's `Report.sso` and writes the `RData/` extract that the later notebooks read: `metadata`, the entire results `report`, the length compositions `lenComp`, the series `cpue` and `kobe`, `majuro`, the phase object `kobePhase`, the production function `production`, and the `FLR` objects `flstock`, `flsr`, `lenObs` and `lenFit`. The notebook reads each report with `r4ss` and writes one `.rds` file per object. `02.0_cond-om` then writes the operating models to `om/`, which `03.2`, `04`, `06` and `08` read. `04.1` writes the JABBA3 fit that `07.3` and `07.4` read. `07.1` writes the JABBA Kobe II matrices `kobe2jabba`. `07.3` writes the pooled matrix `kobe2`. `07.6` writes the grid matrix `kobe2mh`. From `Rmd/` the data path is `../data/<stock>`.
 
    Knit them one by one in numbered order, or knit every notebook in one go. `knit-all.R` uses course order, so `07.0_advice` runs before `07.1`. HTML goes under `Rmd/`, with a pass/fail summary:
 
@@ -77,11 +77,11 @@ The class path uses blue shark. `01` also reads shortfin mako. Later notebooks l
 All notebooks follow the same outline:
 
 1. **Title and subtitle**, then a short opening paragraph: what the notebook does, what it reads or creates, and which notebooks use the results.
-2. **`# Libraries and packages`**: the packages the notebook loads.
-3. **`# Running this notebook`**: a link to [Running the notebooks](sessions/notes/running-notebooks.md), then what this notebook reads and writes.
+2. **`# Running`**: a link to [Running the notebooks](sessions/notes/running-notebooks.md), then what this notebook reads and writes.
+3. **`## Libraries and packages`** and **`## Objects`**, under Running.
 4. **The analysis**, with any block you are meant to change (marked `Change this block`) near the top.
 
-The sub-documents (`06.1` and `06.2`) say in the opening paragraph which notebook they belong to.
+The sub-documents (`03.1`, `03.2`, `06.1` and `06.2`) say in the opening paragraph which notebook they belong to.
 
 Citations use the shared BibTeX file `references.bib`. In a notebook, write `@methot2013ss3` or `[@taylor2021r4ss]`. Knit the notebook to turn those keys into author–year citations and a References list. Add a new work to `references.bib` before citing it. The annotated course list is [References](sessions/references.md).
 
@@ -89,7 +89,9 @@ Citations use the shared BibTeX file `references.bib`. In a notebook, write `@me
 |:---|:---|
 | [01.0_ss-out](Rmd/01.0_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts, including the Kobe and Majuro phase objects |
 | [02.0_cond-om](Rmd/02.0_cond-om.Rmd) | Condition the blue shark operating models |
-| [03.0_bsh-prior](Rmd/03.0_bsh-prior.Rmd) | Life-history prior for \(r\) |
+| [03.0_priors](Rmd/03.0_priors.Rmd) | How life-history traits become a production prior |
+| [03.1_lh-indonesia](Rmd/03.1_lh-indonesia.Rmd) | Data-limited example: principles, choices, uncertainty and robustness for Indonesian sharks and rays |
+| [03.2_bsh-prior](Rmd/03.2_bsh-prior.Rmd) | Data-rich example: blue shark life-history prior compared with the operating model |
 | [04.0_jabba](Rmd/04.0_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |
 | [04.1_jabba-bsh-natl](Rmd/04.1_jabba-bsh-natl.Rmd) | Recreation of the ICCAT 2023 North Atlantic blue shark JABBA assessment from catch and CPUE |
 | [05.0_flicc-sim](Rmd/05.0_flicc-sim.Rmd) | Simulate lengths and fit FLicc |
@@ -106,7 +108,6 @@ Citations use the shared BibTeX file `references.bib`. In a notebook, write `@me
 | [07.6_mh-grid](Rmd/07.6_mh-grid.Rmd) | M by h grid: production and Kobe plots, forecasts, and Kobe II matrix (SS3 runs from `scripts/run-mh-grid.R`) |
 | [08.0_scenarios](Rmd/08.0_scenarios.Rmd) | Indian Ocean, North Atlantic, and South Atlantic |
 | [09.0_jabba-len](Rmd/09.0_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
-| [10.0_lh-indonesia](Rmd/10.0_lh-indonesia.Rmd) | Indonesian sharks and rays: FishLife traits, size limits, demographic and production priors, rebuilding |
 
 `07.1` and `07.2` use the Indian Ocean extract, `data/bsh-iotc`.
-`10` reads `data/indonesia/elasmo.csv` and `elasmo_data.csv`.
+`03.1` reads `data/indonesia/elasmo.csv` and `elasmo_data.csv`.

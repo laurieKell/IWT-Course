@@ -22,18 +22,18 @@ knitr::opts_chunk$set(
   fig.width = 9, fig.height = 4.2)
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+Sub-document of `06.0_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(knitr)})
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-Sub-document of `06.0_diags.Rmd`. This notebook is a self-contained checklist: it reads no files and writes none.
 
 ## Change this block
 
@@ -51,7 +51,7 @@ Change only this block, knit, and match the table for that procedure.
 procedure="hindcast"
 ```
 
-# Objects
+## Objects
 
 A checklist, not a fit. The three-strand checklist is `06.1_diags-3strands.Rmd`.
 

@@ -11,6 +11,7 @@ This example fits JABBA3 to catch and exploitable biomass from `om/<stock>.rds`.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
 ```
 
 ## Change this block
@@ -25,29 +26,48 @@ omFile = file.path("..", "om", paste0(stockId, ".rds"))
 ```{r data}
 suppressPackageStartupMessages({
   library(FLCore)
+  suppressWarnings(library(FLBRP))
   library(JABBA3)
   library(ggplot2)
 })
 suppressWarnings(loadNamespace("icesdata"))
 
 om = readRDS(omFile)
+eql = om$eql
+# ebiomass() is NaN on an FLBRP at F = 0, so exploitable biomass
+# is numbers times catch weight times selectivity on the F grid.
+sel = c(landings.sel(eql))
+sel = sel / max(sel)
+n = stock.n(eql)@.Data[, , 1, 1, 1, 1]
+curve = data.frame(
+  f = c(fbar(eql)),
+  eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+rp = refpts(eql)
+fmsy = c(rp["msy", "harvest"])
+msy = c(rp["msy", "yield"])
+i = which.min(abs(curve$f - fmsy))
+K = curve$eb[which.min(curve$f)]
+ebmsy = curve$eb[i]
+BmsyK = ebmsy / K
+r = as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
+
 stk = FLCore::simplify(om$stk)
 mf = model.frame(
   FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
   drop = TRUE)
+B1K = mf$ebiomass[which.min(mf$year)] / K
 
 cv2lsd = function(cv) sqrt(log(1 + cv^2))
-rp = refpts(om$eql)
-# Short prior: OM MSY and a wide K. Replace with the OM equilibrium route in 04.
 dat = jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")],
                data.frame(year = mf$year, ebiomass = 0.2), stock = stockId)
 pr = jb3_priors(
   dat,
-  r = c(0.15, cv2lsd(0.25)),
-  K = c(5e5, cv2lsd(1)),
-  bkinit = c(1, cv2lsd(0.25)),
-  sdb = "igamma")
-mod = jb3_model(shape = "pella", BmsyK = 0.4, start = "index")
+  r = c(r, cv2lsd(0.25)),
+  K = c(K, cv2lsd(1)),
+  bkinit = c(B1K, cv2lsd(0.25)),
+  sdb = "igamma",
+  igamma = c(4, 0.01))
+mod = jb3_model(shape = "pella", BmsyK = BmsyK, start = "index")
 ```
 
 ## Fit and plot
@@ -55,7 +75,11 @@ mod = jb3_model(shape = "pella", BmsyK = 0.4, start = "index")
 ```{r fit}
 fit = jabba3(dat, pr, mod, ndraws = 0)
 print(plot(fit, "simple") + labs(title = stockId))
+```
 
+**Figure 04.**`r iFig=iFig+1; iFig` JABBA3 fit at the posterior mode. ndraws = 0 keeps the mode.
+
+```{r fit-table}
 st = fit$ts[fit$ts$quant %in% c("B/Bmsy", "F/Fmsy") & fit$ts$year == max(fit$years), ]
 knitr::kable(st[, c("year", "quant", "est")], digits = 2, row.names = FALSE)
 ```

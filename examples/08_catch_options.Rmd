@@ -11,6 +11,7 @@ This example reads the same CSV as the catch-options Shiny app. Change the stock
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
 ```
 
 ## Change this block
@@ -49,3 +50,5 @@ ggplot(d, aes(catch, p_b)) +
   labs(x = "Catch (t)", y = "P(B at least BMSY), %", title = stock) +
   theme_bw()
 ```
+
+**Figure 08.**`r iFig=iFig+1; iFig` P(B at least BMSY) against constant catch. The dashed line is the percentage set in the inputs.

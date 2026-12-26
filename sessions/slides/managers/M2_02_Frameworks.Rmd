@@ -63,7 +63,7 @@ IUCN does not set a TAC, a retention ban, or a CITES permit. A high category is 
 
 ## Domestic rules in Indonesia
 
-Course notes for the Indonesia list ([@kepdirjen2026]; notebook [10](../../../Rmd/10.0_lh-indonesia.Rmd)):
+Course notes for the Indonesia list ([@kepdirjen2026]; notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd)):
 
 - Keputusan Direktur Jenderal Pengelolaan Kelautan No. 3 Tahun 2026 sets national taking quotas and size rules for listed fish, including CITES Appendix II species.
 - Quotas are numbers of animals. Size limits are a minimum length or a minimum weight.
@@ -90,7 +90,7 @@ A manager at home still needs the RFMO advice, the NDF, and the domestic quota. 
 | IOTC | Status Unknown; 2018 ERA; retention prohibited; landings continue; Indonesia 62% of catch shares |
 | CITES | Appendix I |
 | IUCN | Critically Endangered |
-| Domestic | Quota of zero on the Indonesia list used in this course (notebook 10) |
+| Domestic | Quota of zero on the Indonesia list used in this course (notebook 03.1) |
 
 Here the RFMO page has no Kobe quadrant. The measure is the ban, trade control, and proof that landings have stopped. Haulback mortality is about 50% on longline.
 

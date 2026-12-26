@@ -20,9 +20,16 @@ The MVLN cloud approximates the SS3 Kobe posterior [@kell2023kobe; @winker2019ko
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. The Kobe II matrices are written to `data/<stock>/RData/kobe2jabba.rds`. The JABBA Kobe track and terminal cloud are written to `kobeJabba.rds` for the Kobe framework slides.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -35,12 +42,6 @@ suppressPackageStartupMessages({
     if (requireNamespace(pkg, quietly = TRUE))
       library(pkg, character.only = TRUE)})
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the SS3 extracts `kobe.rds`, `metadata.rds`, `cpue.rds` and `flstock.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and `Report.sso` in the same folder for the MVLN cloud. The Kobe II matrices are written to `data/<stock>/RData/kobe2jabba.rds`. The JABBA Kobe track and terminal cloud are written to `kobeJabba.rds` for the Kobe framework slides.
 
 ## Change this block
 
@@ -136,7 +137,7 @@ u=readRDS(file.path(dataDir, "RData", "cpue.rds"))
 }
 ```
 
-# Objects
+## Objects
 
 Sub-document of `07.0_advice.Rmd` (the point status). Kobe-type figures for the managers and scientists courses: the SS3 phase plot, an MVLN cloud, a JABBA3 Kobe, and Kobe II strategy matrices from $F = 0$ / $F = F_{MSY}$ and from constant-catch grids $0,\ldots,\mathrm{MSY}$. Forecasts at $F = 0$ and $F = F_{MSY}$ are `07.2_forecast-mvln-bsh-io.Rmd`. SS3 is not re-fitted.
 
@@ -172,6 +173,8 @@ end=kb[nrow(kb), ]
   labs(title = paste(stockId, "— SS3 Kobe trajectory"))
 ```
 
+**Figure 07.1.**`r iFig=iFig+1; iFig` SS3 Kobe trajectory for Indian Ocean blue shark. The path is B/Bmsy against F/Fmsy through the assessment years. The labelled point is the terminal year.
+
 ```{r ss3-table, echo=FALSE}
 knitr::kable(
   data.frame(
@@ -194,7 +197,7 @@ knitr::kable(
 
 Joint multivariate lognormal draws from the SS3 Hessian (`sstruth::ss3mvln`). Falls back to a message if the package or `CoVar` is missing.
 
-```{r mvln-cloud, message=FALSE, fig.width=7, fig.height=6}
+```{r mvln-cloud, message=FALSE, fig.width=7, fig.height=6, results='asis'}
 if (!isTRUE(runMvln)) {
   message("runMvln is FALSE — skipped.")
 } else if (is.na(ss3Dir)) {
@@ -228,11 +231,17 @@ if (!isTRUE(runMvln)) {
   if (exists("ss3plot_kobe", mode = "function") && exists("ss3stk", mode = "function")) {
     stki=ss3stk(mv)
     print(ss3plot_kobe(stki) + ggtitle(paste("ss3plot_kobe —", stockId)))
+    iFig=iFig+1
+    cat("\n\n**Figure 07.1.**", iFig, " SS3 Kobe plot from the MVLN object.\n\n", sep = "")
     print(ss3plot_kobe(stki, lag = 1) +
             ggtitle(paste("ss3plot_kobe lag=1 (F(y) vs B(y+1)) —", stockId)))
+    iFig=iFig+1
+    cat("\n\n**Figure 07.1.**", iFig, " SS3 Kobe plot with a one-year lag: F in year y against B in year y+1.\n\n", sep = "")
   }
 
   print(pCloud)
+  iFig=iFig+1
+  cat("\n\n**Figure 07.1.**", iFig, " MVLN cloud of the terminal SS3 status. Grey points are joint draws. The black point is the maximum-likelihood estimate.\n\n", sep = "")
 }
 ```
 
@@ -268,6 +277,8 @@ if (!isTRUE(runJabba)) {
 }
 ```
 
+**Figure 07.1.**`r iFig=iFig+1; iFig` JABBA3 Kobe plot for Indian Ocean blue shark, fitted to the same catch and CPUE extract.
+
 # Example: Kobe II strategy matrices
 
 Two projection sets:
@@ -278,7 +289,7 @@ Two projection sets:
 
 ## F = 0 and F = FMSY
 
-```{r kobe-matrix-f, message=FALSE, fig.width=8, fig.height=3.5}
+```{r kobe-matrix-f, message=FALSE}
 if (!exists("fit")) {
   message("No JABBA fit — skipped strategy matrix.")
 } else {
@@ -292,16 +303,27 @@ if (!exists("fit")) {
   kmF=.k2sm_pct(projF, what = "green")
   knitr::kable(kmF, digits = 0,
                caption = "Kobe II P(green) — F scenarios (% of draws)")
-
-  print(.plot_k2sm(kmF, title = paste("Kobe II (F = 0, F = Fmsy) —", stockId)))
-  print(jbplot_projection(projF) +
-          ggtitle(paste("Projections F=0 vs F=Fmsy —", stockId)))
 }
 ```
 
+```{r kobe-matrix-f-plot, fig.width=8, fig.height=3.5}
+if (exists("kmF"))
+  print(.plot_k2sm(kmF, title = paste("Kobe II (F = 0, F = Fmsy) —", stockId)))
+```
+
+**Figure 07.1.**`r iFig=iFig+1; iFig` Kobe II matrix for F = 0 and F = Fmsy. Cells are the percentage of draws in the green quadrant.
+
+```{r kobe-matrix-f-proj, fig.width=8, fig.height=3.5}
+if (exists("projF"))
+  print(jbplot_projection(projF) +
+          ggtitle(paste("Projections F=0 vs F=Fmsy —", stockId)))
+```
+
+**Figure 07.1.**`r iFig=iFig+1; iFig` Projected B/Bmsy and F/Fmsy at F = 0 and F = Fmsy.
+
 ## Constant catch from 0 to MSY
 
-```{r kobe-matrix-catch, message=FALSE, fig.width=9, fig.height=6}
+```{r kobe-matrix-catch, message=FALSE}
 if (!exists("fit")) {
   message("No JABBA fit — skipped catch strategy matrix.")
 } else {
@@ -325,7 +347,11 @@ if (!exists("fit")) {
     ),
     col.names = c("Item", "Value")
   )
+}
+```
 
+```{r kobe-matrix-catch-table, message=FALSE}
+if (exists("catchGrid")) {
   projC=jb3_project(
     fit,
     catch = catchGrid,
@@ -336,12 +362,23 @@ if (!exists("fit")) {
   kmC=.k2sm_pct(projC, what = "green")
   knitr::kable(kmC, digits = 0,
                caption = "Kobe II P(green) — catch 0…MSY (% of draws)")
-
-  print(.plot_k2sm(kmC, title = paste("Kobe II (catch 0–MSY) —", stockId)))
-  print(jbplot_projection(projC) +
-          ggtitle(paste("Catch projections 0–MSY —", stockId)))
 }
 ```
+
+```{r kobe-matrix-catch-plot, fig.width=9, fig.height=6}
+if (exists("kmC"))
+  print(.plot_k2sm(kmC, title = paste("Kobe II (catch 0–MSY) —", stockId)))
+```
+
+**Figure 07.1.**`r iFig=iFig+1; iFig` Kobe II matrix for constant catch from 0 to MSY. Cells are the percentage of draws in the green quadrant.
+
+```{r kobe-matrix-catch-proj, fig.width=9, fig.height=6}
+if (exists("projC"))
+  print(jbplot_projection(projC) +
+          ggtitle(paste("Catch projections 0–MSY —", stockId)))
+```
+
+**Figure 07.1.**`r iFig=iFig+1; iFig` Projected status under those constant catches.
 
 # Saving
 

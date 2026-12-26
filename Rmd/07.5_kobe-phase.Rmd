@@ -28,9 +28,16 @@ knitr::opts_chunk$set(
   warning = FALSE,
   fig.width = 7,
   fig.height = 7)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads `kobePhase.rds` and `majuro.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`). The production figures read `Report.sso` from `data/<stock>/`. Nothing is written.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -42,13 +49,8 @@ suppressPackageStartupMessages({
   library(FLRebuild)
   library(magrittr)
 })
+source("../methods/course-style.R")
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads `kobePhase.rds` and `majuro.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`). The production figures read `Report.sso` from `data/<stock>/`. Nothing is written.
 
 ## Change this block
 
@@ -61,7 +63,7 @@ dataDir = file.path("..", "data", stockId)
 bLim = 0.2
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
@@ -132,9 +134,7 @@ knitr::kable(
 
 # Kobe plot with marginals
 
-Figure 1. Horizontal and vertical lines are $F/F_{MSY} = 1$ and $B/B_{MSY} = 1$. The cyan point is the median of the MVLN cloud. The track is the assessment history.
-
-```{r kobe-mar, fig.cap="Kobe phase plot with marginal densities, terminal assessment year."}
+```{r kobe-mar}
 xlimK = max(3, stats::quantile(ptsK$stock, 0.995, na.rm = TRUE) * 1.05)
 ylimK = max(2.5, stats::quantile(ptsK$harvest, 0.995, na.rm = TRUE) * 1.05)
 
@@ -147,11 +147,11 @@ kobePhaseMar2(
   col = "steelblue")
 ```
 
+**Figure 07.5.**`r iFig=iFig+1; iFig` Kobe phase plot with marginal densities, terminal assessment year. Horizontal and vertical lines are F/Fmsy = 1 and B/Bmsy = 1. The cyan point is the median of the MVLN cloud. The track is the assessment history.
+
 # Majuro plot with marginals
 
-Figure 2. The x-axis is $SSB/B_0$. The vertical line is `r bLim`, the WCPFC-style depletion limit. The horizontal line is $F/F_{MSY} = 1$.
-
-```{r majuro-mar, fig.cap="Majuro phase plot of SSB/B0 against F/FMSY, with marginal densities."}
+```{r majuro-mar}
 xlimM = max(1, stats::quantile(c(ptsM$stock, trksM$stock), 0.995, na.rm = TRUE) * 1.05)
 ylimM = max(2.5, stats::quantile(ptsM$harvest, 0.995, na.rm = TRUE) * 1.05)
 
@@ -165,13 +165,13 @@ ylimM = max(2.5, stats::quantile(ptsM$harvest, 0.995, na.rm = TRUE) * 1.05)
   col = "steelblue")
 ```
 
-# Production functions
+**Figure 07.5.**`r iFig=iFig+1; iFig` Majuro phase plot of SSB/B0 against F/Fmsy, with marginal densities. The vertical line is `r bLim`, the WCPFC-style depletion limit. The horizontal line is F/Fmsy = 1.
 
-Figure 3. One panel for each blue shark assessment. The blue curve is equilibrium yield against SSB. The grey path is the historical catch at the assessment SSB; blue and red points are the first and last years. The white point is MSY. The green line marks SSB at 40% of unfished SSB and the equilibrium yield at that SSB. Coloured regions follow the Kobe layout on the production plane: yield above MSY and SSB below $SSB_{MSY}$ in orange, the opposite corner in green, and the other two corners in yellow. The orange triangle is the upper plotting bound from `curveSS()`.
+# Production functions
 
 These assessments are annual, so the track uses catch, not catch divided by four.
 
-```{r production, fig.width=8, fig.height=6, fig.cap="Equilibrium production and historical catch against SSB, one figure per BSH assessment."}
+```{r production, fig.width=8, fig.height=6, results='asis'}
 bshIds = c("bsh-iotc", "bsh-natl", "bsh-satl")
 bshDirs = file.path("..", "data", bshIds)
 names(bshDirs) = bshIds
@@ -234,6 +234,12 @@ for (id in bshIds) {
   if (is.null(pe$curve))
     stop("curveSS() did not return a production curve for ", id)
   print(plotProd(pe, id))
+  iFig=iFig+1
+  cat(
+    "\n\n**Figure 07.5.**", iFig, " ",
+    c("bsh-iotc" = "Indian Ocean", "bsh-natl" = "North Atlantic", "bsh-satl" = "South Atlantic")[[id]],
+    " blue shark. Equilibrium production and historical catch against SSB. The blue curve is equilibrium yield. The grey path is historical catch; blue and red points are the first and last years. The white point is MSY. The green line marks SSB at 40% of unfished SSB and the equilibrium yield at that SSB. Coloured regions follow the Kobe layout on the production plane. The orange triangle is the upper plotting bound from curveSS().\n\n",
+    sep = "")
 }
 ```
 

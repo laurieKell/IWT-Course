@@ -16,6 +16,6 @@ Code in the knitted page is hidden. The `Code` tab at the top of the page, or th
 
 Folders sit one level under the project folder, so notebooks use paths such as `../data`, `../om`, and `../methods`.
 
-Shared helpers live in `methods/`: `course-style.R` (stock labels, colours, theme, and `cv2lsd()`), `jabba-mode.R` (Pella priors and the JABBA mode fit), and `sim-fishery.R` (the length simulator). Notebooks `source` those files.
+Most course notebooks `source` `methods/course-style.R` for stock labels, colours, the plot theme, and `cv2lsd()`. The SS3 read, the JABBA priors, the mode fit and the length simulation are written in the notebooks that use them.
 
 Each notebook still says what it reads and writes. A few notebooks also need a script first; that extra step stays in the notebook.

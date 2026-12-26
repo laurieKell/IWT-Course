@@ -18,9 +18,16 @@ This notebook builds a Kobe II strategy matrix that combines the North Atlantic 
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. The matrices are written to `data/<stock>/RData/kobe2.rds`. Run `source("scripts/run-ss3-fwd.R")` first if those forecast folders are missing.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -32,12 +39,6 @@ suppressPackageStartupMessages({
   library(tidyr)
 })
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. The matrices are written to `data/<stock>/RData/kobe2.rds`. Run `source("scripts/run-ss3-fwd.R")` first if those forecast folders are missing.
 
 ```{r inputs}
 stockId="bsh-natl"
@@ -56,7 +57,7 @@ source("../methods/course-style.R")
 stopifnot(wSs3 >= 0, wSs3 <= 1)
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
@@ -161,6 +162,8 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 }
 ```
 
+**Figure 07.3.**`r iFig=iFig+1; iFig` Kobe II heat maps of P(green) for SS3, JABBA3 and the pool. Rows are constant catch from 2022 and columns are projection years.
+
 # Catch and the probability of green
 
 P(green) in the advice year and in the last projection year, by catch, for each model and the pool. The two models differ in productivity and, with it, in the catch that keeps the stock in the green quadrant; the pool lies between them.
@@ -187,6 +190,8 @@ ggplot(cv, aes(TAC, pct, colour = who, linetype = who)) +
   labs(x = "Constant catch (1000 t)", y = "P(green) %", colour = NULL, linetype = NULL) +
   theme_bw(base_size = 12) + theme(legend.position = "bottom")
 ```
+
+**Figure 07.3.**`r iFig=iFig+1; iFig` P(green) against constant catch in the advice year and in the last projection year, for SS3, JABBA3 and the pool. Horizontal lines mark 50% and 60%.
 
 The largest catch in the grid that keeps P(green) at or above 50% and 60% in year `r adviceYear`:
 
@@ -254,6 +259,8 @@ ggplot() +
        title = paste("Pooled Kobe cloud,", ey)) +
   theme_minimal(11) + theme(legend.position = "bottom")
 ```
+
+**Figure 07.3.**`r iFig=iFig+1; iFig` Terminal Kobe cloud for SS3 and JABBA3. SS3 biomass is spawning biomass. JABBA3 biomass is exploitable biomass, so green is not the same quantity in the two models.
 
 # Notes
 

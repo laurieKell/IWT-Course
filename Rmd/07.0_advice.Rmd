@@ -20,9 +20,16 @@ The advice figures are the Kobe summaries used by the tuna RFMOs [@iotcstatus; @
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -36,12 +43,6 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and from `data/<stock>/RData/` the SS3 extracts `kobe.rds`, `production.rds`, and `metadata.rds`. Nothing is written.
-
 ```{r folders}
 
 if (is.null(grDevices::dev.list()))
@@ -51,7 +52,6 @@ stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 stockID=stockID[!startsWith(stockID, "sma")]
 
 source("../methods/course-style.R")
-source("../methods/jabba-mode.R")
 asStock<-function(x) factor(x, levels = stockID)
 
 readPiece<-function(id, file) {
@@ -89,7 +89,7 @@ tonnes<-function(x)
 stockID
 ```
 
-# Objects
+## Objects
 
 The Kobe axes are $B/B_{MSY}$ and $F/F_{MSY}$. The SS3 track is `kobe.rds`. The JABBA track is a mode fit (`ndraws = 0`) with the same priors as `04.0_jabba.Rmd`. The current quadrant is the terminal point. The catch comparison is recent catch against MSY from that same object.
 
@@ -110,10 +110,45 @@ A share of outcomes in the quadrant needs posterior draws. This notebook does no
 SS3 $B/B_{MSY}$ is `kb$stock` and $F/F_{MSY}$ is `kb$harvest`. JABBA is refit at the mode on catch and exploitable biomass. The two tracks are not the same biomass. SS3 is the assessment Kobe series. JABBA is exploitable biomass.
 
 ```{r status}
-# fitMode() is in methods/jabba-mode.R.
+cv=list(r = 0.25, K = 1, bk = 0.25)
+cv2lsd=function(cv) sqrt(log(1 + cv^2))
 
 fits=lapply(setNames(stockID, stockID), function(id) {
-  tryCatch(fitMode(id), error = function(e) {
+  tryCatch({
+    om=readRDS(file.path("../om", paste0(id, ".rds")))
+    eql=om$eql
+    sel=c(landings.sel(eql))
+    sel=sel / max(sel)
+    n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
+    curve=data.frame(
+      f = c(fbar(eql)),
+      eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+    rp=refpts(eql)
+    fmsy=c(rp["msy", "harvest"])
+    msy=c(rp["msy", "yield"])
+    i=which.min(abs(curve$f - fmsy))
+    K=curve$eb[which.min(curve$f)]
+    ebmsy=curve$eb[i]
+    BmsyK=ebmsy / K
+    r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
+
+    stk=FLCore::simplify(om$stk)
+    mf=model.frame(
+      FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+      drop = TRUE)
+    B1K=mf$ebiomass[which.min(mf$year)] / K
+    se=data.frame(year = mf$year, ebiomass = 0.2)
+    dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+    pr=jb3_priors(
+      dat,
+      r = c(r, cv2lsd(cv$r)),
+      K = c(K, cv2lsd(cv$K)),
+      bkinit = c(B1K, cv2lsd(cv$bk)),
+      sdb = "igamma",
+      igamma = c(4, 0.01))
+    model=jb3_model(shape = "pella", BmsyK = BmsyK, start = "index")
+    jabba3(dat, pr, model, ndraws = 0, osa = FALSE)
+  }, error = function(e) {
     message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
     NULL
   })
@@ -221,11 +256,13 @@ if (is.null(track) || !nrow(track)) {
 }
 ```
 
+**Figure 07.0.**`r iFig=iFig+1; iFig` Kobe trajectory through the assessment end year. Navy is JABBA and rust is SS3. The filled point is the end year. Quadrant colours are the Kobe key. This is a point estimate. The probability of the quadrant needs posterior draws.
+
 # Example: catch relative to MSY
 
 Recent catch is the mean of the last three years. For SS3 that catch and MSY come from `production.rds` (the `curveSS` yield and its MSY). For JABBA they come from the mode fit. Each ratio stays inside its own source. The ratio is the catch comparison these objects support. It is not a TAC.
 
-```{r catch, fig.width=9, fig.height=4.2}
+```{r catch}
 ssCatch<-function(id) {
   prdfn=readPiece(id, "production")
   if (!is.null(prdfn) && !is.null(prdfn$tseries) && !is.null(prdfn$refpts) &&
@@ -292,8 +329,12 @@ if (is.null(advice)) {
     MSY = advice$msy,
     `Catch/MSY` = advice$ratio,
     check.names = FALSE)
-  print(knitr::kable(show, digits = c(0, 0, 0, 2, 2, 0, 0, 0, 2), row.names = FALSE))
+  knitr::kable(show, digits = c(0, 0, 0, 2, 2, 0, 0, 0, 2), row.names = FALSE)
+}
+```
 
+```{r catch-plot, fig.width=9, fig.height=4.2}
+if (!is.null(advice)) {
   long=rbind(
     data.frame(stock = advice$stock, source = advice$source,
                what = "Recent catch", tonnes = advice$catch),
@@ -316,7 +357,13 @@ if (is.null(advice)) {
         subtitle = "Mean of the last three years, beside MSY from the same source.",
         x = NULL, y = "Tonnes") +
       themeOm())
+}
+```
 
+**Figure 07.0.**`r iFig=iFig+1; iFig` Recent catch and MSY by stock and source. Recent catch is the mean of the last three years, beside MSY from the same source. Each stock keeps its own vertical scale.
+
+```{r catch-note}
+if (!is.null(advice)) {
   say=apply(advice, 1, function(row) {
     ratio=as.numeric(row[["ratio"]])
     rel=if (!is.finite(ratio)) "catch relative to MSY is not available"

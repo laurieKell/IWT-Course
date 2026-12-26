@@ -7,7 +7,7 @@ output:
     toc: false
 ---
 
-This example reads FishLife means. Change the taxon string for another species. The full prior notebook is `Rmd/03.0_bsh-prior.Rmd`.
+This example reads FishLife means. Change the taxon string for another species. The prior notebooks are `Rmd/03.0_priors.Rmd` and `Rmd/03.2_bsh-prior.Rmd`.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE)
@@ -34,14 +34,14 @@ traitNm = c(
 logTrait = c("linf", "k", "winf", "amax", "amat", "m", "l50", "fmsy")
 mu = db$beta_gv[row, ]
 names(mu) = traitNm
-natural = mu
-natural[logTrait] = exp(mu[logTrait])
+lhMn = mu
+lhMn[logTrait] = exp(mu[logTrait])
 
 knitr::kable(
   data.frame(
     Trait = c("Linf (cm)", "k", "L50 (cm)", "M", "Steepness", "r", "Fmsy"),
     Value = round(c(
-      natural["linf"], natural["k"], natural["l50"], natural["m"],
-      natural["s"], natural["r"], natural["fmsy"]), 3)),
+      lhMn["linf"], lhMn["k"], lhMn["l50"], lhMn["m"],
+      lhMn["s"], lhMn["r"], lhMn["fmsy"]), 3)),
   row.names = FALSE)
 ```

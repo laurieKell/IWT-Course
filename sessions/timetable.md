@@ -87,7 +87,7 @@ Manager what-if apps, from the project folder: [shiny/README.md](../shiny/README
 | 09:00–09:15 | Welcome | [README](../README.md#getting-started) |
 | 09:15–10:30 | Session 1. Case studies; SS3 as operating model (IOTC BSH) | [01](../Rmd/01.0_ss-out.Rmd), [02](../Rmd/02.0_cond-om.Rmd), [case-study slides](slides/scientists/S1_01_CaseStudies.Rmd), [operating-model slides](slides/scientists/S1_02_OperatingModel.Rmd) |
 | 10:30–10:45 | Coffee |  |
-| 10:45–12:00 | Session 1. Priors and reference points | [03](../Rmd/03.0_bsh-prior.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) |
+| 10:45–12:00 | Session 1. Priors and reference points | [03](../Rmd/03.0_priors.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [03.2](../Rmd/03.2_bsh-prior.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) |
 | 12:00–13:00 | Lunch |  |
 | 13:00–14:15 | Session 2. JABBA — fit, plot, summarise | [04](../Rmd/04.0_jabba.Rmd), [slides](slides/scientists/S2_01_JABBA.Rmd) |
 | 14:15–14:30 | Coffee |  |

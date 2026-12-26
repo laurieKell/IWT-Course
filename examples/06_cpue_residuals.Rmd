@@ -11,6 +11,7 @@ This example reads `cpue.rds` written by `01.0_ss-out.Rmd`. Change the stock id 
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
 ```
 
 ## Change this block
@@ -34,3 +35,5 @@ ggplot(u, aes(year, residual)) +
   labs(x = NULL, y = "Residual", title = stockId) +
   theme_bw()
 ```
+
+**Figure 06.**`r iFig=iFig+1; iFig` SS3 index residuals by fleet. The horizontal line is zero.

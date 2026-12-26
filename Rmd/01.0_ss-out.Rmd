@@ -11,9 +11,9 @@ output:
     toc_depth: 2
 ---
 
-This notebook reads fitted Stock Synthesis (SS3)[@methot2013ss3] assessment  [@iotc2025bsh; @iccat2024bsh]. and saves them as `R` objects for use by later notebooks. Objects include data frames and [`FLR`](https://flrproject.org/) objects used in examples. for simulation and testing data-limited methods.
+This notebook reads fitted Stock Synthesis (SS3)[@methot2013ss3] assessments  [@iotc2025bsh; @iccat2024bsh]. and saves them as `R` objects for use by later notebooks, for simulation and testing data-limited methods.
 
-The assessments are read with into R using `r4ss` [@taylor2021r4ss] and saved as FLR [@kell2007flr]. 
+The assessments are read with into R using `r4ss` [@taylor2021r4ss] and saved as data.frames and FLR objects include data frames and [@kell2007flr, `FLR`](https://flrproject.org/) objects used in examples 
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -22,7 +22,13 @@ knitr::opts_chunk$set(
   fig.width = 9, fig.height = 4.2)
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+Each SS3 assessment is in a folder under `data/` that contains `Report.sso`, and the chunks below read that report and write the objects to `data/<stock>/RData/`. `02.0_cond-om.Rmd` reads `flstock.rds` and `flsr.rds`. `04.0_jabba.Rmd` reads `kobe.rds`, the time series of $B/B_{MSY}$ and $F/F_{MSY}$. `07.5_kobe-phase.Rmd` reads `kobePhase.rds` and `majuro.rds`.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -31,16 +37,7 @@ suppressPackageStartupMessages({
   library(sstruth)
   library(tidyverse)
   library(FLCore)})
-
-source("../methods/readSS3.R")
-source("../methods/kobePhase.R")
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-Each SS3 assessment is a folder under `data/` that contains `Report.sso`. `readSS3()` reads that file. The objects in the `Objects` table are written to `data/<stock>/RData/`, one file per row. `02.0_cond-om.Rmd` reads `flstock.rds` and `flsr.rds`. `04.0_jabba.Rmd` reads `kobe.rds`, the time series of $B/B_{MSY}$ and $F/F_{MSY}$. `07.5_kobe-phase.Rmd` reads `kobePhase.rds` and `majuro.rds`.
 
 ```{r stocks, message=FALSE, warning=FALSE}
 stockID=list.files("../data")
@@ -50,28 +47,28 @@ ssDirs=file.path("../data", stockID)
 stockID
 ```
 
-# Objects
+## Objects
 
-`readSS3()` returns one list with the parts `inputs`, `report`, `tables`, `production` and `flr`. The file name is the name used by the later notebooks.
+The save loop writes one file per object.
 
-| File | In the returned list | Contents |
-|:-----|:---------------------|:---------|
-| `metadata.rds` | `inputs$metadata` | Directory, years, fleet names |
-| `lenComp.rds` | `inputs$lenComp` | Length compositions from `sstruth::ssLen()` |
-| `report.rds` | `report` | Entire `r4ss::SS_output()` results |
-| `cpue.rds` | `tables$cpue` | CPUE residuals, a data frame |
-| `kobe.rds` | `tables$kobe` | Year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), a data frame |
-| `majuro.rds` | built from `production$kobe` | Year, $SSB/B_0$ (`stock`), $F/F_{MSY}$ (`harvest`), a data frame. Static $B_0$ is the attribute `static_b0` |
-| `kobePhase.rds` | MVLN cloud and the phase tracks | List of data frames: `kobe`, `majuro`, `kobeCloud`, `majuroCloud`. The clouds are terminal-year joint MVLN draws (`iter`, `year`, `stock`, `harvest`) |
-| `production.rds` | `production` | Production function from `FLRebuild::curveSS()` |
-| `flstock.rds` | `flr$flstock` | `FLStock` from `ss3om::readFLSss3()`, after `simplify` |
-| `flsr.rds` | `flr$flsr` | `FLSR` from `ss3om::readFLSRss3()` |
-| `lenObs.rds` | `flr$lenObs` | Observed proportions at length |
-| `lenFit.rds` | `flr$lenFit` | Fitted proportions at length |
+| File | Read with | Contents |
+|:-------------|:----------------------|:------------------------------------------|
+| `metadata.rds` | `r4ss::SS_output()` | Directory, years, fleet names |
+| `lenComp.rds` | `sstruth::ssLen()` | Length compositions |
+| `report.rds` | `r4ss::SS_output()` | Entire report |
+| `cpue.rds` | `diags::diagUss()` | CPUE residuals, a data frame |
+| `kobe.rds` | `SS_output()$Kobe` | Year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), a data frame |
+| `majuro.rds` | `production$kobe` | Year, $SSB/B_0$ (`stock`), $F/F_{MSY}$ (`harvest`), a data frame. Static $B_0$ is the attribute `static_b0` |
+| `kobePhase.rds` | `sstruth::ss3mvln()` | List of data frames: `kobe`, `majuro`, `kobeCloud`, `majuroCloud`. The clouds are terminal-year joint MVLN draws (`iter`, `year`, `stock`, `harvest`) |
+| `production.rds` | `FLRebuild::curveSS()` | Production function |
+| `flstock.rds` | `ss3om::readFLSss3()` | `FLStock`, after `simplify` |
+| `flsr.rds` | `ss3om::readFLSRss3()` | `FLSR` |
+| `lenObs.rds` | length database, observed | Observed proportions at length |
+| `lenFit.rds` | length database, expected | Fitted proportions at length |
 
-`tables` holds the two data frames. `flr` holds the FLR objects. `lenComp` is the list returned by `sstruth::ssLen()` (`db`, `fit`, `controls`, `summary`) with `flq` added: `flq$obs` and `flq$fit` are the same `FLQuants` as `lenObs` and `lenFit`, one `FLQuant` per fleet, with length (`len`), year and sex (unit) as dimensions.
+`lenComp` is the list returned by `sstruth::ssLen()` (`db`, `fit`, `controls`, `summary`) with `flq` added: `flq$obs` and `flq$fit` are the same `FLQuants` as `lenObs` and `lenFit`, one `FLQuant` per fleet, with length (`len`), year and sex (unit) as dimensions.
 
-`majuro.rds` uses the years in `production$kobe`, which start later than `kobe.rds`. In both phase clouds, `stock` is the x-axis of that plot: $B/B_{MSY}$ for Kobe and $SSB/B_0$ for Majuro. The Majuro cloud divides each SSB draw by the static $B_0$ point estimate.
+`kobe.rds` holds $B/B_{MSY}$ and `majuro.rds` $SSB/B_0$
 
 ```{r phase-settings}
 # joint MVLN draws for kobePhase.rds
@@ -82,11 +79,14 @@ bLim = 0.2
 
 # Example for a single stock Indian Ocean blue shark (bsh-iotc)
 
-`readSS3()` reads one folder. The names below are the files written from that list. `majuro.rds` and `kobePhase.rds` are written in the save loop.
+The chunk below reads one folder. The names are the files the save loop writes. `majuro.rds` and `kobePhase.rds` are written there too.
 
 ```{r example-stock}
-ss=readSS3(file.path("../data", "bsh-iotc"))
-names(ss3Leaves(ss))
+ssDir=file.path("../data", "bsh-iotc")
+ssOut=r4ss::SS_output(
+  ssDir, verbose = FALSE, printstats = FALSE,
+  covar = FALSE, hidewarn = TRUE, NoCompOK = TRUE)
+c(startyr = ssOut$startyr, endyr = ssOut$endyr, fleets = length(ssOut$FleetNames))
 ```
 
 # Run for all stocks
@@ -95,19 +95,155 @@ Each stock is read, and the objects in the table are written to `data/<stock>/RD
 
 ```{r save}
 oldNames=c("meta", "out", "ssOut", "lfd", "u", "kb", "prdfn", "stk", "srr")
-for (ssDir in ssDirs) {
-  ss=readSS3(ssDir)
+unitLab=c("unsexed", "female", "male")
+
+# Package loads print import warnings. The reads themselves still message when a piece is missing.
+suppressWarnings(for (ssDir in ssDirs) {
+  ssDir=normalizePath(ssDir, winslash = "/", mustWork = FALSE)
   outDir=file.path("../data", basename(ssDir), "RData")
   dir.create(outDir, showWarnings = FALSE)
-  leaves=ss3Leaves(ss)
-  for (nm in names(leaves))
-    saveRDS(leaves[[nm]], file.path(outDir, paste0(nm, ".rds")))
-  maj = majuroTrack(leaves$production)
-  ph = kobePhase(ssDir, leaves$production, leaves$metadata,
-                 nDraws = nDraws, seed = seed, bLim = bLim)
+
+  ssOut=r4ss::SS_output(
+    ssDir, verbose = FALSE, printstats = FALSE,
+    covar = FALSE, hidewarn = TRUE, NoCompOK = TRUE)
+  metadata=list(
+    dir = ssDir,
+    startyr = ssOut$startyr,
+    endyr = ssOut$endyr,
+    fleets = ssOut$FleetNames,
+    n_fleets = length(ssOut$FleetNames),
+    covar = FALSE)
+
+  production=tryCatch(
+    FLRebuild::curveSS(ssDir),
+    error = function(e) {
+      message(basename(ssDir), ": curveSS skipped: ", conditionMessage(e))
+      NULL
+    })
+
+  cpue=tryCatch(
+    diags::diagUss(ssDir),
+    error = function(e) {
+      message(basename(ssDir), ": diagUss skipped: ", conditionMessage(e))
+      NULL
+    })
+  if (is.null(cpue) && !is.null(ssOut$cpue) && nrow(ssOut$cpue)) {
+    cp=ssOut$cpue
+    cpue=data.frame(
+      name = cp$Fleet_name,
+      year = cp$Yr,
+      obs = cp$Obs,
+      hat = cp$Exp,
+      residual = log(pmax(cp$Obs, .Machine$double.eps)) -
+        log(pmax(cp$Exp, .Machine$double.eps)),
+      stringsAsFactors = FALSE)
+  }
+
+  kobe=ssOut$Kobe
+  if (!is.null(kobe) && ncol(kobe) >= 3)
+    names(kobe)[1:3]=c("year", "stock", "harvest")
+
+  lenComp=tryCatch(
+    sstruth::ssLen(ssDir),
+    error = function(e) {
+      message(basename(ssDir), ": ssLen skipped: ", conditionMessage(e))
+      NULL
+    })
+  lenObs=NULL
+  lenFit=NULL
+  if (!is.null(lenComp) && !is.null(lenComp$db)) {
+    db=lenComp$db[lenComp$db$Kind == "LEN", , drop = FALSE]
+    parts=split(db, list(db$Fleet, db$Part), drop = TRUE)
+    asLen=function(what) {
+      flqs=lapply(parts, function(d) {
+        q=FLCore::as.FLQuant(data.frame(
+          quant = d$Bin, year = d$Yr, unit = unitLab[d$sex + 1],
+          season = d$Seas, area = d$Area, data = d[[what]]))
+        FLCore::quant(q)="len"
+        q
+      })
+      names(flqs)=vapply(parts, function(d) {
+        f=d$Fleet[1]
+        n=if (f <= length(ssOut$FleetNames)) ssOut$FleetNames[f] else paste0("F", f)
+        if (d$Part[1] != 0) paste0(n, "_part", d$Part[1]) else n
+      }, character(1))
+      FLCore::FLQuants(flqs)
+    }
+    lenObs=asLen("Obs")
+    lenFit=asLen("Exp")
+    lenComp$flq=list(obs = lenObs, fit = lenFit)
+  }
+
+  flstock=tryCatch({
+    s=ss3om::readFLSss3(ssDir)
+    FLCore::simplify(s)
+  }, error = function(e) {
+    message(basename(ssDir), ": readFLSss3 skipped: ", conditionMessage(e))
+    NULL
+  })
+  flsr=tryCatch(
+    ss3om::readFLSRss3(ssDir),
+    error = function(e) {
+      message(basename(ssDir), ": readFLSRss3 skipped: ", conditionMessage(e))
+      NULL
+    })
+
+  saveRDS(metadata, file.path(outDir, "metadata.rds"))
+  saveRDS(lenComp, file.path(outDir, "lenComp.rds"))
+  saveRDS(ssOut, file.path(outDir, "report.rds"))
+  saveRDS(cpue, file.path(outDir, "cpue.rds"))
+  saveRDS(kobe, file.path(outDir, "kobe.rds"))
+  saveRDS(production, file.path(outDir, "production.rds"))
+  saveRDS(flstock, file.path(outDir, "flstock.rds"))
+  saveRDS(flsr, file.path(outDir, "flsr.rds"))
+  saveRDS(lenObs, file.path(outDir, "lenObs.rds"))
+  saveRDS(lenFit, file.path(outDir, "lenFit.rds"))
+
+  if (is.null(production) || is.null(production$kobe)) {
+    message(basename(ssDir), ": no production kobe, so majuro.rds and kobePhase.rds are skipped.")
+    unlink(file.path(outDir, paste0(oldNames, ".rds")))
+    next
+  }
+  k=production$kobe
+  b0=attr(k, "static_b0")
+  if (is.null(b0) && "static_b0" %in% names(k))
+    b0=k$static_b0[1]
+  maj=data.frame(
+    year = k$year, stock = k$ssb_b0, harvest = k$harvest,
+    stringsAsFactors = FALSE)
+  maj=maj[is.finite(maj$year) & is.finite(maj$stock) & is.finite(maj$harvest), ]
+  attr(maj, "static_b0")=as.numeric(b0)
+
+  rep=r4ss::SS_output(
+    ssDir, covar = TRUE, verbose = FALSE, printstats = FALSE,
+    hidewarn = TRUE, NoCompOK = TRUE)
+  set.seed(seed)
+  mv=sstruth::ss3mvln(rep, mc = nDraws, method = "joint", Fref = "MSY", fwd = FALSE)
+  kb=mv$kb[mv$kb$year == metadata$endyr, , drop = FALSE]
+  trk=data.frame(
+    year = kobe$year, stock = kobe$stock, harvest = kobe$harvest,
+    stringsAsFactors = FALSE)
+  trk=trk[is.finite(trk$year) & is.finite(trk$stock) & is.finite(trk$harvest), ]
+  kobeCloud=data.frame(
+    iter = kb$iter, year = kb$year, stock = kb$stock, harvest = kb$harvest,
+    stringsAsFactors = FALSE)
+  kobeCloud=kobeCloud[is.finite(kobeCloud$stock) & is.finite(kobeCloud$harvest), ]
+  majuroCloud=data.frame(
+    iter = kb$iter, year = kb$year, stock = kb$SSB / b0, harvest = kb$harvest,
+    stringsAsFactors = FALSE)
+  majuroCloud=majuroCloud[is.finite(majuroCloud$stock) & is.finite(majuroCloud$harvest), ]
+  ph=list(kobe = trk, majuro = maj, kobeCloud = kobeCloud, majuroCloud = majuroCloud)
+  attr(ph, "stock")=basename(ssDir)
+  attr(ph, "endyr")=metadata$endyr
+  attr(ph, "static_b0")=b0
+  attr(ph, "bLim")=bLim
+  attr(ph, "nDraws")=as.integer(nDraws)
+  attr(ph, "seed")=as.integer(seed)
+
   saveRDS(maj, file.path(outDir, "majuro.rds"))
   saveRDS(ph, file.path(outDir, "kobePhase.rds"))
-  unlink(file.path(outDir, paste0(oldNames, ".rds")))}
+  unlink(file.path(outDir, paste0(oldNames, ".rds")))
+})
 ```
 
 # References

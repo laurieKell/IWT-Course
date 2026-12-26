@@ -18,9 +18,16 @@ This notebook recreates the ICCAT 2023 JABBA assessment of North Atlantic blue s
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`. The first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit needs `rstan` and `tmbstan`, installed by `source("scripts/pkgs.R")`. On Windows that fit also needs Rtools. The fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 # NUTS needs rstan and tmbstan, which JABBA3 suggests and does not install.
@@ -36,12 +43,6 @@ suppressPackageStartupMessages({
 })
 ```
 
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the catch (`catch-natl-by-fleet.csv`), CPUE (`cpue-natl.csv`) and report posterior (`jabba-reference-case-posterior.csv`) from `data/bsh-natl/jabba/`. The first two were transcribed from Tables 1 and 3 of the ICCAT 2023 report. The NUTS fit needs `rstan` and `tmbstan`, installed by `source("scripts/pkgs.R")`. On Windows that fit also needs Rtools. The fit is cached in `data/bsh-natl/jabba/cache/fit.rds` (set `refit` to `TRUE` to rerun it, about 8 minutes), and the posterior summary is written to `data/bsh-natl/RData/jabba.rds`.
-
 ```{r inputs}
 stockId="bsh-natl"
 dirJb=file.path("../data", stockId, "jabba")
@@ -54,7 +55,7 @@ nuts=list(chains = 3, iter = 8000, seed = 1, cores = 3)
 source("../methods/course-style.R")
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
@@ -116,6 +117,8 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
   print(p1); print(p2)
 }
 ```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` North Atlantic blue shark catch in thousand tonnes, and each CPUE series divided by its mean.
 
 # Observation error
 
@@ -237,11 +240,11 @@ knitr::kable(out, row.names = FALSE, align = c("l", rep("r", 6)))
 
 ## Trajectories
 
-Median and 90% intervals of $B/B_{MSY}$ and $F/F_{MSY}$.
-
 ```{r trj, fig.height=6}
 print(jbplot_trj(fit, type = c("B/Bmsy", "F/Fmsy")))
 ```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Median and 90% intervals of B/Bmsy and F/Fmsy from the NUTS posterior.
 
 ## Kobe plot
 
@@ -249,11 +252,15 @@ print(jbplot_trj(fit, type = c("B/Bmsy", "F/Fmsy")))
 print(jbplot_kobe(fit))
 ```
 
+**Figure 04.1.**`r iFig=iFig+1; iFig` Kobe plot of the NUTS posterior. Points are draws of B/Bmsy and F/Fmsy. The quadrants are divided at 1.
+
 ## Priors and posteriors
 
 ```{r priorpost, fig.height=6}
 print(jbplot_priorpost(fit))
 ```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Priors and posteriors for the estimated parameters. Each panel compares the prior with the NUTS posterior.
 
 # Diagnostics
 
@@ -263,12 +270,21 @@ print(jbplot_priorpost(fit))
 print(jbplot_fits(fit))
 ```
 
+**Figure 04.1.**`r iFig=iFig+1; iFig` Fits to each CPUE series. Points are the observed index and the line is the fitted index.
+
 ## Residuals and runs tests
 
 ```{r resid, fig.height=7}
 print(jbplot_residuals(fitMode))
+```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Log residuals of each CPUE series from the posterior-mode fit.
+
+```{r runs, fig.height=7}
 print(jbplot_runs(fitMode))
 ```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Runs tests of those residuals. A failed series has too few runs of residual sign.
 
 ## Sampler
 
@@ -277,6 +293,8 @@ print(fit$nuts$diags$sampler)
 print(jbplot_nutsdiags(fit, pars = c("logK", "logr", "logm", "logsdb")))
 ```
 
+**Figure 04.1.**`r iFig=iFig+1; iFig` NUTS sampler diagnostics for log K, log r, log m and log process-error SD.
+
 ## Retrospective
 
 Up to five years of catch and CPUE are removed from the end, with the posterior mode.
@@ -284,8 +302,15 @@ Up to five years of catch and CPUE are removed from the end, with the posterior 
 ```{r retro, fig.height=6}
 retro=jb3_retro(fitMode, n = 5)
 print(jbplot_retro(retro, type = "B/Bmsy"))
+```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Retrospective B/Bmsy. Up to five years of catch and CPUE are removed from the end, using the posterior mode.
+
+```{r retro-f, fig.height=6}
 print(jbplot_retro(retro, type = "F/Fmsy"))
 ```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Retrospective F/Fmsy for the same peels.
 
 ## Hindcast cross-validation
 
@@ -295,6 +320,8 @@ Up to five years of CPUE are removed, keeping all catch, and the removed CPUE pr
 hc=jb3_hindcast(fitMode, n = 5)
 print(jbplot_hcxval(hc, nyears = 5))
 ```
+
+**Figure 04.1.**`r iFig=iFig+1; iFig` Hindcast cross-validation. Up to five years of CPUE are removed, all catch is kept, and the removed CPUE is predicted one year ahead.
 
 # Saving
 

@@ -29,9 +29,16 @@ knitr::opts_chunk$set(
   warning = FALSE,
   fig.width = 9,
   fig.height = 6)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. The Kobe II matrix is written to `data/<stock>/RData/kobe2mh.rds`. Run `source("scripts/run-mh-grid.R")` first if the grid folders are missing.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -41,13 +48,8 @@ suppressPackageStartupMessages({
   library(FLRebuild)
   library(magrittr)
 })
+source("../methods/course-style.R")
 ```
-
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the grid under `data/<stock>/mh/`. Those folders are written by `scripts/run-mh-grid.R`. `scripts/run-ss3.R` runs that script after the base forecasts used by `07.3`. The Kobe II matrix is written to `data/<stock>/RData/kobe2mh.rds`. Run `source("scripts/run-mh-grid.R")` first if the grid folders are missing.
 
 ## Change this block
 
@@ -62,7 +64,7 @@ nDraws = 400L
 seed = 2026L
 ```
 
-# Objects
+## Objects
 
 | Object | Contents |
 |:---|:---|
@@ -147,6 +149,8 @@ ggplot(refp) +
         strip.text = element_text(face = "bold"))
 ```
 
+**Figure 07.6.**`r iFig=iFig+1; iFig` Production function for each M by h grid cell. The blue curve is equilibrium yield against SSB. The grey path is historical catch. The white point is MSY. Rows are steepness and columns are the M multiplier.
+
 # Kobe phase plots
 
 ```{r kobe, fig.width=10, fig.height=8}
@@ -181,6 +185,8 @@ ggplot(kb, aes(stock, harvest)) +
   theme(plot.title = element_text(hjust = 0.5, face = "bold"),
         strip.text = element_text(face = "bold"))
 ```
+
+**Figure 07.6.**`r iFig=iFig+1; iFig` Kobe phase plot for each M by h grid cell. The path is B/Bmsy against F/Fmsy. The red point is the terminal year. Lines mark 1.
 
 # Forecasts
 
@@ -230,6 +236,8 @@ ggplot(fcKb, aes(year, stock, colour = factor(frac), group = interaction(id, cat
   theme(legend.position = "bottom",
         plot.title = element_text(hjust = 0.5, face = "bold"))
 ```
+
+**Figure 07.6.**`r iFig=iFig+1; iFig` Forecast B/Bmsy for each grid cell under constant catch. Colour is catch divided by that cell's MSY. The horizontal line is 1.
 
 # Kobe II matrix
 
@@ -286,6 +294,8 @@ ggplot(k2pool, aes(year, fracLab, fill = 100 * pGreen)) +
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ```
 
+**Figure 07.6.**`r iFig=iFig+1; iFig` Kobe II matrix pooled across the M by h grid. Cells are P(green) in percent. Rows are catch divided by MSY.
+
 ```{r k2sm-cells, fig.width=10, fig.height=8}
 k2$year = factor(k2$year)
 k2$fracLab = factor(k2$frac)
@@ -305,5 +315,7 @@ ggplot(k2, aes(year, fracLab, fill = 100 * pGreen)) +
         strip.text = element_text(face = "bold"),
         axis.text.x = element_text(angle = 45, hjust = 1))
 ```
+
+**Figure 07.6.**`r iFig=iFig+1; iFig` Kobe II matrix for each M by h grid cell. Cells are P(green) in percent. Rows are catch divided by that cell's MSY.
 
 # References

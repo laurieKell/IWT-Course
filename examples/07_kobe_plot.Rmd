@@ -11,6 +11,7 @@ This example reads `kobePhase.rds` written by `01.0_ss-out.Rmd`. Change the stoc
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 6.5, fig.height = 6)
+iFig=0
 ```
 
 ## Change this block
@@ -44,3 +45,5 @@ kobePhaseMar2(
   quadcol = c("red", "green", "yellow", "orange"),
   col = "steelblue")
 ```
+
+**Figure 07.**`r iFig=iFig+1; iFig` SS3 Kobe phase plot with marginal densities. The track is the assessment history. Points are the terminal MVLN cloud.

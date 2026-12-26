@@ -20,9 +20,16 @@ The three assessments are @iotc2025bsh, @courtney2023ss3natl and @cardoso2023ss3
 knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 9, fig.height = 4.2)
+iFig=0
 ```
 
-# Libraries and packages
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and `metadata.rds` and `kobe.rds` under `data/<stock>/RData/`. Nothing is written.
+
+## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
@@ -36,18 +43,11 @@ suppressPackageStartupMessages({
 suppressWarnings(loadNamespace("icesdata"))
 ```
 
-# Running this notebook
-
-How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
-
-This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and `metadata.rds` and `kobe.rds` under `data/<stock>/RData/`. Nothing is written.
-
 ```{r folders, message=FALSE, warning=FALSE}
 stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 stockID=stockID[!startsWith(stockID, "sma")]
 
 source("../methods/course-style.R")
-source("../methods/jabba-mode.R")
 
 readPiece<-function(id, file) {
   p=file.path("../data", id, "RData", paste0(file, ".rds"))
@@ -58,7 +58,7 @@ readPiece<-function(id, file) {
 stockID
 ```
 
-# Objects
+## Objects
 
 The three blue shark stocks are the scenarios.
 
@@ -67,8 +67,8 @@ The three blue shark stocks are the scenarios.
 | `om/<stock>.rds` | Conditioned operating model, list(`stk`, `eql`, `sr`), from `02.0_cond-om.Rmd` |
 | `metadata.rds` | SS3 assessment metadata, used for the end year |
 | `kobe.rds` | SS3 $B/B_{MSY}$ and $F/F_{MSY}$ time series |
-| `ref` | $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass from the equilibrium curve (`pellaR()`) |
-| `fit` | JABBA posterior-mode fit for a stock (`fitMode()`) |
+| `ref` | $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass from the equilibrium curve |
+| `fit` | JABBA posterior-mode fit for a stock |
 | `tab` | One row per stock and source (Conditioned OM, JABBA) with $r$, $K$, $B_{MSY}/K$, $B/B_{MSY}$, $F/F_{MSY}$ and MSY |
 
 # Example: scenario table and comparison
@@ -77,11 +77,7 @@ Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the e
 
 Catch-multiplier projections are a different object. They need posterior draws, and none are saved for these stocks, so they are not run here.
 
-```{r scenarios, fig.width=9, fig.height=5.2}
-
-if (is.null(grDevices::dev.list()))
-  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
-
+```{r scenarios}
 assessYear<-function(id) {
   meta=readPiece(id, "metadata")
   if (!is.null(meta) && is.finite(meta[["endyr"]]))
@@ -96,8 +92,6 @@ stackRows<-function(xs) {
   rownames(out)=NULL
   out
 }
-
-# pellaR() and fitMode() are in methods/jabba-mode.R.
 
 termKb<-function(id) {
   kb=readPiece(id, "kobe")
@@ -128,7 +122,24 @@ oneScenario<-function(id) {
     return(NULL)
   }
   om=readRDS(omPath)
-  ref=tryCatch(pellaR(om[["eql"]]), error = function(e) {
+  ref=tryCatch({
+    eql=om$eql
+    sel=c(landings.sel(eql))
+    sel=sel / max(sel)
+    n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
+    curve=data.frame(
+      f = c(fbar(eql)),
+      eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
+    rp=refpts(eql)
+    fmsy=c(rp["msy", "harvest"])
+    msy=c(rp["msy", "yield"])
+    i=which.min(abs(curve$f - fmsy))
+    K=curve$eb[which.min(curve$f)]
+    ebmsy=curve$eb[i]
+    BmsyK=ebmsy / K
+    r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
+    list(r = r, K = K, BmsyK = BmsyK, MSY = msy)
+  }, error = function(e) {
     message(labStock(id), ": equilibrium reference points skipped: ", conditionMessage(e))
     NULL
   })
@@ -140,12 +151,29 @@ oneScenario<-function(id) {
     BBmsy = unname(kb["b"]), FFmsy = unname(kb["f"]), MSY = ref$MSY,
     stringsAsFactors = FALSE)
 
-  fit=tryCatch(
-    fitMode(id),
-    error=function(e) {
-      message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
-      NULL
-    })
+  fit=tryCatch({
+    cv=list(r = 0.25, K = 1, bk = 0.25)
+    cv2lsd=function(cv) sqrt(log(1 + cv^2))
+    stk=FLCore::simplify(om$stk)
+    mf=model.frame(
+      FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+      drop = TRUE)
+    B1K=mf$ebiomass[which.min(mf$year)] / ref$K
+    se=data.frame(year = mf$year, ebiomass = 0.2)
+    dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+    pr=jb3_priors(
+      dat,
+      r = c(ref$r, cv2lsd(cv$r)),
+      K = c(ref$K, cv2lsd(cv$K)),
+      bkinit = c(B1K, cv2lsd(cv$bk)),
+      sdb = "igamma",
+      igamma = c(4, 0.01))
+    model=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
+    jabba3(dat, pr, model, ndraws = 0, osa = FALSE)
+  }, error = function(e) {
+    message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
+    NULL
+  })
   if (is.null(fit)) return(omRow)
   jb=termJb(fit)
   jbRow=data.frame(
@@ -175,8 +203,15 @@ if (is.null(tab)) {
     `F/Fmsy` = tab$FFmsy,
     MSY = tab$MSY,
     check.names = FALSE)
-  print(knitr::kable(show, digits = c(0, 0, 3, 0, 3, 2, 2, 0), row.names = FALSE))
+  knitr::kable(show, digits = c(0, 0, 3, 0, 3, 2, 2, 0), row.names = FALSE)
+}
+```
 
+```{r scenarios-plot, fig.width=9, fig.height=5.2}
+if (is.null(grDevices::dev.list()))
+  grDevices::pdf(file = tempfile(fileext = ".pdf"), width = 9, height = 5.5)
+
+if (!is.null(tab)) {
   qty=c("r", "K", "Bmsy/K", "B/Bmsy", "F/Fmsy", "MSY")
   long=rbind(
     data.frame(stock = tab$stock, source = tab$source, quant = "r", value = tab$r),
@@ -210,5 +245,7 @@ if (is.null(tab)) {
       themeOm())
 }
 ```
+
+**Figure 08.0.**`r iFig=iFig+1; iFig` Three stocks, conditioned OM and JABBA. OM r, K, Bmsy/K and MSY are the exploitable-biomass equilibrium. OM B/Bmsy and F/Fmsy are the SS3 assessment end year. Each panel keeps its own horizontal scale.
 
 # References

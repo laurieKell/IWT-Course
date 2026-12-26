@@ -11,6 +11,7 @@ This example reads `om/<stock>.rds` written by `02.0_cond-om.Rmd`. Change the st
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
 ```
 
 ## Change this block
@@ -49,3 +50,5 @@ ggplot(df, aes(year, value, colour = series)) +
   labs(x = NULL, y = "Tonnes", title = stockId, colour = NULL) +
   theme_bw()
 ```
+
+**Figure 02.**`r iFig=iFig+1; iFig` Catch and spawning biomass from the conditioned operating model, in tonnes.

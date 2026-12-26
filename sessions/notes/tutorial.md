@@ -30,7 +30,7 @@ Look at three figures before the fit.
 
 The conditioning step fixes that steepness and the unfished spawners per recruit, and estimates virgin biomass with `fmle` on a Beverton-Holt curve in steepness form (`bevholtSV`). `ab()` rewrites the curve as \(a\) and \(b\). `brp()` fills the equilibrium reference points.
 
-Harvest at age is then replaced by one selection pattern for every year: mean catch selectivity times the annual mean \(F\). `ffwd` replays that \(F\) from the second year, with recruitment deviances `exp(residuals)`. On the comparison figure, Assessment is the stock and Replay is that projection. The panels are recruitment, spawning biomass, exploitable biomass, catch, and mean \(F\).
+Harvest at age is then replaced by one selection pattern for every year: mean catch selectivity times the annual mean \(F\). `ffwd` replays that \(F\) from the second year, with recruitment deviances `exp(residuals)`. On the comparison figure, Assessment is the stock and Operating Model is that projection. The panels are recruitment, spawning biomass, exploitable biomass, catch, and mean \(F\).
 
 Each stock is saved as `om/<stock>.rds`, a list of three objects.
 
@@ -44,7 +44,7 @@ Each stock is saved as `om/<stock>.rds`, a list of three objects.
 
 ## 2. Simulate lengths and run FLicc
 
-`05` builds one stock with `simFishery()` (seed 5) from `methods/sim-fishery.R` and does not open `data/` or `om/`. `09.0_jabba-len.Rmd` sources the same file.
+`05` builds one stock with seed 5 and does not open `data/` or `om/`. `09.0_jabba-len.Rmd` uses the same simulation steps.
 
 Growth is von Bertalanffy: \(L_\infty = 80\) cm, \(k = 0.25\), \(t_0 = -0.1\). Natural mortality is 0.30. Maturity is logistic at 45 and 52 cm. Weight is \(10^{-5} L^{3}\). Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15, with a plus group.
 
@@ -65,6 +65,6 @@ Life history was not estimated. A miss on \(L_\infty\), \(k\), or \(M\) would mo
 
 ## 3. What to take away
 
-The operating model is the assessment, rewritten so selectivity is constant and the stock-recruit curve is Beverton-Holt with the assessment steepness. The replay figure is the check that this rewrite still tracks recruitment, biomass, catch, and \(F\).
+The operating model is the assessment, rewritten so selectivity is constant and the stock-recruit curve is Beverton-Holt with the assessment steepness. The comparison figure is the check that this rewrite still tracks recruitment, biomass, catch, and \(F\).
 
 The length exercise is the same idea on a population you simulated. FLicc should return a selectivity close to 35 and 46 cm and an SPR close to the equilibrium value. `09.0_jabba-len.Rmd` takes the same length sample, turns it into a logistic selectivity with `jb3_selex()`, and fits a surplus-production model. That fit is on a different scale: it does not use the length composition as a likelihood.

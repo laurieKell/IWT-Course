@@ -11,6 +11,7 @@ This example reads `kobe.rds` and `metadata.rds` written by `01.0_ss-out.Rmd`. C
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
 ```
 
 ## Change this block
@@ -49,3 +50,5 @@ ggplot(kb, aes(stock, harvest)) +
   labs(x = "B / Bmsy", y = "F / Fmsy", title = stockId) +
   theme_bw()
 ```
+
+**Figure 01.**`r iFig=iFig+1; iFig` SS3 Kobe track. The path is B/Bmsy against F/Fmsy. The point is the assessment end year.
