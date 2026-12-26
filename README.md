@@ -90,8 +90,8 @@ Citations use the shared BibTeX file `references.bib`. In a notebook, write `@me
 | [01.0_ss-out](Rmd/01.0_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts, including the Kobe and Majuro phase objects |
 | [02.0_cond-om](Rmd/02.0_cond-om.Rmd) | Condition the blue shark operating models |
 | [03.0_priors](Rmd/03.0_priors.Rmd) | How life-history traits become a production prior |
-| [03.1_lh-indonesia](Rmd/03.1_lh-indonesia.Rmd) | Data-limited example: principles, choices, uncertainty and robustness for Indonesian sharks and rays |
-| [03.2_bsh-prior](Rmd/03.2_bsh-prior.Rmd) | Data-rich example: blue shark life-history prior compared with the operating model |
+| [03.1_lh-indonesia](Rmd/03.1_lh-indonesia.Rmd) | Comparison of life-history methods and the products they give for assessment and management |
+| [03.2_bsh-prior](Rmd/03.2_bsh-prior.Rmd) | Data-rich comparison: blue shark demographic and production rates, and the operating model |
 | [04.0_jabba](Rmd/04.0_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |
 | [04.1_jabba-bsh-natl](Rmd/04.1_jabba-bsh-natl.Rmd) | Recreation of the ICCAT 2023 North Atlantic blue shark JABBA assessment from catch and CPUE |
 | [05.0_flicc-sim](Rmd/05.0_flicc-sim.Rmd) | Simulate lengths and fit FLicc |

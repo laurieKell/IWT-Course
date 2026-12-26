@@ -1,6 +1,6 @@
 ---
-title: "Indonesian sharks and rays"
-subtitle: "Data-limited example: principles, choices, uncertainty and robustness"
+title: "Life-history products"
+subtitle: "Comparing methods, and the values they give for assessment and management"
 bibliography: ../references.bib
 link-citations: true
 output:
@@ -12,9 +12,11 @@ output:
 ---
 
 ::: {#introduction}
-This notebook is the data-limited prior example. It is a sub-document of `03.0_priors.Rmd`. It retrieves life-history parameters for Indonesian sharks and rays from `FishLife` [@thorson2020fishlife; @thorson2023fishlife], and uses them to derive priors for productivity and other quantities for use in ecological risk assessment and stock assessment, such as population growth rate ($r$) and $F_{\mathrm{MSY}}$.
+This notebook compares ways of using life-history traits to derive products for stock assessment and management. The traits are FishLife means for a species-list of sharks and rays [@thorson2020fishlife; @thorson2023fishlife]. The products are demographic \(r\), production \(r\), \(F_{\mathrm{MSY}}\), a productivity score, a length ratio, and a production prior.
 
-In data-limited situations traits may be not be available for all stocks by species, instead they can be derived by taxon matching to supply trait means by the nearest taxon (species, genus or family/order). The notebook is organised around the principles, the choices, the consequences of those choices, the uncertainty, and the robustness of the result on this list. Species values are saved for expert review. A stock-specific prior needs that review for the stock.
+The same traits give different values when the method changes. Those differences are part of the uncertainty. A rank, a harvest reference, or a prior mean can change with the method, and that changes the risk reading. A result is robust when a change of method leaves the same reading.
+
+This species-list provide a data-limited and data-moderate case. Life history is the available record for most species, and catch and indices are thin. `03.2_bsh-prior.Rmd` is the data-rich comparison.
 :::
 
 ```{=html}
@@ -40,11 +42,11 @@ iFig=0
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-Species lists and summaries are found in `data/indonesia/`, results are written to `data/indonesia/lh-indonesia.rds`.
+The species-list and FishBase lengths are in `data/indonesia/elasmo.csv`. Data availability is in `data/indonesia/elasmo_data.csv`. Results are written to `data/indonesia/lh-indonesia.rds`.
 
 ## Libraries and packages
 
-The main analysis is conducted using `FishLife` [@thorson2023fishlife], FLife [@flife; @kell2007flr]. SPMpriors [@spmpriors] and JABBA3 [@jabba3].
+The analyses are conducted using `FishLife` [@thorson2023fishlife], `FLife` [@flife; @kell2007flr], `SPMpriors` [@spmpriors] and `JABBA3` [@jabba3].
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 need=c("FishLife", "plyr", "tidyr", "dplyr", "FLCore", "FLife", "FLBRP",
@@ -109,36 +111,29 @@ ssbPRec<-function(h, B0, p = 0.20) {
 
 ## Data Sets
 
-Stocks are summarised by management grouping, (e.g. CITES appendix, IUCN Red List category); 2026 quotas, minimum landing size, and FishBase length at maturity [@fishbase]. Data are found in `data\indonesia\lh-indonesia.rds`
-
-``` r
-list2env(readRDS("data/indonesia/lh-indonesia.rds"), envir = .GlobalEnv)
-```
+The comparison uses the species-list and the FishBase lengths in `elasmo.csv` [@fishbase], and the data-availability records in `elasmo_data.csv`. The saved results are in `data/indonesia/lh-indonesia.rds`.
 
 | Object | Contents |
 |:-----------------------------------|:-----------------------------------|
-| `elasmo`, `avail` | Stocks and summaries (`data/indonesia/*.csv`) |
+| `elasmo`, `avail` | Species-list, FishBase lengths, and data availability |
 | `lh` | `FishLife` trait means by species, including $r$ |
-| `mat`, `size` | Maturity and minimum-size / $L_m$ ratios |
-| `eqs`, `rebuild`, `flEq` | `FLR` objects i.e. `FLBRP` equilibria, `pRebuild` times from $0.2 B_0$, and equilibrium $F_{\mathrm{MSY}}$ from the `FishLife` traits |
-| `prod` | Comparison of `FishLife` $r$ and $F_{\mathrm{MSY}}$, and alternative demographic rates |
-| `psa` | Patrick productivity scores, the same traits scored with other weights, bins and rates, and length at maturity divided by maximum length |
+| `mat` | FishBase and FishLife length at maturity |
+| `eqs`, `rebuild`, `flEq` | `FLBRP` equilibria, `pRebuild` times from $0.2 B_0$, and equilibrium $F_{\mathrm{MSY}}$ from the `FishLife` traits |
+| `prod` | Demographic rates, production rates and harvest rates from the same traits |
+| `psa` | Productivity scores from the same traits, with other weights, bins and rates, and length at maturity divided by maximum length |
 
 ## Parameters
 
 Lengths are in centimetres, and rates are per year.
 
-### Management and FishBase inputs
+### FishBase lengths
 
 | Parameter | Code | Definition |
 |:---|:---|:---|
-| 2026 quota | `tac_2026` | National taking quota, numbers of animals. `NA` means the species is not on the schedule. `0` means capture is prohibited or the quota is zero |
-| Minimum landing length | `size_min_m`, `limitCm` | Minimum landing size in metres in the CSV, converted to centimetres for the plot |
-| Minimum landing weight | `size_min_kg` | Minimum landing weight in kilograms, where the decision sets a weight |
-| Length at maturity | `lm_cm`, `L50` | FishBase length at 50% maturity |
-| Maximum length | `lmax_cm` | FishBase maximum length. Used as the PSA size attribute when `length_type` is total length |
+| Length at maturity | `lm_cm` | `FishBase` length at 50% maturity |
+| Maximum length | `lmax_cm` | `FishBase` maximum length. Used as the PSA size attribute when `length_type` is total length |
 | Length type | `length_type` | Total length (`TL`) or disc width (`WD`) |
-| Limit / \(L_m\) | `ratio` | Minimum landing length divided by FishBase length at maturity. A ratio below 1 allows landing of immature fish |
+| Group | `group` | Shark or ray |
 
 ### FishLife life-history traits
 
@@ -198,8 +193,8 @@ Lengths are in centimetres, and rates are per year.
 | Susceptibility \(S\) | — | Potential for the fishery to affect the stock. Not scored in this notebook |
 | Vulnerability \(V\) | — | Distance \(\sqrt{(P-3)^2+(S-1)^2}\) from productivity 3 and susceptibility 1 |
 | Attribute scores | `PR`, `PTmax`, `PLmax`, `PK`, `PM`, `PTm` | Patrick bins for \(r\), maximum age, maximum length, \(k\), \(M\), and age at maturity |
-| Alternative productivity scores | `Pw`, `Pq`, `Pleslie`, `Psize`, `Pmiss` | Same attributes with Patrick shark weights, list tertiles, Leslie \(r\), disc width scored on the length bins, and a missing length scored as 1 |
-| \(L_m / L_{\max}\) | `lmLmax` | FishBase length at maturity divided by FishBase maximum length. Both lengths use the length type recorded for the species |
+| Alternative productivity scores | `Pw`, `Pq`, `Pleslie`, `Psize`, `Pmiss` | Same attributes with Patrick shark weights, species-list tertiles, Leslie \(r\), disc width scored on the length bins, and a missing length scored as 1 |
+| \(L_m / L_{\max}\) | `lmLmax` | `FishBase` length at maturity divided by `FishBase` maximum length. Both lengths use the length type recorded for the species |
 | \(L_m / L_\infty\) | `lmLinf` | FishLife length at maturity divided by FishLife \(L_\infty\) |
 
 ### Analysis settings
@@ -216,73 +211,117 @@ Lengths are in centimetres, and rates are per year.
 | PSA length bins | 60 cm and 150 cm | High productivity below 60 cm; low productivity above 150 cm |
 | PSA rate bins | see the ERA section | Low-productivity cut-offs: \(r < 0.16\), \(t_{\max} > 30\), \(k < 0.15\), \(M < 0.20\), \(t_m > 4\) |
 
-# Principles
+# Products
 
-Life-history traits are the shared basis for the productivity score, the size rule and the production prior. FishLife returns trait means by taxon. When the species is missing, the match moves to the genus, then the family or order. That match is a prediction.
+Life-history traits support several products. Demographic \(r\) is the Leslie-matrix rate with no fishing. Production \(r\) is the Pella–Tomlinson rate that matches an equilibrium. \(F_{\mathrm{MSY}}\) is a harvest rate. A productivity score ranks species. The ratio \(L_m / L_{\max}\) compares maturity with maximum length. A surplus-production prior uses a mean and a spread. These products answer different questions, so one value is not a substitute for another.
 
-Three rates come from those traits, and they are different quantities. Demographic \(r\) is the Leslie rate at no fishing. Production \(r\) is the Pella–Tomlinson rate that matches an equilibrium. \(F_{\mathrm{MSY}}\) is a harvest rate. A surplus-production prior uses production \(r\).
+Each product can be formed in more than one way. The sections below compute those alternatives from the same traits and compare the values. FishLife returns trait means by taxon. When a species is missing, matching is by genus, then the family or order. The match is then a prediction.
 
-The productivity score, the size limit relative to maturity, and the prior are separate products. The score ranks productivity. The size ratio asks whether the landing size is above maturity. The prior supplies a mean and a spread for a production model. A productivity rank is not a catch limit and not a Kobe status.
+# Species-list
 
-Uncertainty enters through the trait source, the taxon match, missing lengths, and the spread placed on the prior mean. Robustness is whether the conclusion holds when a choice changes: the rate definition, the scoring bins and weights, or the length used for maturity and maximum size.
-
-A stock-specific prior needs an expert review of that stock: the taxon match, the local lengths, the equilibrium assumptions, and the spread. This notebook shows the principles and the consequences on the list. The species values are saved for that review.
-
-# Example list
-
-Quotas and minimum sizes come from Keputusan Direktur Jenderal Pengelolaan Kelautan No. 3 Tahun 2026 [@kepdirjen2026]. The decision was issued in Jakarta on 7 January 2026 by the Direktorat Jenderal Pengelolaan Kelautan, Ministry of Marine Affairs and Fisheries, and applies until 31 December 2026. It sets national and provincial taking quotas for fish under limited protection and for CITES Appendix II species, under Ministerial Regulation No. 61/PERMEN-KP/2018 and the licensing standard in Ministerial Regulation No. 10 of 2021.
-
-The annex gives each species a national quota, a minimum size, and a quota for each province. The provincial quota is then divided among businesses by the technical implementing units. The annex has three parts: CITES Appendix II species for direct use, species under national limited protection for direct use, and quotas for seed or broodstock.
-
-Quotas are numbers of animals. The size limit is a minimum length or a minimum weight. Lengths are total length, except disc width for manta, devil rays and whiprays. The list has 55 species. The remaining species are fully protected, under zero catch, or CITES-listed with no 2026 quota; those rules are in @kepmen2021protected, @kepmen2025protected and @citescop20inf14. The table counts the list. Species values stay in the saved file for expert review.
+The comparison uses the shark and ray species-list in `elasmo.csv`. Lengths are total length, except disc width where that is the recorded length type. FishBase length at maturity and maximum length are used for the length comparison.
 
 ```{r stocks}
 elasmo=read.csv(file.path(dataDir, "elasmo.csv"), stringsAsFactors = FALSE)
 avail=read.csv(file.path(dataDir, "elasmo_data.csv"), stringsAsFactors = FALSE)
-
-elasmo$iucn=factor(elasmo$iucn, levels = c("CR", "EN", "VU", "NT", "LC", "DD"))
 spp=data.frame(Genus = elasmo$genus, Species = elasmo$species)
 
 knitr::kable(
   data.frame(
-    Item = c("Quota set", "Quota zero", "Quota not on the schedule",
-             "Length limit set", "FishBase length at maturity"),
+    Item = c("Species", "FishBase length at maturity", "FishBase maximum length"),
     Species = c(
-      sum(is.finite(elasmo$tac_2026) & elasmo$tac_2026 > 0),
-      sum(is.finite(elasmo$tac_2026) & elasmo$tac_2026 == 0),
-      sum(!is.finite(elasmo$tac_2026)),
-      sum(is.finite(elasmo$size_min_m)),
-      sum(is.finite(elasmo$lm_cm)))),
+      nrow(elasmo),
+      sum(is.finite(elasmo$lm_cm)),
+      sum(is.finite(elasmo$lmax_cm)))),
   row.names = FALSE,
-  caption = "Management inputs and FishBase length at maturity on the Indonesia list. A quota of zero is capture prohibited or a zero quota.")
+  caption = "Species on the species-list, and species with FishBase lengths.")
 ```
 
-```{r stocks-iucn, fig.height=5}
-ggplot(elasmo, aes(management_group, fill = iucn)) +
+# Data availability
+
+`elasmo_data.csv` classifies each species into an archetype and records, for each data type, whether data are Available, Potential, Limited or None. Those records provide context for the comparison: which local data exist for catch, CPUE, length, abundance and life history, and which assessment method is recorded for each archetype. They are the starting point for susceptibility scores and for a data-quality index.
+
+```{r avail-context}
+knitr::kable(
+  data.frame(
+    Record = c(
+      "Catch Available",
+      "CPUE Available",
+      "Length Available",
+      "Abundance Available",
+      "Life history Available",
+      "Life history partial, maximum length only",
+      "Length-based indicators as the primary method",
+      "Ecological risk assessment as the primary method",
+      "RFMO assessment as the primary method"),
+    Species = c(
+      sum(avail$catch == "Available"),
+      sum(avail$cpue == "Available"),
+      sum(avail$length == "Available"),
+      sum(avail$abundance == "Available"),
+      sum(avail$life_history == "Available"),
+      sum(grepl("^Partial", avail$life_history)),
+      sum(grepl("^Length-based", avail$method_primary)),
+      sum(grepl("PSA|risk assessment", avail$method_primary)),
+      sum(grepl("RFMO", avail$method_primary)))),
+  row.names = FALSE,
+  caption = "Local data and the recorded primary assessment method on this species-list.")
+```
+
+```{r avail, fig.height=5}
+dat=avail[, c("genus", "species", "archetype",
+              "catch", "cpue", "length", "abundance", "life_history")]
+dat=tidyr::pivot_longer(
+  dat, cols = c(catch, cpue, length, abundance, life_history),
+  names_to = "variable", values_to = "value")
+dat$value=ifelse(grepl("^Partial", dat$value), "Limited", dat$value)
+dat$value=factor(dat$value,
+                 levels = c("Available", "Potential", "Limited", "None"))
+dat$variable=factor(dat$variable,
+                    levels = c("catch", "cpue", "length", "abundance", "life_history"))
+
+ggplot(dat, aes(variable, fill = value)) +
   geom_bar(position = "stack") +
-  coord_flip() +
-  labs(title = "Species by management group and IUCN Red List category",
-       x = NULL, y = "Species") +
+  scale_fill_manual(values = c(
+    Available = pal[["set"]], Potential = pal[["potential"]],
+    Limited = pal[["zero"]], None = pal[["none"]])) +
+  labs(title = "Data availability by type",
+       x = NULL, y = "Species", fill = NULL) +
   themeOm()
 ```
 
-**Figure 03.1.**`r iFig=iFig+1; iFig` Species by management group and IUCN Red List category.
+**Figure 03.1.**`r iFig=iFig+1; iFig` Data availability by type. Counts are Available, Potential, Limited or None.
+
+```{r avail-method, fig.width=10, fig.height=7}
+ggplot(avail, aes(archetype, fill = method_primary)) +
+  geom_bar() +
+  coord_flip() +
+  labs(title = "Primary assessment method by archetype",
+       x = NULL, y = "Species") +
+  themeOm() +
+  theme(legend.text = element_text(size = 8)) +
+  guides(fill = guide_legend(ncol = 1, byrow = TRUE))
+```
+
+**Figure 03.1.**`r iFig=iFig+1; iFig` Primary assessment method by archetype. Bars count species.
 
 # Choices
 
-The sections below record the choices used for the traits, the rates, the productivity score and the prior. The traits stay the same when a choice changes.
+The sections below record the choices made for traits, rates, productivity score and priors. 
 
 ## FishLife traits
 
 Traits are read from `FishLife::FishBase_and_RAM` by species where available, otherwise by genus or family/order predictive node. `FishLife` does not provide $r$ as a raw trait. Instead a Leslie matrix is derived from the life-history traits, and then taking the demographic intrinsic rate from the dominant eigenvalue [@thorson2020fishlife]. 
 
-`FishLife::get_r()` using a maturity ogive, constant $M$, and a plus group, assuming $t_0 = -0.1$ and weight $W = 0.001\,L^{3.04}$, maximum lifetime spawners per spawner $4/(1/h - 1)$. The slope of recruits on spawning output is that quantity divided by unfished spawning biomass per recruit, so the first Leslie row is slope times spawning output and the subdiagonal is $\exp(-M)$. The rate is then
+`FishLife::get_r()` uses as input a maturity ogive, constant $M$, and a plus group, assuming $t_0 = -0.1$ and weight $W = 0.001\,L^{3.04}$, maximum lifetime spawners per spawner $4/(1/h - 1)$. The slope of recruits on spawning output is that quantity divided by unfished spawning biomass per recruit, so the first Leslie row is slope times spawning output and the subdiagonal is $\exp(-M)$. The rate is then
 
 $$
 r = \log \lambda, \qquad \lambda = \max \mathrm{eig}(L).
 $$
 
-The stored column `r` is already on the natural scale. It is the mean of the per-draw rates, not the Leslie rate evaluated at the mean traits. Length, growth, $M$ and $F_{\mathrm{MSY}}$ are stored as logs and are exponentiated here. Steepness and $r$ are not logged. This section reads `r`. Doubling time is $t_2 = \ln 2 / r$ from that `FishLife` $r$. `FishLife` $F_{\mathrm{MSY}}$ is the predictive median at the same taxon. The column $k$ is the von Bertalanffy growth coefficient, not carrying capacity.
+The stored column `r` is already on the natural scale, and is the mean of the draws, not the Leslie rate evaluated at the mean traits. Length, growth, $M$ and $F_{\mathrm{MSY}}$ are stored as logs, and  exponentiated here. Steepness and $r$ are not logged.
+
+Doubling time is $t_2 = \ln 2 / r$, and  $F_{\mathrm{MSY}}$ is the predictive median of the same taxon. The column $k$ is the von Bertalanffy growth coefficient, not carrying capacity.
 
 `FishLife` $r$ is a predicted demographic intrinsic rate. It is not the Pella–Tomlinson $r$ of a surplus-production model.
 
@@ -402,9 +441,9 @@ ggplot(flLong, aes(taxLevel, value, fill = taxLevel)) +
 
 **Figure 03.1.**`r iFig=iFig+1; iFig` FishLife demographic r and Fmsy by taxon match. Stored FishLife values. The vertical scale is logarithmic.
 
-## Maturity — FishBase and `FishLife`
+## Maturity — `FishBase` and `FishLife`
 
-FishBase and FishLife are two sources for length at maturity. The plot compares the sources. A difference is part of the uncertainty in a stock length, and a stock review checks the local length.
+`FishBase` and `FishLife` are two potential sources for length at maturity of a species, which may differ from the stock specific values.
 
 ```{r maturity, fig.height=6}
 mat=merge(
@@ -425,38 +464,7 @@ ggplot(matCmp, aes(lm_cm, Lm, colour = group)) +
   themeOm()
 ```
 
-**Figure 03.1.**`r iFig=iFig+1; iFig` Length at maturity from FishBase and FishLife. The dashed line is equality. Both axes are logarithmic and use the same scale.
-
-## Size limits relative to maturity
-
-@kepdirjen2026 sets the minimum landing size as length or weight. The summary uses the length limit. A ratio below 1 allows landing of immature fish. Whether a named stock is protected by its limit is a stock review. The table records how often that happens on this list, and where length at maturity is missing the ratio cannot be formed.
-
-```{r sizelimit}
-size=transform(
-  subset(elasmo, !is.na(size_min_m)),
-  limitCm = 100 * size_min_m,
-  ratio = 100 * size_min_m / lm_cm,
-  name = paste(genus, species))
-size=size[order(size$ratio), ]
-size$name=factor(size$name, levels = unique(size$name))
-
-sizeOk=subset(size, is.finite(ratio))
-knitr::kable(
-  data.frame(
-    Group = c(names(tapply(sizeOk$ratio, sizeOk$group, length)), "List"),
-    Limits = c(as.integer(tapply(sizeOk$ratio, sizeOk$group, length)), nrow(sizeOk)),
-    BelowLm = c(as.integer(tapply(sizeOk$ratio < 1, sizeOk$group, sum)),
-                sum(sizeOk$ratio < 1)),
-    Median = c(as.numeric(tapply(sizeOk$ratio, sizeOk$group, median)),
-               median(sizeOk$ratio)),
-    MissingLm = c(
-      as.integer(tapply(!is.finite(size$ratio), size$group, sum)),
-      sum(!is.finite(size$ratio)))),
-  digits = 3, row.names = FALSE,
-  col.names = c("Group", "Length limits with Lm", "Limit below Lm",
-                "Median limit / Lm", "Limit with no Lm"),
-  caption = "Minimum landing length divided by FishBase length at maturity. A ratio below 1 allows landing of immature fish.")
-```
+**Figure 03.1.**`r iFig=iFig+1; iFig` Length at maturity from `FishBase` and FishLife. The dashed line is equality. Both axes are logarithmic and use the same scale.
 
 ## Equilibrium dynamics and rebuilding
 
@@ -573,7 +581,7 @@ A Leslie matrix is the demographic calculation behind each demographic rate. Sur
 
 `JABBA3::jb3_leslie()` is the Leslie rate used as $r_{\mathrm{Euler}}$. It uses the same origin slope, default $t_0 = -0.5$, logistic maturity at length, weight $W = a L^3$, and a plus group. $t_0$ is set so that length at the `FishLife` age at maturity equals $L_{50}$. The age range runs to the age at which 1% of a cohort survives.
 
-@fortuna2014mobula also set $r = \log \lambda$ from a Leslie matrix, for the giant devil ray *Mobula mobular*. Fecundity comes from litter size and a breeding interval, not from Beverton–Holt steepness. The base case uses one pup, a 1.5-year interval taken from *Mobula birostris*, and $M = 1.5k$. Growth parameters were regressions on related rays: $L_\infty = 880$ cm disc width, length at maturity 320 cm, $k = 0.09$. The reported base case is $r = 0.036$ and a doubling time of 19.5 years, which matches $\ln 2 / 0.036$. The printed doubling-time formula $T_d = \log(2)/\log(1+r)$ is the doubling time of the finite rate $\lambda - 1$. That Leslie rate is not rerun for the Indonesian list: litter size and breeding interval are not in the `FishLife` trait set used here, and the Adriatic devil-ray defaults should not be applied to sharks, sawfish and other rays.
+@fortuna2014mobula also set $r = \log \lambda$ from a Leslie matrix, for the giant devil ray *Mobula mobular*. Fecundity comes from litter size and a breeding interval, not from Beverton–Holt steepness. The base case uses one pup, a 1.5-year interval taken from *Mobula birostris*, and $M = 1.5k$. Growth parameters were regressions on related rays: $L_\infty = 880$ cm disc width, length at maturity 320 cm, $k = 0.09$. The reported base case is $r = 0.036$ and a doubling time of 19.5 years, which matches $\ln 2 / 0.036$. The printed doubling-time formula $T_d = \log(2)/\log(1+r)$ is the doubling time of the finite rate $\lambda - 1$. That Leslie rate is not rerun for the Indonesian species-list: litter size and breeding interval are not in the `FishLife` trait set used here, and the Adriatic devil-ray defaults should not be applied to sharks, sawfish and other rays.
 
 ### SPMpriors
 
@@ -651,9 +659,9 @@ $r_{\mathrm{Euler}}/2$ is only a Schaefer fallback for $H_{\mathrm{MSY}}$. JABBA
 
 The productivity-score choices are recorded with the score below. Those alternative scores use the rates computed in the consequences.
 
-# Consequences
+# Comparisons
 
-The alternative rates are computed from the `FishLife` traits and from the `FishLife`-trait equilibrium already built above. The plots compare those rates with the `FishLife` results.
+The alternative rates are computed from the `FishLife` traits and from the `FishLife`-trait equilibrium already built above. The plots compare those rates. A difference between methods is a difference in the value that would enter a prior, a harvest reference, or a rank.
 
 ```{r comparison-libraries, message=FALSE, warning=FALSE}
 suppressPackageStartupMessages(suppressWarnings({
@@ -934,54 +942,13 @@ spictPrior=list(
 
 The code fills the package slots for one species so the mean and the spread can be stored. That illustration is not a stock prior. The log-SD 0.3 on $r$ is the OM-derived default in `03.2_bsh-prior.Rmd` and Rebuild–SPiCT. The worked SPiCT slot also puts 0.3 on $\log n$. Rebuild–SPiCT instead scales the $\log n$ SD so that $B_{\mathrm{MSY}}/K$ has CV 0.3, because a fixed SD of 0.3 on $\log n$ is tighter in shape. With only `FishLife` traits the $r$ prior should be wider. The spread is a separate choice from the mean, and an expert sets it for the stock.
 
-## Data availability
-
-`elasmo_data.csv` classifies each species into an archetype and records, for each data type, whether data are Available, Potential, Limited or None.
-
-```{r avail, fig.height=5}
-dat=avail[, c("genus", "species", "archetype",
-              "catch", "cpue", "length", "abundance", "life_history")]
-dat=tidyr::pivot_longer(
-  dat, cols = c(catch, cpue, length, abundance, life_history),
-  names_to = "variable", values_to = "value")
-dat$value=ifelse(grepl("^Partial", dat$value), "Limited", dat$value)
-dat$value=factor(dat$value,
-                 levels = c("Available", "Potential", "Limited", "None"))
-dat$variable=factor(dat$variable,
-                    levels = c("catch", "cpue", "length", "abundance", "life_history"))
-
-ggplot(dat, aes(variable, fill = value)) +
-  geom_bar(position = "stack") +
-  scale_fill_manual(values = c(
-    Available = pal[["set"]], Potential = pal[["potential"]],
-    Limited = pal[["zero"]], None = pal[["none"]])) +
-  labs(title = "Data availability by type",
-       x = NULL, y = "Species", fill = NULL) +
-  themeOm()
-```
-
-**Figure 03.1.**`r iFig=iFig+1; iFig` Data availability by type. Counts are Available, Potential, Limited or None.
-
-```{r avail-method, fig.width=10, fig.height=7}
-ggplot(avail, aes(archetype, fill = method_primary)) +
-  geom_bar() +
-  coord_flip() +
-  labs(title = "Primary assessment method by archetype",
-       x = NULL, y = "Species") +
-  themeOm() +
-  theme(legend.text = element_text(size = 8)) +
-  guides(fill = guide_legend(ncol = 1, byrow = TRUE))
-```
-
-**Figure 03.1.**`r iFig=iFig+1; iFig` Primary assessment method by archetype. Bars count species.
-
 ## Productivity score
 
 Ecological risk assessment ranks species by the risk that fishing will deplete them. The semi-quantitative form is a productivity–susceptibility analysis. Productivity is the capacity of the stock to produce MSY and to recover if the population is depleted. Susceptibility is the potential for the fishery to affect the stock, including capture and mortality after release [@patrick2009psa]. @hobday2011eraf place that analysis at Level 2 of an ecological risk assessment: a ranking used before a quantitative assessment.
 
-`FishLife` supplies six of the Patrick productivity attributes [@patrick2009psa]: intrinsic growth rate $r$, maximum age, the von Bertalanffy coefficient $k$, natural mortality, age at maturity, and a length. Maximum size is taken from FishBase maximum length where that length is total length. Disc width is left unscored on the size attribute, because the Patrick bins are length bins. Fecundity, breeding strategy, recruitment pattern and trophic level are also productivity attributes, and they are not in the `FishLife` traits used here.
+`FishLife` supplies six of the Patrick productivity attributes [@patrick2009psa]: intrinsic growth rate $r$, maximum age, the von Bertalanffy coefficient $k$, natural mortality, age at maturity, and a length. Maximum size is taken from `FishBase` maximum length where that length is total length. Disc width is left unscored on the size attribute, because the Patrick bins are length bins. Fecundity, breeding strategy, recruitment pattern and trophic level are also productivity attributes, and they are not in the `FishLife` traits used here.
 
-Each scored attribute is given 1, 2 or 3 with the @patrick2009psa bins, where 3 is high productivity. Low productivity is $r < 0.16$, maximum age $> 30$ years, maximum length $> 150$ cm, $k < 0.15$, $M < 0.20$, and age at maturity $> 4$ years. The mean productivity score $P$ plotted below is the mean of the scored attributes. An attribute with no value is left out of $P$. The bins were set for U.S. fisheries, so the score is a common scale for this list. In the Patrick shark application, $r$ received the highest weight because it combines the other productivity attributes. The plot uses equal weights.
+Each scored attribute is given 1, 2 or 3 with the @patrick2009psa bins, where 3 is high productivity. Low productivity is $r < 0.16$, maximum age $> 30$ years, maximum length $> 150$ cm, $k < 0.15$, $M < 0.20$, and age at maturity $> 4$ years. The mean productivity score $P$ plotted below is the mean of the scored attributes. An attribute with no value is left out of $P$. The bins were set for U.S. fisheries, so the score is a common scale for this species-list. In the Patrick shark application, $r$ received the highest weight because it combines the other productivity attributes. The plot uses equal weights.
 
 A full analysis also scores susceptibility $S$ and plots $P$ against $S$. Vulnerability $V$ is the distance from $P = 3$ and $S = 1$,
 
@@ -991,9 +958,7 @@ $$
 
 Susceptibility is not scored here. It needs the overlap of each species with each fishery, selectivity, and survival after release. A productivity score is not a vulnerability rank, and a productivity–susceptibility rank is not a catch limit or a Kobe status. The same traits give $F_{\mathrm{MSY}}$ and rebuilding time, so the ranking and the reference point use the same biology.
 
-Data quality is recorded separately from the risk score. @patrick2009psa use five tiers: best data, adequate data, limited data, very limited data, and no data. Limited data includes an estimate from a similar genus or family. An attribute with no information is left out of the productivity score and included in the data-quality index. `FishLife` values are predictions. A genus or family match is limited data on that scale. The availability plot records whether local catch, CPUE, length, abundance and life-history data exist. Those records are the starting point for the susceptibility scores and the data-quality index.
-
-In `elasmo_data.csv`, a productivity–susceptibility analysis is the primary method for the protected rare species and for the bycatch species with no 2026 schedule. Risk is the probability that a management target is missed or a limit is exceeded. Keeping that risk the same when information is thin means a weaker data-quality score calls for a more precautionary control.
+Data quality is recorded separately from the risk score. @patrick2009psa use five tiers: best data, adequate data, limited data, very limited data, and no data. Limited data includes an estimate from a similar genus or family. An attribute with no information is left out of the productivity score and included in the data-quality index. `FishLife` values are predictions. A genus or family match is limited data on that scale. The availability plot records whether local catch, CPUE, length, abundance and life-history data exist.
 
 ```{r psa, fig.height=5}
 # Patrick et al. (2009) Table 1: 3 = high productivity, 1 = low productivity.
@@ -1051,14 +1016,14 @@ The score above is one set of choices. The traits stay the same when the choices
 |:---|:---|:---|
 | Attributes | \(r\), maximum age, length, \(k\), \(M\), age at maturity | @lucenafredou2017psa score \(L_{\max}\), fecundity, \(r\), \(k\), \(L_{50}\), maximum age and \(L_{50}/L_{\max}\). @arrizabalaga2011psa compare taxa with \(L_{\mathrm{mat}}/L_{\max}\) |
 | Rate entered as \(r\) | FishLife demographic \(r\) | Leslie \(r\) at the same trait means |
-| Length | FishBase maximum length, scored when it is total length | Score disc width on the same length bins. The ratio \(L_m/L_{\max}\) uses the length type recorded for the species |
-| Bins | Fixed @patrick2009psa cut-points | Tertiles of this species list |
+| Length | `FishBase` maximum length, scored when it is total length | Score disc width on the same length bins. The ratio \(L_m/L_{\max}\) uses the length type recorded for the species |
+| Bins | Fixed @patrick2009psa cut-points | Tertiles of this species-list |
 | Weights | Equal weights | @patrick2009psa shark weights: \(r\) weight 4, \(M\) weight 3, other scored attributes weight 2 |
 | Missing length | Left out of \(P\) | Scored as 1 |
 | Susceptibility | Not scored | Scored, then combined with \(P\) as vulnerability |
 | Prior | Production \(r_{\mathrm{EB}}\) from the trait equilibrium | The productivity score is a separate product |
 
-Fixed bins place every species on the Patrick scale. Tertiles place the species on the scale of this list. A weight changes \(P\) and leaves the trait values unchanged. Leaving a missing length out of the mean, and scoring that length as 1, are two treatments of the same gap.
+Fixed bins place every species on the Patrick scale. Tertiles place the species on the scale of this species-list. A weight changes \(P\) and leaves the trait values unchanged. Leaving a missing length out of the mean, and scoring that length as 1, are two treatments of the same gap.
 
 ```{r psa-choices}
 wPatrick=c(PR = 4, PTmax = 2, PLmax = 2, PK = 2, PM = 3, PTm = 2)
@@ -1069,7 +1034,7 @@ wmean<-function(scores, w) {
   sum(scores[ok] * w[ok]) / sum(w[ok])
 }
 
-# Tertiles of this list. A value on a cut stays in the lower-productivity class.
+# Tertiles of this species-list. A value on a cut stays in the lower-productivity class.
 tertile<-function(x, highIsProductive) {
   out=rep(NA_real_, length(x))
   ok=is.finite(x)
@@ -1126,28 +1091,34 @@ cuts=data.frame(
     quantile(psa$M, 2 / 3, names = FALSE, na.rm = TRUE),
     quantile(psa$tm, 2 / 3, names = FALSE, na.rm = TRUE)))
 knitr::kable(cuts, digits = 3, row.names = FALSE,
-  caption = "Tertile cuts for this Indonesia list. Length uses total length only.")
+  caption = "Tertile cuts for this species-list. Length uses total length only.")
 ```
 
-The tertile cuts are properties of this list. For several attributes they sit inside one Patrick bin, so a trait that is low productivity on the Patrick scale can be moderate or high productivity relative to the other species here.
+The tertile cuts are properties of this species-list. For several attributes they sit inside one Patrick bin, so a trait that is low productivity on the Patrick scale can be moderate or high productivity relative to the other species here.
 
 ## Length at maturity relative to maximum length
 
-@arrizabalaga2011psa compare productivity across taxa with the ratio of length at maturity to maximum length,
+### Relevance
+
+\(L_{\mathrm{mat}} / L_{\max}\) is a productivity reading for a species-list that mixes taxa and length types. The ratio asks how close maturity is to maximum length. It has no length unit, so sharks and rays can sit on one scale when both lengths use the same length type, including species recorded as disc width.
+
+@arrizabalaga2011psa use that ratio as a simpler productivity index in a productivity–susceptibility analysis,
 
 $$
 P_2 = L_{\mathrm{mat}} / L_{\max}.
 $$
 
-The ratio has no length unit. Sharks and rays can be placed on the same scale when length at maturity and maximum length use the same length type, including species whose lengths are disc width. A higher ratio means maturity is closer to maximum length. @arrizabalaga2011psa read a higher ratio as lower productivity, because the chance of reaching maturity before capture is then smaller. Their second index adds reproductive strategy,
+A low ratio means maturity is a smaller fraction of maximum length, so the animal is more likely to reach maturity before capture. A high ratio means maturity is closer to maximum length. @arrizabalaga2011psa read a high ratio as lower productivity and as higher risk from low productivity. Their second index adds reproductive strategy,
 
 $$
 P_1 = R_S / 3 + L_{\mathrm{mat}} / L_{\max},
 $$
 
-with \(R_S\) equal to 1 for broadcast spawners, 2 for egg layers and 3 for live bearers. They use \(P_1\) when the list mixes those strategies, and they note that \(P_1\) does not separate the productivity of species that share one strategy. This list does not record reproductive strategy, so the comparison here uses the ratio alone. On the Arrizabalaga scale a higher value is higher risk from low productivity. On the Patrick scale above, a higher \(P\) is higher productivity.
+with \(R_S\) equal to 1 for broadcast spawners, 2 for egg layers and 3 for live bearers. They use \(P_1\) when the species-list mixes those strategies, and they note that \(P_1\) does not separate the productivity of species that share one strategy. This species-list does not record reproductive strategy, so the comparison here uses the ratio alone. On the Arrizabalaga scale a higher value is higher risk from low productivity. On the Patrick scale above, a higher \(P\) is higher productivity.
 
-The Patrick length attribute uses centimetres, and this notebook scores that attribute when maximum length is total length. The ratio uses the length type recorded for the species. A ratio formed from disc widths and a ratio formed from total lengths are both dimensionless. They are still ratios of different length definitions, so the table keeps the two length types apart.
+This reading is a different product from the Patrick score and from production \(r\). Patrick \(P\) uses demographic and growth traits. Production \(r\) is the prior mean. The length ratio uses two lengths, and it can include the disc-width species. The Patrick length attribute uses centimetres, and this notebook scores that attribute when maximum length is total length. The ratio uses the length type recorded for the species. A ratio formed from disc widths and a ratio formed from total lengths are both dimensionless. They are still ratios of different length definitions, so the table keeps the two length types apart.
+
+The ratio needs both lengths. A species with no length at maturity has no ratio. FishBase maximum length and FishLife \(L_\infty\) are different denominators, so FishBase \(L_m / L_{\max}\) and FishLife \(L_m / L_\infty\) are different length products. The tables below show whether those choices change the species order on this species-list.
 
 ```{r lm-lmax}
 idx=match(as.character(psa$name), paste(elasmo$genus, elasmo$species))
@@ -1253,12 +1224,12 @@ knitr::kable(
   caption = "Length ratio beside the Patrick score and production r, for species with both FishBase lengths. The highest ratio is the end that Arrizabalaga et al. read as lower productivity.")
 ```
 
-The ratio and \(P\) use different traits. The ratio uses two lengths. \(P\) uses demographic and growth traits, and it scores maximum length in centimetres. The rank correlation shows how the two orders sit on this list. Production \(r_{\mathrm{EB}}\) remains the prior mean. The size-limit ratio above is minimum landing length divided by length at maturity. That ratio asks whether the landing size is above maturity. \(L_m / L_{\max}\) asks how close maturity is to maximum length.
+The ratio and \(P\) use different traits. The ratio uses two lengths. \(P\) uses demographic and growth traits, and it scores maximum length in centimetres. The rank correlation shows how the two orders sit on this species-list. Production \(r_{\mathrm{EB}}\) remains the prior mean. \(L_m / L_{\max}\) asks how close maturity is to maximum length.
 
 ## Consequences for the rank and the prior
 
 ```{r psa-rank}
-alt=c(Pw = "Patrick shark weights", Pq = "List tertiles",
+alt=c(Pw = "Patrick shark weights", Pq = "Species-list tertiles",
       Pleslie = "Leslie r", Psize = "Disc width scored",
       Pmiss = "Missing length scored as 1")
 lowNames<-function(score, n = 10)
@@ -1291,14 +1262,14 @@ ggplot(psa, aes(P, Pq, colour = taxLevel)) +
   scale_colour_manual(values = c(
     species = pal[["navy"]], genus = pal[["orange"]], family = pal[["rust"]])) +
   coord_equal(xlim = c(1, 3), ylim = c(1, 3)) +
-  labs(title = "Patrick score and list-tertile score",
-       subtitle = "Same traits. Tertiles are cuts of this Indonesia list",
+  labs(title = "Patrick score and species-list tertile score",
+       subtitle = "Same traits. Tertiles are cuts of this species-list",
        x = "P, Patrick bins and equal weights",
-       y = "P, list tertiles", colour = "Taxon match") +
+       y = "P, species-list tertiles", colour = "Taxon match") +
   themeOm()
 ```
 
-**Figure 03.1.**`r iFig=iFig+1; iFig` Patrick productivity score and the tertile score for the same traits. The dashed line is equality. Tertiles are cuts of this Indonesia list.
+**Figure 03.1.**`r iFig=iFig+1; iFig` Patrick productivity score and the tertile score for the same traits. The dashed line is equality. Tertiles are cuts of this species-list.
 
 The rank correlation and the lowest ten show how far the species order moves. A shared lowest ten means those species stay at the low-productivity end under that scoring. The median \(P\) by taxon match shows whether the coarser FishLife matches sit with the lower scores.
 
@@ -1322,11 +1293,57 @@ ggplot(cmp, aes(P, rEb, colour = taxLevel)) +
 
 Susceptibility is not scored here, so the species order under a vulnerability rank is not shown. That order needs the fishery scores.
 
+# Approaches, uses, strengths and weaknesses
+
+Each row is a different product. One value is not a substitute for another. The table records the use of each approach on this species-list, and the strength and the weakness that the comparison shows.
+
+```{r approaches}
+nFam=sum(lh$taxLevel == "family")
+nNoRatio=sum(!is.finite(psa$lmLmax))
+nNoEq=sum(!is.finite(prod$rEb))
+knitr::kable(
+  data.frame(
+    Approach = c(
+      "Demographic r",
+      "Production r",
+      "Harvest rates",
+      "Patrick productivity score",
+      "Length ratio",
+      "Trait equilibrium"),
+    Use = c(
+      "Patrick rate attribute, and a relative growth rate",
+      "Prior mean for a surplus-production fit",
+      "Harvest reference",
+      "Productivity rank",
+      "Productivity reading from two lengths",
+      "Fishing mortality at MSY, and rebuilding time"),
+    Strength = c(
+      "Available for every matched species",
+      "Matches the equilibrium the surplus-production model tracks",
+      "FishLife and the FLife equilibrium both give an F at MSY",
+      "A common scale, including species with a coarse taxon match",
+      "No length unit, so disc-width species can enter",
+      "Same biology as the prior and the rank"),
+    Weakness = c(
+      "Not the JABBA3 or SPiCT prior mean. Stored FishLife r, exp(ln r), and the Leslie rates differ",
+      paste0("Needs a trait equilibrium. Species with no equilibrium: ", nNoEq, ". The mean uses predicted traits"),
+      "Mangel differs from FishLife F at MSY. Harvest rate and fishing mortality are different quantities",
+      "U.S. bins, missing attributes, disc width left unscored, and susceptibility unscored",
+      paste0("Needs both lengths. ", nNoRatio, " species have no ratio. FishBase maximum length and FishLife L infinity give different orders"),
+      paste0("Predicted traits and assumed selectivity. Species with no finite equilibrium: ", nNoEq))),
+  row.names = FALSE,
+  caption = "Approaches on this species-list, the product each one is used for, and the strength and weakness shown by the comparison.")
+```
+
+A family match is the FishLife match for `r nFam` of `r nrow(lh)` species. That match is part of the trait uncertainty below.
+
 # Uncertainty
 
 The trait means are FishLife predictions. A species match, a genus match and a family match are different amounts of information. The table records the match and the median demographic rate and productivity score at each match.
 
-Missing length at maturity limits the size ratio and the length ratio. FishBase and FishLife can also give different lengths at maturity for the same species. The prior spread is a further choice. Log-SD 0.3 is the data-rich default. With traits only, the spread should be wider, and the productivity score does not set it. An expert sets the spread when reviewing a stock.
+On this species-list, `r sum(lh$taxLevel == "family")` of `r nrow(lh)` matches are family-level. Local catch and indices are thin for most species, so the method differences sit on top of a trait prediction.
+
+The method comparisons are a further source of uncertainty. FishLife \(r\), a Leslie \(r\) at the same means, and production \(r\) are different numbers. FishLife \(F_{\mathrm{MSY}}\), Mangel \(F_{\mathrm{MSY}}\) and the FLife equilibrium \(F_{\mathrm{MSY}}\) are different harvest rates. Patrick bins and species-list tertiles can give different productivity scores. FishBase and FishLife can give different lengths at maturity, and a missing length at maturity leaves the length ratio uncalculated. The prior spread is chosen separately from the prior mean. Log-SD 0.3 is the data-rich default. With traits only, the spread should be wider, and the productivity score does not set it.
 
 ```{r uncertainty}
 matDiff=subset(mat, is.finite(lm_cm) & is.finite(Lm) & lm_cm > 0)
@@ -1347,44 +1364,94 @@ knitr::kable(
     Quantity = c(
       "Species with FishBase and FishLife length at maturity",
       "Median absolute relative difference in length at maturity",
-      "Species with a length limit and no FishBase length at maturity",
-      "Species with no FishBase length at maturity"),
+      "Species with no FishBase length at maturity",
+      "Species with no length ratio"),
     Value = c(
       as.character(nrow(matDiff)),
       sprintf("%.3f", median(abs(matDiff$Lm - matDiff$lm_cm) / matDiff$lm_cm)),
-      as.character(sum(!is.finite(size$ratio))),
-      as.character(sum(!is.finite(elasmo$lm_cm))))),
+      as.character(sum(!is.finite(elasmo$lm_cm))),
+      as.character(sum(!is.finite(psa$lmLmax))))),
   row.names = FALSE,
-  caption = "Length uncertainty on the list. The relative difference is FishLife length at maturity minus FishBase length at maturity, divided by the FishBase length.")
+  caption = "Length uncertainty on the species-list. The relative difference is FishLife length at maturity minus FishBase length at maturity, divided by the FishBase length.")
+```
+
+# Risk
+
+A life-history product is used for a risk reading. Production \(r\) sets the prior mean of a surplus-production fit. \(F_{\mathrm{MSY}}\) is a harvest reference. A productivity score ranks species by the capacity to recover. The length ratio places maturity relative to maximum length. When two methods give different values, the reading can change: a lower prior mean, a different harvest reference, or a different place in the rank.
+
+The table records the median absolute relative difference between methods. A large difference means the choice of method changes the value used for that reading.
+
+These differences matter on this species-list. Most species are assessed with length-based indicators, a risk ranking, or a trait prior. A different length ratio, productivity score, or prior mean changes the product those methods use.
+
+```{r risk}
+relDiff<-function(a, b) {
+  ok=is.finite(a) & is.finite(b) & a > 0 & b > 0
+  if (!any(ok)) return(NA_real_)
+  median(abs(a[ok] - b[ok]) / a[ok])
+}
+knitr::kable(
+  data.frame(
+    Reading = c(
+      "Prior mean: FishLife r against production r on exploitable biomass",
+      "Prior mean: FishLife r against Leslie r at the FishLife means",
+      "Harvest reference: FishLife Fmsy against FLife Fmsy",
+      "Harvest reference: FishLife Fmsy against Mangel Fmsy",
+      "Productivity rank: Patrick P against species-list tertile P",
+      "Length product: FishBase Lm/Lmax against FishLife Lm/Linf"),
+    MedianRelativeDifference = c(
+      relDiff(prod$rFishLife, prod$rEb),
+      relDiff(prod$rFishLife, prod$rEuler),
+      relDiff(prod$FmsyFishLife, prod$FmsyFLife),
+      relDiff(prod$FmsyFishLife, prod$FmsyMangel),
+      relDiff(psa$P, psa$Pq),
+      relDiff(psa$lmLmax, psa$lmLinf))),
+  digits = 3, row.names = FALSE,
+  col.names = c("Reading", "Median relative difference"),
+  caption = "Median absolute relative difference between two methods for the same reading. The difference is divided by the first method.")
 ```
 
 # Robustness
 
-A result is robust on this list when a change of choice leaves the same reading. The rate comparison shows whether demographic \(r\) and production \(r\) move together. The scoring comparison shows whether the productivity order moves when the bins, weights, rate or length treatment change. The length-ratio comparison shows whether a dimensionless length score follows the Patrick score.
+A result is robust on this species-list when a change of method leaves the same reading. Rank correlation asks whether the species order stays similar. It does not mean the two methods give the same value. The rate comparison shows whether demographic \(r\) and production \(r\) rank species the same way. The scoring comparison shows whether the productivity order moves when the bins, weights, rate or length treatment change. The length-ratio comparison shows whether a dimensionless length score follows the Patrick score.
 
 ```{r robustness}
 rateCmp=subset(prod, is.finite(rFishLife) & is.finite(rEuler) & is.finite(rEb))
+haveRatio=subset(psa, is.finite(lmLmax))
 knitr::kable(
   data.frame(
     Comparison = c(
       "FishLife r and Leslie r at the FishLife means",
       "FishLife demographic r and production r on exploitable biomass",
       "Patrick P and production r on exploitable biomass",
-      "Patrick P and list-tertile P"),
+      "Patrick P and species-list tertile P",
+      "Length ratio and Patrick P",
+      "Length ratio and production r on exploitable biomass",
+      "FishBase length ratio and FishLife length ratio"),
     Spearman = c(
       cor(rateCmp$rFishLife, rateCmp$rEuler, method = "spearman"),
       cor(prod$rFishLife, prod$rEb, method = "spearman", use = "complete.obs"),
       cor(psa$P, psa$rEb, method = "spearman", use = "complete.obs"),
-      cor(psa$P, psa$Pq, method = "spearman", use = "complete.obs"))),
+      cor(psa$P, psa$Pq, method = "spearman", use = "complete.obs"),
+      cor(haveRatio$lmLmax, haveRatio$P, method = "spearman", use = "complete.obs"),
+      cor(haveRatio$lmLmax, haveRatio$rEb, method = "spearman", use = "complete.obs"),
+      cor(haveRatio$lmLmax, haveRatio$lmLinf, method = "spearman", use = "complete.obs"))),
   digits = 3, row.names = FALSE,
-  caption = "Rank correlations across rate definitions and productivity scores. A high correlation means the species order is similar. It does not mean the two quantities are the same rate.")
+  caption = "Rank correlations across rate definitions, productivity scores and length ratios. A high correlation means the species order is similar. It does not mean the two quantities are the same rate.")
 ```
 
-# Case review
+A high rank correlation means the species order stayed similar. The risk table shows that the value used for a prior or a harvest reference can still change. The length ratio is the case where the order itself changes. The FishBase and FishLife ratios follow each other weakly, and the lowest Patrick scores and the highest length ratios pick out different species. On a species-list assessed with length indicators, a risk ranking, or a trait prior, that change of order and that change of value are part of the risk reading.
 
-Species traits, rates, size ratios and productivity scores are saved in `data/indonesia/lh-indonesia.rds`. Those values are the starting point for a stock review. A stock-specific prior, size rule or rank needs an expert to check the taxon match, the local lengths, the equilibrium assumptions and the prior spread for that stock.
+# Saved comparison
+
+Species traits, rates, length ratios and productivity scores are saved in `data/indonesia/lh-indonesia.rds`. The file keeps the method comparisons. A stock-specific prior or rank still needs the taxon match, the local lengths, the equilibrium assumptions and the prior spread for that stock.
 
 ```{r save}
+size=transform(
+  subset(elasmo, !is.na(size_min_m)),
+  limitCm = 100 * size_min_m,
+  ratio = 100 * size_min_m / lm_cm,
+  name = paste(genus, species))
+
 dir.create(dataDir, showWarnings = FALSE, recursive = TRUE)
 saveRDS(
   list(
@@ -1404,7 +1471,7 @@ saveRDS(
   file.path(dataDir, "lh-indonesia.rds"))
 ```
 
-Results are saved to `data/indonesia/lh-indonesia.rds` for expert review of a stock.
+Results are saved to `data/indonesia/lh-indonesia.rds`.
 
 # Notes on the sources
 

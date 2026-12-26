@@ -1,6 +1,6 @@
 ---
-title: "Life-history priors for blue shark"
-subtitle: "Data-rich example: FishLife, the operating-model equilibrium, JABBA3 and SPiCT"
+title: "Life-history rates for blue shark"
+subtitle: "Data-rich comparison of demographic and production rates"
 bibliography: ../references.bib
 link-citations: true
 output:
@@ -11,9 +11,11 @@ output:
     toc_depth: 2
 ---
 
-This notebook is the data-rich prior example. It is a sub-document of `03.0_priors.Rmd`. It builds life-history priors for blue shark from `FishLife` and compares them with the productivity of the conditioned operating models (`02.0_cond-om.Rmd`): $r_{\mathrm{Euler}}$ against $r_{\mathrm{EB}}$, and rebuilding time. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+This notebook is a sub-document of `03.0_priors.Rmd`. Blue shark is the data-rich case. `03.1_lh-indonesia.Rmd` compares life-history methods on a species-list where catch and indices are thin. Here the same rates can be read from the FishLife traits and from the conditioned operating models (`02.0_cond-om.Rmd`).
 
-Trait means come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness.
+The comparison is the age-based demographic rate and the biomass-based production rate. A surplus-production model tracks exploitable biomass, so the prior mean is the production rate. Using the demographic rate as that mean changes the prior. The JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+
+Trait means come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness. JABBA3 and SPiCT use the production rate.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -27,11 +29,19 @@ iFig=0
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds` (from `02.0_cond-om.Rmd`) give $r_{\mathrm{EB}}$ via `FLRebuild::pellatParams(..., "eb")`. Productivity contrasts $r_{\mathrm{Euler}}$ with $r_{\mathrm{EB}}$; rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
+`FishLife` supplies the trait means and covariance. Conditioned blue shark equilibria in `om/<stock>.rds`, from `02.0_cond-om.Rmd`, give the production rate on exploitable biomass with `FLRebuild::pellatParams(..., "eb")`. The comparison places the demographic rate beside that production rate, and rebuilding reports $T_{0.3}$ in years and generations. JABBA3 and SPiCT prior lists are written to `data/bsh-lh-prior.rds`.
 
 ## Libraries and packages
 
+The analyses use `FishLife` [@thorson2023fishlife], `FLife` [@flife; @kell2007flr], `FLRebuild` and `JABBA3` [@jabba3].
+
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+need=c("FishLife", "FLCore", "FLife", "FLBRP", "FLRebuild", "JABBA3",
+       "ggplot2", "MASS", "scales")
+miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss))
+  stop("Install ", paste(miss, collapse = ", "),
+       ". Run source(\"scripts/pkgs.R\") from the project folder.")
 suppressPackageStartupMessages(suppressWarnings({
   library(FLCore)
   library(FLife)
@@ -71,21 +81,21 @@ bmsykToN<-function(bmsyk) {
 | `db`, `taxon`, `row` | `FishLife::FishBase_and_RAM` and the matched blue shark row |
 | `mu`, `cov`, `lhMn` | FishLife means (some on log scale), covariance, natural-scale means |
 | `par`, `eq`, `growth` | `FLife` `FLPar`, `FLBRP` equilibrium, von Bertalanffy lengths |
-| `sim` | FishLife draws through `jb3_asem_prior()` ($H_{MSY}$, $B_{MSY}/K$, $r$) |
-| `omEb` | Per-stock EB Pella–Tomlinson $r$, $K$, $B_{MSY}/K$, $p$ (`pellatParams(eql, "eb")`) |
+| `sim` | FishLife draws through `jb3_asem_prior()`: production $r$ on exploitable biomass, with $H_{MSY}$ and $B_{MSY}/K$ |
+| `omEb` | Per-stock production $r$, $K$, $B_{MSY}/K$ and $p$ on exploitable biomass (`pellatParams(eql, "eb")`) |
 | `rEuler` | Demographic $r$ at $F = 0$ (Leslie / Euler–Lotka; `jb3_leslie`) |
-| `prod` | Productivity table: $r_{\mathrm{Euler}}$, $r_{\mathrm{EB}}$, $t_2$, $\tau$, $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$ |
+| `prod` | Comparison table: demographic $r$, production $r$, doubling time, and $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$ |
 | `rebuild` | $T_{0.3}$: years (and generations) from $0.3\,B_{\mathrm{MSY}}$ to $B_{\mathrm{MSY}}$ at $F = 0$ |
 | `canonical` | Prior table (`param`, `mean`, `logSd`, `source`) for adapters |
 | `jabbaModel`, `jabbaPrior` | JABBA3 Pella model (lag at $a_{\mathrm{mat}}$, $\rho = 0.75$) and `jb3_priors()` |
 | `spictPrior`, `spictOm` | SPiCT `logr` / `logn` / `logbkfrac` with OM logSd 0.3 / 0.3 / 0.5; $K$ off |
 | `data/bsh-lh-prior.rds` | Saved list of the above |
 
-# Example: FishLife traits
+# FishLife traits
 
-SPMs track **exploitable biomass** (EB: numbers $\times$ weight $\times$ selectivity scaled to a maximum of 1), as in JABBA3 and SPiCT. Two growth rates must not be mixed: $r_{\mathrm{Euler}}$ is the demographic intrinsic rate at $F = 0$ (Euler–Lotka / Leslie); $r_{\mathrm{EB}}$ is the Pella–Tomlinson production parameter on the EB scale. Relative productivity is $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$.
+Surplus-production models track exploitable biomass: numbers times weight times selectivity scaled to a maximum of 1. JABBA3 and SPiCT use that state. Two rates are kept separate. $r_{\mathrm{Euler}}$ is the demographic rate at $F = 0$, from the Leslie or Euler–Lotka calculation. $r_{\mathrm{EB}}$ is the Pella–Tomlinson production rate on exploitable biomass. The stored FishLife $r$ is a demographic rate. Relative productivity is $\log(r_{\mathrm{EB}}/r_{\mathrm{Euler}})$.
 
-`04.0_jabba.Rmd` takes $r_{\mathrm{EB}}$ and $K$ from each OM equilibrium. This notebook adds the FishLife / `jb3_asem_prior()` life-history route, FLRebuild `pellatParams(eql, "eb")` for the three blue shark stocks, and adapters for JABBA3 and SPiCT.
+`03.1_lh-indonesia.Rmd` builds the trait equilibrium when no operating model is available. Here the same `pellatParams()` map is applied to each conditioned blue shark equilibrium. The trait route uses `jb3_leslie()` for the demographic rate and `jb3_asem_prior()` for a production rate from the FishLife traits. `04.0_jabba.Rmd` takes production $r$ and $K$ from the operating-model equilibrium.
 
 The taxon is matched in `FishLife::FishBase_and_RAM`. Lengths, $k$, $M$, maximum age and $F_{MSY}$ are stored as logs. Steepness and $r$ are on the natural scale.
 
@@ -120,7 +130,7 @@ knitr::kable(
   align = "lr", col.names = c("Trait", "FishLife mean"))
 ```
 
-# Example: FLife equilibrium
+# Trait equilibrium
 
 $t_0$ is chosen so that length at FishLife's age at maturity equals $L_{50}$. FLife then fills selectivity and the stock-recruitment parameters. Natural mortality is FishLife's $M$, held constant across ages. The Gislason formula [@gislason2008m] makes $M$ enormous at the youngest lengths of this shark, and the equilibrium $F_{MSY}$ is then undefined.
 
@@ -183,9 +193,9 @@ ggplot(growth, aes(age, length)) +
 
 **Figure 03.2.**`r iFig=iFig+1; iFig` Von Bertalanffy length at age from the FishLife means. The dashed line is FishLife length at 50% maturity.
 
-# Example: JABBA3 life-history prior
+# Trait demographic and production rates
 
-FishLife / `jb3_leslie()` give $r_{\mathrm{Euler}}$ at the origin. JABBA3 needs $r_{\mathrm{EB}}$ on the exploitable-biomass state (`jb3_asem_prior()`, `jb3_fmsy2r()`). Selectivity is set to 50% at $L_{50}$ and 95% at $L_{50} + 0.15 L_\infty$ (`state = "EB"`), matching SPM practice in the JABBA3 PE manuscript.
+`jb3_leslie()` gives the demographic rate $r_{\mathrm{Euler}}$ at the FishLife means. `jb3_asem_prior()` gives a production rate $r_{\mathrm{EB}}$ on exploitable biomass from the same traits. Selectivity is set to 50% at $L_{50}$ and 95% at $L_{50} + 0.15 L_\infty$ (`state = "EB"`), matching SPM practice in the JABBA3 PE manuscript. The demographic rate is the age-based rate. The asem rate is a biomass-based rate from the traits.
 
 Each draw is one sample from the FishLife covariance, run through that equilibrium. Draws with $L_{50} > 0.9 L_\infty$ or steepness outside 0.21–0.95 are dropped. The shape is fixed at the median $B_{MSY}/K$. The $r$ prior is the lognormal of the harvest rates at MSY, converted at that fixed shape.
 
@@ -249,7 +259,7 @@ leslieR=asScalar(jb3_leslie(lhParams(
 
 knitr::kable(
   data.frame(
-    Item = c("Draws kept", "Leslie r at the FishLife mean", "JABBA3 r (asem)",
+    Item = c("Draws kept", "Demographic r, Leslie at the FishLife mean", "Production r, JABBA3 asem",
              "log-SD of r", "Bmsy/K", "Pella m"),
     Value = c(
       nrow(sim),
@@ -261,9 +271,9 @@ knitr::kable(
   align = "lr", col.names = c("Item", "Value"))
 ```
 
-# Example: r from BSH exploitable biomass (FLRebuild)
+# Operating-model production rate
 
-For each conditioned blue shark stock, $r$ is derived on the **exploitable biomass** scale with `FLRebuild::pellatParams(eql, "eb")`. That path uses `refptsEB()` so virgin and MSY biomasses are EB, then maps $B_{MSY}/K$, MSY and $F_{MSY}$ to Pella–Tomlinson $r$ and $p$. The same quantity is what `04.0_jabba.Rmd` feeds into `jb3_fmsy2r()`; here FLRebuild is the house implementation.
+For each conditioned blue shark stock, the production rate is read on the exploitable-biomass scale with `FLRebuild::pellatParams(eql, "eb")`. That path uses `refptsEB()` so virgin and MSY biomasses are exploitable biomass, then maps $B_{MSY}/K$, MSY and $F_{MSY}$ to Pella–Tomlinson $r$ and $p$. `04.0_jabba.Rmd` uses the same production rate. This is the data-rich production rate: it comes from the conditioned assessment equilibrium.
 
 ```{r om-eb}
 omEbOne<-function(id) {
@@ -302,9 +312,9 @@ p=ggplot(sim, aes(r)) +
   geom_histogram(bins = 30, fill = pal[["navy"]], alpha = 0.85, colour = "white") +
   geom_vline(xintercept = rMedLh, linewidth = 0.6) +
   scale_y_continuous(labels = scales::label_comma()) +
-  labs(title = "Life-history r prior",
-       subtitle = "Solid: FishLife/JABBA3 median; dashed: FLRebuild EB r by stock",
-       x = "r", y = "Draws") +
+  labs(title = "Trait production r and operating-model production r",
+       subtitle = "Solid: JABBA3 asem median from FishLife draws; dashed: operating-model production r by stock",
+       x = "Production r on exploitable biomass", y = "Draws") +
   themeOm()
 if (NROW(marks) > 0)
   p=p +
@@ -317,11 +327,11 @@ if (NROW(marks) > 0)
 p
 ```
 
-**Figure 03.2.**`r iFig=iFig+1; iFig` Life-history r prior from FishLife draws passed through JABBA3. The solid line is the FishLife/JABBA3 median. Dashed lines are the FLRebuild exploitable-biomass r of each stock. The life-history r is typically lower and much wider than the operating-model EB values. That is the prior the catch and index in 04.0_jabba.Rmd would be pulling against if the FishLife route is used instead of the OM equilibrium.
+**Figure 03.2.**`r iFig=iFig+1; iFig` Production r on exploitable biomass. The histogram and the solid line are FishLife draws passed through the JABBA3 asem equilibrium, and their median. Dashed lines are the operating-model production r of each stock. The trait production r is lower and wider than the operating-model values. The demographic rate is in the comparison below.
 
-# Example: productivity analysis
+# Comparison of the rates
 
-Aligned with the JABBA3 process-error manuscript (SPMs on EB; lag at $a_{\mathrm{mat}}$; AR(1) PE) and the Rebuild–SPiCT paired comparison ($r_{\mathrm{Euler}}$ vs production $r$; $T_{0.3}$; generation time $\tau$). Doubling time $t_2 = \ln 2 / r$ uses the production $r$ on each row. FishLife's stored $F_{MSY}$ follows @mangel2013steepness, $F_{\mathrm{MSY}}/M = \sqrt{4h/(1-h)} - 1$.
+The table places the demographic rate beside the production rates. Doubling time $t_2 = \ln 2 / r$ uses the rate on that row, so the demographic row and the production rows are different quantities. FishLife's stored $F_{MSY}$ follows @mangel2013steepness, $F_{\mathrm{MSY}}/M = \sqrt{4h/(1-h)} - 1$. The log ratio is the operating-model or trait production rate divided by the demographic rate.
 
 ```{r productivity}
 fmsyMangel<-function(h, M)
@@ -331,7 +341,7 @@ fmsyMangel<-function(h, M)
 rEuler=leslieR
 
 prodFl=data.frame(
-  source = "FishLife / Leslie",
+  source = "Demographic r",
   rKind = "rEuler",
   r = rEuler,
   t2 = log(2) / rEuler,
@@ -342,7 +352,7 @@ prodFl=data.frame(
   stringsAsFactors = FALSE)
 
 prodAsem=data.frame(
-  source = "JABBA3 asem (EB)",
+  source = "Trait production r",
   rKind = "rEb",
   r = rMedLh,
   t2 = log(2) / rMedLh,
@@ -394,20 +404,24 @@ ggplot(prodLong, aes(source, value, fill = source)) +
                t2 = "Doubling time (y)",
                logRatio = "log(rEb / rEuler)"))) +
   scale_fill_manual(values = c(
-    "FishLife / Leslie" = pal[["navy"]],
-    "JABBA3 asem (EB)" = pal[["orange"]],
+    "Demographic r" = pal[["navy"]],
+    "Trait production r" = pal[["orange"]],
     "Indian Ocean" = "#5dade2",
     "North Atlantic" = pal[["green"]],
     "South Atlantic" = pal[["rust"]])) +
-  labs(title = "Blue shark productivity",
-       subtitle = "rEuler (Leslie) vs rEb (production on exploitable biomass)",
+  labs(title = "Blue shark demographic and production rates",
+       subtitle = "Demographic r is the Leslie rate. The other bars are production r on exploitable biomass",
        x = NULL, y = NULL) +
   themeOm() +
   theme(axis.text.x = element_text(angle = 30, hjust = 1),
         legend.position = "none")
 ```
 
-**Figure 03.2.**`r iFig=iFig+1; iFig` Blue shark productivity by source. Panels are r, doubling time in years, and the log ratio of exploitable-biomass r to demographic r. FishLife / Leslie is demographic r. The other sources are production r on exploitable biomass.
+**Figure 03.2.**`r iFig=iFig+1; iFig` Blue shark rates by source. Panels are r, doubling time in years, and the log ratio of exploitable-biomass r to demographic r. The first source is demographic r. The other sources are production r on exploitable biomass.
+
+The demographic rate sits below the trait production rate, and both sit below the three operating-model production rates. A prior mean taken from the demographic rate is a lower mean than the production rate the surplus-production model tracks. The trait production rate is closer to the operating-model rates, and it is still a trait prediction.
+
+# Rebuilding
 
 ```{r rebuild}
 # T_0.3: start at 0.3 Bmsy (SPM / Rebuild–SPiCT convention), rebuild at F = 0.
@@ -455,11 +469,11 @@ knitr::kable(
   row.names = FALSE)
 ```
 
-$T_{0.3}$ is years from $0.3\,B_{\mathrm{MSY}}$ to $B_{\mathrm{MSY}}$ at $F = 0$, also as $T_{0.3}/\tau$. Generation time $\tau$ is the mean age of spawners in the unfished stock. `SSB at 20% R0` is retained as the Indonesia-style impaired-recruitment marker ($SSB_{pR}$); it is not the SPM starting state.
+$T_{0.3}$ is years from $0.3\,B_{\mathrm{MSY}}$ to $B_{\mathrm{MSY}}$ at $F = 0$, also as $T_{0.3}/\tau$. Generation time $\tau$ is the mean age of spawners in the unfished stock. The trait equilibrium and the operating-model equilibria use that same start. `SSB at 20% R0` is the spawning biomass at which recruitment is 20% of virgin recruitment. The surplus-production rebuild starts at $0.3\,B_{\mathrm{MSY}}$.
 
-# Example: canonical priors for JABBA3 and SPiCT
+# Priors
 
-**OM-derived** priors (best case for agreement with an age-structured OM) use log-scale SDs **0.3** for $r$ and shape $n$, and **0.5** for initial depletion $B_1/K$; $K$ is left uninformative. **Generic** FishLife priors use the asem draw for $r$ and shape; $K$ stays JABBA3 `half8`. SPiCT shape is $n = p + 1$ with $B_{\mathrm{MSY}}/K = n^{-1/(n-1)}$ (Fox prior $B_{\mathrm{MSY}}/K = 0.4$, Schaefer $0.5$). JABBA3 recommended PE configuration: production lag at age at maturity and AR(1) with $\rho = 0.75$ (or $\rho$ from GT), with the FishLife `sdb` prior for PE magnitude.
+The prior mean is the production rate. The data-rich mean is the operating-model production rate, with log-SD 0.3 on $r$ and on shape $n$, and 0.5 on initial depletion $B_1/K$. $K$ is left uninformative. The trait route uses the asem production rate and the spread of those draws. That spread is wider than 0.3, because the traits are a prediction. The demographic rate is kept in the comparison. It is the rate used in some productivity scores, and it is a different prior mean. SPiCT shape is $n = p + 1$ with $B_{\mathrm{MSY}}/K = n^{-1/(n-1)}$ (Fox prior $B_{\mathrm{MSY}}/K = 0.4$, Schaefer $0.5$). The JABBA3 process-error configuration uses a production lag at age at maturity and AR(1) with $\rho = 0.75$, with the FishLife `sdb` prior for the process-error magnitude. `04.0_jabba.Rmd` uses the operating-model equilibrium for the prior.
 
 ```{r canonical}
 # Paper defaults for OM-derived SPiCT / JABBA3 logSd
@@ -542,7 +556,7 @@ knitr::kable(canonical, digits = 3, row.names = FALSE)
 knitr::kable(
   data.frame(
     Item = c(
-      "rEuler (Leslie)", "rEb (asem)", "log(rEb/rEuler)",
+      "Demographic r (Leslie)", "Production r (asem)", "log(rEb/rEuler)",
       "JABBA3 lag, rho", "JABBA3 sdb",
       "SPiCT logr / logn logSd", "SPiCT logbkfrac logSd", "SPiCT K"),
     Value = c(
@@ -578,5 +592,19 @@ saveRDS(
       logSd = c(r = lsdR, n = lsdN, bkInit = lsdBk))),
   "../data/bsh-lh-prior.rds")
 ```
+
+Results are saved to `data/bsh-lh-prior.rds`.
+
+# Uncertainty
+
+The blue shark match in FishLife is a species match. The remaining trait uncertainty is the prediction and the spread of the draws. The asem production rate has log-SD `r sprintf("%.3f", rSdLh)`. The data-rich spread on the operating-model production rate is log-SD 0.3. The trait equilibrium and the conditioned equilibrium are different sources for the same production rate, and the rebuilding times differ with the source.
+
+# Risk
+
+A surplus-production prior uses a mean and a spread. On this stock the demographic rate is `r sprintf("%.3f", rEuler)`. The trait production rate is `r sprintf("%.3f", rMedLh)`. The operating-model production rates are `r sprintf("%.3f", min(omEb$r))` to `r sprintf("%.3f", max(omEb$r))`. A prior mean taken from the demographic rate is lower than the production rate. A prior mean taken from the trait production rate is also lower than the operating-model rates, and its spread is wider than the data-rich default. The prior mean and the prior spread are separate choices.
+
+# Robustness
+
+The three stocks give the same reading. Each operating-model production rate is above the demographic rate and above the trait production rate. The log ratio of operating-model production rate to demographic rate is `r sprintf("%.3f", min(prod$logRatio[prod$source %in% omEb$label]))` to `r sprintf("%.3f", max(prod$logRatio[prod$source %in% omEb$label]))`. Rebuilding from $0.3\,B_{\mathrm{MSY}}$ takes `r rebuild$T03[rebuild$source == "FishLife FLife"]` years on the trait equilibrium, and `r min(rebuild$T03[rebuild$source != "FishLife FLife"])` to `r max(rebuild$T03[rebuild$source != "FishLife FLife"])` years on the operating models. The comparison is robust across these three stocks: the age-based rate and the biomass-based rates give different prior means, and the trait production rate does not reproduce the operating-model rate.
 
 # References

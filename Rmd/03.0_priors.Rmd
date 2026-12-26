@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook uses life-history traits to develop priors for surplus-production assessments. The data-limited example is based on Indonesian sharks and rays (`03.1_lh-indonesia.Rmd`). The data-rich example is blue shark (`03.2_bsh-prior.Rmd`), where the same rates can be compared with the conditioned operating model (`02.0_cond-om.Rmd`).
+This notebook uses life-history traits to develop priors for surplus-production assessments. The comparison of life-history products is `03.1_lh-indonesia.Rmd`. The data-rich example is blue shark (`03.2_bsh-prior.Rmd`), where the same rates can be compared with the conditioned operating model (`02.0_cond-om.Rmd`).
 
 Traits come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness. JABBA3 and SPiCT use production rate, not the demographic rate.
 
@@ -42,12 +42,12 @@ suppressPackageStartupMessages({
 |:---|:---|
 | `db`, `taxon`, `row` | `FishLife::FishBase_and_RAM` and the matched blue shark row |
 | `lhMn` | FishLife means on the natural scale |
-| `03.1` | Indonesian list: principles, choices, uncertainty and robustness for the trait-based prior and the productivity score |
-| `03.2` | Blue shark life-history prior, OM exploitable-biomass $r$, and the JABBA3 and SPiCT prior lists |
+| `03.1` | Indonesian species-list: comparison of life-history methods, and the products they give for assessment and management |
+| `03.2` | Blue shark data-rich comparison of demographic and production rates, and the JABBA3 and SPiCT prior lists |
 
 # Traits
 
-Priors for rates are based on individual growth, maturity, natural mortality and the steepness of the stock recruitment relationship. FishLife returns means for these by a taxon. When the species is missing, the match moves to the genus, then the family or order. `03.1` performs matching for a list of species. For stocks (i.e. blue shark), matched are at species level.
+Priors for rates are based on individual growth, maturity, natural mortality and the steepness of the stock recruitment relationship. FishLife returns means for these by a taxon. When the species is missing, the match moves to the genus, then the family or order. `03.1` performs matching for a species-list. For stocks (i.e. blue shark), matched are at species level.
 
 Lengths, $k$, $M$, maximum age and $F_{MSY}$ are stored as logs. Steepness and $r$ are on the natural scale.
 
@@ -101,8 +101,8 @@ The spread depends on the quality of the inputs, i.e. the information available.
 | Data-limited | Production $r$ from the trait equilibrium | Wider than the operating-model default, because the traits are a prediction |
 | Data-rich | Production $r$ from the operating-model equilibrium | Log-SD 0.3 on $r$, the Rebuild–SPiCT default used in `03.2` |
 
-`03.1_lh-indonesia.Rmd` builds the trait table, size limits, the demographic and production rates, and a prior for a data-limited example. The same traits are also scored for productivity. The scoring choices, the consequences of those choices, the comparison of taxa by length at maturity over maximum length, and the production $r$ beside that score are in that notebook. Species values are saved for expert review of a stock prior. `03.2_bsh-prior.Rmd` builds the blue shark life-history prior, compares it with the three operating models.
+`03.1_lh-indonesia.Rmd` compares the life-history methods and the products they give for a data-limited and data-moderate species-list. The same traits give demographic and production rates, harvest rates, a productivity score, a length ratio, and a production prior. The scoring choices, the length ratio, and the consequences for uncertainty, risk and robustness are in that notebook. Species values are saved for expert review of a stock prior. `03.2_bsh-prior.Rmd` compares the blue shark demographic and production rates with the three operating models.
 
-04.0_jabba.Rmd` uses the operating-model equilibrium to derive the prior.
+`04.0_jabba.Rmd` uses the operating-model equilibrium to derive the prior.
 
 # References
