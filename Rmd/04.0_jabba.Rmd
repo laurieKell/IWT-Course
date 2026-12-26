@@ -49,45 +49,15 @@ suppressWarnings(loadNamespace("icesdata"))
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("04.0_jabba.R")` from `scripts/`.
-
-Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
-
-Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../om` and `../data` can be used in paths.
+How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
 Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`); nothing is written to disk. JABBA3 is installed by `source("scripts/pkgs.R")`. On Windows the first fit also needs Rtools, because JABBA3 compiles the model.
-
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/04.0_jabba.Rmd", output = "scripts/04.0_jabba.R")
-
-# working directory: scripts
-source("04.0_jabba.R")
-```
 
 ```{r folders}
 stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 
-stockLab=c(
-  "bsh-iotc" = "Indian Ocean",
-  "bsh-natl" = "North Atlantic",
-  "bsh-satl" = "South Atlantic")
-labStock<-function(x)
-  ifelse(x %in% names(stockLab), unname(stockLab[x]), as.character(x))
-
-pal=c(
-  navy = "#1b4f72", rust = "#b03a2e",
-  orange = "#d4762c", green = "#1a7a4c")
-
-themeOm<-function() {
-  theme_bw(base_size = 12) +
-    theme(
-      legend.position = "bottom",
-      legend.title = element_blank(),
-      strip.background = element_rect(fill = "grey95", colour = NA),
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(face = "bold", size = 12))
-}
+source("../methods/course-style.R")
+source("../methods/jabba-mode.R")
 
 stockID
 ```
@@ -97,8 +67,8 @@ stockID
 | Object | Contents |
 |:---|:---|
 | `stockID` | Blue shark stocks found in `om/` |
-| `stockLab`, `labStock()` | Stock codes and their plot labels |
-| `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors |
+| `stockLab`, `labStock()` | Stock codes and their plot labels, from `methods/course-style.R` |
+| `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors, from `methods/jabba-mode.R` |
 | `priors` | Per stock: `dat` (`jb3_data()`), `pr` (`jb3_priors()`), `model` (`jb3_model()`) and a summary row |
 | `tab` | Prior values for each stock |
 | `fits` | `jabba3()` fits at the posterior mode |
@@ -118,62 +88,7 @@ JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$
 The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
 
 ```{r priors}
-cv=list(r = 0.25, K = 1, bk = 0.25)
-
-cv2lsd<-function(cv) sqrt(log(1 + cv^2))
-
-# ebiomass() is NaN on an FLBRP at F = 0. Numbers run along the F grid
-# and catch weight is one age vector, so the product is formed on the arrays.
-ebCurve<-function(eql) {
-  sel=c(landings.sel(eql))
-  sel=sel / max(sel)
-  n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
-  data.frame(
-    f = c(fbar(eql)),
-    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
-}
-
-pellaR<-function(eql) {
-  curve=ebCurve(eql)
-  rp=refpts(eql)
-  fmsy=c(rp["msy", "harvest"])
-  msy=c(rp["msy", "yield"])
-  i=which.min(abs(curve$f - fmsy))
-  eb0=curve$eb[which.min(curve$f)]
-  ebmsy=curve$eb[i]
-  bmsyk=ebmsy / eb0
-  r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
-  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
-}
-
-priorOne<-function(id) {
-  om=readRDS(file.path("../om", paste0(id, ".rds")))
-  ref=pellaR(om$eql)
-
-  stk=FLCore::simplify(om$stk)
-  mf=model.frame(
-    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
-    drop = TRUE)
-  bk=mf$ebiomass[which.min(mf$year)] / ref$K
-
-  se=data.frame(year = mf$year, ebiomass = 0.2)
-  dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
-  pr=jb3_priors(
-    dat,
-    r = c(ref$r, cv2lsd(cv$r)),
-    K = c(ref$K, cv2lsd(cv$K)),
-    bkinit = c(bk, cv2lsd(cv$bk)),
-    sdb = "igamma",
-    igamma = c(4, 0.01))
-  m=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
-
-  list(
-    id = id, dat = dat, pr = pr, model = m,
-    tab = data.frame(
-      stock = id, r = ref$r, K = ref$K, BmsyK = ref$BmsyK,
-      B1K = bk, MSY = ref$MSY))
-}
-
+# priorOne(), cv and pellaR() are in methods/jabba-mode.R.
 priors=lapply(setNames(stockID, stockID), priorOne)
 tab=do.call(rbind, lapply(priors, `[[`, "tab"))
 
@@ -193,25 +108,7 @@ knitr::kable(
 `ndraws = 0` keeps the posterior mode.
 
 ```{r fit, fig.width=9, fig.height=7}
-# Production curve is NaN at B = 0, and terminal surplus production is empty. na.rm drops those rows.
-quietNa<-function(p) {
-  fix<-function(g) {
-    if (!inherits(g, "ggplot")) return(g)
-    g$layers=lapply(g$layers, function(l) {
-      l$geom_params$na.rm=TRUE
-      l
-    })
-    g
-  }
-  if (inherits(p, "patchwork") && length(p$patches$plots)) {
-    extra=lapply(p$patches$plots, fix)
-    p=fix(p)
-    p$patches$plots=extra
-    return(p)
-  }
-  fix(p)
-}
-
+# quietNa() is in methods/jabba-mode.R.
 fits=lapply(priors, function(p) {
   fit=jabba3(p$dat, p$pr, p$model, ndraws = 0)
   print(quietNa(plot(fit)) + labs(title = labStock(p$id)))

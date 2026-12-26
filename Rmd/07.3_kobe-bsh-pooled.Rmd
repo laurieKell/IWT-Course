@@ -35,24 +35,9 @@ suppressPackageStartupMessages({
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("07.3_kobe-bsh-pooled.R")` from `scripts/`.
+How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
-
-Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` can be used in paths.
-
-This notebook reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. The matrices are written to `data/<stock>/RData/kobe2.rds`.
-
-```r
-# working directory: scripts
-source("run-ss3-fwd.R")
-
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/07.3_kobe-bsh-pooled.Rmd", output = "scripts/07.3_kobe-bsh-pooled.R")
-
-# working directory: scripts
-source("07.3_kobe-bsh-pooled.R")
-```
+This notebook reads the SS3 constant-catch forecasts in `data/<stock>/fwd/C<catch>/` (written by `scripts/run-ss3-fwd.R`, which runs `ss3 -maxfn 0` from the estimated parameters, so SS3 is not re-fitted) and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. The matrices are written to `data/<stock>/RData/kobe2.rds`. Run `source("scripts/run-ss3-fwd.R")` first if those forecast folders are missing.
 
 ```{r inputs}
 stockId="bsh-natl"
@@ -66,9 +51,7 @@ nDraws=1000L
 nyears=10L
 adviceYear=2026L
 
-pal=c(
-  navy = "#1b4f72", rust = "#b03a2e",
-  orange = "#d4762c", green = "#1a7a4c")
+source("../methods/course-style.R")
 
 stopifnot(wSs3 >= 0, wSs3 <= 1)
 ```

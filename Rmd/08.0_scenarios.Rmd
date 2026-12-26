@@ -38,46 +38,16 @@ suppressWarnings(loadNamespace("icesdata"))
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("08.0_scenarios.R")` from `scripts/`.
-
-Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
-
-Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
+How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
 This notebook reads the conditioned operating models `om/<stock>.rds` written by `02.0_cond-om.Rmd`, and `metadata.rds` and `kobe.rds` under `data/<stock>/RData/`. Nothing is written.
-
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/08.0_scenarios.Rmd", output = "scripts/08.0_scenarios.R")
-
-# working directory: scripts
-source("08.0_scenarios.R")
-```
 
 ```{r folders, message=FALSE, warning=FALSE}
 stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 stockID=stockID[!startsWith(stockID, "sma")]
 
-stockLab=c(
-  "bsh-iotc" = "Indian Ocean",
-  "bsh-natl" = "North Atlantic",
-  "bsh-satl" = "South Atlantic")
-labStock<-function(x)
-  ifelse(x %in% names(stockLab), unname(stockLab[x]), as.character(x))
-
-pal=c(
-  navy = "#1b4f72", rust = "#b03a2e",
-  orange = "#d4762c", green = "#1a7a4c")
-
-themeOm<-function() {
-  theme_bw(base_size = 12) +
-    theme(
-      legend.position = "bottom",
-      legend.title = element_blank(),
-      strip.background = element_rect(fill = "grey95", colour = NA),
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(face = "bold", size = 12))
-}
+source("../methods/course-style.R")
+source("../methods/jabba-mode.R")
 
 readPiece<-function(id, file) {
   p=file.path("../data", id, "RData", paste0(file, ".rds"))
@@ -127,48 +97,7 @@ stackRows<-function(xs) {
   out
 }
 
-cv=list(r = 0.25, K = 1, bk = 0.25)
-cv2lsd<-function(cv) sqrt(log(1 + cv^2))
-
-ebCurve<-function(eql) {
-  sel=c(landings.sel(eql))
-  sel=sel / max(sel)
-  n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
-  data.frame(
-    f = c(fbar(eql)),
-    eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
-}
-
-pellaR<-function(eql) {
-  curve=ebCurve(eql)
-  rp=refpts(eql)
-  fmsy=c(rp["msy", "harvest"])
-  msy=c(rp["msy", "yield"])
-  i=which.min(abs(curve$f - fmsy))
-  eb0=curve$eb[which.min(curve$f)]
-  ebmsy=curve$eb[i]
-  bmsyk=ebmsy / eb0
-  r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = bmsyk, shape = "pella"))
-  list(r = r, K = eb0, BmsyK = bmsyk, MSY = msy)
-}
-
-fitMode<-function(id, ref, stk) {
-  mf=model.frame(
-    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
-    drop = TRUE)
-  bk=mf$ebiomass[which.min(mf$year)] / ref$K
-  se=data.frame(year = mf$year, ebiomass = 0.2)
-  dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
-  pr=jb3_priors(
-    dat,
-    r = c(ref$r, cv2lsd(cv$r)),
-    K = c(ref$K, cv2lsd(cv$K)),
-    bkinit = c(bk, cv2lsd(cv$bk)),
-    sdb = "igamma",
-    igamma = c(4, 0.01))
-  m=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
-  jabba3(dat, pr, m, ndraws = 0, osa = FALSE)
-}
+# pellaR() and fitMode() are in methods/jabba-mode.R.
 
 termKb<-function(id) {
   kb=readPiece(id, "kobe")
@@ -212,7 +141,7 @@ oneScenario<-function(id) {
     stringsAsFactors = FALSE)
 
   fit=tryCatch(
-    fitMode(id, ref, FLCore::simplify(om[["stk"]])),
+    fitMode(id),
     error=function(e) {
       message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
       NULL

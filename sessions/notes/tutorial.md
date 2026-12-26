@@ -44,7 +44,7 @@ Each stock is saved as `om/<stock>.rds`, a list of three objects.
 
 ## 2. Simulate lengths and run FLicc
 
-`05` builds one stock with `sim_fishery` (seed 5) and does not open `data/` or `om/`. The same function is copied in `09.0_jabba-len.Rmd`.
+`05` builds one stock with `simFishery()` (seed 5) from `methods/sim-fishery.R` and does not open `data/` or `om/`. `09.0_jabba-len.Rmd` sources the same file.
 
 Growth is von Bertalanffy: \(L_\infty = 80\) cm, \(k = 0.25\), \(t_0 = -0.1\). Natural mortality is 0.30. Maturity is logistic at 45 and 52 cm. Weight is \(10^{-5} L^{3}\). Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15, with a plus group.
 

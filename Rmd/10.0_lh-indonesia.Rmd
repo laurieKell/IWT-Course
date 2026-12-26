@@ -35,23 +35,11 @@ knitr::opts_chunk$set(
   fig.width = 9, fig.height = 9)
 ```
 
-# Running This Notebook
+# Running this notebook
 
-This notebooks can be run using `knit`, or else the code extracted to create an `R` script and then ran, for example using `source("10.0_lh-indonesia.R")` from `scripts/`, using `knitr::purl`.
-
-By default code is hidden, and can be revealed by using the `Code` tab at the top of the page, or the `show/hide` tab by chunk.
-
-Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), `../data` can be used in paths.
+How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
 Species lists and summaries are found in `data/indonesia/`, results are written to `data/indonesia/lh-indonesia.rds`.
-
-``` r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/10.0_lh-indonesia.Rmd", output = "scripts/10.0_lh-indonesia.R")
-
-# working directory: scripts
-source("10.0_lh-indonesia.R")
-```
 
 ## Libraries and Packages
 
@@ -85,21 +73,10 @@ dataDir=file.path("..", "data", "indonesia")
 if (!dir.exists(dataDir))
   stop("Missing ", dataDir, "; expected elasmo.csv and elasmo_data.csv")
 
-pal=c(
-  navy   = "#1b4f72", rust  = "#b03a2e",
-  orange = "#d4762c", green = "#1a7a4c",
-  set    = "#1b9e77", zero  = "#e6ab02", none = "grey85",
+source("../methods/course-style.R")
+pal=c(pal,
+  set = "#1b9e77", zero = "#e6ab02", none = "grey85",
   potential = "#7570b3")
-
-themeOm<-function() {
-  theme_bw(base_size = 12) +
-    theme(
-      legend.position = "bottom",
-      legend.title = element_blank(),
-      strip.background = element_rect(fill = "grey95", colour = NA),
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(face = "bold", size = 12))
-}
 
 tryIt<-function(x) tryCatch(x, error = function(e) NULL)
 
