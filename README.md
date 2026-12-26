@@ -6,6 +6,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 |:---|:---|
 | [Timetable](sessions/timetable.md) | Five days: managers, then scientists |
 | [Tutorial](sessions/notes/tutorial.md) | Operating model, then a simulated length fit |
+| [Running the notebooks](sessions/notes/running-notebooks.md) | Knit, purl, hidden code, and folder paths |
 | [Simple examples](examples/README.md) | Short Rmds that purl to adaptable R scripts |
 | [References](sessions/references.md) | Software and papers |
 | [`references.bib`](references.bib) | Shared BibTeX file cited by the notebooks |
@@ -77,7 +78,7 @@ All notebooks follow the same outline:
 
 1. **Title and subtitle**, then a short opening paragraph: what the notebook does, what it reads or creates, and which notebooks use the results.
 2. **`# Libraries and packages`**: the packages the notebook loads.
-3. **`# Running this notebook`**: how to run it (`knit`, or extract the code with `knitr::purl` into `scripts/` and `source` it), that code is hidden until the `Code` or `show/hide` tab is clicked, that folders sit one level under the project folder so paths such as `../data` and `../om` work, and what the notebook reads and writes under `data/` and `om/`.
+3. **`# Running this notebook`**: a link to [Running the notebooks](sessions/notes/running-notebooks.md), then what this notebook reads and writes.
 4. **The analysis**, with any block you are meant to change (marked `Change this block`) near the top.
 
 The sub-documents (`06.1` and `06.2`) say in the opening paragraph which notebook they belong to.

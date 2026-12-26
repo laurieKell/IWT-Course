@@ -38,21 +38,9 @@ suppressWarnings(loadNamespace("icesdata"))
 
 # Running this notebook
 
-Notebooks can be run using `knit`, or the code extracted using `knitr::purl` to create an `R` script, which can be saved and then run, for example using `source("02.0_cond-om.R")` from `scripts/`.
-
-Code is hidden; the `Code` tab at the top of the page, or the `show/hide` tab for each chunk, reveals it.
-
-Folders sit one level under the project folder (where `IWT-Course.Rproj` is found), so `../data` and `../om` can be used in paths.
+How to knit, purl, and find the data folders is in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
 This notebook reads the [`FLR`](https://flrproject.org/) objects `flstock.rds` and `flsr.rds` written by `01.0_ss-out.Rmd` under `data/<stock>/RData/`. The conditioned stock is written to `om/<stock>.rds`.
-
-```r
-# working directory: the project folder (IWT-Course)
-knitr::purl("Rmd/02.0_cond-om.Rmd", output = "scripts/02.0_cond-om.R")
-
-# working directory: scripts
-source("02.0_cond-om.R")
-```
 
 ```{r folders, message=FALSE, warning=FALSE}
 stockID=list.files("../data")
@@ -67,27 +55,8 @@ readOne<-function(id, file)
 stks=FLStocks(lapply(setNames(stockID, stockID), readOne, file = "flstock.rds"))
 srrs=FLSRs(lapply(setNames(stockID, stockID), readOne, file = "flsr.rds"))
 
-stockLab=c(
-  "bsh-iotc" = "Indian Ocean",
-  "bsh-natl" = "North Atlantic",
-  "bsh-satl" = "South Atlantic")
-labStock<-function(x)
-  ifelse(x %in% names(stockLab), unname(stockLab[x]), as.character(x))
+source("../methods/course-style.R")
 asStock<-function(x) factor(x, levels = stockID)
-
-pal=c(
-  navy = "#1b4f72", rust = "#b03a2e",
-  orange = "#d4762c", green = "#1a7a4c")
-
-themeOm<-function() {
-  theme_bw(base_size = 12) +
-    theme(
-      legend.position = "bottom",
-      legend.title = element_blank(),
-      strip.background = element_rect(fill = "grey95", colour = NA),
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(face = "bold", size = 12))
-}
 
 stockID
 ```

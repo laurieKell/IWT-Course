@@ -202,7 +202,7 @@ The notebook objects to recognise:
 
 Apical $F$ rises from 0.10 to 0.45 over 1990–2004, then stays at 0.45. Length samples are 2016–2020, 500 fish per year, multinomial draws from the equilibrium catch.
 
-Life history stays at the simulated values. FLicc estimates selectivity, $F$, and SPR. The same simulator is copied in [09](../../../Rmd/09.0_jabba-len.Rmd).
+Life history stays at the simulated values. FLicc estimates selectivity, $F$, and SPR. The same simulator is in `methods/sim-fishery.R`, also used by [09](../../../Rmd/09.0_jabba-len.Rmd).
 
 This notebook is the place to see a length fit against a known truth, before the blue shark cache.
 
