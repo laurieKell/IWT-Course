@@ -1,6 +1,6 @@
 ---
 title: "Life-history priors"
-subtitle: "Demographic and productivity rates"
+subtitle: "Demographic and production rates"
 bibliography: ../references.bib
 link-citations: true
 output:
@@ -13,7 +13,7 @@ output:
 
 This notebook uses life-history traits to develop priors for surplus-production assessments. The comparison of life-history products is `03.1_lh-indonesia.Rmd`. The data-rich example is blue shark (`03.2_bsh-prior.Rmd`), where the same rates can be compared with the conditioned operating model (`02.0_cond-om.Rmd`).
 
-Traits come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. The stored FishLife $F_{MSY}$ follows @mangel2013steepness. JABBA3 and SPiCT use production rate, not the demographic rate.
+Traits come from FishLife [@thorson2020fishlife; @thorson2023fishlife]. JABBA3 and SPiCT use production rate, not the demographic rate.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
@@ -80,15 +80,15 @@ knitr::kable(
 
 # Rates
 
-Growth rates can be calculated based on different assumptions and must not be mixed.
+Two population rates are used. They are different quantities and must not be mixed. Neither is the somatic growth coefficient $k$.
 
-Life-history traits, such as growth, maturity, fecundity and natural mortality, are inputs that are measured, estimated or predicted. Demographic and production rates are derived from them. The production rate also depends on selectivity and the stock–recruitment relationship. The production rate, with its uncertainty, provides the prior for $r$ in JABBA3 and SPiCT. The demographic rate does not.
+Traits and rates are obtained in different ways. Lengths, weights, maturity stages and litter sizes can be measured. Growth and maturity parameters are estimated by fitting models to such measurements. Natural mortality and steepness are difficult to estimate, and are usually given a prior or fixed. Where local data are missing, FishLife predicts these values from related taxa. The demographic and production rates are derived. Both depend on natural mortality, growth, maturity and steepness; the production rate also depends on selectivity. In this notebook the production rate, with its uncertainty, provides the prior for $r$ in JABBA3 and SPiCT.
 
-$r_{\mathrm{Euler}}$ is the demographic intrinsic rate at $F = 0$. It is the Leslie, or Euler–Lotka, rate from survival and spawning output. The FishLife $r$ in the table is this type of rate.
+$r_{\mathrm{Euler}}$ is the demographic rate: the maximum intrinsic rate of increase, at low abundance and with no fishing. It is the Leslie, or Euler–Lotka, rate from survival and spawning output. The FishLife $r$ in the table is this type of rate.
 
 $r_{\mathrm{EB}}$ is the Pella–Tomlinson production parameter on exploitable biomass. Surplus-production models track exploitable biomass: numbers times weight times selectivity scaled to a maximum of 1. JABBA3 and SPiCT need this production rate.
 
-FishLife $F_{MSY}$ is the Mangel harvest rate from mean $M$ and steepness. It is not the $F_{MSY}$ of a fitted stock, and it is not the production $r$.
+FishLife $F_{MSY}$ is FishLife's predicted fishing mortality at MSY. It need not equal the closed form of @mangel2013steepness. It is not the $F_{MSY}$ of a fitted stock, and it is not the production $r$.
 
 A production rate is read from an equilibrium. With traits only, that equilibrium is built from the FishLife means, as in `03.1`. With a conditioned assessment, the same map is applied to the operating-model equilibrium, as in `03.2`. The two production rates can then be compared.
 
