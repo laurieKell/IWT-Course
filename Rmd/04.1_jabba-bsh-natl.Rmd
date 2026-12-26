@@ -122,11 +122,16 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 
 # Observation error
 
-The log-scale SE of each CPUE observation follows the weighting of @courtney2017weight, as in @fernandez2023jabba: the reported CV is converted to a log SD, scaled so that its mean over the series equals the larger of the reported mean and the RMSE of a loess fit to the log CPUE ($\mathrm{SD}_{JABBA}(i,y)=\mathrm{SD}_{rep}(i,y)/\overline{\mathrm{SD}_{rep}}(i)\times\max\{\overline{\mathrm{SD}_{rep}}(i),\mathrm{RMSE}_{loess}(i)\}$). These are the minimum SDs: JABBA3 adds an estimated variance for each index ($\sqrt{\tau^2}$, `sdi`), which is the "OEest" option of the paper.
+The reported CV of each CPUE observation is converted to a log SD, then scaled so that its mean over the series equals the average given for the reference case in section 4.3 of @iccat2023bshsa ($\mathrm{SD}_{JABBA}(i,y)=\mathrm{SD}_{rep}(i,y)/\overline{\mathrm{SD}_{rep}}(i)\times\overline{\mathrm{SD}}_{ref}(i)$). This keeps the interannual pattern of the reported CVs, as in the report. The preliminary runs in @fernandez2023jabba instead scaled the mean to the larger of the reported mean and the RMSE of a loess fit to the log CPUE, after @courtney2017weight. That rule is shown for comparison: it gives the SPN, POR and JPN series more weight than the reference case. The scaled values are the minimum SDs: JABBA3 adds an estimated variance for each index ($\sqrt{\tau^2}$, `sdi`), which is the "OEest" option of the paper.
 
 ```{r se}
 sdRep=CV
 for (i in ids) sdRep[[i]]=sqrt(log(1 + CV[[i]]^2))
+
+# Average SD by series in the reference case (report, section 4.3)
+sdRef=c(VEN = 0.97, SPN = 0.20, POR = 0.20, USA1 = 0.29, USA2 = 0.28,
+        JPN = 0.20, CTP = 0.64, MOR = 0.20)
+stopifnot(setequal(ids, names(sdRef)))
 
 se=sdRep
 smry=list()
@@ -137,10 +142,12 @@ for (i in ids) {
   sm=loess(log(trend[ok]) ~ which(ok))
   rmse=sqrt(sum(sm$residuals^2) / sm$n)
   s=sdRep[[i]]
-  se[[i]]=s / mean(s, na.rm = TRUE) * max(mean(s, na.rm = TRUE), rmse)
+  se[[i]]=s / mean(s, na.rm = TRUE) * sdRef[[i]]
   smry[[i]]=data.frame(
     Index = i, `Mean reported SD` = mean(s, na.rm = TRUE),
-    `RMSE loess` = rmse, `Mean SD used` = mean(se[[i]], na.rm = TRUE),
+    `RMSE loess` = rmse,
+    `Mean SD, preliminary rule` = max(mean(s, na.rm = TRUE), rmse),
+    `Mean SD used` = mean(se[[i]], na.rm = TRUE),
     check.names = FALSE)
 }
 knitr::kable(do.call(rbind, smry), digits = 3, row.names = FALSE)
@@ -197,7 +204,7 @@ fit
 
 # Comparison with the report
 
-The report's reference case is in `jabba-reference-case-posterior.csv` (Table 7); the status in 2021 is from the text. JABBA3 gives posterior medians and 95% intervals from the NUTS draws. The priors on $r$ and $m$ and the catch CV are those of the reference case. Differences in the CPUE weights (the report's $\tau$ inputs are not published), the $\psi$ prior and the sampler leave small differences.
+The report's reference case is in `jabba-reference-case-posterior.csv` (Table 7); the status in 2021 is from the text. JABBA3 gives posterior medians and 95% intervals from the NUTS draws. The priors on $r$ and $m$, the catch CV and the average CPUE weight of each series are those of the reference case. The remaining differences in the settings are the annual CPUE weights (the report shows them only as a figure), the $\psi$ prior (lognormal here, beta in the report), the process error before the first index year (none here, a CV of 0.01 in the report) and the sampler. The catchabilities and extra index variances are close to the report. The median $r$ and $F_{MSY}$ are slightly higher, and the stock status in 2021 is slightly more optimistic. $B_{2021}/B_{MSY}$ is close to 1 in both, so its position either side of 1 should not be read as a difference in status.
 
 ```{r compare}
 rep=read.csv(file.path(dirJb, "jabba-reference-case-posterior.csv"))
@@ -327,6 +334,8 @@ print(jbplot_hcxval(hc, nyears = 5))
 
 ```{r save}
 ts=jb3_tstable(fit, c("B/Bmsy", "F/Fmsy", "B", "F"))
+# Posterior median and 95% interval of each parameter
+pt=tab[c("Parameter", "JABBA3", "2.5%", "97.5%")]
 jabba=list(par = pt, ts = ts, compare = tab)
 dir.create(dirRd, showWarnings = FALSE, recursive = TRUE)
 saveRDS(jabba, file.path(dirRd, "jabba.rds"))
