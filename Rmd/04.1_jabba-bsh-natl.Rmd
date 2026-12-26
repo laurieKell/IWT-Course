@@ -148,16 +148,16 @@ knitr::kable(do.call(rbind, smry), digits = 3, row.names = FALSE)
 
 # Priors and model
 
-The settings are those of case 1 in @fernandez2023jabba ("Pellam, 23"), with priors on $r$ and $m$ from @cortes2023vital.
+The settings are those of the agreed ICCAT reference case [@iccat2023bshsa]. Its priors on $r$ and $m$ are lognormal approximations to the ranges in @cortes2023vital, where $r$ is a demographic rate, so this notebook is an exception to the use of the production rate as the prior in 03.0. The preliminary runs in @fernandez2023jabba (case 1, "Pellam, 23") used $r$ with median 0.335 and CV 0.3, $m$ with median 1.55 and CV 0.22, and a catch CV of 0.1.
 
 | Item | Setting |
 |:---|:---|
-| Production | Pella-Tomlinson, shape $m$ estimated, $m\sim LN(\mathrm{median}=1.55,\ CV=0.22)$ |
-| $r$ | $LN(\mathrm{median}=0.335,\ CV=0.3)$ |
+| Production | Pella-Tomlinson, shape $m$ estimated, $m\sim LN(\mathrm{median}=1.5,\ CV=0.31)$ |
+| $r$ | $LN(\mathrm{median}=0.39,\ CV=0.31)$ |
 | $K$ | $LN(\mathrm{median}=8\times\max C=443{,}864,\ CV=1)$ |
 | $B_1/K$ ($\psi$) | Beta(mean 0.70, CV 0.2) in JABBA; here the lognormal with the same median and CV |
 | Process error | Estimated from the first index year (deterministic before), $1/\sigma^2\sim\mathrm{Gamma}(4,0.01)$ |
-| Catch | Reported catch with lognormal error, CV 0.1 |
+| Catch | Reported catch with lognormal error, CV 0.01 |
 | CPUE | Lognormal, input SE plus an estimated $\tau$ for each index, $q$ with the JABBA uniform prior |
 
 `q.uniform = TRUE` is the legacy JABBA prior (uniform on $q$ rather than on $\log q$). It matters here: with the flat prior on $\log q$ the scale of $K$ is not informed by the data and the posterior is much wider and higher.
@@ -166,14 +166,14 @@ The settings are those of case 1 in @fernandez2023jabba ("Pellam, 23"), with pri
 dat=jb3_data(catch, I, se, stock = stockId)
 pr=jb3_priors(
   dat,
-  r = c(0.335, cv2lsd(0.3), 1),
-  m = c(1.55, cv2lsd(0.22), 1),
+  r = c(0.39, cv2lsd(0.31), 1),
+  m = c(1.5, cv2lsd(0.31), 1),
   K = "jabba",
   bkinit = c(0.70, cv2lsd(0.2), 1),
   sdb = "igamma", igamma = c(4, 0.01))
 mod=jb3_model(
   shape = "pella", BmsyK = 0.44, start = "index",
-  catch.error = TRUE, sdc = 0.1, sdi.est = TRUE, q.uniform = TRUE)
+  catch.error = TRUE, sdc = 0.01, sdi.est = TRUE, q.uniform = TRUE)
 dat
 ```
 
@@ -197,7 +197,7 @@ fit
 
 # Comparison with the report
 
-The report's reference case is in `jabba-reference-case-posterior.csv` (Table 7); the status in 2021 is from the text. JABBA3 gives posterior medians and 95% intervals from the NUTS draws. Differences in the CPUE weights (the report's $\tau$ inputs are not published), the $\psi$ prior and the sampler leave small differences.
+The report's reference case is in `jabba-reference-case-posterior.csv` (Table 7); the status in 2021 is from the text. JABBA3 gives posterior medians and 95% intervals from the NUTS draws. The priors on $r$ and $m$ and the catch CV are those of the reference case. Differences in the CPUE weights (the report's $\tau$ inputs are not published), the $\psi$ prior and the sampler leave small differences.
 
 ```{r compare}
 rep=read.csv(file.path(dirJb, "jabba-reference-case-posterior.csv"))
