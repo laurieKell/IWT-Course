@@ -47,7 +47,7 @@ suppressPackageStartupMessages({
 
 # Traits
 
-Priors for rates are based on individual growth, maturity, natural mortality and the steepness of the stock recruitment relationship. FishLife returns means for these by a taxon. When the species is missing, the match moves to the genus, then the family or order. `03.1` performs matching for a species-list. For stocks (i.e. blue shark), matched are at species level.
+Priors for rates are based on individual growth, maturity, natural mortality and the steepness of the stock recruitment relationship. FishLife returns means for these by a taxon. When the species is missing, the match moves to the genus, then the family or order. `03.1` performs matching for a species-list. For stocks (i.e. blue shark), matches are at species level.
 
 Lengths, $k$, $M$, maximum age and $F_{MSY}$ are stored as logs. Steepness and $r$ are on the natural scale.
 
