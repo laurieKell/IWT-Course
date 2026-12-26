@@ -163,13 +163,13 @@ Lengths are in centimetres, and rates are per year.
 |:---|:---|:---|
 | \(B_0\) | `B0` | Virgin spawning biomass of the FLife equilibrium. Virgin biomass is scaled with `v = 10000` |
 | \(B_{\mathrm{MSY}}\) | `Bmsy` | Spawning biomass at MSY |
-| \(F_{\mathrm{MSY}}\) from FLife | `FmsyFLife` | FLBRP harvest rate at MSY from the FishLife-trait equilibrium |
+| \(F_{\mathrm{MSY}}\) from FLife | `FmsyFLife` | FLBRP fishing mortality at MSY from the FishLife-trait equilibrium |
 | \(F_{\mathrm{MSY,Mangel}}\) | `FmsyMangel` | Closed form \(M(\sqrt{4h/(1-h)}-1)\) |
 | \(SSB_{pR}\) | `SSB_pR` | SSB at which expected recruitment is 20% of virgin recruitment |
 | \(T_{\mathrm{rec}}\) | `Trec_F0`, `Trec_F0_GT` | Years, and generations, to rebuild from \(0.2 B_0\) toward \(B_{\mathrm{MSY}}\) at \(F = 0\) |
 | \(r_{\mathrm{FishLife}}\) | `rFishLife` | Stored FishLife demographic \(r\) |
 | \(r_{\mathrm{SPM}}\) | `rSpm` | Leslie demographic rate at the FishLife means, from `SPMpriors::leslie_r()` |
-| \(r_{\mathrm{Euler}}\) | `rEuler` | Leslie demographic rate at \(F = 0\), from `JABBA3::jb3_leslie()` |
+| \(r_{\mathrm{Euler}}\) | `rEuler` | Leslie demographic rate at low abundance and \(F = 0\), from `JABBA3::jb3_leslie()` |
 | \(\lambda\) | — | Dominant eigenvalue of the Leslie matrix. \(r = \log\lambda\) |
 | Generation time | `gt`, `gtSpm` | Generation time from the JABBA3 and SPMpriors Leslie calculations |
 | \(H_{\mathrm{MSY}}\) | `HmsySsb`, `HmsyEb` | Harvest rate \(\mathrm{MSY}/B_{\mathrm{MSY}}\) on spawning biomass or exploitable biomass. `pellatParams()` stores this as `fmsy` |
@@ -213,7 +213,7 @@ Lengths are in centimetres, and rates are per year.
 
 # Products
 
-Life-history traits support several products. Demographic \(r\) is the Leslie-matrix rate with no fishing. Production \(r\) is the Pella–Tomlinson rate that matches an equilibrium. \(F_{\mathrm{MSY}}\) is a harvest rate. A productivity score ranks species. The ratio \(L_m / L_{\max}\) compares maturity with maximum length. A surplus-production prior uses a mean and a spread. These products answer different questions, so one value is not a substitute for another.
+Life-history traits support several products. Demographic \(r\) is the Leslie-matrix rate at low abundance with no fishing. Production \(r\) is the Pella–Tomlinson rate that matches an equilibrium. \(F_{\mathrm{MSY}}\) is an instantaneous fishing mortality rate. A productivity score ranks species. The ratio \(L_m / L_{\max}\) compares maturity with maximum length. A surplus-production prior uses a mean and a spread. These products answer different questions, so one value is not a substitute for another.
 
 Each product can be formed in more than one way. The sections below compute those alternatives from the same traits and compare the values. FishLife returns trait means by taxon. When a species is missing, matching is by genus, then the family or order. The match is then a prediction.
 
@@ -1343,7 +1343,7 @@ The trait means are FishLife predictions. A species match, a genus match and a f
 
 On this species-list, `r sum(lh$taxLevel == "family")` of `r nrow(lh)` matches are family-level. Local catch and indices are thin for most species, so the method differences sit on top of a trait prediction.
 
-The method comparisons are a further source of uncertainty. FishLife \(r\), a Leslie \(r\) at the same means, and production \(r\) are different numbers. FishLife \(F_{\mathrm{MSY}}\), Mangel \(F_{\mathrm{MSY}}\) and the FLife equilibrium \(F_{\mathrm{MSY}}\) are different harvest rates. Patrick bins and species-list tertiles can give different productivity scores. FishBase and FishLife can give different lengths at maturity, and a missing length at maturity leaves the length ratio uncalculated. The prior spread is chosen separately from the prior mean. Log-SD 0.3 is the data-rich default. With traits only, the spread should be wider, and the productivity score does not set it.
+The method comparisons are a further source of uncertainty. FishLife \(r\), a Leslie \(r\) at the same means, and production \(r\) are different numbers. FishLife \(F_{\mathrm{MSY}}\), Mangel \(F_{\mathrm{MSY}}\) and the FLife equilibrium \(F_{\mathrm{MSY}}\) are different estimates of fishing mortality at MSY. Patrick bins and species-list tertiles can give different productivity scores. FishBase and FishLife can give different lengths at maturity, and a missing length at maturity leaves the length ratio uncalculated. The prior spread is chosen separately from the prior mean. Log-SD 0.3 is the data-rich default. With traits only, the spread should be wider, and the productivity score does not set it.
 
 ```{r uncertainty}
 matDiff=subset(mat, is.finite(lm_cm) & is.finite(Lm) & lm_cm > 0)
