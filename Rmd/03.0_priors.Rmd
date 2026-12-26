@@ -82,6 +82,8 @@ knitr::kable(
 
 Growth rates can be calculated based on different assumptions and must not be mixed.
 
+Life-history traits, such as growth, maturity, fecundity and natural mortality, are inputs that are measured, estimated or predicted. Demographic and production rates are derived from them. The production rate also depends on selectivity and the stock–recruitment relationship. The production rate, with its uncertainty, provides the prior for $r$ in JABBA3 and SPiCT. The demographic rate does not.
+
 $r_{\mathrm{Euler}}$ is the demographic intrinsic rate at $F = 0$. It is the Leslie, or Euler–Lotka, rate from survival and spawning output. The FishLife $r$ in the table is this type of rate.
 
 $r_{\mathrm{EB}}$ is the Pella–Tomlinson production parameter on exploitable biomass. Surplus-production models track exploitable biomass: numbers times weight times selectivity scaled to a maximum of 1. JABBA3 and SPiCT need this production rate.
