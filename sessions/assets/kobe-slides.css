@@ -35,12 +35,12 @@
   max-height: 260px;
 }
 
-.reveal #kobe-and-majuro-for-indian-ocean-blue-shark img {
-  max-height: 470px;
+.reveal #kobe-vs-majuro-plot-indian-ocean-blue-shark img {
+  max-height: 400px;
   width: 100%;
 }
 
-.reveal #kobe-and-majuro-for-indian-ocean-blue-shark:has(details[open]) img {
+.reveal #kobe-vs-majuro-plot-indian-ocean-blue-shark:has(details[open]) img {
   max-height: 160px;
 }
 
@@ -52,29 +52,35 @@
   max-height: 200px;
 }
 
-.reveal #targets-limits .columns {
+.reveal #reference-points .columns {
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-start;
 }
 
-.reveal #targets-limits .column {
+.reveal #reference-points .column {
   display: block;
 }
 
-.reveal #targets-limits img {
-  max-height: 430px;
+.reveal #reference-points img {
+  max-height: 250px;
   width: 100%;
 }
 
-.reveal #targets-limits ul {
-  margin-top: 0.12em;
-  margin-bottom: 0.2em;
+.reveal #reference-points ul {
+  margin-top: 0.08em;
+  margin-bottom: 0.12em;
 }
 
-.reveal #targets-limits ul ul {
-  margin-top: 0.04em;
-  margin-bottom: 0.22em;
+.reveal #reference-points ul ul {
+  margin-top: 0.02em;
+  margin-bottom: 0.1em;
+}
+
+.reveal #reference-points h3 {
+  margin-top: 0.2em;
+  margin-bottom: 0.08em;
+  font-size: 0.9em;
 }
 
 .reveal #ss3-forecast img,
@@ -89,9 +95,10 @@
   max-height: 460px;
 }
 
-.reveal #wcpfc-majuro-plot img {
-  max-height: 430px;
-  width: 100%;
+.reveal #wcpfc-majuro-plot-example img {
+  max-height: 340px;
+  width: auto;
+  max-width: 100%;
 }
 
 .reveal #kobe-phase-plot-iotc-blue-shark img {
@@ -147,9 +154,13 @@
   max-height: 360px;
 }
 
-.reveal #wcpfc-majuro-plot li {
+.reveal #wcpfc-majuro-plot-example li {
   margin-bottom: 0.12em;
   line-height: 1.15;
+}
+
+.reveal #wcpfc-majuro-plot-example p {
+  margin-bottom: 0.2em;
 }
 
 .reveal details.code-fold {

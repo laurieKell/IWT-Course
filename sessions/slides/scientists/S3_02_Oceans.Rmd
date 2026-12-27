@@ -290,7 +290,7 @@ Use `08` to see whether the three truth stocks occupy the same region of the Kob
 - Cached end points: Indian Ocean green and far from the axes; North Atlantic near the axes; South Atlantic in the red cell.
 - OM $r$ and $p$ come from the cached productivity table. They describe the conditioned equilibrium.
 - [09](../../../Rmd/09.0_jabba-len.Rmd) shows that lengths can set JABBA selectivity through growth and maturity.
-- After lunch, Kobe current state is [S4_01_KobeFramework](S4_01_KobeFramework.Rmd). Forecasts follow in [S4_02_Forecasts](S4_02_Forecasts.Rmd).
+- The Kobe framework was introduced first, in [S1_01](S1_01_KobeFramework.Rmd). Forecasts follow in [S4_01](S4_01_Forecasts.Rmd).
 
 Notebooks: [08](../../../Rmd/08.0_scenarios.Rmd), [09](../../../Rmd/09.0_jabba-len.Rmd).
 

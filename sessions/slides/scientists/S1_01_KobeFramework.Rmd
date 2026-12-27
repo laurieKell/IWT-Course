@@ -1,6 +1,6 @@
 ---
-title: "The Kobe Framework of the Tuna RFMOs"
-subtitle: "Scientists. Standardisation of advice"
+title: "The Kobe Advice Framework of the Tuna RFMOs"
+subtitle: "Scientists: Standardisation of Advice"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -13,6 +13,7 @@ format:
     width: 1280
     height: 720
     margin: 0.08
+    auto-stretch: false
     css: ../../assets/kobe-slides.css
     include-after-body: ../../assets/kobe-colors.html
     code-fold: true
@@ -22,26 +23,31 @@ execute:
   message: false
 ---
 
-## Stock Assessment 
+## Scientific Advice Frameworks
 
-- The role of **Scientific Advice frameworks** is to
+This session introduces advice frameworks.
 
-   - Estimate stock status relative to reference points
-   - Conduct forecasts under alternative management actions
-   - Evaluate the impact of uncertainty
+### Commissions
+
+Decide on objectives, reference points and what actions to take.
+
+### Scientific Committees
+
+Conduct ***stock assessments*** to 
+
+- Estimate stock status relative to reference points
+- Forecast the impact of alternative management actions
+- Evaluate the impact of uncertainty
 
 ### Kobe framework
 
-Used by the tuna RFMOs Scientific Committees to present scientific advice on current status and the outcome of management, considering estimation error and model uncertainty. See [IOTC executive summaries](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc)
+Tuna RFMOs present scientific advice in a common framework to summarise current status and the outcome of management, considering estimation error and model uncertainty. See [IOTC executive summaries](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc).
 
 - **Main Tools**
 
   - **Phase Plot:** summarises historical and current status
-  - **Strategy Matrix:** compares outcomes under alternative management actions, e.g. TACs, ...
+  - **Strategy Matrix:** compares outcomes under alternative management actions, TACs, ...
 
-
-### Commissions
-Decide on reference points and what action to take.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -152,24 +158,26 @@ plotK2 = function(km, ylab) {
 }
 ```
 
+## Examples
 
-## Examples 
+### Executive Summaries
+
+  - [IOTC Stocks](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc)
 
 ### Blue Shark
 
-+ Executive Summaries
-
-    - [IOTC Stocks](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc)
-    - [IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf): Maximum sustainable yield (MSY) is about 31,000 t.  Advice is no increase in fishing pressure until catch uncertainties are resolved.
-    - [ICCAT Blue Shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf): North Atlantic MSY 32,689 t, TAC 30,000 t. South Atlantic MSY 27,711 t, TAC 27,711 t.
-
+- [IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) 
+   - Maximum sustainable yield (MSY) is about 31,000 t. 
+   - Advice is no increase in fishing pressure until catch uncertainties are resolved.
+- [ICCAT Blue Shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf): 
+   - North Atlantic MSY 32,689 t, TAC 30,000 t. 
+   - South Atlantic MSY 27,711 t, TAC 27,711 t.
 
 ## Kobe Phase Plot: IOTC blue shark
 
 [IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf)
 
-:::: columns
-
+::::: columns
 ::: {.column width="50%"}
 ![](../../../figs/kpp-bsh-iotc.png){fig-alt="Kobe Phase Plot for Indian Ocean blue shark"}
 :::
@@ -178,132 +186,50 @@ plotK2 = function(km, ylab) {
 **Interpretation**
 
 - **X-axis:** SSB/SSB~MSY~; **Y-axis:** F/F~MSY~
-- **Points** show in the most recent year; cloud represents uncertainty
-- **Track** is the history
 - **Quadrants**
   - **Green:** Biomass $\geq$ B~MSY~ and Exploitation $\leq$ F~MSY~.
   - **Orange:** Biomass $\geq$ B~MSY~ and Exploitation $>$ F~MSY~.
   - **Yellow:** Biomass $<$ B~MSY~ and Exploitation $\leq$ F~MSY~.
   - **Red:** Biomass $<$ B~MSY~ and Exploitation $>$ F~MSY~.
+- **Points** show in the most recent year; cloud represents uncertainty
+- **Track** is the history
 :::
+:::::
 
-::::
-
-::: {.caption}
+::: caption
 **Note** 2025 SS3 assessment; MSY reference points come from the assessment, IOTC has not adopted reference points for this stock.
 :::
 
-
 ## Kobe II strategy matrix: IOTC blue shark
-
 
 Forecasts for alternative catches (columns) by reference point and projection year (rows); cells are the probability of **violating** a reference point: i.e. B $<$ B~MSY~, or F $>$ F~MSY~.
 
 ![](../../../figs/ksm-bsh-iotc.png){fig-alt="IOTC Kobe II strategy matrix for Indian Ocean blue shark" width="92%"}
 
-**Note** 100% is the 2021–2023 average catch (25,877 t). At 140% of that catch (36,228 t), the chance that F~2028~ $>$ F~MSY~ is 1%, and the chance that F~2033~ $>$ F~MSY~ is 10% (course SS3 forecasts, 10 years from 2023; the executive summary uses 2035).
+**Note** IOTC-2025-SC28-ES17, Table 3. 100% is the 2021–2023 average estimated catch (25,877 t). At 140% of that catch (36,227 t), the chance that F~2028~ $>$ F~MSY~ is 1%, the chance that B~2035~ $<$ B~MSY~ is 1%, and the chance that F~2035~ $>$ F~MSY~ is 12%.
 
 ## Kobe Phase Plot: ICCAT North Atlantic blue shark
 
 [ICCAT blue shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf)
 
-:::: columns
-
+::::: columns
 ::: {.column width="55%"}
-Status in 2021: Axes: B/B~MSY~ and F/F~MSY~.
+Status in 2021. Axes: B/B~MSY~ and F/F~MSY~.
 
 ![](../../../figs/iccat-kobe-bsh-natl.png){fig-alt="ICCAT Kobe plots North Atlantic blue shark" width="92%"}
 :::
 
 ::: {.column width="44%"}
 ### Two Assessment Models
-+ Points and marginal densities combine SS3 and JABBA.
-+ Median (blue) is at BMSY and stock is not subject to overfishing.
-+ The pie is 49.7% green and 49.6% yellow, with 0.5% red and 0.2% orange. 
-+ The chance of being overfished is 50.1%.
+
+- Points and marginal densities combine SS3 and JABBA.
+- Median (blue) stock is at B~MSY~ and not subject to overfishing.
+- The pie is 49.7% green and 49.6% yellow, with 0.5% red and 0.2% orange.
+- The chance of being overfished is 50.1%.
 :::
-::::
-
-## Model Uncertainty (provisional) {#model-uncertainty}
-
-**Provisional:** Need to check JABBA
-
-::::: columns
-
-::: {.column width="58%"}
-
-```{r ss3-jabba, echo=FALSE, fig.width=7.6, fig.height=6.4}
-
-cloud = rbind(
-  data.frame(model = "SS3", stock = ptsK$stock, harvest = ptsK$harvest),
-  data.frame(model = "JABBA", stock = jb$cloud$stock, harvest = jb$cloud$harvest))
-cloud = cloud[is.finite(cloud$stock) & is.finite(cloud$harvest), ]
-cloud$model = factor(cloud$model, levels = c("SS3", "JABBA"))
-ends = rbind(
-  data.frame(year = meta$endyr, stock = endSS3$stock, harvest = endSS3$harvest,
-             model = "SS3"),
-  data.frame(
-    year = meta$endyr,
-    stock = jb$track$stock[jb$track$year == meta$endyr][1],
-    harvest = jb$track$harvest[jb$track$year == meta$endyr][1],
-    model = "JABBA"))
-ends$model = factor(ends$model, levels = c("SS3", "JABBA"))
-pal = c(SS3 = "#1b4f72", JABBA = "#b03a2e")
-xmax = max(3, max(cloud$stock, na.rm = TRUE) * 1.05)
-ymax = max(2.5, max(cloud$harvest, na.rm = TRUE) * 1.05)
-bg = data.frame(
-  xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
-  ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
-  fill = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"))
-
-kobePanel = ggplot() +
-  geom_rect(data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-            fill = bg$fill, colour = NA, alpha = 0.45) +
-  geom_hline(yintercept = 1, linewidth = 0.4) +
-  geom_vline(xintercept = 1, linewidth = 0.4) +
-  geom_point(data = cloud, aes(stock, harvest, colour = model),
-             alpha = 0.30, size = 0.9) +
-  geom_point(data = ends, aes(stock, harvest, colour = model), size = 3.0) +
-  geom_text(data = ends, aes(stock, harvest, label = year, colour = model),
-            nudge_x = 0.12, nudge_y = 0.09, size = 3.2, show.legend = FALSE) +
-  scale_colour_manual(values = pal, drop = FALSE) +
-  coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
-  labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]), colour = NULL) +
-  theme_minimal(12) + theme(legend.position = "right")
-
-marg = function(var, lim) {
-  ggplot(cloud, aes(.data[[var]], fill = model, colour = model)) +
-    geom_density(alpha = 0.35) +
-    geom_vline(xintercept = 1, linewidth = 0.4) +
-    scale_fill_manual(values = pal, drop = FALSE) +
-    scale_colour_manual(values = pal, drop = FALSE) +
-    scale_x_continuous(limits = c(0, lim), expand = c(0, 0)) +
-    guides(fill = "none", colour = "none") +
-    theme_void()
-}
-
-print(
-  marg("stock", xmax) + guide_area() + kobePanel +
-    (marg("harvest", ymax) + coord_flip(expand = FALSE)) +
-    plot_layout(design = "AAAB\nCCCD", guides = "collect",
-                widths = c(4, 4, 4, 1.3), heights = c(1.3, 5)))
-```
-
-:::
-
-::: {.column width="40%"}
-
-### Integrated (SS3) v Biomass-Based (JABBA) assessments
-+ 2025 IOTC SS3 assessment, data to 2023.
-+ SS3 uses SSB and JABBA uses exploitable biomass, each relative to its own B~MSY~.
-+ Points and clouds are the 2023 status from each model. In 2023 the SS3 point is SSB/SSB~MSY~ `r sprintf("%.2f", endSS3$stock)` and F/F~MSY~ `r sprintf("%.2f", endSS3$harvest)`. The JABBA median is B/B~MSY~ `r sprintf("%.2f", jb$track$stock[jb$track$year == meta$endyr])` and F/F~MSY~ `r sprintf("%.2f", jb$track$harvest[jb$track$year == meta$endyr])`.
-+ The JABBA cloud is wider than the SS3 cloud. `r sprintf("%.0f", 100 * mean(jb$cloud$stock < 1))`% of JABBA draws are below B~MSY~, and `r sprintf("%.1f", 100 * mean(jb$cloud$harvest > 1))`% are above F~MSY~. The models agree that biomass is above B~MSY~, but they disagree on how far F is below F~MSY~.
-
-:::
-
 :::::
 
-## Model Uncertainty: ICCAT JABBA & SS3
+## Model Uncertainty
 
 ```{r iccat-ss3-jabba-data, include=FALSE}
 naDir = file.path("..", "..", "..", "data", "bsh-natl")
@@ -333,8 +259,9 @@ naSsEnd = naKb[nrow(naKb), ]
 ```
 
 ::::: columns
-
 ::: {.column width="58%"}
+
+ICCAT 2023 North Atlantic blue shark
 
 ```{r iccat-ss3-jabba, echo=FALSE, fig.width=7.6, fig.height=6.4}
 
@@ -398,27 +325,23 @@ print(
     plot_layout(design = "AAAB\nCCCD", guides = "collect",
                 widths = c(4, 4, 4, 1.3), heights = c(1.3, 5)))
 ```
-
 :::
 
 ::: {.column width="40%"}
+### Data-rich (SS3) v data-moderate (JABBA)
 
-### Integrated (SS3) v Biomass-Based (JABBA) assessments
-+ ICCAT 2023 North Atlantic blue shark, data to 2021.
-+ SS3 uses SSB and JABBA uses exploitable biomass, each relative to its own B~MSY~.
-+ Points and clouds are the 2021 status of each model. In 2021 the SS3 point is SSB/SSB~MSY~ `r sprintf("%.2f", naSsEnd$stock)` and F/F~MSY~ `r sprintf("%.2f", naSsEnd$harvest)`. The JABBA median is B/B~MSY~ `r sprintf("%.2f", median(naJB))` and F/F~MSY~ `r sprintf("%.2f", median(naJF))`.
-+ The JABBA cloud is wider than the SS3 cloud. `r sprintf("%.0f", 100 * mean(naJB < 1))`% of JABBA draws are below B~MSY~, and `r sprintf("%.1f", 100 * mean(naJF > 1))`% are above F~MSY~. Both medians sit just above B~MSY~ and below F~MSY~.
-
+- SS3 uses SSB and JABBA uses exploitable biomass, each relative to its own B~MSY~.
+- The JABBA cloud is wider than the SS3 cloud. `r sprintf("%.0f", 100 * mean(naJB < 1))`% of JABBA draws are below B~MSY~, and `r sprintf("%.1f", 100 * mean(naJF > 1))`% are above F~MSY~. Both medians sit just above B~MSY~ and below F~MSY~.
+- Points and clouds are the 2021 status of each model. In 2021 the SS3 point is SSB/SSB~MSY~ `r sprintf("%.2f", naSsEnd$stock)` and F/F~MSY~ `r sprintf("%.2f", naSsEnd$harvest)`. The JABBA median is B/B~MSY~ `r sprintf("%.2f", median(naJB))` and F/F~MSY~ `r sprintf("%.2f", median(naJF))`.
 :::
-
 :::::
 
-## Targets & Limits
+## Reference Points
 
 ICCAT 2023 North Atlantic blue shark, data to 2021. The line at 1 is B~MSY~, a target.
 
-+ Targets are summarised by central value. In these illustrations, that value is the median.
-+ Limit are based on tails
+- Targets are summarised by central tendencies, e.g. median.
+- Limits are based on tails.
 
 ```{r medians-tails, echo=FALSE}
 kc = naPh$kobeCloud
@@ -426,10 +349,8 @@ jc = data.frame(stock = as.numeric(naJB))
 ```
 
 ::::: columns
-
 ::: {.column width="48%"}
-
-```{r median-tail-plot, echo=FALSE, fig.width=5.4, fig.height=4.6}
+```{r median-tail-plot, echo=FALSE, fig.width=5.4, fig.height=3.3}
 pad = function(x) {
   r = range(x, na.rm = TRUE)
   d = diff(r)
@@ -452,51 +373,49 @@ print(
     theme_minimal(13) +
     theme(legend.position = "bottom", plot.title = element_text(size = 13)))
 ```
-
 :::
 
 ::: {.column width="48%"}
 
-### SS3 uses SSB/SSB~MSY~. JABBA uses exploitable B/B~MSY~.
-
+### SS3 uses Spawning Stock Biomass 
 - **SS3**, SSB/SSB~MSY~
   - Median `r sprintf("%.2f", median(kc$stock))`
   - 5% `r sprintf("%.2f", as.numeric(quantile(kc$stock, 0.05)))`
   - P(SSB/SSB~MSY~ $<$ 1) = `r sprintf("%.3f", round(mean(kc$stock < 1), 3))`
 
+### JABBA uses Exploitable Biomass
 - **JABBA**, B/B~MSY~
   - Median `r sprintf("%.2f", median(jc$stock))`
   - 5% `r sprintf("%.2f", as.numeric(quantile(jc$stock, 0.05)))`
   - P(B/B~MSY~ $<$ 1) = `r sprintf("%.3f", round(mean(jc$stock < 1), 3))`
-
 :::
-
 :::::
 
 ## WCPFC: Majuro plot Example
 
-This is not a blue shark plot, it is an example of a limit, based on depletion.
+Not a blue shark, it is an example of a limit, based on depletion.
 
-### Based on depletion
+### Limit Based on Depletion
 
 SB/SB~F=0~: spawning biomass relative to spawning biomass when F = 0.
 
+Does not depend on SRR or selectivity.
+
 ::::: columns
 ::: {.column width="55%"}
-![](../../../figs/majuro-wcpfc.png){fig-alt="WCPFC Majuro plot"}
+![](../../../figs/majuro-wcpfc.png){fig-alt="WCPFC Majuro plot" height="340"}
 :::
 
 ::: {.column width="45%"}
 - Horizontal axis: depletion. The red zone is below 0.2 SB~F=0~.
 - Vertical axis: F/F~MSY~. Orange is above F~MSY~.
-- One point per stock, with the median marked.
-- Bigeye is left of the limit, and F is above F~MSY~.
-- Yellowfin and skipjack are above the limit. Their medians and bars are below F~MSY~.
-- South Pacific albacore is above the limit. The median F is below F~MSY~, and the bar crosses F~MSY~.
-- Sharks have no agreed depletion reference points, so this plot is not used for blue shark.
+- One point per stock, with medians and confidence intervals (5th to 95th).
+- ***Bigeye*** is left of the limit, and F is above F~MSY~.
+- ***Yellowfin and skipjack*** are above the limit. Their medians and bars are below F~MSY~.
+- ***South Pacific albacore*** is above the limit. The median F is below F~MSY~, and the bar crosses F~MSY~.
+- ***Sharks*** have no agreed depletion reference points, so not used for blue shark.
 :::
 :::::
-
 
 ## Kobe vs Majuro plot: Indian Ocean blue shark
 
@@ -508,7 +427,7 @@ For illustration; 2025 IOTC SS3 assessment. The Majuro panel keeps the four Kobe
 
 SSB/SSB~MSY~
 
-```{r kobe-vs-majuro-k, echo=FALSE, fig.width=10, fig.height=10}
+```{r kobe-vs-majuro-k, echo=FALSE, fig.width=6.4, fig.height=5.4}
 xlimK = max(3, stats::quantile(ptsK$stock, 0.995, na.rm = TRUE) * 1.05)
 ylimK = max(2.5, stats::quantile(c(ptsK$harvest, ptsM$harvest), 0.995, na.rm = TRUE) * 1.05)
 
@@ -527,7 +446,7 @@ kobePhaseMar2(
 
 SSB/B~0~, with the line at 0.2.
 
-```{r kobe-vs-majuro-m, echo=FALSE, fig.width=10, fig.height=10}
+```{r kobe-vs-majuro-m, echo=FALSE, fig.width=6.4, fig.height=5.4}
 xlimM = max(1, stats::quantile(c(ptsM$stock, trksM$stock), 0.995, na.rm = TRUE) * 1.05)
 
 kobePhaseMar2(
@@ -542,26 +461,22 @@ kobePhaseMar2(
 :::
 :::::
 
-
 ## Kobe II strategy matrix: ICCAT North Atlantic blue shark
 
-Cells are the chance of **achieving** a target reference point. 
-The IOTC matrix showed the chance of violating one.
+Cells are the chance of **achieving** a target reference point. The IOTC matrix showed the chance of violating one.
 
 **(a)** F $<$ F~MSY~, **(b)** B $>$ B~MSY~ & **(c)** both. TAC 30,000 t, MSY 32,689 t.
 
 ![](../../../figs/iccat-k2sm-bsh-natl.png){fig-alt="ICCAT Kobe II strategy matrix for North Atlantic blue shark"}
 
-
 ## Kobe Advice Framework
 
-Standardises presentation of status and forecasts. 
-Commission choose reference points, probability, and time frames. 
+Standardises presentation of status and forecasts. Commissions choose reference points, probability, and time frames.
 
-Illustration based on 2025 Indian Ocean blue shark;  matrix pools SS3 and JABBA with equal weights.
+Illustration based on 2025 Indian Ocean blue shark; matrix pools SS3 and JABBA with equal weights.
 
 ::::: columns
-::: {.column width="50%" .column height="75%"}
+::: {.column .column width="50%" height="75%"}
 - **Phase plot:** where is the stock now?
 
 ```{r comparison-kobe, echo=FALSE, fig.width=5.6, fig.height=4.4}
@@ -578,8 +493,8 @@ kobePhaseMar2(
 ```
 :::
 
-::: {.column width="50%"  .column height="75%"}
-- **Strategy matrix:** what happens for a given catch? 
+::: {.column .column width="50%" height="75%"}
+- **Strategy matrix:** what happens for a given catch?
 
 A decision needs a probability and a time frame.
 
@@ -588,14 +503,12 @@ plotK2(k2i$pooled, "Catch (t)")
 ```
 
 Cells are P(green): biomass at least B~MSY~ and F at most F~MSY~.
-
 :::
 :::::
 
-## Tuna RFMOs 
+## Tuna RFMOs
 
 ### Commissions decide on reference points, probabilities, and time frames
-  
 
 ::::: columns
 ::: {.column width="50%"}
@@ -656,7 +569,7 @@ Sources: IOTC Resolution 15/10, paragraphs 1, 2 and 6, and Annex 1; ICCAT Rec. 1
 
 ## Ensemble weighting
 
-The blue-shark comparison used two models. What if a larger grid was used? How should candidate models and scenarios be selected, rejected and weighted.
+The blue-shark comparison used two models. What if a larger grid was used? How should candidate models and scenarios be selected, rejected and weighted?
 
 Wang, Punt, Kell and Zhang. Manuscript in revision. Simulated Atlantic yellowfin in Stock Synthesis. Nine candidates: M of 0.2, 0.3 and 0.4, crossed with steepness 0.7, 0.8 and 0.9. True M was 0.32, 0.22 or 0.38.
 
@@ -690,15 +603,13 @@ Source: Wang, Punt, Kell and Zhang, ensemble weighting under natural-mortality m
 
 - Provides a common language for status and projections.
 - Pons et al. (2017): showed that current status depended mostly on biology, price and exploitation history; while enforcement TACs did most to rebuild stocks.
-- ISSF (November 2026): 70% of the 23 major tuna stocks at healthy abundance, none overfished, 96% not experiencing overfishing. 
+- ISSF (November 2026): 70% of the 23 major tuna stocks at healthy abundance, none overfished, 96% not experiencing overfishing.
 - Setting catches requires a harvest control rule.
 
 ## Recommendations
 
 - State whether each reference point is a target, threshold or limit.
-- Judge 
-  - targets with a defined central tendancy
-  - limits with a defined risk measure
+- Judge targets with a defined central tendency, and limits with a defined risk measure.
 - Report how scenarios are chosen, filtered and weighted.
 - Pool model distributions, but do not treat pooling as proof that the tails are calibrated.
 - Use the same model set for status and for projections, or explain why not.
@@ -712,7 +623,7 @@ The phase plot and the strategy matrix present status and forecasts. They do not
 - Resolution 15/10 asks for harvest control rules (HCRs) that meet the targets on average and avoid the limits with a high probability. HCRs are evaluated by management strategy evaluation (MSE).
 - **Harvest Control Rules** should be agreed before the assessment is used.
   - Data or an assessment go in. A catch or a fishing mortality comes out.
-  - The rule requires definition of targets, limist, probabilities and the time frame.
+  - The rule requires definition of targets, limits, probabilities and the time frame.
 - Testing includes the chance that the catch taken differs from the catch advised.
 
 ::: caption
@@ -756,4 +667,3 @@ IOTC Resolution 15/10, paragraph 6, asks the Scientific Committee to recommend h
 
 ::: {#refs}
 :::
-

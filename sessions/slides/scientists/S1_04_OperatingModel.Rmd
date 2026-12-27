@@ -26,6 +26,8 @@ execute:
 
 ## Why an operating model
 
+This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)) and data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)).
+
 An **operating model** (OM) is a population that can be projected. In this course the OM is the blue shark assessment, rewritten so that later notebooks can treat it as known truth ([@kell2007flr]; [@methot2013ss3]).
 
 - **Assessment:** estimates history and status from catch, indices, and composition.
@@ -52,7 +54,7 @@ suppressPackageStartupMessages(suppressWarnings({
   library(ggplot2)
   library(scales)
 }))
-suppressWarnings(loadNamespace("icesdata"))
+invisible(suppressWarnings(loadNamespace("icesdata")))
 
 stockLab = c(
   "bsh-iotc" = "Indian Ocean",
@@ -437,7 +439,7 @@ Validation of simpler methods against this OM is the next step ([@kell2021valida
 - Later notebooks take priors, JABBA inputs, diagnostics, and three-ocean comparisons from those files.
 - Assessment advice stays with the SS3 Kobe objects. The OM is the truth those checks are scored against.
 
-Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_ss-out.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd), [08](../../../Rmd/08.0_scenarios.Rmd). Compare with [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S4_01_KobeFramework.Rmd).
+Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_ss-out.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd), [08](../../../Rmd/08.0_scenarios.Rmd). Compare with [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S1_01_KobeFramework.Rmd).
 
 ## References
 

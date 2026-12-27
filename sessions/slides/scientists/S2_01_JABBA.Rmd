@@ -371,7 +371,7 @@ Validation here is the check against the conditioned OM ([@kell2021validation]).
 - `04` saves no fit object. `06`, `07` and `08` rebuild the mode from `om/`. `04.1` caches the North Atlantic NUTS fit.
 - Keep SS3 for IOTC advice. Keep JABBA as the biomass-dynamic check.
 
-Notebook: [04](../../../Rmd/04.0_jabba.Rmd). Compare with [Operating model](S1_02_OperatingModel.Rmd), [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S4_01_KobeFramework.Rmd).
+Notebook: [04](../../../Rmd/04.0_jabba.Rmd). Compare with [Operating model](S1_04_OperatingModel.Rmd), [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S1_01_KobeFramework.Rmd).
 
 ## References
 

@@ -79,8 +79,10 @@ By the end of the methods sessions you should be able to:
 | Session | Objective | Notebooks |
 |----|----|----|
 | Welcome | Project setup; pace for assisted R use | README |
-| Case studies / OM | SS3 as “truth”; condition the operating model (IOTC BSH) | 01, 02 |
-| Priors & reference points | From life history to $r$, $F_{MSY}$, starting values | 03 |
+| Kobe framework | Introduce the advice problem: status, forecasts, and uncertainty | 07, 07.1 |
+| Stock assessment | Introduce the assessment through Internal, External, and Robustness diagnostics; extract catch, CPUE and lengths (IOTC BSH) | 01 |
+| Data-limited life history | From life history to the demographic rate, the production rate, $F_{MSY}$, and starting values | 03, 03.1 |
+| Operating model | Condition the operating model, then compare the trait rates with it | 02, 03.2 |
 | JABBA | Fit, plot, summarise a surplus-production assessment | 04 |
 | FLicc | Length-based fit on simulation, then BSH lengths | 05, 05.1 |
 | Wrap | What “good enough” looks like before diagnostics |  |
@@ -89,7 +91,7 @@ By the end of the methods sessions you should be able to:
 
 - Can you reproduce the default JABBA and FLicc runs from the notebooks?
 - Can you state which inputs are data, which are priors, and which are assumptions?
-- Are you ready for sensitivities, truth-checks and Kobe products in the later scientist sessions?
+- Are you ready for sensitivities, truth-checks, and the forecast products that return to the Kobe framework?
 
 ::: notes
 Questionnaire: R mostly beginner–basic; ask not to rush. Prefixed data hygiene (gaps/NA, length QC) before FLicc if time. Length/LBSPR already relatively familiar; priors and diagnostics are the gaps.
