@@ -1,6 +1,6 @@
 ---
 title: "Risk Tolerance and Catch Advice"
-subtitle: "Managers · Day 2 · Session 3 · Precaution, targets, and limits"
+subtitle: "Managers · Precaution, targets, and limits"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -25,7 +25,7 @@ execute:
 
 ## The decision after status
 
-Day 1 read status. This session asks what risk the manager will accept, and what catch or other control follows.
+The opening manager sessions read status. This session asks what risk the manager will accept, and what catch or other control follows.
 
 - Risk is the chance of missing a target or breaching a limit.
 - Advice is a measure that keeps that chance acceptable.

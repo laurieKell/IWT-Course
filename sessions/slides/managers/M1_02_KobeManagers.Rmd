@@ -1,6 +1,6 @@
 ---
 title: "The Kobe Framework for Managers"
-subtitle: "Managers · Day 1 · Session 1 · Status, forecasts, and uncertainty"
+subtitle: "Managers · Status, forecasts, and uncertainty"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

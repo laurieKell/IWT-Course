@@ -13,6 +13,8 @@ output:
 
 This notebook simplifies the SS3 blue shark assessment outputs, fits a Beverton-Holt stock-recruit relationship, modifies selectivity so that it is constant over time, and calculates equilibrium reference points that are consistent with long-term projections. The conditioned operating models are saved to `om/` for use by later notebooks.
 
+The production rate is the \(r\) of a surplus-production model, read from that equilibrium on exploitable biomass. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`. `03.2_bsh-prior.Rmd` compares the two rates.
+
 The operating models are implemented in FLR using the Stock Synthesis assessments [@kell2007flr; @methot2013ss3; @ss3om].
 
 ```{r setup, include=FALSE, purl=FALSE}
@@ -268,6 +270,6 @@ knitr::kable(
   align = "ll", col.names = c("Stock", "File"))
 ```
 
-Later notebooks read `om/<stock>.rds`. `03.2_bsh-prior.Rmd` uses the equilibrium for life-history priors. `04.0_jabba.Rmd` fits catch and exploitable biomass, with priors from that equilibrium.
+Later notebooks read `om/<stock>.rds`. `03.2_bsh-prior.Rmd` reads the production rate from the equilibrium and compares it with the demographic rate. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`. `04.0_jabba.Rmd` fits catch and exploitable biomass, with the production rate as the prior from that equilibrium.
 
 # References

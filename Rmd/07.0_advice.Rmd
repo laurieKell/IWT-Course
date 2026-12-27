@@ -13,6 +13,8 @@ output:
 
 This notebook turns the conditioned blue shark operating models and the SS3 status series into advice summaries: Kobe status, the phase plot, and catch relative to MSY.
 
+The JABBA prior \(r\) is the production rate from the operating-model equilibrium. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
+
 The advice figures are the Kobe summaries used by the tuna RFMOs [@iotcstatus; @iccatassess; @iotc2025bsh; @iccat2024bsh].
 
 ```{r setup, include=FALSE, purl=FALSE}

@@ -1,6 +1,6 @@
 ---
 title: "Cases, Transfer, and Expectations"
-subtitle: "Managers and scientists, Day 5. Own cases, what transfers, and the expectations check"
+subtitle: "Managers and scientists. Own cases, what transfers, and the expectations check"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -27,7 +27,7 @@ execute:
 
 ## Today is a joint close {#d5-aim}
 
-Day 5 is managers and scientists together. It is a working day on cases, shared language, and whether the week met what people came for ([aims and objectives](../../notes/aims-objectives-days-1-3-5.md)).
+The joint cases session is managers and scientists together. It is a working session on cases, shared language, and whether the course met what people came for ([aims and objectives](../../notes/aims-objectives-days-1-3-5.md)).
 
 - Mixed teams: a prepared stock, or a dataset someone brought.
 - Each case leaves with **one status story** and **one measure or MCS implication**.
@@ -38,7 +38,7 @@ This is not a methods lecture. The notebooks stay on the table as tools.
 
 ## Expectations check {#d5-expect}
 
-Day 1 and Day 3 opened with hoped-for outcomes. Close the loop now.
+The manager and scientist openings recorded hoped-for outcomes. Close the loop now.
 
 Ask each person, in one sentence:
 

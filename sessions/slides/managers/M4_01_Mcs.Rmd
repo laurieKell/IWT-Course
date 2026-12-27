@@ -1,6 +1,6 @@
 ---
 title: "Monitoring, Control and Surveillance"
-subtitle: "Managers · Day 2 · Session 4 · Match monitoring to the measure"
+subtitle: "Managers · Match monitoring to the measure"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

@@ -1,6 +1,6 @@
 ---
 title: "ERA and PSA Ranking for Managers"
-subtitle: "Managers · Day 2 · Session 3 · Ranking versus MSY reference points"
+subtitle: "Managers · Ranking versus MSY reference points"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

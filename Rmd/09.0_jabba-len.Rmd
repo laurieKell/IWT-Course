@@ -13,6 +13,8 @@ output:
 
 This notebook simulates length compositions, catch and an exploitable-biomass index, uses the lengths to set the JABBA3 selectivity, and then fits the surplus-production model. The same simulation steps are in `05.0_flicc-sim.Rmd`.
 
+The prior \(r\) is the production rate from the age-structured equilibrium at that selectivity. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
+
 Lengths enter the surplus-production fit through the JABBA-Select exploitable-biomass curve [@winker2020jabbselect; @winker2018jabba].
 
 ```{r setup, include=FALSE, purl=FALSE}
@@ -56,7 +58,7 @@ The lengths are simulated. JABBA3 has no length-composition likelihood, so the l
 | `sl` | `SL50` and `SL95` read from the composition, and how they were obtained |
 | `selPar` | Logistic selectivity parameters passed to JABBA3 |
 | `sx` | `jb3_selex()` EB/SB curve from selectivity, growth, maturity and weight |
-| `pr` | `jb3_asem_prior()` result, giving the $r$ prior and $B_{MSY}/K$ |
+| `pr` | `jb3_asem_prior()` result, giving the production-rate prior and $B_{MSY}/K$ |
 | `dat`, `pri`, `model` | JABBA3 data, priors and Selex model |
 | `fit` | JABBA3 posterior-mode fit |
 
@@ -178,7 +180,7 @@ The fleet length sample is pooled over years. A log-linear catch curve is fitted
 
 `jb3_selex()` turns that logistic, plus the simulated growth, maturity and weight, into an EB/SB curve. `jb3_model(ebsb =)` fits the Selex model. The state is spawning biomass. Catch and the exploitable-biomass index are mapped through the curve.
 
-The $r$ prior and $B_{MSY}/K$ come from `jb3_asem_prior()` at the selectivity read from the lengths. $K$ is centred on the simulated unfished spawning biomass. $B_1/K$ is the simulated spawning biomass in the first year, divided by that $K$. The lognormal CVs are $r$ 0.25, $K$ 1 and $B_1/K$ 0.25. Process variance is the inverse-gamma with shape and rate `c(4, 0.01)`. The index log-SE is 0.2. `ndraws = 0` keeps the posterior mode. The shape is Pella.
+The production-rate prior and $B_{MSY}/K$ come from `jb3_asem_prior()` at the selectivity read from the lengths. $K$ is centred on the simulated unfished spawning biomass. $B_1/K$ is the simulated spawning biomass in the first year, divided by that $K$. The lognormal CVs are $r$ 0.25, $K$ 1 and $B_1/K$ 0.25. Process variance is the inverse-gamma with shape and rate `c(4, 0.01)`. The index log-SE is 0.2. `ndraws = 0` keeps the posterior mode. The shape is Pella.
 
 ```{r lengths, fig.width=9, fig.height=5.5}
 cv=list(r = 0.25, K = 1, bk = 0.25)

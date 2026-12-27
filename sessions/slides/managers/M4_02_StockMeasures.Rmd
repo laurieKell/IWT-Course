@@ -1,6 +1,6 @@
 ---
 title: "Stock-by-Stock Measures and Monitoring"
-subtitle: "Managers · Day 2 · Session 4 · From advice to a practical table"
+subtitle: "Managers · From advice to a practical table"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -128,7 +128,7 @@ Prompts:
 3. Which measure follows: hold, cap, ban, size rule, or reporting?
 4. What record would show that the measure is working?
 
-Bring this row to Day 5 if you join the joint session.
+Bring this row to the joint cases session.
 
 ## What-if: the measure needs monitoring
 
@@ -142,12 +142,12 @@ A catch cap that includes dead discards is not checked by landings alone. A rete
 
 Class notes: [what-if apps](../../../shiny/README.md).
 
-## Closing the two manager days
+## Closing the manager sessions
 
-- Day 1: read the summary; read Kobe; separate CITES and IUCN; compare frameworks.
-- Day 2: use ERA where status is Unknown; set risk; match MCS to the measure; fill the stock table.
-- Scientists on Days 3–4 fit length and biomass methods. Managers use the advice products those methods support.
-- Day 5: own cases, and what transfers to domestic rules.
+- Reading advice: read the summary; read Kobe; separate CITES and IUCN; compare frameworks.
+- Status to a measure: use ERA where status is Unknown; set risk; match MCS to the measure; fill the stock table.
+- Scientists fit length and biomass methods. Managers use the advice products those methods support.
+- Joint cases: own cases, and what transfers to domestic rules.
 
 ## Summary
 

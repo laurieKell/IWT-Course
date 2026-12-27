@@ -16,6 +16,8 @@ This notebook puts the SS3 model [@courtney2023ss3natl] and the JABBA3 recreatio
 1. When are $SSB/SSB_{MSY}$ and $B/B_{MSY}$, and $F/F_{MSY}$ and $H/H_{MSY}$, comparable?
 2. If the medians agree and so the targets are the same, why can the limits still differ? A limit sits in the tail, and the tail depends on the spread, which process error sets.
 
+The JABBA3 recreation uses a demographic rate as the prior on \(r\). The demographic rate is the intrinsic rate from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in `03.0_priors.Rmd`.
+
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(

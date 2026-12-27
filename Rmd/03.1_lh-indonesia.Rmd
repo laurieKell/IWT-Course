@@ -12,7 +12,9 @@ output:
 ---
 
 ::: {#introduction}
-This notebook compares ways of using life-history traits to derive products for stock assessment and management. The traits are FishLife means for a species-list of sharks and rays [@thorson2020fishlife; @thorson2023fishlife]. The products are demographic \(r\), production \(r\), \(F_{\mathrm{MSY}}\), a productivity score, a length ratio, and a production prior.
+This notebook compares ways of using life-history traits to derive products for stock assessment and management. The traits are FishLife means for a species-list of sharks and rays [@thorson2020fishlife; @thorson2023fishlife]. The products are the demographic rate, the production rate, \(F_{\mathrm{MSY}}\), a productivity score, a length ratio, and a production prior.
+
+The demographic rate is the intrinsic rate of increase from survival and spawning output. The production rate is the \(r\) of a surplus-production model on exploitable biomass. The definitions are in `03.0_priors.Rmd`.
 
 The same traits give different values when the method changes. Those differences are part of the uncertainty. A rank, a harvest reference, or a prior mean can change with the method, and that changes the risk reading. A result is robust when a change of method leaves the same reading.
 
@@ -150,7 +152,7 @@ Lengths are in centimetres, and rates are per year.
 | \(\sigma_R\) | `sigR` | Recruitment standard deviation, from `exp(lnmargsd)`. Defaults to 0.3 if missing |
 | \(\rho\) | `rho` | Recruitment autocorrelation |
 | \(\ln r\) | `lnr` | Mean of the log demographic rate across FishLife draws |
-| \(r\) | `r` | Mean demographic intrinsic rate across FishLife draws. Stored on the natural scale |
+| \(r\) | `r` | Mean demographic rate across FishLife draws. Stored on the natural scale |
 | \(\exp(\ln r)\) | `rExpLn` | Exponential of stored `lnr`. A different number from stored `r` |
 | \(G\) | `G` (`g`) | Generation time stored by FishLife |
 | \(F_{\mathrm{MSY}}\) | `Fmsy` (`fmsy`) | FishLife predictive median fishing mortality at MSY |
@@ -311,7 +313,7 @@ The sections below record the choices made for traits, rates, productivity score
 
 ## FishLife traits
 
-Traits are read from `FishLife::FishBase_and_RAM` by species where available, otherwise by genus or family/order predictive node. `FishLife` does not provide $r$ as a raw trait. Instead a Leslie matrix is derived from the life-history traits, and then taking the demographic intrinsic rate from the dominant eigenvalue [@thorson2020fishlife]. 
+Traits are read from `FishLife::FishBase_and_RAM` by species where available, otherwise by genus or family/order predictive node. `FishLife` does not provide $r$ as a raw trait. Instead a Leslie matrix is derived from the life-history traits, and the demographic rate is taken from the dominant eigenvalue [@thorson2020fishlife]. 
 
 `FishLife::get_r()` uses as input a maturity ogive, constant $M$, and a plus group, assuming $t_0 = -0.1$ and weight $W = 0.001\,L^{3.04}$, maximum lifetime spawners per spawner $4/(1/h - 1)$. The slope of recruits on spawning output is that quantity divided by unfished spawning biomass per recruit, so the first Leslie row is slope times spawning output and the subdiagonal is $\exp(-M)$. The rate is then
 
@@ -323,7 +325,7 @@ The stored column `r` is already on the natural scale, and is the mean of the dr
 
 Doubling time is $t_2 = \ln 2 / r$, and  $F_{\mathrm{MSY}}$ is the predictive median of the same taxon. The column $k$ is the von Bertalanffy growth coefficient, not carrying capacity.
 
-`FishLife` $r$ is a predicted demographic intrinsic rate. It is not the Pella–Tomlinson $r$ of a surplus-production model.
+`FishLife` $r$ is a predicted demographic rate. The production rate is the Pella–Tomlinson $r$ of a surplus-production model.
 
 ## Life-history traits
 
@@ -569,7 +571,7 @@ ggplot(fmsyCmp, aes(FmsyFishLife, FmsyFLife)) +
 
 ## Rate definitions
 
-Surplus-production models (JABBA3, SPiCT) need a production $r$. That $r$ is fixed by the harvest rate at MSY and by $B_{\mathrm{MSY}}/K$. The `FishLife` rate from the previous section is a demographic rate. The methods below are alternative ways to obtain a demographic rate or a production rate from the same `FishLife` traits.
+The demographic rate is the intrinsic rate of increase from survival and spawning output. The production rate is the \(r\) of a surplus-production model, fixed by the harvest rate at MSY and by \(B_{\mathrm{MSY}}/K\). The definitions are in `03.0_priors.Rmd`. Surplus-production models (JABBA3, SPiCT) need the production rate. The `FishLife` rate from the previous section is a demographic rate. The methods below are alternative ways to obtain a demographic rate or a production rate from the same `FishLife` traits.
 
 ### Leslie matrices
 

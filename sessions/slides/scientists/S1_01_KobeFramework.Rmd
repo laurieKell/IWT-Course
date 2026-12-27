@@ -1,6 +1,6 @@
 ---
 title: "The Kobe Framework of the Tuna RFMOs"
-subtitle: "Scientists, Day 4. Standardisation of advice"
+subtitle: "Scientists. Standardisation of advice"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

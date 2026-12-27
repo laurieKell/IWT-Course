@@ -1,6 +1,6 @@
 ---
 title: "Three-strand diagnostics"
-subtitle: "Scientist Day 4. Worked examples from Kell & Cardinale (2026)."
+subtitle: "Scientist diagnostics. Worked examples from Kell & Cardinale (2026)."
 bibliography: ../references.bib
 link-citations: true
 output:
@@ -12,6 +12,8 @@ output:
 ---
 
 This notebook is a checklist of the three diagnostic strands, with worked examples from @kellcardinale2026strands. It is a sub-document of `06.0_diags.Rmd`. The cookbook diagnostics are those of @carvalho2021cookbook.
+
+A life-history prior can be a demographic rate or a production rate. The demographic rate is the intrinsic rate from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in `03.0_priors.Rmd`.
 
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.

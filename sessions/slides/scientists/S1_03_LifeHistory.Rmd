@@ -1,6 +1,6 @@
 ---
 title: "Life Histories and Stock Assessment Advice"
-subtitle: "Scientists, Day 3. Traits, priors, rankings, and reference points"
+subtitle: "Scientists. Traits, priors, rankings, and reference points"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

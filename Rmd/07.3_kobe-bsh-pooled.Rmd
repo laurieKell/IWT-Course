@@ -13,6 +13,8 @@ output:
 
 This notebook builds a Kobe II strategy matrix that combines the North Atlantic blue shark SS3 model and the JABBA3 recreation of the ICCAT 2023 JABBA assessment (`04.1_jabba-bsh-natl.Rmd`). Both models are projected under the same constant catches, and the probability of the green quadrant ($B \ge B_{MSY}$ and $F \le F_{MSY}$) is pooled with equal weight, as in the ICCAT combined matrices [@iccat2023bshsa; @iccat2024bsh; @courtney2023ss3natl; @fernandez2023jabba].
 
+The JABBA3 recreation uses a demographic rate as the prior on \(r\). The demographic rate is the intrinsic rate from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in `03.0_priors.Rmd`.
+
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(

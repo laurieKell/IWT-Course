@@ -1,6 +1,6 @@
 ---
 title: "CITES and IUCN for Shark Managers"
-subtitle: "Managers · Day 1 · Session 2 · Listings, NDFs, and IOTC status"
+subtitle: "Managers · Listings, NDFs, and IOTC status"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

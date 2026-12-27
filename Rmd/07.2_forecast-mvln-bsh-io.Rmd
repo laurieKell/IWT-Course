@@ -13,6 +13,8 @@ output:
 
 This notebook projects Indian Ocean blue shark at $F = 0$ and $F = F_{MSY}$ with JABBA3, and draws the MVLN status cloud from SS3. The marked block can be changed for another stock.
 
+The JABBA fit uses a prior on \(r\). The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
+
 The projections use JABBA3 [@winker2018jabba; @jabba3]. The MVLN cloud is the joint approximation of SS3 uncertainty [@kell2023kobe; @walterwinker2020k2sm].
 
 ```{r setup, include=FALSE, purl=FALSE}

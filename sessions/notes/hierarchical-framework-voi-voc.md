@@ -113,10 +113,10 @@ Keep a fixed risk tolerance (e.g. probability of being overfished / subject to o
 
 | Course block | Use this table for |
 |:-----------------------------|:-----------------------------------------|
-| Managers Day 1 (ES / Kobe / CITES) | Which tier does the executive summary imply? What is missing for a Kobe cell? |
-| Managers Day 2 (ERA/PSA, risk, MCS) | VoI vs VoC; draft measure and monitoring for one stock |
-| Scientists Day 3 (priors, FLicc, JABBA) | Which tier each notebook product supports |
-| Scientists Day 4 (diags, truth, forecasts) | When to stay at a tier vs claim a higher one |
-| Joint Day 5 | Fill the table for a participant’s stock |
+| Managers, reading advice (ES / Kobe / CITES) | Which tier does the executive summary imply? What is missing for a Kobe cell? |
+| Managers, status to a measure (ERA/PSA, risk, MCS) | VoI vs VoC; draft measure and monitoring for one stock |
+| Scientists, methods (priors, FLicc, JABBA) | Which tier each notebook product supports |
+| Scientists, diagnostics and advice (diags, truth, forecasts) | When to stay at a tier vs claim a higher one |
+| Joint cases | Fill the table for a participant’s stock |
 
 Related: [casestudies-iotc](casestudies-iotc.md), notebooks `01`–`04`, `05.1`, `06`–`08`, `07.1`–`07.2`.

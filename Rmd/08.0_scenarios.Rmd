@@ -13,6 +13,8 @@ output:
 
 This notebook compares the Indian Ocean, North Atlantic and South Atlantic blue shark, using the conditioned operating models and the SS3 status series.
 
+The operating-model \(r\) is the production rate on exploitable biomass. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
+
 The three assessments are @iotc2025bsh, @courtney2023ss3natl and @cardoso2023ss3satl, with the ICCAT status summary in @iccat2024bsh.
 
 ```{r setup, include=FALSE, purl=FALSE}
@@ -67,13 +69,13 @@ The three blue shark stocks are the scenarios.
 | `om/<stock>.rds` | Conditioned operating model, list(`stk`, `eql`, `sr`), from `02.0_cond-om.Rmd` |
 | `metadata.rds` | SS3 assessment metadata, used for the end year |
 | `kobe.rds` | SS3 $B/B_{MSY}$ and $F/F_{MSY}$ time series |
-| `ref` | $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass from the equilibrium curve |
+| `ref` | Production rate $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass from the equilibrium curve |
 | `fit` | JABBA posterior-mode fit for a stock |
-| `tab` | One row per stock and source (Conditioned OM, JABBA) with $r$, $K$, $B_{MSY}/K$, $B/B_{MSY}$, $F/F_{MSY}$ and MSY |
+| `tab` | One row per stock and source (Conditioned OM, JABBA) with the production rate $r$, $K$, $B_{MSY}/K$, $B/B_{MSY}$, $F/F_{MSY}$ and MSY |
 
 # Example: scenario table and comparison
 
-Each conditioned operating model supplies $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`metadata.rds`). Years in `kobe.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04.0_jabba.Rmd`.
+Each conditioned operating model supplies the production rate $r$, $K$, $B_{MSY}/K$ and MSY on the exploitable biomass. $B/B_{MSY}$ and $F/F_{MSY}$ on that row are the SS3 assessment end year (`metadata.rds`). Years in `kobe.rds` after that are not used. JABBA repeats the six quantities at the posterior mode, with the priors from `04.0_jabba.Rmd`.
 
 Catch-multiplier projections are a different object. They need posterior draws, and none are saved for these stocks, so they are not run here.
 

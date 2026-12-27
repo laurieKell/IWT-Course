@@ -1,6 +1,6 @@
 ---
 title: "Sensitivities and Diagnostics"
-subtitle: "Scientists, Day 4 Session 3. Sensitivities and diagnostics"
+subtitle: "Scientists. Sensitivities and diagnostics"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -27,7 +27,7 @@ execute:
 
 ## What this session asks {#dg-aim}
 
-Day 4 Session 3 is sensitivities and diagnostics. A fitted model is not yet advice. The check is whether the fit is self-consistent, whether it agrees with evidence outside the likelihood, and whether the advice holds under a stated alternative ([@kellcardinale2026strands]; [@carvalho2021cookbook]).
+This session is sensitivities and diagnostics. A fitted model is not yet advice. The check is whether the fit is self-consistent, whether it agrees with evidence outside the likelihood, and whether the advice holds under a stated alternative ([@kellcardinale2026strands]; [@carvalho2021cookbook]).
 
 - Notebook [06](../../../Rmd/06.0_diags.Rmd): SS3 index residuals, production process residuals, and a JABBA mode fit.
 - [06.1](../../../Rmd/06.1_diags-3strands.Rmd): Internal, External, Robustness checklist.

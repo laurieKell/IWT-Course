@@ -1,6 +1,6 @@
 ---
 title: "Compare the Three Oceans"
-subtitle: "Scientists, Day 4 Session 3. Compare the three oceans"
+subtitle: "Scientists. Compare the three oceans"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -27,7 +27,7 @@ execute:
 
 ## What this half-session compares {#oc-aim}
 
-Day 4 Session 3, after diagnostics: compare Indian Ocean, North Atlantic, and South Atlantic blue shark ([@iotc2025bsh]; [@courtney2023ss3natl]; [@cardoso2023ss3satl]).
+After diagnostics, compare Indian Ocean, North Atlantic, and South Atlantic blue shark ([@iotc2025bsh]; [@courtney2023ss3natl]; [@cardoso2023ss3satl]).
 
 - Notebook [08](../../../Rmd/08.0_scenarios.Rmd) reads the conditioned operating models and the SS3 status series.
 - Status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year.
@@ -254,7 +254,7 @@ Keep the scales apart when you compare oceans or methods.
 - The state is spawning biomass. Catch and the index are mapped through the curve.
 - Growth, maturity, and $M$ therefore move the JABBA fit even when the surplus-production equation looks unchanged.
 
-This is the length bridge from Day 3 FLicc to a biomass model. It is a simulation, not a fourth ocean.
+This is the length bridge from the FLicc session to a biomass model. It is a simulation, not a fourth ocean.
 
 ## What 09 asks you to read {#oc-len-read}
 

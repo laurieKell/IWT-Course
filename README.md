@@ -4,7 +4,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 
 | | |
 |:---|:---|
-| [Timetable](sessions/timetable.md) | Five days: managers, then scientists |
+| [Timetable](sessions/timetable.md) | Sessions that can be slotted into the host course, with one five-day layout |
 | [Tutorial](sessions/notes/tutorial.md) | Operating model, then a simulated length fit |
 | [Running the notebooks](sessions/notes/running-notebooks.md) | Knit, purl, hidden code, and folder paths |
 | [Simple examples](examples/README.md) | Short Rmds that purl to adaptable R scripts |
@@ -13,16 +13,16 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Case studies](sessions/notes/casestudies-iotc.md) | Stocks used in class |
 | [VoI / VoC framework](sessions/notes/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
 | [Offline bundle](sessions/notes/offline-bundle.md) | Install packages on a Windows PC with no internet |
-| [Manager slides](sessions/timetable.md#course-1-managers) | Days 1–2: executive summaries, Kobe, CITES and IUCN, ERA/PSA, risk, MCS |
-| [What-if apps](shiny/README.md) | Days 1–2: one Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
-| [Scientist slides](sessions/timetable.md#course-2-scientists) | Days 3–4: case studies, operating model, priors, JABBA, FLicc, diagnostics, oceans, Kobe, forecasts |
-| [Day 5 slides](sessions/slides/joint/D5_01_Joint.Rmd) | Joint close: own cases, transfer, and the expectations check |
-| [Kobe framework slides](sessions/slides/scientists/S4_01_KobeFramework.Rmd) | Scientists, Day 4: IOTC blue shark Kobe advice |
-| [Life history slides](sessions/slides/scientists/S1_03_LifeHistory.Rmd) | Scientists, Day 3: traits, priors, ERA/PSA, size limits |
+| [Manager slides](sessions/timetable.md#manager-sessions) | Executive summaries, Kobe, CITES and IUCN, ERA/PSA, risk, MCS |
+| [What-if apps](shiny/README.md) | One Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
+| [Scientist slides](sessions/timetable.md#scientist-sessions) | Case studies, operating model, priors, JABBA, FLicc, diagnostics, oceans, Kobe, forecasts |
+| [Joint cases slides](sessions/slides/joint/D5_01_Joint.Rmd) | Own cases, transfer, and the expectations check |
+| [Kobe framework slides](sessions/slides/scientists/S4_01_KobeFramework.Rmd) | Scientists: IOTC blue shark Kobe advice |
+| [Life history slides](sessions/slides/scientists/S1_03_LifeHistory.Rmd) | Scientists: traits, priors, ERA/PSA, size limits |
 | [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `data/lhs.RData`; see [what-if apps](shiny/README.md) |
-| [Operating model slides](sessions/slides/scientists/S1_02_OperatingModel.Rmd) | Scientists, Day 3: condition an SS3 assessment into an OM |
-| [JABBA slides](sessions/slides/scientists/S2_01_JABBA.Rmd) | Scientists, Day 3: JABBA3 fit, status, and OM check |
-| [FLicc slides](sessions/slides/scientists/S2_02_FLicc.Rmd) | Scientists, Day 3: length compositions, F, and SPR |
+| [Operating model slides](sessions/slides/scientists/S1_02_OperatingModel.Rmd) | Scientists: condition an SS3 assessment into an OM |
+| [JABBA slides](sessions/slides/scientists/S2_01_JABBA.Rmd) | Scientists: JABBA3 fit, status, and OM check |
+| [FLicc slides](sessions/slides/scientists/S2_02_FLicc.Rmd) | Scientists: length compositions, F, and SPR |
 
 ## Getting started
 
@@ -89,7 +89,7 @@ Citations use the shared BibTeX file `references.bib`. In a notebook, write `@me
 |:---|:---|
 | [01.0_ss-out](Rmd/01.0_ss-out.Rmd) | Read a fitted SS3 folder and save the extracts, including the Kobe and Majuro phase objects |
 | [02.0_cond-om](Rmd/02.0_cond-om.Rmd) | Condition the blue shark operating models |
-| [03.0_priors](Rmd/03.0_priors.Rmd) | How life-history traits become a production prior |
+| [03.0_priors](Rmd/03.0_priors.Rmd) | Demographic and production rates, and how traits become a production prior |
 | [03.1_lh-indonesia](Rmd/03.1_lh-indonesia.Rmd) | Comparison of life-history methods and the products they give for assessment and management |
 | [03.2_bsh-prior](Rmd/03.2_bsh-prior.Rmd) | Data-rich comparison: blue shark demographic and production rates, and the operating model |
 | [04.0_jabba](Rmd/04.0_jabba.Rmd) | JABBA3 with priors from the operating-model equilibrium |

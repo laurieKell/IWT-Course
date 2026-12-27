@@ -13,6 +13,8 @@ output:
 
 This notebook fits JABBA3 to the catch and exploitable-biomass index of each blue shark operating model (`02.0_cond-om.Rmd`), with priors from the operating-model equilibrium, and compares the result with the status from the SS3 assessment (`kobe.rds`, from `01.0_ss-out.Rmd`).
 
+The prior \(r\) is the production rate, read from the operating-model equilibrium. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
+
 JABBA is the Bayesian surplus-production assessment of @winker2018jabba. JABBA3 is the RTMB implementation, built on TMB [@kristensen2016tmb; @jabba3]. The selectivity form used when lengths enter through exploitable biomass is JABBA-Select [@winker2020jabbselect].
 
 ```{r setup, include=FALSE, purl=FALSE}
@@ -68,7 +70,7 @@ stockID
 |:---|:---|
 | `stockID` | Blue shark stocks found in `om/` |
 | `stockLab`, `labStock()` | Stock codes and their plot labels, from `methods/course-style.R` |
-| `cv` | Lognormal CVs for the $r$, $K$ and $B_1/K$ priors |
+| `cv` | Lognormal CVs for the production rate $r$, $K$ and $B_1/K$ priors |
 | `priors` | Per stock: `dat` (`jb3_data()`), `pr` (`jb3_priors()`), `model` (`jb3_model()`) and a summary row |
 | `tab` | Prior values for each stock |
 | `fits` | `jabba3()` fits at the posterior mode |
@@ -76,13 +78,13 @@ stockID
 
 # Example: priors from the operating model
 
-JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, $r$ and $B_1/K$ use that scale.
+JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, the production rate $r$ and $B_1/K$ use that scale.
 
 | Prior | From `eql` |
 |:---|:---|
 | $K$ | Exploitable biomass at $F = 0$ |
 | $B_{MSY}/K$ | Exploitable biomass at the $F$ that maximises yield, divided by $K$ |
-| $r$ | $m \times \mathrm{MSY} / B_{MSY}$, with $m$ the Pella-Tomlinson shape for that $B_{MSY}/K$ |
+| Production rate $r$ | $m \times \mathrm{MSY} / B_{MSY}$, with $m$ the Pella-Tomlinson shape for that $B_{MSY}/K$ |
 | $B_1/K$ | Exploitable biomass in the first index year, divided by $K$ |
 
 The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.

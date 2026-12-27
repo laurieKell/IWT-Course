@@ -1,6 +1,6 @@
 ---
 title: "Comparing Advice Frameworks"
-subtitle: "Managers · Day 1 · Session 2 · IOTC, CITES, IUCN, and domestic rules"
+subtitle: "Managers · IOTC, CITES, IUCN, and domestic rules"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -123,7 +123,7 @@ For one stock, fill four lines before choosing a measure.
 3. CITES: Appendix I or II? Is an NDF or an introduction-from-the-sea finding required?
 4. Domestic: quota, size rule, protected decree, or no schedule?
 
-Then add: what monitoring shows that the chosen measure is working. Day 2 takes that last line.
+Then add: what monitoring shows that the chosen measure is working. The MCS session takes that last line.
 
 ## What-if: one framework changes
 

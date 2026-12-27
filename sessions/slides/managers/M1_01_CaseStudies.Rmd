@@ -1,6 +1,6 @@
 ---
 title: "Reading an IOTC Shark Executive Summary"
-subtitle: "Managers · Day 1 · Session 1 · Case studies"
+subtitle: "Managers · Case studies"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -164,7 +164,7 @@ Before you leave the summary, write one line for each item.
 5. What IUCN category and CITES appendix are printed?
 6. What measure follows, and what monitoring would show that the measure is working?
 
-Day 1 later sessions cover Kobe, CITES and IUCN. Day 2 covers ERA, risk, and MCS.
+Later manager sessions cover Kobe, CITES and IUCN, then ERA, risk, and MCS.
 
 ## What-if: status page
 

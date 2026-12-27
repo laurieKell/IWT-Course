@@ -7,7 +7,7 @@ output:
     toc: false
 ---
 
-This example fits JABBA3 to catch and exploitable biomass from `om/<stock>.rds`. `ndraws = 0` keeps the mode. The full notebook is `Rmd/04.0_jabba.Rmd`.
+This example fits JABBA3 to catch and exploitable biomass from `om/<stock>.rds`. The prior \(r\) is the production rate from the operating-model equilibrium. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `Rmd/03.0_priors.Rmd`. `ndraws = 0` keeps the mode. The full notebook is `Rmd/04.0_jabba.Rmd`.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)

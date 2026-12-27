@@ -13,6 +13,8 @@ output:
 
 This notebook draws Kobe plots for Indian Ocean blue shark: the phase plot, an MVLN cloud of the SS3 status, a JABBA Kobe plot, and a Kobe II strategy matrix. The marked block can be changed for another stock.
 
+The JABBA fit uses a prior on \(r\). The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
+
 The MVLN cloud approximates the SS3 Kobe posterior [@kell2023kobe; @winker2019kobe]. The Kobe II matrix follows @walterwinker2020k2sm. The assessment status is @iotc2025bsh.
 
 ```{r setup, include=FALSE, purl=FALSE}

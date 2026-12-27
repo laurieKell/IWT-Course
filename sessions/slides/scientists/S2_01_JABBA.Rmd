@@ -1,6 +1,6 @@
 ---
 title: "Running JABBA on Blue Shark"
-subtitle: "Scientists, Day 3. Catch, exploitable biomass, and priors from the operating-model equilibrium"
+subtitle: "Scientists. Catch, exploitable biomass, and priors from the operating-model equilibrium"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

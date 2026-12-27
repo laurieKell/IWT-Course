@@ -1,6 +1,6 @@
 ---
 title: "Conditioning an Operating Model"
-subtitle: "Scientists, Day 3. From a fitted SS3 assessment to a stock that later notebooks can project"
+subtitle: "Scientists. From a fitted SS3 assessment to a stock that later notebooks can project"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"

@@ -7,7 +7,7 @@ output:
     toc: false
 ---
 
-This example reads FishLife means. Change the taxon string for another species. The prior notebooks are `Rmd/03.0_priors.Rmd` and `Rmd/03.2_bsh-prior.Rmd`.
+This example reads FishLife means. Change the taxon string for another species. The FishLife \(r\) is the demographic rate: the intrinsic rate of increase from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in `Rmd/03.0_priors.Rmd`. The prior notebooks are `Rmd/03.0_priors.Rmd` and `Rmd/03.2_bsh-prior.Rmd`.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE)

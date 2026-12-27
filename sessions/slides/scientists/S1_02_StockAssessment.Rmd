@@ -1,6 +1,6 @@
 ---
-title: "Case Studies and the SS3 Extract"
-subtitle: "Scientists, Day 3 Session 1. Case studies; SS3 as operating model (IOTC BSH)"
+title: "Case Studies: Data-Rich"
+subtitle: "Stock Synthesis as an Operating Model"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -27,7 +27,7 @@ execute:
 
 ## What this half-session is for {#cs-aim}
 
-Scientists on Days 3–4 fit methods, check diagnostics, and produce Kobe products. Session 1 starts with the case studies and with Stock Synthesis as the known stock ([@methot2013ss3]; [@iotcstatus]).
+Scientists fit methods, check diagnostics, and produce Kobe products. This session starts with the case studies and with Stock Synthesis as the known stock ([@methot2013ss3]; [@iotcstatus]).
 
 - **Case studies:** which IOTC sharks have SS3, JABBA, or ERA.
 - **Truth check:** Indian Ocean blue shark SS3 is the stock that later notebooks treat as known.
@@ -99,7 +99,7 @@ The scientist track needs a known stock, a biomass method, a length method, and 
 
 - **SS3:** Indian Ocean blue shark is the data-rich assessment ([@rice2025ss3]). North and South Atlantic blue shark SS3 folders are the methods check ([@courtney2023ss3natl]; [@cardoso2023ss3satl]).
 - **JABBA:** IOTC blue shark uses JABBA as a sensitivity. Shortfin mako is assessed with a JABBA ensemble ([@winker2018jabba]).
-- **FLicc:** Day 3 afternoon fits length compositions. Lengths for blue shark are extracted in `01` for that later check ([@flicc]).
+- **FLicc:** the FLicc session fits length compositions. Lengths for blue shark are extracted in `01` for that later check ([@flicc]).
 - **ERA/PSA:** stocks with no assessment stay on ranking and susceptibility ([@hobday2011eraf]; [@patrick2009psa]). An ERA rank is not a Kobe cell.
 
 Bring your own stock if you have one. Blue shark is the template, not the only fishery in the room.
@@ -203,7 +203,7 @@ if (!hasCpue) {
 }
 ```
 
-Read the figure as data quality: coverage, gaps, and whether the three series tell the same recent story. Residual checks come on Day 4.
+Read the figure as data quality: coverage, gaps, and whether the three series tell the same recent story. Residual checks come in the diagnostics session.
 
 ## Objects 01 writes for the later notebooks {#cs-objects}
 
@@ -239,7 +239,7 @@ SS3 folder  →  01 reads Report.sso  →  flstock, flsr, kobe, cpue, lengths
 The timetable asks for IOTC sharks as the case studies, and ICCAT blue shark as the methods check.
 
 - Same species, another commission, SS3 folders already under `data/bsh-natl` and `data/bsh-satl`.
-- Day 4 compares the three oceans on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year ([08](../../../Rmd/08.0_scenarios.Rmd)).
+- The oceans session compares the three oceans on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year ([08](../../../Rmd/08.0_scenarios.Rmd)).
 - North Atlantic status is near the reference point. South Atlantic status is on the other side of both axes. Those differences are why one IOTC green cell is not a general shark result ([@iccat2024bsh]).
 - Do not pool the three oceans into one IOTC advice sentence.
 

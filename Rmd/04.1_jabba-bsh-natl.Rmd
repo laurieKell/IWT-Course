@@ -13,6 +13,8 @@ output:
 
 This notebook recreates the ICCAT 2023 JABBA assessment of North Atlantic blue shark [@fernandez2023jabba; @iccat2023bshsa] with JABBA3 [@winker2018jabba], from the catch and CPUE tables published in the report, and compares the posterior with the reference-case table in the report.
 
+The reference-case prior on \(r\) is a demographic rate. The demographic rate is the intrinsic rate of increase from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in `03.0_priors.Rmd`. `04.0_jabba.Rmd` uses the production rate as the prior.
+
 ```{r setup, include=FALSE, purl=FALSE}
 # Hide package startup notes.
 knitr::opts_chunk$set(
@@ -160,7 +162,7 @@ The settings are those of the agreed ICCAT reference case [@iccat2023bshsa]. Its
 | Item | Setting |
 |:---|:---|
 | Production | Pella-Tomlinson, shape $m$ estimated, $m\sim LN(\mathrm{median}=1.5,\ CV=0.31)$ |
-| $r$ | $LN(\mathrm{median}=0.39,\ CV=0.31)$ |
+| Demographic rate $r$ | $LN(\mathrm{median}=0.39,\ CV=0.31)$ |
 | $K$ | $LN(\mathrm{median}=8\times\max C=443{,}864,\ CV=1)$ |
 | $B_1/K$ ($\psi$) | Beta(mean 0.70, CV 0.2) in JABBA; here the lognormal with the same median and CV |
 | Process error | Estimated from the first index year (deterministic before), $1/\sigma^2\sim\mathrm{Gamma}(4,0.01)$ |

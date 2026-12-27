@@ -13,6 +13,8 @@ output:
 
 This notebook looks at diagnostics for the three blue shark stocks, with the same figure style for each: runs tests of the SS3 index residuals, production residuals (process error) from the operating models, and the residuals and process deviations of JABBA3. It is the parent of `06.1_diags-3strands.Rmd` and `06.2_diags-peelback.Rmd`.
 
+The JABBA prior \(r\) is the production rate from the operating-model equilibrium. The production rate is the \(r\) of a surplus-production model. Production residuals are residuals of the surplus-production curve. The definitions of the demographic rate and the production rate are in `03.0_priors.Rmd`.
+
 The residual checks follow the integrated-assessment diagnostics cookbook [@carvalho2021cookbook] and the three-strand review in @kellcardinale2026strands.
 
 ```{r setup, include=FALSE, purl=FALSE}

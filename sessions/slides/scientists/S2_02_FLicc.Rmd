@@ -1,6 +1,6 @@
 ---
 title: "Running FLicc"
-subtitle: "Scientists, Day 3. Length compositions, life history, and spawning potential"
+subtitle: "Scientists. Length compositions, life history, and spawning potential"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
