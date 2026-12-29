@@ -1,0 +1,291 @@
+/* JABBA calls and jbplot_ lines are shown on this deck. Keep them readable. */
+.reveal details.code-fold {
+  font-size: 0.9em;
+}
+
+.reveal details.code-fold summary {
+  font-size: 0.7em;
+}
+
+.reveal details.code-fold pre,
+.reveal details.code-fold pre code {
+  font-size: 17px !important;
+  line-height: 1.25;
+  max-height: 280px;
+}
+
+.reveal #jd-jabba3 p,
+.reveal #jd-jabba3 li {
+  font-size: 1.05em;
+  line-height: 1.38;
+}
+
+.reveal #jd-jabba3 p {
+  margin-top: 0.15em;
+  margin-bottom: 0.2em;
+}
+
+.reveal #jd-jabba3 li {
+  margin-bottom: 0.18em;
+}
+
+.reveal #jd-priors .columns {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 1em;
+}
+
+.reveal #jd-priors .column {
+  display: block;
+}
+
+.reveal #jd-priors img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 378px !important;
+  max-width: 100% !important;
+}
+
+.reveal #jd-priors .math.display,
+.reveal #jd-priors mjx-container[display="true"] {
+  margin: 0.02em 0 !important;
+  font-size: 0.84em;
+}
+
+.reveal #jd-priors p {
+  margin-top: 0.05em;
+  margin-bottom: 0.08em;
+}
+
+.reveal #jd-priors table {
+  font-size: 0.82em;
+  width: 100%;
+  margin: 0 0 0.18em;
+}
+
+.reveal #jd-priors table th,
+.reveal #jd-priors table td {
+  padding: 0.24em 0.5em;
+}
+
+.reveal #jd-priors .column ul {
+  margin-top: 0.12em;
+  margin-bottom: 0;
+}
+
+.reveal #jd-priors .column li {
+  margin-bottom: 0.1em;
+  line-height: 1.2;
+}
+
+.reveal #jd-priors .caption {
+  margin-top: 0.04em;
+}
+
+.reveal #jd-ppm-scen img {
+  max-height: 455px !important;
+}
+
+.reveal #jd-ppm-scen .caption {
+  font-size: 0.72em;
+  line-height: 1.22;
+  margin-top: 0.06em;
+}
+
+.reveal #jd-ppm-term img {
+  max-height: 430px !important;
+}
+
+.reveal #jd-ppm-term .caption {
+  font-size: 0.78em;
+  line-height: 1.25;
+  margin-top: 0.08em;
+}
+
+.reveal #jd-ppm-scen-z img {
+  max-height: 460px !important;
+}
+
+.reveal #jd-ppm-scen-z p {
+  margin-top: 0.08em;
+  margin-bottom: 0.08em;
+  font-size: 0.86em;
+}
+
+.reveal #jd-ppm-scen-z .caption {
+  font-size: 0.72em;
+  line-height: 1.22;
+  margin-top: 0.06em;
+}
+
+.reveal #jd-ppm-term-z img {
+  max-height: 400px !important;
+}
+
+.reveal #jd-ppm-term-z .caption {
+  font-size: 0.78em;
+  line-height: 1.25;
+  margin-top: 0.08em;
+}
+
+.reveal #jd-trends img {
+  max-height: 520px !important;
+}
+
+.reveal #jd-review-early h3,
+.reveal #jd-review h3,
+.reveal #jd-review-robust h3 {
+  margin-top: 0.45em;
+  margin-bottom: 0.15em;
+}
+
+.reveal #jd-review-early ul,
+.reveal #jd-review ul,
+.reveal #jd-review-robust ul {
+  margin-top: 0.1em;
+}
+
+.reveal #jd-review-early .diag-later,
+.reveal #jd-review-early .diag-later h3,
+.reveal #jd-review-early .diag-later li {
+  color: #9aa3a8;
+}
+
+.reveal #jd-review-early .diag-later {
+  opacity: 0.45;
+}
+
+.reveal #jd-review h3.diag-later,
+.reveal #jd-review ul.diag-later,
+.reveal #jd-review ul.diag-later li {
+  color: #9aa3a8;
+}
+
+.reveal #jd-review h3.diag-later,
+.reveal #jd-review ul.diag-later {
+  opacity: 0.45;
+}
+
+.reveal #jd-summary li {
+  font-size: 1.02em;
+  line-height: 1.34;
+  margin-bottom: 0.38em;
+}
+
+.reveal #jd-kobe .columns {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.reveal #jd-kobe .column {
+  display: block;
+}
+
+.reveal #jd-kobe img {
+  max-height: 430px !important;
+}
+
+.reveal #jd-tiers .tier-figure {
+  margin-top: 0.4em;
+}
+
+.reveal #jd-tiers .tier-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0.2em 0.45em;
+  color: #1a7a72;
+  font-size: 0.95em;
+}
+
+.reveal #jd-tiers .tier-axis span {
+  display: block;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reveal #jd-tiers .tier-arrow {
+  flex: 1;
+  height: 0;
+  margin: 0 1.2em;
+  border-top: 3px solid #1a9a90;
+  position: relative;
+}
+
+.reveal #jd-tiers .tier-arrow::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -8px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-right: 12px solid #1a9a90;
+}
+
+.reveal #jd-tiers .tier-boxes {
+  display: flex;
+  gap: 0.7em;
+}
+
+.reveal #jd-tiers .tier {
+  flex: 1;
+  min-height: 250px;
+  padding: 0.7em 0.75em 0.6em;
+  color: #12343a;
+}
+
+.reveal #jd-tiers .tier h3 {
+  margin: 0 0 0.4em;
+  font-size: 1.65em;
+}
+
+.reveal #jd-tiers .tier p {
+  margin: 0;
+  font-size: 1.22em;
+  line-height: 1.32;
+}
+
+.reveal #jd-tiers .tier-1 { background: #1f8f86; color: #ffffff; }
+.reveal #jd-tiers .tier-2 { background: #8fd0cb; }
+.reveal #jd-tiers .tier-3 { background: #d7efed; }
+
+.reveal #jd-robust img {
+  max-height: 380px !important;
+}
+
+.reveal #jd-robust-kobe img {
+  max-height: 540px !important;
+}
+
+.reveal #jd-conv img,
+.reveal #jd-ppm-catch img,
+.reveal #jd-priorpost img,
+.reveal #jd-fit img,
+.reveal #jd-retro img,
+.reveal #jd-fit-f img,
+.reveal #jd-external img {
+  max-height: 430px !important;
+}
+
+.reveal #jd-ppm img,
+.reveal #jd-status-z img,
+.reveal #jd-status-f img {
+  max-height: 390px !important;
+}
+
+.reveal #jd-om-plot img {
+  max-height: 500px !important;
+}
+
+.reveal #jd-om-plot p {
+  margin-top: 0.08em;
+  margin-bottom: 0.12em;
+}
+
+.reveal #jd-om-plot .caption {
+  margin-top: 0.08em;
+}

@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook simplifies the SS3 blue shark assessment outputs, fits a Beverton-Holt stock-recruit relationship, modifies selectivity so that it is constant over time, and calculates equilibrium reference points that are consistent with long-term projections. The conditioned operating models are saved to `om/` for use by later notebooks.
+This notebook simplifies the SS3 blue shark assessment outputs, fits a Beverton-Holt stock-recruit relationship, modifies selectivity so that it is constant over time, and calculates equilibrium reference points that are consistent with long-term projections. The conditioned operating models are saved to `om/` for use by later notebooks. A second operating model for each stock sets maturity equal to selectivity. Further operating models keep those two cases and replace the recruitment residuals with a random permutation of the same values.
 
 The production rate is the \(r\) of a surplus-production model, read from that equilibrium on exploitable biomass. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`. `03.2_bsh-prior.Rmd` compares the two rates.
 
@@ -30,7 +30,7 @@ iFig=0
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-This notebook reads the [`FLR`](https://flrproject.org/) objects `flstock.rds` and `flsr.rds` written by `01.0_ss-out.Rmd` under `data/<stock>/RData/`. The conditioned stock is written to `om/<stock>.rds`.
+This notebook reads the [`FLR`](https://flrproject.org/) objects `flstock.rds` and `flsr.rds` written by `01.0_ss-out.Rmd` under `data/<stock>/RData/`. The conditioned stock is written to `om/<stock>.rds`, and the stock with maturity equal to selectivity is written to `om/<stock>-matsel.rds`. The random-recruitment versions are `om/<stock>-rand.rds` and `om/<stock>-matsel-rand.rds`.
 
 ## Libraries and packages
 
@@ -39,11 +39,9 @@ suppressPackageStartupMessages(suppressWarnings({
   library(FLCore)
   library(FLBRP)
   library(FLasher)
-  library(ggplotFL)
+  library(icesdata)
   library(ggplot2)
 }))
-
-invisible(suppressWarnings(loadNamespace("icesdata")))
 ```
 
 ```{r folders, message=FALSE, warning=FALSE}
@@ -53,21 +51,12 @@ stockID=stockID[file.exists(file.path("../data", stockID, "RData", "flstock.rds"
 stockID=stockID[file.exists(file.path("../data", stockID, "RData", "flsr.rds"))]
 stockID=stockID[!startsWith(stockID, "sma")]
 
-readOne<-function(id, file)
-  readRDS(file.path("../data", id, "RData", file))
-
-stks=FLStocks(lapply(setNames(stockID, stockID), readOne, file = "flstock.rds"))
-srrs=FLSRs(lapply(setNames(stockID, stockID), readOne, file = "flsr.rds"))
+stks=FLStocks(setNames(lapply(stockID, function(id)
+  readRDS(file.path("../data", id, "RData", "flstock.rds"))), stockID))
+srrs=FLSRs(setNames(lapply(stockID, function(id)
+  readRDS(file.path("../data", id, "RData", "flsr.rds"))), stockID))
 
 source("../methods/course-style.R")
-asStock<-function(x) factor(x, levels = stockID)
-eachStock<-function(fn) {
-  do.call(rbind, lapply(stockID, function(id) {
-    df=fn(stks[[id]])
-    df$stock=id
-    df
-  }))
-}
 
 stockID
 ```
@@ -81,6 +70,9 @@ stockID
 | `eql` | Equilibrium reference points (`FLBRP`, after `brp()`) |
 | `sr` | Beverton-Holt `FLSR` in $a$, $b$ form |
 | `om/<stock>.rds` | Saved list(`stk`, `eql`, `sr`) for later notebooks |
+| `om/<stock>-matsel.rds` | Same list, with maturity-at-age set equal to catch selectivity |
+| `om/<stock>-rand.rds` | Constant-selectivity stock, with the recruitment residuals permuted |
+| `om/<stock>-matsel-rand.rds` | Maturity equal to selectivity, with the recruitment residuals permuted |
 
 Operating models are conditioned for the three blue shark stocks, steepness is fixed at the SS3 value.
 
@@ -102,26 +94,19 @@ Surplus-production model by treating production as responding to current exploit
 
 
 ```{r sel-mat}
-selMat=eachStock(function(x) {
-  model.frame(
-    FLQuants(
-      sel = apply(catch.sel(x), 1, mean),
-      mat = apply(mat(x), 1, mean)),
-    drop = TRUE)
-})
-selMat$mat=ave(selMat$mat, selMat$stock, FUN = function(x) x / max(x))
-
-sel=rbind(
-  data.frame(age = selMat$age, stock = selMat$stock, value = selMat$sel,
-             series = "Selectivity"),
-  data.frame(age = selMat$age, stock = selMat$stock, value = selMat$mat,
-             series = "Maturity"))
+sel=do.call(rbind, lapply(stockID, function(id) {
+  stk=stks[[id]]
+  df=as.data.frame(FLQuants(
+    Selectivity = yearMeans(catch.sel(stk)),
+    Maturity = yearMeans(mat(stk)) / max(mat(stk))))
+  data.frame(age = df$age, stock = labStock(id), value = df$data, series = df$qname)
+}))
 sel$series=factor(sel$series, levels = c("Selectivity", "Maturity"))
-sel$stock=asStock(sel$stock)
+sel$stock=factor(sel$stock, levels = labStock(stockID))
 
 ggplot(sel, aes(age, value, colour = series, linetype = series)) +
   geom_line(linewidth = 0.8) +
-  facet_wrap(~stock, nrow = 1, labeller = as_labeller(labStock)) +
+  facet_wrap(~stock, nrow = 1) +
   scale_colour_manual(values = c(
     Selectivity = pal[["navy"]], Maturity = pal[["rust"]])) +
   scale_linetype_manual(values = c(Selectivity = "solid", Maturity = "dashed")) +
@@ -137,17 +122,18 @@ ggplot(sel, aes(age, value, colour = series, linetype = series)) +
 In an age-structured stock, spawning biomass rebuilds after young fish grow and mature. A biomass model adds surplus production to its own biomass in the same step, so recovery on the two scales can differ even when both models use the same catch [@kell2026riskequiv; @winker2026processerror].
 
 ```{r biomass, fig.width=12, fig.height=3.6}
-bio=eachStock(function(x) {
-  as.data.frame(FLQuants(x, SSB = ssb, EB = icesdata::ebiomass), drop = TRUE)
-})
-bio$series=factor(
-  ifelse(bio$qname == "SSB", "Spawning biomass", "Exploitable biomass"),
-  levels = c("Spawning biomass", "Exploitable biomass"))
-bio$stock=asStock(bio$stock)
+bio=do.call(rbind, lapply(stockID, function(id) {
+  df=as.data.frame(FLQuants(
+    `Spawning biomass` = ssb(stks[[id]]),
+    `Exploitable biomass` = ebiomass(stks[[id]])))
+  data.frame(stock = labStock(id), year = df$year, data = df$data, series = df$qname)
+}))
+bio$series=factor(bio$series, levels = c("Spawning biomass", "Exploitable biomass"))
+bio$stock=factor(bio$stock, levels = labStock(stockID))
 
 ggplot(bio, aes(year, data, colour = series, linetype = series)) +
   geom_line(linewidth = 0.7) +
-  facet_wrap(~stock, nrow = 1, scales = "free_y", labeller = as_labeller(labStock)) +
+  facet_wrap(~stock, nrow = 1, scales = "free_y") +
   scale_colour_manual(values = c(
     "Spawning biomass" = pal[["navy"]],
     "Exploitable biomass" = pal[["green"]])) +
@@ -166,86 +152,128 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
 
 Beverton-Holt stock recruitment relationships were fitted parameterised in terms of steepness and virgin biomass. Steepness `s` was fixed at the SS3 value, and `spr0` at the stock's spawners per recruit with no fishing, and virgin biomass was estimated. 
 
-The estimates of selectivity-at-age by year is replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. `ffwd` replays that F from the second year, with recruitment deviances `exp(residuals)`.
+The estimates of selectivity-at-age by year is replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. That stock keeps the assessment maturity. A second operating model sets maturity equal to that constant selectivity, and its Beverton-Holt curve is fitted again with the same steepness.
+
+The assessment recruitment residuals are strongly autocorrelated. For each of those two operating models, the residuals from the second year onward are permuted. The residual values, and so their standard deviation, stay the same, and the permutation is kept when its lag-1 autocorrelation is below 0.1. `ffwd` then replays the same fishing mortality with those recruitment multipliers. The first year is left as the starting year. Equilibrium reference points are unchanged, because selectivity, maturity and the stock-recruit parameters are unchanged.
 
 ```{r steepness}
-sSs3<-function(sr) {
-  p=params(sr)
-  if (!"s" %in% dimnames(p)[[1]])
-    return(NA_real_)
-  as.numeric(p["s"])
-}
-
 steep=data.frame(
-  stock = stockID,
-  s = unname(vapply(stockID, function(id) sSs3(srrs[[id]]), numeric(1))),
-  row.names = NULL)
-done=steep$stock[!is.na(steep$s)]
+  Stock = labStock(stockID),
+  Steepness = unname(sapply(stockID, function(id) c(params(srrs[[id]])["s"]))))
 
-knitr::kable(
-  data.frame(Stock = labStock(steep$stock), Steepness = steep$s),
-  digits = 2, align = "lr")
+knitr::kable(steep, digits = 2, align = "lr")
 ```
 
 ```{r condition, fig.width=11, fig.height=6.2, results='asis'}
-metricLab=c(
-  Recruitment = "Recruitment",
-  SSB = "Spawning biomass (t)",
-  EB = "Exploitable biomass (t)",
-  Catch = "Catch (t)",
-  F = "Mean F")
-
-oneSeries<-function(obj, series, stock) {
-  df=as.data.frame(FLQuants(
-    Recruitment = unitSums(rec(obj)),
-    SSB = unitSums(ssb(obj)),
-    EB = icesdata::ebiomass(obj),
-    Catch = unitSums(catch(obj)),
-    F = unitMeans(fbar(obj))), drop = TRUE)
-  df$series=series
-  df$stock=stock
-  df
-}
-
 dir.create("../om", showWarnings = FALSE)
+metric=c("Recruitment", "Spawning biomass (t)", "Exploitable biomass (t)", "Catch (t)", "Mean F")
+set.seed(2026)
 
-for (id in done) {
+for (id in stockID) {
   stk=stks[[id]]
 
   # optim warns that one-dimensional Nelder-Mead is unreliable; bevholtSV frees only v.
   sr=suppressWarnings(fmle(as.FLSR(stk, model = "bevholtSV"),
-             fixed = c(s = params(srrs[[id]])["s"], spr0 = spr0(stk)),
+             fixed = c(s = c(params(srrs[[id]])["s"]), spr0 = spr0(stk)),
              control = list(trace = 0)))
   sr=ab(sr)
 
-  harvest(stk)=harvest(stk) %=% apply(catch.sel(stk), 1, mean) %*% fbar(stk)
-
+  harvest(stk)=harvest(stk) %=% yearMeans(catch.sel(stk)) %*% fbar(stk)
   eql=brp(FLBRP(stk, sr))
-  devs=exp(residuals(sr))
+
+  stkMs=stk
+  mat(stkMs)=catch.sel(stkMs)
+  srMs=suppressWarnings(fmle(as.FLSR(stkMs, model = "bevholtSV"),
+             fixed = c(s = c(params(srrs[[id]])["s"]), spr0 = spr0(stkMs)),
+             control = list(trace = 0)))
+  srMs=ab(srMs)
+  # ab() clears the fitted values, so the residuals are set from the refitted curve.
+  fitted(srMs)=predict(srMs)
+  residuals(srMs)=log(rec(srMs) / fitted(srMs))
+  eqlMs=brp(FLBRP(stkMs, srMs))
+
+  # Same residual values, permuted until lag-1 autocorrelation is below 0.1.
+  res=c(residuals(sr))
+  tries=0
+  repeat {
+    tries=tries + 1
+    perm=res
+    perm[-1]=sample(res[-1])
+    if (abs(acf(perm, plot = FALSE)$acf[2]) < 0.1 || tries == 500)
+      break
+  }
+  dev=residuals(sr)
+  dev[]=exp(perm)
   # ffwd warns that age-0 SSB is ignored when maturity at age 0 is positive.
-  stk2=suppressWarnings(ffwd(stk, f = fbar(stk)[,-1], sr = sr, deviances = devs))
+  stkRand=suppressWarnings(ffwd(stk, fbar = fbar(stk)[, -1], sr = sr, deviances = dev))
   # South Atlantic age-0 catch weight is 0. After the replay that weight is NA,
   # and ebiomass() then drops those years even though age-0 selectivity is 0.
-  wtMiss=!is.finite(catch.wt(stk2))
-  if (any(wtMiss))
-    catch.wt(stk2)[wtMiss]=catch.wt(stk)[wtMiss]
+  miss=!is.finite(catch.wt(stkRand))
+  if (any(miss))
+    catch.wt(stkRand)[miss]=catch.wt(stk)[miss]
+  srRand=as.FLSR(stkRand, model = "bevholt")
+  params(srRand)=params(sr)
+  fitted(srRand)=predict(srRand)
+  residuals(srRand)=log(rec(srRand) / fitted(srRand))
+  eqlRand=brp(FLBRP(stkRand, srRand))
 
-  df=rbind(oneSeries(stk, "Assessment", id), oneSeries(stk2, "Operating Model", id))
-  df$qname=factor(df$qname, levels = names(metricLab))
-  df$series=factor(df$series, levels = c("Assessment", "Operating Model"))
+  res=c(residuals(srMs))
+  tries=0
+  repeat {
+    tries=tries + 1
+    perm=res
+    perm[-1]=sample(res[-1])
+    if (abs(acf(perm, plot = FALSE)$acf[2]) < 0.1 || tries == 500)
+      break
+  }
+  dev=residuals(srMs)
+  dev[]=exp(perm)
+  stkMsRand=suppressWarnings(ffwd(stkMs, fbar = fbar(stkMs)[, -1], sr = srMs, deviances = dev))
+  miss=!is.finite(catch.wt(stkMsRand))
+  if (any(miss))
+    catch.wt(stkMsRand)[miss]=catch.wt(stkMs)[miss]
+  srMsRand=as.FLSR(stkMsRand, model = "bevholt")
+  params(srMsRand)=params(srMs)
+  fitted(srMsRand)=predict(srMsRand)
+  residuals(srMsRand)=log(rec(srMsRand) / fitted(srMsRand))
+  eqlMsRand=brp(FLBRP(stkMsRand, srMsRand))
+
+  oms=list(
+    Original = stks[[id]],
+    `Constant selectivity` = stk,
+    `Selectivity = maturity` = stkMs,
+    `Random recruitment` = stkRand,
+    `Random, selectivity = maturity` = stkMsRand)
+  df=do.call(rbind, lapply(names(oms), function(series) {
+    x=oms[[series]]
+    out=as.data.frame(FLQuants(
+      Recruitment = rec(x),
+      `Spawning biomass (t)` = ssb(x),
+      `Exploitable biomass (t)` = ebiomass(x),
+      `Catch (t)` = catch(x),
+      `Mean F` = fbar(x)))
+    out$series=series
+    out
+  }))
+  df$qname=factor(df$qname, levels = metric)
+  df$series=factor(df$series, levels = names(oms))
 
   print(
     ggplot(df, aes(year, data, colour = series, linetype = series)) +
-      geom_line(data = df[df$series == "Operating Model", ], linewidth = 0.7) +
-      geom_line(data = df[df$series == "Assessment", ], linewidth = 0.7) +
-      facet_wrap(~qname, ncol = 3, scales = "free_y",
-                 labeller = as_labeller(metricLab)) +
-      scale_colour_manual(
-        values = c("Assessment" = pal[["navy"]], "Operating Model" = pal[["orange"]]),
-        breaks = c("Assessment", "Operating Model")) +
-      scale_linetype_manual(
-        values = c("Assessment" = "solid", "Operating Model" = "solid"),
-        breaks = c("Assessment", "Operating Model")) +
+      geom_line(linewidth = 0.7) +
+      facet_wrap(~qname, ncol = 3, scales = "free_y") +
+      scale_colour_manual(values = c(
+        "Original" = pal[["navy"]],
+        "Constant selectivity" = pal[["orange"]],
+        "Selectivity = maturity" = pal[["rust"]],
+        "Random recruitment" = pal[["green"]],
+        "Random, selectivity = maturity" = pal[["green"]])) +
+      scale_linetype_manual(values = c(
+        "Original" = "solid",
+        "Constant selectivity" = "dashed",
+        "Selectivity = maturity" = "dotted",
+        "Random recruitment" = "solid",
+        "Random, selectivity = maturity" = "dotted")) +
       scale_x_continuous(breaks = seq(1950, 2030, 20)) +
       scale_y_continuous(labels = scales::label_comma(),
                          expand = expansion(mult = c(0, 0.05))) +
@@ -256,20 +284,32 @@ for (id in done) {
   iFig=iFig+1
   cat(
     "\n\n**Figure 02.0.**", iFig, " ", labStock(id),
-    ". Assessment is the conditioned stock. Operating Model is the projection from the second year. Panels are recruitment, spawning biomass, exploitable biomass, catch, and mean F.\n\n",
+    ". Original is the assessment. Constant selectivity keeps the assessment maturity. Selectivity = maturity sets maturity equal to the constant selectivity. The random cases permute the recruitment residuals and replay the same fishing mortality. Panels are recruitment, spawning biomass, exploitable biomass, catch, and mean F.\n\n",
     sep = "")
 
   saveRDS(list(stk = stk, eql = eql, sr = sr),
           file.path("../om", paste0(id, ".rds")))
+  saveRDS(list(stk = stkMs, eql = eqlMs, sr = srMs),
+          file.path("../om", paste0(id, "-matsel.rds")))
+  saveRDS(list(stk = stkRand, eql = eqlRand, sr = srRand),
+          file.path("../om", paste0(id, "-rand.rds")))
+  saveRDS(list(stk = stkMsRand, eql = eqlMsRand, sr = srMsRand),
+          file.path("../om", paste0(id, "-matsel-rand.rds")))
 }
 ```
 
 ```{r saved}
 knitr::kable(
-  data.frame(Stock = labStock(done), File = paste0("om/", done, ".rds")),
-  align = "ll", col.names = c("Stock", "File"))
+  data.frame(
+    Stock = labStock(stockID),
+    `Constant selectivity` = paste0("om/", stockID, ".rds"),
+    `Selectivity = maturity` = paste0("om/", stockID, "-matsel.rds"),
+    `Random recruitment` = paste0("om/", stockID, "-rand.rds"),
+    `Random, selectivity = maturity` = paste0("om/", stockID, "-matsel-rand.rds"),
+    check.names = FALSE),
+  align = "lllll")
 ```
 
-Later notebooks read `om/<stock>.rds`. `03.2_bsh-prior.Rmd` reads the production rate from the equilibrium and compares it with the demographic rate. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`. `04.0_jabba.Rmd` fits catch and exploitable biomass, with the production rate as the prior from that equilibrium.
+Later notebooks read `om/<stock>.rds`. `03.2_bsh-prior.Rmd` reads the production rate from the equilibrium and compares it with the demographic rate. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`. `04.0_jabba.Rmd` fits catch and exploitable biomass, with the production rate as the prior from that equilibrium. The operating models with maturity equal to selectivity are `om/<stock>-matsel.rds`. The random-recruitment operating models are `om/<stock>-rand.rds` and `om/<stock>-matsel-rand.rds`.
 
 # References

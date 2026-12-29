@@ -222,7 +222,7 @@ if (have_git) {
   in_data <- startsWith(files, "data/")
   keep_data <- grepl(paste0(
     "^data/[^/]+/(control\\.ss|data\\.ss|BSH_IO_DAT\\.SS|BSH_IO_CTL\\.SS|",
-    "forecast\\.ss|starter\\.ss|Report\\.sso|covar\\.sso|flicc_inputs\\.rds)$|",
+    "forecast\\.ss|starter\\.ss|Report\\.sso|covar\\.sso|flicc_inputs\\.rds|jabba_inputs\\.rds)$|",
     "^data/bsh-natl/(fwd|mh)/.+/((control|data|forecast|starter)\\.ss|",
     "Report\\.sso|covar\\.sso)$|",
     "^data/bsh-natl/jabba/[^/]+\\.csv$|",

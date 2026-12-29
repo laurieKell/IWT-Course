@@ -47,6 +47,7 @@ suppressWarnings(loadNamespace("icesdata"))
 
 ```{r folders, message=FALSE, warning=FALSE}
 stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
+stockID=stockID[!grepl("-(matsel|rand)", stockID)]
 stockID=stockID[!startsWith(stockID, "sma")]
 
 source("../methods/course-style.R")

@@ -60,6 +60,7 @@ data/**
 !data/**/Report.sso
 !data/**/covar.sso
 !data/**/flicc_inputs.rds
+!data/**/jabba_inputs.rds
 !data/bsh-natl/jabba/
 !data/bsh-natl/jabba/*.csv
 !data/indonesia/elasmo.csv

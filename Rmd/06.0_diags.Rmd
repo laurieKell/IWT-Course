@@ -52,6 +52,7 @@ if (is.null(grDevices::dev.list()))
 
 stockID=sub("[.]rds$", "", list.files("../om", pattern = "^bsh-.*[.]rds$"))
 stockID=stockID[!startsWith(stockID, "sma")]
+stockID=stockID[!grepl("-(matsel|rand)", stockID)]
 
 source("../methods/course-style.R")
 asStock<-function(x) factor(x, levels = stockID)

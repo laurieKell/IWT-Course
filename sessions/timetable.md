@@ -60,13 +60,13 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 
 | Session | Suggested length | Before this session | Notebooks and slides |
 |:---|:---|:---|:---|
-| Case studies and operating model | 75 min | Project setup in the [README](../README.md#getting-started) | [01](../Rmd/01.0_ss-out.Rmd), [02](../Rmd/02.0_cond-om.Rmd), [data-rich assessment slides](slides/scientists/S1_01_CaseStudies.Rmd), [operating-model slides](slides/scientists/S1_02_OperatingModel.Rmd) |
+| Case studies and operating model | 75 min | Project setup in the [README](../README.md#getting-started) | [01](../Rmd/01.0_ss-out.Rmd), [02](../Rmd/02.0_cond-om.Rmd), [data-rich assessment slides](slides/scientists/S1_02_CaseStudies_dataRich.Rmd), [operating-model slides](slides/scientists/S1_02_OperatingModel.Rmd) |
 | Priors and reference points | 75 min | Case studies and operating model | [03](../Rmd/03.0_priors.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [03.2](../Rmd/03.2_bsh-prior.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) |
 | JABBA | 75 min | Operating model | [04](../Rmd/04.0_jabba.Rmd), [slides](slides/scientists/S2_01_JABBA.Rmd) |
 | FLicc | 60 min | Case studies | [05](../Rmd/05.0_flicc-sim.Rmd), [05.1](../Rmd/05.1_flicc-bsh-io.Rmd), [slides](slides/scientists/S2_02_FLicc.Rmd) |
 | Sensitivities and diagnostics | 75 min | JABBA | [06](../Rmd/06.0_diags.Rmd), [06.1](../Rmd/06.1_diags-3strands.Rmd), [06.2](../Rmd/06.2_diags-peelback.Rmd), [slides](slides/scientists/S3_01_Diagnostics.Rmd) |
 | Compare the three oceans | 75 min | Operating model, and JABBA for the length bridge | [08](../Rmd/08.0_scenarios.Rmd), [09](../Rmd/09.0_jabba-len.Rmd), [slides](slides/scientists/S3_02_Oceans.Rmd) |
-| Kobe, current state | 75 min | Case studies, and JABBA | [07](../Rmd/07.0_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S4_01_KobeFramework.Rmd) |
+| Kobe, current state | 75 min | Case studies, and JABBA | [07](../Rmd/07.0_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S1_01_KobeFramework.Rmd) |
 | Forecasts and advice | 60 min | Kobe, current state | [07.2](../Rmd/07.2_forecast-mvln-bsh-io.Rmd), [slides](slides/scientists/S4_02_Forecasts.Rmd) |
 
 `04.1` recreates the ICCAT North Atlantic JABBA assessment. Use it with the methods check when that stock is on the table. `07.3`–`07.6` are the North Atlantic Kobe and forecast notebooks for the same check.

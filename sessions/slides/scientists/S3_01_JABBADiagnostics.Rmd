@@ -1,0 +1,1116 @@
+---
+title: "Data-Moderate Stock Assessment"
+subtitle: "Biomass-Based Surplus Production Models"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+      - ../../assets/jabba-diags-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: show
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Stock Assessment {#jd-aim}
+
+Stock assessments estimate historical and current status of stocks relative to reference points, and evaluate the impact of potential management measures.
+
+- Stock assessments use the available fisheries dependent and independent data (i.e. catches, indices of abundance, size data, and relevant biological information) in a population model.
+
+- Fitting a stock assessment requires diagnostics to establish whether it is adequate for use, and to establish that advice based on it carries an acceptable level of risk.
+
+- Risk is the failure of achieving management objectives, and in stock assessment is measured by the probability of missing a target or breaching a limit.
+
+### Diagnostics
+
+Categorised into three strands:
+
+- **Internal evidence:** Goodness of fit, convergence, and consistency [@carvalho2021cookbook].
+- **External evidence:** Can the model predict withheld observations, and is their support for fixed assumptions [@kell2021validation].
+- **Robustness:** Does advice achieve management objectives under credible alternative hypotheses about the dynamics [@punt2016mse].
+
+## Operating Model {#jd-om}
+
+In stock assessments the quantities of interest, stock size and fishing mortality, are seldom observable. Therefore, unlike models those used in many field (e.g. weather forecasting, finance, engineering) are difficult to validate. Which requires, predicting observations not used when fitting the model to historical data [@kell2021validation]
+
+We, therefore, develop a simulation or **Operating Model** where the dynamics and stock status are known. This allows models estimates to be compare estimates to known values.
+
+The **Operating Model** is based on the ICCAT North Atlantic blue shark SS3 assessment. It is conditioned in [02](../../../Rmd/02.0_cond-om.Rmd) and represents the truth. For the ease of comparison the dynamics are similfied, as selectivity does not vary over time and is set equal to maturity, and recruitment is random with no patterns due to environmental effects.
+
+The next slide plots that **Operating Model**, including exploitable biomass, with the equilibrium reference points.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.align = "center")
+suppressPackageStartupMessages(suppressWarnings({
+  library(FLCore)
+  library(FLBRP)
+  library(FLasher)
+  library(FLRebuild)
+  library(JABBA3)
+  library(ggplot2)
+  library(patchwork)
+  library(kobe)
+}))
+invisible(suppressWarnings(loadNamespace("icesdata")))
+
+omFile = "../../../om/bsh-natl-matsel-rand.rds"
+if (!file.exists(omFile))
+  stop("Missing ", omFile, ". Knit Rmd/02.0_cond-om.Rmd first.")
+om = readRDS(omFile)
+
+# Catch and exploitable biomass, as in S1_01_Diagnostics.Rmd.
+# The index is exploitable biomass with lognormal observation error.
+stk = FLCore::simplify(om$stk)
+mf = model.frame(FLQuants(catch = catch(stk), index = icesdata::ebiomass(stk)), drop = TRUE)
+indexSd = 0.2
+set.seed(2026)
+dat = data.frame(
+  year = mf$year,
+  catch = mf$catch,
+  index = mf$index * rlnorm(nrow(mf), 0, indexSd),
+  se = 0.2)
+truth = data.frame(year = mf$year, catch = mf$catch, eb = mf$index)
+# Instantaneous F, the quantity JABBA3 fits as auxiliary type "f".
+set.seed(2026)
+datF = data.frame(
+  year = truth$year,
+  f = -log(1 - truth$catch / truth$eb) * rlnorm(nrow(truth), 0, 0.2),
+  se = 0.2)
+
+rfs = refsEB(om$eql)
+par = pellatParams(rfs)
+cv = 0.2
+priors = data.frame(
+  param = c("r", "K", "bkinit", "BmsyK"),
+  value = c(par["r"], par["virgin"], 1, par["bmsy"] / par["virgin"]),
+  cv = cv,
+  logSd = sqrt(log(1 + cv^2)))
+prior = function(k) unlist(priors[priors$param == k, c("value", "logSd")], use.names = FALSE)
+
+mod = jb3_model(shape = "pella", BmsyK = prior("BmsyK")[1])
+rho = function(q) retro$rho$rho[retro$rho$quant == q]
+lastOf = function(q, f = fit) f$ts$est[f$ts$quant == q & f$ts$year == max(f$years)]
+bandOf = function(q, f, end = "uci") f$ts[[end]][f$ts$quant == q & f$ts$year == max(f$years)]
+last = function(q) lastOf(q, fit)
+
+fmt = function(x, k = 2) formatC(x, format = "f", digits = k, big.mark = ",")
+pval = function(p) if (p < 0.001) "< 0.001" else paste("=", fmt(p, 3))
+themeJd = function() theme_bw(base_size = 16) +
+  theme(legend.position = "bottom", legend.title = element_blank(), panel.grid.minor = element_blank())
+
+trj = function(q) fit$ts[fit$ts$quant == q, ]
+```
+
+## Operating Model trajectory {#jd-om-plot}
+
+The conditioned **Operating Model** is the known stock. Each panel is one trajectory from `r min(truth$year)` to `r max(truth$year)`. The dashed line is the matching equilibrium reference point.
+
+```{r jd-om-plot, fig.width=10.4, fig.height=5.2}
+rpOm = refpts(om$eql)
+omMf = model.frame(FLQuants(
+  ssb = ssb(stk),
+  eb = icesdata::ebiomass(stk),
+  catch = catch(stk),
+  f = fbar(stk)), drop = TRUE)
+omPanels = c("Spawning biomass (t)", "Exploitable biomass (t)", "Catch (t)", "Mean F")
+omPlot = rbind(
+  data.frame(year = omMf$year, panel = omPanels[1], value = omMf$ssb),
+  data.frame(year = omMf$year, panel = omPanels[2], value = omMf$eb),
+  data.frame(year = omMf$year, panel = omPanels[3], value = omMf$catch),
+  data.frame(year = omMf$year, panel = omPanels[4], value = omMf$f))
+omPlot$panel = factor(omPlot$panel, levels = omPanels)
+omRefs = data.frame(
+  panel = factor(omPanels, levels = omPanels),
+  ref = c(as.numeric(rpOm["msy", "ssb"]), c(par["bmsy"]), c(par["msy"]),
+          as.numeric(rpOm["msy", "harvest"])),
+  lab = c("SSB[MSY]", "B[MSY]", "MSY", "F[MSY]"))
+ggplot(omPlot, aes(year, value)) +
+  geom_line(colour = "#1b4f72", linewidth = 1.1) +
+  geom_hline(data = omRefs, aes(yintercept = ref), linetype = 2, colour = "grey40") +
+  geom_text(data = subset(omRefs, panel != "Mean F"),
+            aes(x = max(omMf$year), y = ref, label = lab),
+            parse = TRUE, hjust = 1, vjust = -0.45, size = 4.2, colour = "grey25") +
+  geom_text(data = subset(omRefs, panel == "Mean F"),
+            aes(x = max(omMf$year), y = ref, label = lab),
+            parse = TRUE, hjust = 1, vjust = 1.35, size = 4.2, colour = "grey25") +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_continuous(labels = scales::label_comma(),
+                     expand = expansion(mult = c(0.02, 0.14))) +
+  expand_limits(y = 0) +
+  labs(x = "Year", y = NULL) +
+  themeJd() +
+  theme(legend.position = "none",
+        strip.text = element_text(size = 13),
+        plot.margin = margin(4, 8, 4, 4))
+```
+
+::: caption
+The solid lines are the **Operating Model**. The dashed lines are $\mathrm{SSB}_{\mathrm{MSY}}$, $B_{\mathrm{MSY}}$ on exploitable biomass, MSY, and $F_{\mathrm{MSY}}$. $B_{\mathrm{MSY}}$ is the exploitable-biomass reference used later by JABBA. Mean $F$ is the mean fishing mortality on the fished ages.
+:::
+
+## Tiered assessment frameworks {#jd-tiers}
+
+In many situtations the data available for stock assessment or the capacity to conduct them are limited, so advice frameworks are often tiered or hierarchical[@mildenberger2026dls]. For example, the FAO places each stock in the highest tier the available data support. Complexity increases from Tier 3 to Tier 1 [@fao2025sowf].
+
+```{=html}
+<div class="tier-figure">
+  <div class="tier-axis">
+    <div><strong>Data-rich</strong><span>Increased complexity</span></div>
+    <div class="tier-arrow" aria-hidden="true"></div>
+    <div><strong>Data-limited</strong><span>Lower complexity</span></div>
+  </div>
+  <div class="tier-boxes">
+    <div class="tier tier-1">
+      <h3>Tier 1</h3>
+      <p>Stocks with a formal assessment considered scientifically sound and reliable. Status is derived directly from assessment bodies.</p>
+    </div>
+    <div class="tier tier-2">
+      <h3>Tier 2</h3>
+      <p>Stocks with catch data and other supporting information, such as an index of abundance or effort. Status is inferred by surplus-production type models.</p>
+    </div>
+    <div class="tier tier-3">
+      <h3>Tier 3</h3>
+      <p>Stocks with some data, knowledge, and information, combined with a peer-review process. Status is determined using a weight-of-evidence approach.</p>
+    </div>
+  </div>
+</div>
+```
+
+::: caption
+Figure B.3, tiers in stock assessments, from the FAO review of the state of world marine fishery resources.
+:::
+
+This example uses catch and an index of abundance, and fits JABBA, a Tier 2 surplus-production assessment.
+
+## JABBA3 {#jd-jabba3}
+
+**The Next Generation of JABBA, Now Without JAGS**
+
+JABBA3 is the successor of [JABBA](https://github.com/jabbamodel/JABBA) (Just Another Bayesian Biomass Assessment): Bayesian state-space surplus production models, rebuilt in [RTMB](https://cran.r-project.org/package=RTMB) and making the jump to hyperspace.
+
+- **Fast:** posterior-mode fits with Laplace-integrated states in well under a second, for simulation testing, sensitivity runs and management strategy evaluation.
+- **Fully Bayesian when you want it:** NUTS through [tmbstan](https://cran.r-project.org/package=tmbstan) on the same model, for final runs and credible intervals.
+- **FLR inside:** inputs and outputs follow [FLR, \@kell2007flr](https://flr-project.org/) conventions (FLQuant, FLIndices, FLPar), so fits plot with ggplotFL, feed `FLRef::plotAdvice()` and plug into mse as an estimator.
+- **JAGS not required.** Classic JABBA inputs (catch, cpue and se data frames) convert with a helper, so old scripts survive the trip.
+
+Repositories: [JABBA3](https://github.com/Henning-Winker/JABBA3) and [JABBA](https://github.com/jabbamodel/JABBA).
+
+## Data-Moderate: JABBA {#jd-data}
+
+In data-moderate situations biomass-based surplus production models, such as JABBA @winker2018jabba, are commonly used. These require time series of
+
+- Catch; and
+- Indices of Abundance
+
+```{r jd-data-plot, fig.width=10, fig.height=4.2}
+inputs = rbind(
+  data.frame(year = dat$year, panel = "Catch (t)", value = dat$catch, series = "Catch"),
+  data.frame(year = truth$year, panel = "Abundance index", value = truth$eb, series = "Operating Model"),
+  data.frame(year = dat$year, panel = "Abundance index", value = dat$index, series = "Observed index"))
+inputs$panel = factor(inputs$panel, levels = c("Catch (t)", "Abundance index"))
+ggplot(inputs, aes(year, value, colour = series)) +
+  geom_line(data = subset(inputs, series != "Observed index"), linewidth = 1.1) +
+  geom_point(data = subset(inputs, series == "Observed index"), size = 1.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_colour_manual(values = c("Catch" = "#1b4f72", "Operating Model" = "#1b4f72", "Observed index" = "#d4762c")) +
+  expand_limits(y = 0) +
+  labs(x = "Year", y = NULL) +
+  themeJd()
+```
+
+::: caption
+In this example, catch is observed without error, and the index is equal to exploitable biomass with lognormal error of SD `r indexSd`
+:::
+
+## Production Function and Priors {#jd-priors}
+
+In JABBA dynamics are modelled based on surplus production
+
+$$
+B_{y+1} = B_y + \frac{r}{m-1} B_y \left(1 - \left(\frac{B_y}{K}\right)^{m-1}\right) - C_y
+$$ When fittimg priors are required
+
+::::: columns
+::: {.column width="62%"}
+```{r jd-priors-prod, fig.width=10.2, fig.height=5.6}
+ebProd = c(icesdata::ebiomass(om$eql))
+yieldProd = c(catch(om$eql))
+ebProd[!is.finite(ebProd)] = c(par["virgin"])
+Kprod = c(par["virgin"])
+msyProd = c(par["msy"])
+mProd = c(par["p"]) + 1
+bProd = seq(1, Kprod, length.out = 400)
+unitProd = function(m) 1 / (m - 1) * bProd * (1 - (bProd / Kprod)^(m - 1))
+surplus = function(m) msyProd / max(unitProd(m)) * unitProd(m)
+prodCurve = rbind(
+  data.frame(eb = ebProd, yield = yieldProd, curve = "SS3"),
+  data.frame(eb = bProd, yield = surplus(mProd), curve = "Pella"),
+  data.frame(eb = bProd, yield = surplus(1.001), curve = "Fox"),
+  data.frame(eb = bProd, yield = surplus(2), curve = "Schaefer"))
+prodCurve$curve = factor(prodCurve$curve, levels = c("SS3", "Pella", "Fox", "Schaefer"))
+ggplot(prodCurve, aes(eb, yield, colour = curve)) +
+  geom_line(linewidth = 1.25) +
+  geom_vline(xintercept = c(par["bmsy"]), linetype = 2, colour = "grey40") +
+  geom_hline(yintercept = msyProd, linetype = 2, colour = "grey40") +
+  scale_colour_manual(values = c(SS3 = "#1b4f72", Pella = "#b03a2e", Fox = "#d4762c", Schaefer = "#1a7a4c")) +
+  expand_limits(x = 0, y = 0) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(x = "Exploitable biomass (t)", y = "Surplus production (t)") +
+  themeJd() +
+  theme(legend.position = "right")
+```
+:::
+
+::: {.column width="38%"}
+Priors from the **Operating Model**
+
+```{r jd-priors-table}
+knitr::kable(data.frame(
+  Prior = c("r", "K", "B1/K", "Bmsy/K"),
+  Value = c(fmt(priors$value[1], 3), fmt(priors$value[2], 0), fmt(priors$value[3], 2), fmt(priors$value[4], 2)),
+  CV = c(fmt(priors$cv[1:3]), "fixed")),
+  row.names = FALSE, align = "lrr")
+```
+
+- $r$ is the production rate. $K$ is the virgin exploitable biomass.
+- $m$ determines the shape of the curve and hence $B_{\mathrm{MSY}}/K$
+- Each prior mean has CV `r cv`. $B_{\mathrm{MSY}}/K$ is fixed in the Pella model.
+:::
+:::::
+
+::: caption
+The SS3 curve is equilibrium yield against exploitable biomass. Pella, Fox and Schaefer use the same $K$ and the same MSY. Each shape uses the $r$ that places its peak at that MSY. The dashed lines are the **Operating Model** $B_{\mathrm{MSY}}$ and MSY.
+:::
+
+## Run JABBA {#jd-run}
+
+To fitting [JABBA](https://github.com/Henning-Winker/JABBA3) [@winker2018jabba] requires several steps
+
+### Inputs
+
+- **Data** catch and abundance index and SE with `jb3_data()`.
+- **Priors** for $r$, $K$ and $B_1/K$ with `jb3_priors()`.
+- \***Production function** with `jb3_model()`.
+
+### Fits
+
+- **Fitting** `jabba3()`.
+- **Diagnostics** for fits to the index `jbplot_fits()`
+- **Estmates** `jbplot_runs()`.
+
+```{r jd-run-fit, echo=TRUE}
+jbd = jb3_data(dat[c("year", "catch")], dat[c("year", "index")],
+               data.frame(year = dat$year, index = dat$se), stock = "bsh-natl")
+pr = jb3_priors(jbd, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"))
+mod = jb3_model(shape = "pella", BmsyK = prior("BmsyK")[1])
+fit = jabba3(jbd, pr, mod, ndraws = 0, osa = TRUE)
+```
+
+```{r jd-run-diags, include=FALSE}
+conv = fit$convergence
+dg = jb3_diags(fit, type = "osa")
+```
+
+`ndraws = 0` keeps the posterior mode. The mode is the set of parameter values with the highest posterior density. JABBA3 reports that single best fit, and the intervals come from the curvature of the posterior around the mode. The catch, the index and the index SE are the series on the input-data slide.
+
+## Diagnostics {#jd-review-early}
+
+### Internal:
+
+- Fit to the index, the residuals and runs test and
+- retrospective.
+
+::: diag-later
+### External
+
+- Can the model predict index observations it has not seen?
+
+### Robustness
+
+- How close are biomass and fishing mortality to the Operating Model given uncertainty about the stock dynamics?
+:::
+
+## Internal Diagnostics: Convergence {#jd-conv}
+
+The other slides use the posterior mode, which has no chains. Convergence of the posterior is checked with a NUTS fit of the same data, priors and model. The chains should overlap, and mix, before that posterior is used.
+
+```{r jd-conv-fit, include=FALSE}
+fitNuts = jabba3(jbd, pr, mod, engine = "nuts",
+                 nuts = list(chains = 3, iter = 4000, seed = 2026, cores = 3))
+nutsDiag = jb3_nuts_diags(fitNuts)
+```
+
+```{r jd-conv-code, echo=TRUE, eval=FALSE}
+fitNuts = jabba3(jbd, pr, mod, engine = "nuts",
+                 nuts = list(chains = 3, iter = 4000, seed = 2026, cores = 3))
+jbplot_nuts(fitNuts, type = "trace", pars = c("logr", "logK", "logq"))
+```
+
+```{r jd-conv-plot, fig.width=10, fig.height=3.5}
+jbplot_nuts(fitNuts, type = "trace", pars = c("logr", "logK", "logq"))
+```
+
+::: caption
+Three chains, 4000 iterations. Maximum $\hat{R}$ is `r fmt(max(nutsDiag$pars$Rhat, na.rm = TRUE), 4)`, minimum bulk effective sample size is `r fmt(min(nutsDiag$pars$ess_bulk, na.rm = TRUE), 0)`, and divergent transitions are `r fitNuts$nuts$divergent`. JABBA3 treats the chains as converged when $\hat{R} < 1.01$, bulk and tail effective sample size exceed 100 per chain, and there are no divergent transitions.
+:::
+
+## Internal Diagnostics: Fits to the data {#jd-fit}
+
+The left panel compares the observed abundance index with the fitted index. The right panel shows the one-step-ahead residuals: each observation is compared with the value predicted from the data up to the previous year. The runs test checks whether those residuals change sign as often as expected.
+
+```{r jd-fit-code, echo=TRUE, eval=FALSE}
+jbplot_fits(fit)
+jbplot_runs(fit, type = "osa")
+```
+
+::::: columns
+::: {.column width="50%"}
+```{r jd-fit-plot, fig.width=5.4, fig.height=3.3}
+jbplot_fits(fit)
+```
+:::
+
+::: {.column width="50%"}
+```{r jd-runs-plot, fig.width=5.4, fig.height=3.3}
+jbplot_runs(fit, type = "osa")
+```
+:::
+:::::
+
+::: caption
+JABBA3 at the posterior mode. Convergence: `r conv$tier`. One-step-ahead residuals have RMSE `r fmt(100 * dg$RMSE, 0)`% and SDNR `r fmt(dg$SDNR)`. Runs test p `r pval(dg$runs.p)` [@carvalho2021cookbook].
+:::
+
+## Internal Diagnostics: Consistency, Retrospective {#jd-retro}
+
+Do the status estimates stay consistent when recent years are removed?
+
+```{r jd-retro-plot, echo=TRUE, fig.width=10, fig.height=3.4}
+retro = jb3_retro(fit, n = 5)
+retro$ts = retro$ts[retro$ts$year >= 2000, ]
+jbplot_retro(retro, type = c("B/Bmsy", "F/Fmsy"))
+```
+
+::: caption
+Up to five terminal years are removed in turn and JABBA is refitted [@hurtadoferro2015retro]. Mohn's $\rho$ is `r fmt(rho("B/Bmsy"), 3)` for $B/B_{\mathrm{MSY}}$ and `r fmt(rho("F/Fmsy"), 3)` for $F/F_{\mathrm{MSY}}$. Values near zero mean the peeled fits agree with the full fit.
+:::
+
+## Fits: Priors and posteriors {#jd-priorpost}
+
+Examining the prior and the posterior shows whether the data updated $r$, $K$ and $B_1/K$. If the posterior stays close to the prior, the estimated biomass and fishing mortality still depend on those assumptions.
+
+```{r jd-priorpost-plot, echo=TRUE, fig.width=10, fig.height=3.6}
+jbplot_priorpost(fit, pars = c("r", "K", "bkinit"))
+```
+
+::: caption
+Grey is the prior and blue is the posterior. The posterior is the lognormal approximation at the mode. PPVR is the posterior variance divided by the prior variance. A value below 1 means the data narrowed the prior.
+:::
+
+## Fits: Stock Trends {#jd-trends}
+
+```{r jd-trends-plot, fig.width=10.4, fig.height=5.2}
+draws = jb3_draws(fit, ndraws = 1000, seed = 2026)
+endYear = as.character(max(fit$years))
+
+trajPlot = function(q, ylab, href) {
+  d = trj(q)
+  ggplot(d, aes(year, est)) +
+    geom_ribbon(aes(ymin = lci, ymax = uci), fill = "#1b4f72", alpha = 0.18) +
+    geom_line(colour = "#1b4f72", linewidth = 1) +
+    geom_hline(yintercept = href, linetype = 2, colour = "grey40") +
+    expand_limits(y = 0) +
+    labs(x = "Year", y = ylab) +
+    themeJd() +
+    theme(legend.position = "none", plot.margin = margin(4, 4, 4, 4))
+}
+
+statusPlot = function(q, ylab) {
+  d = trj(q)
+  post = data.frame(value = draws[[q]][, endYear])
+  ylim = c(0, max(1.05, d$uci, quantile(post$value, 0.995)) * 1.02)
+  p = trajPlot(q, ylab, 1) +
+    scale_y_continuous(limits = ylim, expand = c(0, 0))
+  m = ggplot(post, aes(y = value)) +
+    geom_density(fill = "#1b4f72", colour = "#1b4f72", alpha = 0.35) +
+    geom_hline(yintercept = 1, linetype = 2, colour = "grey40") +
+    scale_y_continuous(limits = ylim, expand = c(0, 0)) +
+    theme_void() +
+    theme(plot.margin = margin(4, 2, 4, 2))
+  p + m + plot_layout(widths = c(4.2, 1))
+}
+
+print(
+  statusPlot("B/Bmsy", "B/Bmsy") | statusPlot("F/Fmsy", "F/Fmsy")
+)
+```
+
+::: caption
+The dashed line is the reference value 1. The density beside each status trajectory is the `r max(fit$years)` posterior. In `r max(fit$years)`, $B/B_{\mathrm{MSY}}$ is `r fmt(last("B/Bmsy"))` and $F/F_{\mathrm{MSY}}$ is `r fmt(last("F/Fmsy"))`.
+:::
+
+## Fits: Stock status {#jd-kobe}
+
+::::: columns
+::: {.column width="46%"}
+```{r jd-kobe-plot, echo=TRUE, fig.width=6.2, fig.height=5.4}
+jbplot_kobe(fit) + theme(aspect.ratio = 1)
+```
+:::
+
+::: {.column width="54%"}
+```{r jd-kobe-marg, fig.width=6.8, fig.height=5.6}
+yrK = max(fit$years)
+ptsK = data.frame(
+  stock = draws[["B/Bmsy"]][, as.character(yrK)],
+  harvest = draws[["F/Fmsy"]][, as.character(yrK)])
+trksK = data.frame(
+  year = fit$years,
+  stock = trj("B/Bmsy")$est,
+  harvest = trj("F/Fmsy")$est)
+kobePct = round(100 * mean(ptsK$stock >= 1 & ptsK$harvest <= 1), 1)
+xlimK = max(3, quantile(ptsK$stock, 0.995) * 1.05)
+ylimK = max(2.5, quantile(c(ptsK$harvest, trksK$harvest), 0.995) * 1.05)
+kobePhaseMar2(
+  ptsK, trks = trksK, mns = FALSE, size = 0.7,
+  xlab = expression(B / B[MSY]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimK, ylim = ylimK,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = "#1b4f72",
+  layer = list(
+    geom_path(data = trksK, aes(stock, harvest), colour = "grey10", linewidth = 0.55),
+    geom_point(
+      data = trksK[c(1, nrow(trksK)), ], aes(stock, harvest),
+      shape = 21, fill = "white", size = 2.3)))
+```
+:::
+:::::
+
+::: caption
+The left plot shows the estimated path of $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$. The right plot adds the `r yrK` posterior densities of those two ratios. In `r yrK`, `r kobePct`% of the draws are in the green quadrant.
+:::
+
+## Diagnostics {#jd-review}
+
+### Internal:
+
+- Fit to the index, the residuals and runs test and
+- retrospective have already been read.
+
+### External
+
+- Can the model predict index observations it has not seen?
+
+::: diag-later
+### Robustness
+
+- How close are biomass and fishing mortality to the Operating Model given uncertainty about the stock dynamics?
+:::
+
+## External: Hindcast {#jd-external}
+
+Can the model predict observations it has not seen?
+
+```{r jd-external-plot, echo=TRUE, fig.width=10, fig.height=4.4}
+hc = jb3_hindcast(fit, n = 5)
+mase = hc$mase
+jbplot_hcxval(hc) + theme(legend.position = "right")
+```
+
+::: caption
+The last five index observations are withheld in turn and predicted one year ahead [@kell2016hindcast; @kell2021validation]. MASE is `r fmt(mase$MASE)`. A value below 1 means the prediction is better than repeating the last observation.
+:::
+
+```{r jd-truth-shapes, include=FALSE}
+fitShape = function(shape) {
+  jbdS = jb3_data(dat[c("year", "catch")], dat[c("year", "index")],
+                  data.frame(year = dat$year, index = dat$se), stock = "bsh-natl")
+  prS = jb3_priors(jbdS,
+                   r = c(jb3_fmsy2r(c(par["fmsy"]), shape = shape), prior("r")[2]),
+                   K = prior("K"), bkinit = prior("bkinit"))
+  jabba3(jbdS, prS, jb3_model(shape = shape), ndraws = 0, osa = FALSE)
+}
+fitFox = fitShape("fox")
+fitSch = fitShape("schaefer")
+shapeCmp = function(q, om) {
+  one = function(f, name) {
+    d = f$ts[f$ts$quant == q, ]
+    data.frame(year = d$year, value = d$est, scenario = name)
+  }
+  d = rbind(
+    data.frame(year = truth$year, value = om, scenario = "Operating Model"),
+    one(fit, "Pella"),
+    one(fitFox, "Fox"),
+    one(fitSch, "Schaefer"))
+  d$scenario = factor(d$scenario, levels = c("Operating Model", "Pella", "Fox", "Schaefer"))
+  d
+}
+shapeCols = c("Operating Model" = "#1b4f72", Pella = "#b03a2e", Fox = "#d4762c", Schaefer = "#1a7a4c")
+shapeLines = c("Operating Model" = "dashed", Pella = "solid", Fox = "solid", Schaefer = "solid")
+```
+
+## Diagnostics {#jd-review-robust}
+
+### Internal:
+
+- Fit to the index, the residuals and runs test and
+- retrospective have already been read.
+
+### External
+
+- Can the model predict index observations it has not seen?
+
+::: diag-later
+### Robustness
+
+- How close are biomass and fishing mortality to the Operating Model given uncertainty about the stock dynamics?
+:::
+
+## Robustness: Trends {#jd-robust}
+
+If the shape is misspecified, i.e. Fox and Schaefer production functions are assummed, are estimates robust?
+
+The $r$ prior is converted so that each shape keeps the **Operating Model** $F_{\mathrm{MSY}}$.
+
+```{r jd-robust-plot, fig.width=10, fig.height=4.3}
+truthPlot = function(d, ylab) {
+  ggplot(d, aes(year, value, colour = scenario, linetype = scenario)) +
+    geom_hline(yintercept = 1, colour = "grey60") +
+    geom_line(linewidth = 1.1) +
+    scale_colour_manual(values = shapeCols) +
+    scale_linetype_manual(values = shapeLines) +
+    expand_limits(y = 0) +
+    labs(x = "Year", y = ylab) +
+    themeJd()
+}
+print(
+  (truthPlot(shapeCmp("B/Bmsy", truth$eb / par["bmsy"]), expression(B/B[MSY])) |
+     truthPlot(shapeCmp("F/Fmsy", truth$catch / truth$eb / par["fmsy"]), expression(F/F[MSY]))) +
+    plot_layout(guides = "collect") &
+    theme(legend.position = "bottom")
+)
+```
+
+::: caption
+All series are on exploitable biomass. In `r max(truth$year)` the **Operating Model** has $B/B_{\mathrm{MSY}}$ = `r fmt(tail(truth$eb, 1) / par["bmsy"])` and $F/F_{\mathrm{MSY}}$ = `r fmt(tail(truth$catch / truth$eb, 1) / par["fmsy"])`. Pella has `r fmt(last("B/Bmsy"))` and `r fmt(last("F/Fmsy"))`, Fox has `r fmt(lastOf("B/Bmsy", fitFox))` and `r fmt(lastOf("F/Fmsy", fitFox))`, and Schaefer has `r fmt(lastOf("B/Bmsy", fitSch))` and `r fmt(lastOf("F/Fmsy", fitSch))`.
+:::
+
+## Robustness: Kobe {#jd-robust-kobe}
+
+```{r jd-robust-kobe, fig.width=8.0, fig.height=6.6}
+yrR = max(fit$years)
+cloudOf = function(f, run, dr = NULL) {
+  if (is.null(dr))
+    dr = jb3_draws(f, ndraws = 1000, seed = 2026)
+  data.frame(
+    run = run,
+    stock = dr[["B/Bmsy"]][, as.character(yrR)],
+    harvest = dr[["F/Fmsy"]][, as.character(yrR)])
+}
+ptsR = rbind(
+  cloudOf(fit, "Pella", draws),
+  cloudOf(fitFox, "Fox"),
+  cloudOf(fitSch, "Schaefer"))
+ptsR$run = factor(ptsR$run, levels = c("Pella", "Fox", "Schaefer"))
+trkOf = function(f, run) {
+  data.frame(
+    run = run,
+    stock = f$ts$est[f$ts$quant == "B/Bmsy"],
+    harvest = f$ts$est[f$ts$quant == "F/Fmsy"])
+}
+trksR = rbind(trkOf(fit, "Pella"), trkOf(fitFox, "Fox"), trkOf(fitSch, "Schaefer"))
+trksR$run = factor(trksR$run, levels = levels(ptsR$run))
+omPt = data.frame(
+  stock = as.numeric(tail(truth$eb, 1) / par["bmsy"]),
+  harvest = as.numeric(tail(truth$catch / truth$eb, 1) / par["fmsy"]))
+xlimR = max(3, quantile(c(ptsR$stock, omPt$stock), 0.995) * 1.05)
+ylimR = max(2.5, quantile(c(ptsR$harvest, trksR$harvest, omPt$harvest), 0.995) * 1.05)
+legR = ggplot() +
+  annotate("segment", x = 0.04, xend = 0.22, y = 4:2, yend = 4:2,
+           colour = unname(shapeCols[c("Pella", "Fox", "Schaefer")]), linewidth = 1.15) +
+  annotate("point", x = 0.13, y = 4:2,
+           colour = unname(shapeCols[c("Pella", "Fox", "Schaefer")]), size = 2.3) +
+  annotate("point", x = 0.13, y = 1, shape = 23, fill = "#f6f3ec", colour = "#1b4f72", size = 4.2) +
+  annotate("text", x = 0.26, y = 4:1, hjust = 0, vjust = 0.5, size = 3.5, colour = "grey15",
+           label = c("Pella", "Fox", "Schaefer", "Operating Model")) +
+  coord_cartesian(xlim = c(0, 1.05), ylim = c(0.45, 4.55), clip = "off") +
+  theme_void() +
+  theme(plot.margin = margin(4, 2, 4, 2))
+kobePhaseMar2(
+  ptsR, trks = NULL, mns = FALSE, size = 0.7,
+  xlab = expression(B / B[MSY]),
+  ylab = expression(F / F[MSY]),
+  xlim = xlimR, ylim = ylimR,
+  quadcol = c("red", "green", "yellow", "orange"),
+  col = unname(shapeCols[c("Pella", "Fox", "Schaefer")]),
+  layer = list(
+    geom_path(data = trksR, aes(stock, harvest, colour = run, group = run),
+              linewidth = 0.7, inherit.aes = FALSE),
+    geom_point(data = omPt, aes(stock, harvest),
+               shape = 23, fill = "#f6f3ec", colour = "#1b4f72", size = 6.5,
+               inherit.aes = FALSE)),
+  fourth = legR)
+```
+
+::: caption
+The clouds and marginal densities are the `r yrR` posteriors of Pella, Fox and Schaefer. Pella is red, Fox is orange, and Schaefer is green. The off-white diamond is the **Operating Model** in `r yrR`. In `r yrR` the **Operating Model** has $B/B_{\mathrm{MSY}}$ = `r fmt(omPt$stock)` and $F/F_{\mathrm{MSY}}$ = `r fmt(omPt$harvest)`.
+:::
+
+```{r jd-ppm-setup, include=FALSE}
+fitPpm = function(catch, status = NULL) {
+  d = jb3_data(data.frame(year = dat$year, catch = catch), NULL, stock = "bsh-natl")
+  pr = jb3_priors(d, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), status = status)
+  jabba3(d, pr, mod, engine = "rtmb", ndraws = 0, osa = FALSE, prior.only = TRUE)
+}
+ppm0 = fitPpm(dat$catch)
+bkLast = lastOf("B/K", ppm0)
+stLast = jb3_bprior(bkLast, cv = cv*2, type = "bk")
+ppmSt = fitPpm(dat$catch, stLast)
+c0 = dat$catch[dat$year == max(dat$year) - 5]
+stepC = 0.15 * c0
+from2017 = dat$year >= max(dat$year) - 4
+kStep = seq_len(sum(from2017))
+catchUp = catchConst = dat$catch
+catchConst[from2017] = c0
+catchUp[from2017] = c0 + kStep * stepC
+ppmUp = fitPpm(catchUp, stLast)
+ppmConst = fitPpm(catchConst, stLast)
+
+# Project the Operating Model under a scenario catch from max(year)-4.
+# FLasher needs Beverton-Holt a and b only; spr0 makes it recruit at a.
+omCatch = function(catchVec) {
+  yrs = dat$year[from2017]
+  ctrl = fwdControl(data.frame(
+    year = yrs, quant = "catch",
+    value = catchVec[match(yrs, dat$year)]))
+  srFwd = list(model = "bevholt", params = params(om$sr)[c("a", "b")])
+  suppressWarnings(FLasher::fwd(
+    stk, control = ctrl, sr = srFwd,
+    deviances = exp(residuals(om$sr))[, ac(yrs)]))
+}
+omStatus = function(x, run) {
+  mfOm = model.frame(FLQuants(catch = catch(x), eb = icesdata::ebiomass(x)), drop = TRUE)
+  rbind(
+    data.frame(year = mfOm$year, quant = "B/Bmsy",
+               est = mfOm$eb / c(par["bmsy"]), run = run),
+    data.frame(year = mfOm$year, quant = "F/Fmsy",
+               est = (mfOm$catch / mfOm$eb) / c(par["fmsy"]), run = run))
+}
+stkConst = omCatch(catchConst)
+stkUp = omCatch(catchUp)
+```
+
+## Prior predictive run {#jd-ppm}
+
+The prior predictive run uses the catch and the priors. The abundance index is left out, so the run shows what the assumptions imply [@kell2025transforming]. The last prior is on depletion in `r max(dat$year)`.
+
+```{r jd-ppm-plot, echo=TRUE, fig.width=10, fig.height=3.3}
+jbd0 = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl")
+pr0 = jb3_priors(jbd0, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"),
+                 status = stLast)
+ppm = jabba3(jbd0, pr0, mod, engine = "rtmb", ndraws = 0, prior.only = TRUE)
+jbplot_trj(ppm, type = c("B/Bmsy", "F/Fmsy"), bthr = NULL, blim = NULL)
+```
+
+::: caption
+JABBA3 at the posterior mode, with the index likelihood switched off. The prior on $B/K$ in `r max(dat$year)` has median `r fmt(bkLast)` and CV `r cv`. In `r max(ppm$years)`, $B/B_{\mathrm{MSY}}$ is `r fmt(lastOf("B/Bmsy", ppm))` (`r fmt(bandOf("B/Bmsy", ppm, "lci"))`–`r fmt(bandOf("B/Bmsy", ppm, "uci"))`) and $F/F_{\mathrm{MSY}}$ is `r fmt(lastOf("F/Fmsy", ppm))` (`r fmt(bandOf("F/Fmsy", ppm, "lci"))`–`r fmt(bandOf("F/Fmsy", ppm, "uci"))`).
+:::
+
+## Prior predictive catch scenarios {#jd-ppm-catch}
+
+Each prior predictive run uses its own catch, and no other data. From `r max(dat$year) - 4`, the scenarios hold catch at the `r max(dat$year) - 5` catch, or increase it in steps. The prior on depletion in `r max(dat$year)` is the same in every run.
+
+```{r jd-ppm-catch-plot, fig.width=10, fig.height=4.2}
+cScen = rbind(
+  data.frame(year = dat$year, catch = dat$catch, scenario = "Base"),
+  data.frame(year = dat$year, catch = catchConst, scenario = "Catch constant"),
+  data.frame(year = dat$year, catch = catchUp, scenario = "Catch increase"))
+cScen = subset(cScen, year >= max(dat$year) - 8)
+cScen$scenario = factor(cScen$scenario, levels = c("Base", "Catch constant", "Catch increase"))
+ggplot(cScen, aes(year, catch, colour = scenario)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 1.6) +
+  scale_colour_manual(values = c(Base = "#1b4f72", `Catch constant` = "#1a7a4c", `Catch increase` = "#b03a2e")) +
+  scale_x_continuous(breaks = seq(max(dat$year) - 8, max(dat$year), 2)) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  expand_limits(y = 0) +
+  labs(x = "Year", y = "Catch (t)") +
+  themeJd()
+```
+
+::: caption
+In `r max(dat$year) - 5`, catch is `r fmt(c0, 0)` t. From `r max(dat$year) - 4`, the constant path stays at `r fmt(c0, 0)` t, and the increase steps to `r fmt(tail(catchUp, 1), 0)` t.
+:::
+
+## Prior predictive status scenarios {#jd-ppm-scen}
+
+```{r jd-ppm-scen-plot, fig.width=10.4, fig.height=5.45}
+statusOf = function(fit, run) {
+  d = fit$ts[fit$ts$quant %in% c("B/Bmsy", "F/Fmsy"), ]
+  d$run = run
+  d
+}
+stScen = rbind(statusOf(ppm, "Base"), statusOf(ppmConst, "Catch constant"), statusOf(ppmUp, "Catch increase"))
+stScen$run = factor(stScen$run, levels = c("Base", "Catch constant", "Catch increase"))
+stScen$quant = factor(stScen$quant, levels = c("B/Bmsy", "F/Fmsy"))
+omScen = rbind(
+  omStatus(stk, "Base"),
+  omStatus(stkConst, "Catch constant"),
+  omStatus(stkUp, "Catch increase"))
+omScen$run = factor(omScen$run, levels = levels(stScen$run))
+omScen$quant = factor(omScen$quant, levels = c("B/Bmsy", "F/Fmsy"))
+scenCols = c(Base = "#1b4f72", `Catch constant` = "#1a7a4c", `Catch increase` = "#b03a2e")
+yrPlot = range(c(stScen$year, omScen$year))
+quantPlot = function(q, title, strip = FALSE) {
+  d = subset(stScen, quant == q)
+  om = subset(omScen, quant == q)
+  p = ggplot(d, aes(year, est)) +
+    geom_hline(yintercept = 1, colour = "grey60") +
+    geom_ribbon(aes(ymin = lci, ymax = uci, fill = run), alpha = 0.16, colour = NA) +
+    geom_line(aes(colour = run, linetype = "JABBA"), linewidth = 1.05) +
+    geom_line(data = om, aes(year, est, linetype = "Operating Model"),
+              colour = "black", linewidth = 1.15) +
+    geom_point(data = om, aes(year, est), colour = "black", size = 0.85) +
+    facet_grid(run ~ .) +
+    scale_colour_manual(values = scenCols, guide = "none") +
+    scale_fill_manual(values = scenCols, guide = "none") +
+    scale_linetype_manual(values = c(JABBA = "solid", `Operating Model` = "dashed")) +
+    scale_x_continuous(breaks = seq(yrPlot[1], yrPlot[2], 10)) +
+    expand_limits(y = 0) +
+    labs(x = "Year", y = NULL, title = title) +
+    themeJd() +
+    theme(
+      legend.position = "bottom",
+      plot.title = element_text(size = 14, hjust = 0.5, margin = margin(b = 4)),
+      strip.text.y = element_text(angle = 0, size = 12),
+      axis.text = element_text(size = 11),
+      axis.title = element_text(size = 13),
+      panel.spacing = grid::unit(0.35, "lines")
+    )
+  if (!strip)
+    p = p + theme(
+      strip.background = element_blank(),
+      strip.text = element_blank(),
+      strip.text.y = element_blank(),
+      strip.clip = "off"
+    )
+  p
+}
+print(
+  (quantPlot("B/Bmsy", "B/Bmsy") | quantPlot("F/Fmsy", "F/Fmsy", strip = TRUE)) +
+    plot_layout(guides = "collect") &
+    theme(legend.position = "bottom")
+)
+```
+
+::: caption
+Each row is a catch scenario. In each panel the solid line is that JABBA run and the dashed line is the **Operating Model** under that scenario's catch. The plot shows `r min(dat$year)`–`r max(dat$year)`. In `r max(dat$year)` the base **Operating Model** has $B/B_{\mathrm{MSY}}$ `r fmt(tail(truth$eb, 1) / par["bmsy"])` and $F/F_{\mathrm{MSY}}$ `r fmt(tail(truth$catch / truth$eb, 1) / par["fmsy"])`. In the base run, $B/K$ is `r fmt(lastOf("B/K", ppm))`, `r fmt(lastOf("B/K", ppmConst))` when catch is constant, and `r fmt(lastOf("B/K", ppmUp))` when catch increases. $F/F_{\mathrm{MSY}}$ is `r fmt(lastOf("F/Fmsy", ppm))`, `r fmt(lastOf("F/Fmsy", ppmConst))` and `r fmt(lastOf("F/Fmsy", ppmUp))`.
+:::
+
+## Prior predictive terminal status {#jd-ppm-term}
+
+The terminal year is `r max(dat$year)`. Each scenario compares the JABBA estimate with the **Operating Model** under that scenario's catch.
+
+```{r jd-ppm-term-plot, fig.width=10.2, fig.height=4.8}
+yrT = max(dat$year)
+termOf = function(d, source) {
+  out = subset(d, year == yrT)
+  out$source = source
+  out
+}
+termJ = termOf(stScen, "JABBA")
+termO = termOf(omScen, "Operating Model")
+termLab = function(q) if (q == "B/Bmsy") expression(B/B[MSY]) else expression(F/F[MSY])
+termPlot = function(q) {
+  j = subset(termJ, quant == q)
+  o = subset(termO, quant == q)
+  ggplot(j, aes(run, est, colour = run)) +
+    geom_hline(yintercept = 1, colour = "grey60") +
+    geom_errorbar(aes(ymin = lci, ymax = uci), width = 0.12, linewidth = 0.9,
+                  position = position_nudge(x = -0.14)) +
+    geom_point(aes(shape = "JABBA"), size = 3.4,
+               position = position_nudge(x = -0.14)) +
+    geom_point(data = o, aes(run, est, colour = run, fill = run, shape = "Operating Model"),
+               size = 3.6, stroke = 1.1, position = position_nudge(x = 0.14)) +
+    scale_colour_manual(values = scenCols, guide = "none") +
+    scale_fill_manual(values = scenCols, guide = "none") +
+    scale_shape_manual(values = c(JABBA = 16, `Operating Model` = 23)) +
+    coord_cartesian(ylim = c(0, max(c(j$uci, o$est, 1), na.rm = TRUE) * 1.08)) +
+    labs(x = NULL, y = termLab(q)) +
+    guides(shape = guide_legend(override.aes = list(fill = "grey20", colour = "grey20"))) +
+    themeJd() +
+    theme(legend.position = "bottom",
+          axis.text.x = element_text(size = 13),
+          axis.title.y = element_text(size = 15))
+}
+print(
+  (termPlot("B/Bmsy") | termPlot("F/Fmsy")) +
+    plot_layout(guides = "collect") &
+    theme(legend.position = "bottom")
+)
+```
+
+::: caption
+Circles and intervals are the `r yrT` JABBA estimates. Diamonds are the **Operating Model** under the same catch. In `r yrT` the base **Operating Model** has $B/B_{\mathrm{MSY}}$ `r fmt(subset(termO, run == "Base" & quant == "B/Bmsy")$est)` and $F/F_{\mathrm{MSY}}$ `r fmt(subset(termO, run == "Base" & quant == "F/Fmsy")$est)`. With catch constant the **Operating Model** has `r fmt(subset(termO, run == "Catch constant" & quant == "B/Bmsy")$est)` and `r fmt(subset(termO, run == "Catch constant" & quant == "F/Fmsy")$est)`. With catch increasing it has `r fmt(subset(termO, run == "Catch increase" & quant == "B/Bmsy")$est)` and `r fmt(subset(termO, run == "Catch increase" & quant == "F/Fmsy")$est)`. The JABBA estimates are `r fmt(lastOf("B/Bmsy", ppm))` and `r fmt(lastOf("F/Fmsy", ppm))`, `r fmt(lastOf("B/Bmsy", ppmConst))` and `r fmt(lastOf("F/Fmsy", ppmConst))`, and `r fmt(lastOf("B/Bmsy", ppmUp))` and `r fmt(lastOf("F/Fmsy", ppmUp))`.
+:::
+
+```{r jd-ppm-z-setup, include=FALSE}
+yrZ = max(dat$year)
+zPriorOf = function(x) {
+  hAge = c(harvest(x)[, ac(yrZ)])
+  mAge = c(m(x)[, ac(yrZ)])
+  mz = mean(mAge[hAge >= 0.5 * max(hAge)])
+  mfS = model.frame(FLQuants(catch = catch(x), eb = icesdata::ebiomass(x)), drop = TRUE)
+  hz = tail(mfS$catch / mfS$eb, 1)
+  zz = -log(1 - hz) + mz
+  ff = (1 - exp(-(zz - mz))) / c(par["fmsy"])
+  list(z = zz, ff = ff, prior = jb3_bprior(ff, cv = cv, year = yrZ, type = "ffmsy"))
+}
+zBase = zPriorOf(stk)
+zConst = zPriorOf(stkConst)
+zUp = zPriorOf(stkUp)
+ppmZ = fitPpm(dat$catch, zBase$prior)
+ppmConstZ = fitPpm(catchConst, zConst$prior)
+ppmUpZ = fitPpm(catchUp, zUp$prior)
+```
+
+## Prior predictive status scenarios, Z prior {#jd-ppm-scen-z}
+
+Each run uses its own catch, and no other data. The last prior is the $Z$ prior in `r yrZ` for that scenario.
+
+```{r jd-ppm-scen-z-plot, fig.width=10.4, fig.height=5.45}
+stScenZ = rbind(statusOf(ppmZ, "Base"), statusOf(ppmConstZ, "Catch constant"), statusOf(ppmUpZ, "Catch increase"))
+stScenZ$run = factor(stScenZ$run, levels = c("Base", "Catch constant", "Catch increase"))
+stScenZ$quant = factor(stScenZ$quant, levels = c("B/Bmsy", "F/Fmsy"))
+quantPlotZ = function(q, title, strip = FALSE) {
+  d = subset(stScenZ, quant == q)
+  om = subset(omScen, quant == q)
+  p = ggplot(d, aes(year, est)) +
+    geom_hline(yintercept = 1, colour = "grey60") +
+    geom_ribbon(aes(ymin = lci, ymax = uci, fill = run), alpha = 0.16, colour = NA) +
+    geom_line(aes(colour = run, linetype = "JABBA"), linewidth = 1.05) +
+    geom_line(data = om, aes(year, est, linetype = "Operating Model"),
+              colour = "black", linewidth = 1.15) +
+    geom_point(data = om, aes(year, est), colour = "black", size = 0.85) +
+    facet_grid(run ~ .) +
+    scale_colour_manual(values = scenCols, guide = "none") +
+    scale_fill_manual(values = scenCols, guide = "none") +
+    scale_linetype_manual(values = c(JABBA = "solid", `Operating Model` = "dashed")) +
+    scale_x_continuous(breaks = seq(yrPlot[1], yrPlot[2], 10)) +
+    expand_limits(y = 0) +
+    labs(x = "Year", y = NULL, title = title) +
+    themeJd() +
+    theme(
+      legend.position = "bottom",
+      plot.title = element_text(size = 14, hjust = 0.5, margin = margin(b = 4)),
+      strip.text.y = element_text(angle = 0, size = 12),
+      axis.text = element_text(size = 11),
+      axis.title = element_text(size = 13),
+      panel.spacing = grid::unit(0.35, "lines")
+    )
+  if (!strip)
+    p = p + theme(
+      strip.background = element_blank(),
+      strip.text = element_blank(),
+      strip.text.y = element_blank(),
+      strip.clip = "off"
+    )
+  p
+}
+print(
+  (quantPlotZ("B/Bmsy", "B/Bmsy") | quantPlotZ("F/Fmsy", "F/Fmsy", strip = TRUE)) +
+    plot_layout(guides = "collect") &
+    theme(legend.position = "bottom")
+)
+```
+
+::: caption
+Each row is a catch scenario. In each panel the solid line is that JABBA run and the dashed line is the **Operating Model** under that scenario's catch. The plot shows `r min(dat$year)`–`r max(dat$year)`. The $Z$ prior has median $F/F_{\mathrm{MSY}}$ `r fmt(zBase$ff)`, `r fmt(zConst$ff)` and `r fmt(zUp$ff)`, each with CV `r cv`. In the base run, $B/K$ is `r fmt(lastOf("B/K", ppmZ))`, `r fmt(lastOf("B/K", ppmConstZ))` when catch is constant, and `r fmt(lastOf("B/K", ppmUpZ))` when catch increases. $F/F_{\mathrm{MSY}}$ is `r fmt(lastOf("F/Fmsy", ppmZ))`, `r fmt(lastOf("F/Fmsy", ppmConstZ))` and `r fmt(lastOf("F/Fmsy", ppmUpZ))`.
+:::
+
+## Prior predictive terminal status, Z prior {#jd-ppm-term-z}
+
+The terminal year is `r yrZ`. Each scenario compares the JABBA estimate from that scenario's $Z$ prior with the **Operating Model** under the same catch.
+
+```{r jd-ppm-term-z-plot, fig.width=10.2, fig.height=4.8}
+termJZ = termOf(stScenZ, "JABBA")
+termPlotZ = function(q) {
+  j = subset(termJZ, quant == q)
+  o = subset(termO, quant == q)
+  ggplot(j, aes(run, est, colour = run)) +
+    geom_hline(yintercept = 1, colour = "grey60") +
+    geom_errorbar(aes(ymin = lci, ymax = uci), width = 0.12, linewidth = 0.9,
+                  position = position_nudge(x = -0.14)) +
+    geom_point(aes(shape = "JABBA"), size = 3.4,
+               position = position_nudge(x = -0.14)) +
+    geom_point(data = o, aes(run, est, colour = run, fill = run, shape = "Operating Model"),
+               size = 3.6, stroke = 1.1, position = position_nudge(x = 0.14)) +
+    scale_colour_manual(values = scenCols, guide = "none") +
+    scale_fill_manual(values = scenCols, guide = "none") +
+    scale_shape_manual(values = c(JABBA = 16, `Operating Model` = 23)) +
+    coord_cartesian(ylim = c(0, max(c(j$uci, o$est, 1), na.rm = TRUE) * 1.08)) +
+    labs(x = NULL, y = termLab(q)) +
+    guides(shape = guide_legend(override.aes = list(fill = "grey20", colour = "grey20"))) +
+    themeJd() +
+    theme(legend.position = "bottom",
+          axis.text.x = element_text(size = 13),
+          axis.title.y = element_text(size = 15))
+}
+print(
+  (termPlotZ("B/Bmsy") | termPlotZ("F/Fmsy")) +
+    plot_layout(guides = "collect") &
+    theme(legend.position = "bottom")
+)
+```
+
+::: caption
+Circles and intervals are the `r yrZ` JABBA estimates with that scenario's $Z$ prior. Diamonds are the **Operating Model** under the same catch. In `r yrZ` the base **Operating Model** has $B/B_{\mathrm{MSY}}$ `r fmt(subset(termO, run == "Base" & quant == "B/Bmsy")$est)` and $F/F_{\mathrm{MSY}}$ `r fmt(subset(termO, run == "Base" & quant == "F/Fmsy")$est)`. With catch constant the **Operating Model** has `r fmt(subset(termO, run == "Catch constant" & quant == "B/Bmsy")$est)` and `r fmt(subset(termO, run == "Catch constant" & quant == "F/Fmsy")$est)`. With catch increasing it has `r fmt(subset(termO, run == "Catch increase" & quant == "B/Bmsy")$est)` and `r fmt(subset(termO, run == "Catch increase" & quant == "F/Fmsy")$est)`. The JABBA estimates are `r fmt(lastOf("B/Bmsy", ppmZ))` and `r fmt(lastOf("F/Fmsy", ppmZ))`, `r fmt(lastOf("B/Bmsy", ppmConstZ))` and `r fmt(lastOf("F/Fmsy", ppmConstZ))`, and `r fmt(lastOf("B/Bmsy", ppmUpZ))` and `r fmt(lastOf("F/Fmsy", ppmUpZ))`.
+:::
+
+```{r jd-fit-z-setup, include=FALSE}
+yrZ = max(dat$year)
+hAge = c(harvest(stk)[, ac(yrZ)])
+mAge = c(m(stk)[, ac(yrZ)])
+Mz = mean(mAge[hAge >= 0.5 * max(hAge)])
+Hz = tail(truth$catch / truth$eb, 1)
+Zz = -log(1 - Hz) + Mz
+ffZ = (1 - exp(-(Zz - Mz))) / c(par["fmsy"])
+stZ = jb3_bprior(ffZ, cv = cv, year = yrZ, type = "ffmsy")
+jbdZ = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl")
+prZ = jb3_priors(jbdZ, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"),
+                 status = stZ)
+fitZ = jabba3(jbdZ, prZ, mod, engine = "rtmb", ndraws = 0)
+```
+
+## Status from the Z prior {#jd-status-z}
+
+```{r jd-status-z-plot, echo=TRUE, fig.width=10, fig.height=3.6}
+jbplot_trj(fitZ, type = c("B/Bmsy", "F/Fmsy"), bthr = NULL, blim = NULL)
+```
+
+::: caption
+In `r yrZ` the run with the $Z$ prior has $B/B_{\mathrm{MSY}}$ `r fmt(lastOf("B/Bmsy", fitZ))` (`r fmt(bandOf("B/Bmsy", fitZ, "lci"))`–`r fmt(bandOf("B/Bmsy", fitZ, "uci"))`) and $F/F_{\mathrm{MSY}}$ `r fmt(lastOf("F/Fmsy", fitZ))` (`r fmt(bandOf("F/Fmsy", fitZ, "lci"))`–`r fmt(bandOf("F/Fmsy", fitZ, "uci"))`). The **Operating Model** has `r fmt(tail(truth$eb, 1) / par["bmsy"])` and `r fmt(Hz / par["fmsy"])`.
+:::
+
+## Fit using fishing mortality {#jd-fit-f}
+
+A fit using $F$ takes catch and an auxiliary series of fishing mortality. The abundance index is left out [@kell2025transforming].
+
+```{r jd-fit-f-plot, echo=TRUE, fig.width=10, fig.height=3.1}
+jbdF = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl",
+                auxiliary = datF[c("year", "f")],
+                auxiliary.se = data.frame(year = datF$year, se = datF$se),
+                auxiliary.type = "f")
+prF = jb3_priors(jbdF, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"))
+fitF = jabba3(jbdF, prF, mod, engine = "rtmb", ndraws = 0)
+jbplot_auxfits(fitF)
+```
+
+::: caption
+$F$ is $-\log(1 - \mathrm{catch}/\mathrm{exploitable\ biomass})$ from the **Operating Model**, with lognormal error of SD 0.2, drawn with seed 2026. JABBA3 fits this series as type `f`, with catchability fixed at 1. The fitted series follows the observations.
+:::
+
+## Status from the fit to F {#jd-status-f}
+
+```{r jd-status-f-plot, echo=TRUE, fig.width=10, fig.height=3.6}
+jbplot_trj(fitF, type = c("B/Bmsy", "F/Fmsy"), bthr = NULL, blim = NULL)
+```
+
+::: caption
+In `r max(fitF$years)` the fit to $F$ has $B/B_{\mathrm{MSY}}$ `r fmt(lastOf("B/Bmsy", fitF))` and $F/F_{\mathrm{MSY}}$ `r fmt(lastOf("F/Fmsy", fitF))`. The index fit has `r fmt(last("B/Bmsy"))` and `r fmt(last("F/Fmsy"))`. The **Operating Model** has `r fmt(tail(truth$eb, 1) / par["bmsy"])` and `r fmt(tail(truth$catch / truth$eb, 1) / par["fmsy"])`.
+:::
+
+## Fit with a Z prior {#jd-fit-z}
+
+A companion run uses the catch and a prior on $Z$ in `r max(dat$year)`. The abundance index is left out.
+
+```{r jd-fit-z-plot, echo=TRUE, fig.width=10, fig.height=3.3}
+jbdZ = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl")
+prZ = jb3_priors(jbdZ, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"),
+                 status = stZ)
+fitZ = jabba3(jbdZ, prZ, mod, engine = "rtmb", ndraws = 0)
+jbplot_bprior(fitZ)
+```
+
+::: caption
+$Z$ in `r yrZ` is `r fmt(Zz, 3)`. JABBA takes that prior as a prior on $F/F_{\mathrm{MSY}}$, with median `r fmt(ffZ)` and CV `r cv`. The posterior stays close to the prior.
+:::
+
+## Summary {#jd-summary}
+
+- JABBA is fitted to catch and an abundance index from the **Operating Model**. Diagnostics then ask whether that fit is adequate for use.
+
+- **Internal:** the chains mix, the fit to the index and the residuals are acceptable, and the retrospective status estimates stay consistent with the full fit.
+
+- **External:** the model predicts withheld index observations better than repeating the last observation.
+
+- **Robustness:** Fox and Schaefer still place the stock in the green quadrant. JABBA estimates a higher biomass ratio and a lower fishing-mortality ratio than the **Operating Model**.
+
+- The fit, and the **Operating Model**, both place the stock above $B_{\mathrm{MSY}}$ and below $F_{\mathrm{MSY}}$. The prior predictive run already places the stock in that quadrant, with a wide interval. A fit to $F$ is close to the **Operating Model**. A $Z$ prior keeps $F/F_{\mathrm{MSY}}$ close to that prior.
+
+- This is one realisation of the observation error. Repeating it with other draws would show how stable each result is.
+
+## References {#jd-references}
+
+::: {#refs}
+:::
+
+## JABBA3
+
+Example: https://github.com/Henning-Winker/JABBA3
+
+::: small
+```{r, echo=TRUE, eval=FALSE}
+library(JABBA3)
+data(iccat)
+bet <- iccat$bet
+
+d   <- jb3_data(bet$catch, bet$cpue, bet$se, stock = "bet")   # or FLQuant catch + FLIndices
+pr  <- jb3_priors(d, r = c(0.2, 0.5))                           # JABBA JAGS defaults, FishLife sdb prior
+fit <- jabba3(d, pr, jb3_model(shape = "fox"), ndraws = 1000)   # ~1 s, OSA residuals included
+fit; summary(fit)
+
+plot(fit)                    # one-page summary (3 x 3, as SPiCT plot()); plot(fit, "simple") for 2 x 2
+jbplot_advice(fit); jbplot_kobe(fit); jbplot_fits(fit)
+jbplot_runs(fit); jbplot_spdiags(fit); jbplot_priorpost(fit)
+
+# BioProcDyn workflows, automatic or step by step
+wf <- jabba3(d, pr, jb3_model(shape = "fox"), workflow = "tier2", amat = 3)
+jbplot_steps(wf)
+
+# BioProcDyn recommended configuration: lag at amat + AR(1) process error (rho = 0.75)
+rec <- jabba3(d, pr, jb3_model(shape = "fox", lag = 3, rho = 0.75))
+
+# fast point estimates for simulation testing (~0.1 s per fit)
+fq <- jabba3(d, pr, jb3_model(shape = "fox"), se = FALSE, osa = FALSE)
+
+# full posterior with NUTS
+fn <- jabba3(d, pr, jb3_model(shape = "fox"), engine = "nuts", nuts = list(cores = 3))   # 3 x 4000 iterations, convergence checked
+jb3_nuts_diags(fn)$sampler; jbplot_nutsdiags(fn); jbplot_nuts(fn, "pairs", pars = c("logK", "logr", "logq"))
+
+# retrospective, hindcast, projections, FLR
+rt <- jb3_retro(fit, 5); hc <- jb3_hindcast(fit, 5)
+pj <- jb3_project(fit, fmsy = c(0, 0.5, 0.75, 1, 1.25)); jb3_projtable(pj); jb3_kobematrix(pj)
+jb3_partable(fit); jb3_tstable(fit)
+stk <- jb3_FLStockR(fit, ndraws = 500)               # FLStockR with refpts (Bthr = 0.5, Blim = 0.3 Bmsy)
+jbplot_all(fit, "plots", retro = rt, hc = hc, proj = pj)
+flq <- jb3_flqs(fit)
+```
+:::
