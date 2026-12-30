@@ -106,7 +106,7 @@ Use the rank to justify a robust measure. Do not colour a Kobe cell from an ERA 
 
 ## Indonesia: lowest productivity scores
 
-Mean Patrick **P** from the cached Indonesia life-history file. 1 = low productivity, 3 = high. The plot uses Patrick bins and equal weights. Notebook 03.1 shows the same traits under other scoring choices, and compares taxa with length at maturity divided by maximum length. Susceptibility **S** is not scored in notebook 03.1, so this plot is P only.
+Mean Patrick **P** from the cached Indonesia life-history file. 1 = low productivity, 3 = high. The plot uses Patrick bins and equal weights. Notebook 03.3 shows the same traits under other scoring choices, and compares taxa with length at maturity divided by maximum length. Susceptibility **S** is not scored in notebook 03.3, so this plot is P only.
 
 ```{r psa-plot, fig.width=8.8, fig.height=5.0}
 if (isTRUE(hasIndo) && !is.null(psa) && nrow(psa) && "P" %in% names(psa)) {
@@ -184,7 +184,7 @@ Risk equivalence: thin data means stronger control. A low P does not raise the a
 
 ## Further reading
 
-Notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) builds the Indonesia trait table, Patrick **P**, and size-limit ratios. This deck stands alone for managers. Scientists use the notebook for the trait steps.
+Notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) builds the Indonesia trait table, and [03.3](../../../Rmd/03.3_lh-scores.Rmd) adds Patrick **P** and the size-limit ratios. This deck stands alone for managers. Scientists use the notebooks for the trait steps.
 
 Life-history material for assessment priors is a scientist session. Managers need the rank, the size rule, and the monitoring that follows.
 

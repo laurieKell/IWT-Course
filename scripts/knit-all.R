@@ -50,7 +50,7 @@ if (length(want)) {
     stop("No matching Rmd among: ", paste(want, collapse = ", "))
 }
 
-# Course order: 07.0_advice before 07.1 ... 07.6, then 08.0.
+# Course order: 07.0_advice before 07.1 ... 07.7, then 08.0.
 # Parent notebooks use .0 so a plain filename sort matches this order.
 course_key <- function(path) {
   bn <- sub("[.]Rmd$", "", basename(path))

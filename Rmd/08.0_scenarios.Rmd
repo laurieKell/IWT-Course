@@ -51,6 +51,7 @@ stockID=stockID[!grepl("-(matsel|rand)", stockID)]
 stockID=stockID[!startsWith(stockID, "sma")]
 
 source("../methods/course-style.R")
+source("../methods/jabba-om.R")
 
 readPiece<-function(id, file) {
   p=file.path("../data", id, "RData", paste0(file, ".rds"))
@@ -125,23 +126,9 @@ oneScenario<-function(id) {
     return(NULL)
   }
   om=readRDS(omPath)
+  # omRef() and omPrior() are in methods/jabba-om.R, shared with 04.0.
   ref=tryCatch({
-    eql=om$eql
-    sel=c(landings.sel(eql))
-    sel=sel / max(sel)
-    n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
-    curve=data.frame(
-      f = c(fbar(eql)),
-      eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
-    rp=refpts(eql)
-    fmsy=c(rp["msy", "harvest"])
-    msy=c(rp["msy", "yield"])
-    i=which.min(abs(curve$f - fmsy))
-    K=curve$eb[which.min(curve$f)]
-    ebmsy=curve$eb[i]
-    BmsyK=ebmsy / K
-    r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
-    list(r = r, K = K, BmsyK = BmsyK, MSY = msy)
+    omRef(om$eql)
   }, error = function(e) {
     message(labStock(id), ": equilibrium reference points skipped: ", conditionMessage(e))
     NULL
@@ -155,24 +142,9 @@ oneScenario<-function(id) {
     stringsAsFactors = FALSE)
 
   fit=tryCatch({
-    cv=list(r = 0.25, K = 1, bk = 0.25)
-    cv2lsd=function(cv) sqrt(log(1 + cv^2))
-    stk=FLCore::simplify(om$stk)
-    mf=model.frame(
-      FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
-      drop = TRUE)
-    B1K=mf$ebiomass[which.min(mf$year)] / ref$K
-    se=data.frame(year = mf$year, ebiomass = 0.2)
-    dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
-    pr=jb3_priors(
-      dat,
-      r = c(ref$r, cv2lsd(cv$r)),
-      K = c(ref$K, cv2lsd(cv$K)),
-      bkinit = c(B1K, cv2lsd(cv$bk)),
-      sdb = "igamma",
-      igamma = c(4, 0.01))
-    model=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
-    jabba3(dat, pr, model, ndraws = 0, osa = FALSE)
+    p=omPrior(om, id,
+      cv = list(r = 0.25, K = 1, bk = 0.25))
+    jabba3(p$dat, p$pr, p$model, ndraws = 0, osa = FALSE)
   }, error = function(e) {
     message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
     NULL

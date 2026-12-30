@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook draws Kobe plots for Indian Ocean blue shark: the phase plot, an MVLN cloud of the SS3 status, a JABBA Kobe plot, and a Kobe II strategy matrix. The marked block can be changed for another stock.
+This notebook draws Kobe plots for Indian Ocean blue shark: the phase plot, an MVLN cloud of the SS3 status, a JABBA Kobe plot, projections at $F = 0$ and $F = F_{MSY}$, and a Kobe II strategy matrix. The marked block can be changed for another stock.
 
 The JABBA fit uses a prior on \(r\). The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
 
@@ -141,7 +141,7 @@ u=readRDS(file.path(dataDir, "RData", "cpue.rds"))
 
 ## Objects
 
-Sub-document of `07.0_advice.Rmd` (the point status). Kobe-type figures for the managers and scientists courses: the SS3 phase plot, an MVLN cloud, a JABBA3 Kobe, and Kobe II strategy matrices from $F = 0$ / $F = F_{MSY}$ and from constant-catch grids $0,\ldots,\mathrm{MSY}$. Forecasts at $F = 0$ and $F = F_{MSY}$ are `07.2_forecast-mvln-bsh-io.Rmd`. SS3 is not re-fitted.
+Sub-document of `07.0_advice.Rmd` (the point status). Kobe-type figures for the managers and scientists courses: the SS3 phase plot, an MVLN cloud, a JABBA3 Kobe, and Kobe II strategy matrices from $F = 0$ / $F = F_{MSY}$ and from constant-catch grids $0,\ldots,\mathrm{MSY}$. The projections carry the fit draws and process error. SS3 is not re-fitted. The JABBA3 user guide is in the [package repository](https://github.com/Henning-Winker/JABBA3) (`inst/guide`).
 
 | Object | Contents |
 |:---|:---|
@@ -244,6 +244,15 @@ if (!isTRUE(runMvln)) {
   print(pCloud)
   iFig=iFig+1
   cat("\n\n**Figure 07.1.**", iFig, " MVLN cloud of the terminal SS3 status. Grey points are joint draws. The black point is the maximum-likelihood estimate.\n\n", sep = "")
+
+  print(knitr::kable(
+    data.frame(
+      Item = c("Terminal year", "Draws", "Median B/Bmsy", "Median F/Fmsy"),
+      Value = c(
+        ey, nrow(dr),
+        sprintf("%.2f", median(dr[[stockCol]], na.rm = TRUE)),
+        sprintf("%.2f", median(dr[[harvCol]], na.rm = TRUE)))),
+    col.names = c("Item", "Value")))
 }
 ```
 
@@ -263,6 +272,10 @@ if (!isTRUE(runJabba)) {
   catch=catch[catch$year >= meta$startyr & catch$year <= meta$endyr, ]
   dg=u
   years=sort(unique(dg$year))
+  missing=setdiff(indices, unique(as.character(dg$name)))
+  if (length(missing))
+    stop("Index not in cpue.rds: ", paste(missing, collapse = ", "),
+         "\nAvailable: ", paste(unique(as.character(dg$name)), collapse = ", "))
   cpue=data.frame(year = years)
   for (nm in indices) {
     sub=dg[dg$name == nm, c("year", "obs")]
@@ -281,7 +294,7 @@ if (!isTRUE(runJabba)) {
 
 **Figure 07.1.**`r iFig=iFig+1; iFig` JABBA3 Kobe plot for Indian Ocean blue shark, fitted to the same catch and CPUE extract.
 
-# Example: Kobe II strategy matrices
+# Example: projections and Kobe II strategy matrices
 
 Two projection sets:
 
@@ -290,6 +303,8 @@ Two projection sets:
    `MSY * seq(0, 1, length.out = 21)`
 
 ## F = 0 and F = FMSY
+
+`fmsy` is a vector of $F/F_{MSY}$ multipliers. Uncertainty is the fit draws plus process error (`procerr = "ar1"`).
 
 ```{r kobe-matrix-f, message=FALSE}
 if (!exists("fit")) {
@@ -321,7 +336,21 @@ if (exists("projF"))
           ggtitle(paste("Projections F=0 vs F=Fmsy —", stockId)))
 ```
 
-**Figure 07.1.**`r iFig=iFig+1; iFig` Projected B/Bmsy and F/Fmsy at F = 0 and F = Fmsy.
+**Figure 07.1.**`r iFig=iFig+1; iFig` Projected B/Bmsy and F/Fmsy at F = 0 and F = Fmsy. Uncertainty is the fit draws plus AR(1) process error.
+
+End-year values by scenario:
+
+```{r project-table, echo=FALSE}
+if (exists("projF")) {
+  pe=projF$ts[projF$ts$year == max(projF$ts$year) &
+                projF$ts$quant %in% c("B/Bmsy", "F/Fmsy"), ]
+  knitr::kable(
+    pe[, intersect(names(pe),
+                   c("scenario", "quant", "year", "est", "med", "q50",
+                     "lci", "uci", "q05", "q95"))],
+    digits = 3, row.names = FALSE)
+}
+```
 
 ## Constant catch from 0 to MSY
 
@@ -422,6 +451,7 @@ if (exists("fit") && !is.null(fit$draws) && !is.null(fit$draws[["B/Bmsy"]])) {
 | MVLN cloud | Scientists / advice | How wide is the terminal status under asymptotic uncertainty? |
 | `ss3plot_kobe` lag 0 / 1 | Scientists | Does pairing $F_y$ with $B_y$ or $B_{y+1}$ change the story? |
 | JABBA3 Kobe | Scientists | Same axes from a biomass-dynamic fit to catch and CPUE |
+| Projections at $F = 0$ and $F_{MSY}$ | Scientists | How do $B/B_{MSY}$ and $F/F_{MSY}$ move, and how wide is the interval? |
 | K2SM (F scenarios) | Managers | Under $F = 0$ or $F_{MSY}$, chance of the green cell over time |
 | K2SM (catch 0–MSY) | Managers | Which constant catch keeps a stated probability of green |
 

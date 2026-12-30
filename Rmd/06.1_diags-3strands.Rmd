@@ -11,7 +11,9 @@ output:
     toc_depth: 2
 ---
 
-This notebook is a checklist of the three diagnostic strands, with worked examples from @kellcardinale2026strands. It is a sub-document of `06.0_diags.Rmd`. The cookbook diagnostics are those of @carvalho2021cookbook.
+This notebook is a checklist of the three diagnostic strands, with worked examples from @kellcardinale2026strands. It then places the peel-back diagnostics on those strands: the retrospective (Mohn's rho), the hindcast (MASE against a persistence forecast) and the backtest (the assessment and harvest control rule replayed on history). It is a sub-document of `06.0_diags.Rmd`. The cookbook diagnostics are those of @carvalho2021cookbook.
+
+Retrospective patterns are those discussed by @hurtadoferro2015retro. Hindcast prediction skill is @kell2016hindcast and @kell2021validation.
 
 A life-history prior can be a demographic rate or a production rate. The demographic rate is the intrinsic rate from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in `03.0_priors.Rmd`.
 
@@ -37,7 +39,7 @@ suppressPackageStartupMessages({
 
 ## Change this block
 
-Change only this block, knit, and match the table for that example.
+Change only this block, knit, and match the tables for that example and that procedure.
 
 ```{r inputs}
 # Worked examples from 3diagsV4:
@@ -50,19 +52,28 @@ Change only this block, knit, and match the table for that example.
 #   "oceanicWhitetip" no assessment; retention ban; ERA only
 
 example="cephalopod"
+
+# Which peel-back procedure to walk:
+#   "retrospective"  Mohn's rho; within-model peels
+#   "hindcast"       MASE vs persistence; withheld index years
+#   "backtest"       assessment + HCR replayed on history
+
+procedure="hindcast"
 ```
 
 ## Objects
 
-A checklist, not a fit. Peel-back (retrospective, hindcast, backtest) is `06.2_diags-peelback.Rmd`. After matching the table for an example, score your own stock in the same three columns.
+A checklist, not a fit. After matching the table for an example, score your own stock in the same three columns.
 
 | Object | Contents |
 |:---|:---|
 | `example` | Selected worked example (set in the marked block) |
-| `catalogue` | List of examples: label, stock, method, failure mode, and the internal / external / robustness checks |
+| `catalogue` | List of examples: label, stock, method, failure mode, and the internal / external / robustness checks. Blue shark and shortfin mako also have `peel`, the peel-back that matters for that stock |
 | `ex` | The selected entry of `catalogue` |
+| `procedure` | Selected peel-back procedure (set in the marked block) |
+| `peels`, `px` | The three procedures, and the selected one: label, strand, what to do, what not to confuse it with, MSE link, and what to leave with |
 | `rows` | Checklist of the selected example by strand |
-| `their_*`, `*_score`, `adviceSentence` | Your own case, scored on the three strands |
+| `theirStock`, `theirMethod`, `*Score`, `have*`, `whichMovesAdvice`, `adviceSentence` | Your own case, scored on the three strands and the three procedures |
 
 ```{r catalogue, echo=FALSE}
 catalogue=list(
@@ -153,7 +164,22 @@ catalogue=list(
       "SS3 vs JABBA agreement on quadrant; disagreement would force an ensemble narrative",
       "Projections at reconstructed catch: P(F > FMSY) under catch multipliers"
     ),
-    leaveWith = "A green median is not the advice. Record which catch series the advice rests on, and which diagnostic would move it."
+    leaveWith = "A green median is not the advice. Record which catch series the advice rests on, and which diagnostic would move it.",
+    peel = list(
+      label = "IOTC blue shark — which peel-back matters",
+      strand = "External scale of catch + Robustness of 'no increase'",
+      do = c(
+        "Internal: residual and retrospective checks on the SS3 base case",
+        "External: hindcast CPUE; confront nominal vs reconstructed catch as independent scale evidence",
+        "Robustness: projections under catch multipliers on the reconstructed series"
+      ),
+      not = c(
+        "Do not treat the green cell as validation of the catch history",
+        "Do not call residual agreement a hindcast"
+      ),
+      mse = "Advice is precautionary because of catch-series uncertainty, not because Internal diagnostics failed.",
+      leaveWith = "Sentence: green status, advice driven by which catch series, which peel-back would move it."
+    )
   ),
   shortfinMako = list(
     label = "IOTC shortfin mako",
@@ -175,7 +201,22 @@ catalogue=list(
       "Central tendency for targets; tail probabilities for limits",
       "Catch limit at 1,217 t for 50% green in 10 years — shift r or catch and re-score"
     ),
-    leaveWith = "Advice is an ensemble risk statement. Record the risk tolerance and whether discards are in the catch."
+    leaveWith = "Advice is an ensemble risk statement. Record the risk tolerance and whether discards are in the catch.",
+    peel = list(
+      label = "IOTC shortfin mako — ensemble as robustness",
+      strand = "Robustness (weight of evidence) + External (discards / PRM)",
+      do = c(
+        "Internal: residuals per ensemble member",
+        "External: dead discards and post-release mortality in the catch currency",
+        "Robustness: nine-model cloud; P(green in 10 years) at 1,217 t with stated risk tolerance"
+      ),
+      not = c(
+        "Do not report only the median cell when ~half the ensemble disagrees",
+        "Do not treat a projection that omits discards as the same backtest"
+      ),
+      mse = "The catch limit is a total-mortality strategy. Backtests and projections must use that currency.",
+      leaveWith = "Risk tolerance, catch currency (landings vs total deaths), and ensemble weight in the red cell."
+    )
   ),
   oceanicWhitetip = list(
     label = "IOTC oceanic whitetip",
@@ -201,6 +242,55 @@ catalogue=list(
   )
 )
 
+# The three peel-back procedures.
+peels=list(
+  retrospective = list(
+    label = "Within-model retrospective",
+    strand = "Internal (consistency of estimates over peels)",
+    do = c(
+      "Refit ending in Y, Y-1, …, Y-n with everything else fixed",
+      "Compare terminal-year estimates from each peel to the same year in the full run",
+      "Summarise with Mohn's rho; investigate |rho| > ~0.20 (long-lived) or ~0.30 (short-lived)"
+    ),
+    not = c(
+      "Not a historical retrospective of successive published assessments (those confound data, model, and team)",
+      "A low rho is necessary but not sufficient: the model can be internally consistent and still wrong"
+    ),
+    mse = "Persistent patterns should be reproducible in the OM if the assessment is used inside an MP.",
+    leaveWith = "rho and the pattern for SSB and F. State whether the pattern would change the advice."
+  ),
+  hindcast = list(
+    label = "Hindcast cross-validation",
+    strand = "External (prediction skill on observables)",
+    do = c(
+      "For each peel, refit to data up to Y-p and predict withheld index/CPUE years",
+      "Score with MASE against a naive persistence forecast",
+      "MASE < 1: useful skill; MASE ≥ 1: no better than persistence"
+    ),
+    not = c(
+      "Not the same as residual plots on fitted years",
+      "Not a test of latent SSB against itself"
+    ),
+    mse = "If the assessment cannot hindcast the data stream the MP will see, the OM/observation model is a weak basis for claiming robustness.",
+    leaveWith = "MASE by index. Name the series with no skill."
+  ),
+  backtest = list(
+    label = "Backtesting the management strategy",
+    strand = "Robustness of the full advice loop",
+    do = c(
+      "Year by year: assess with only then-available data, apply the HCR, implement catch, step forward",
+      "Score P(SSB < Blim), P(F > FMSY), mean yield, advice stability",
+      "Use the same objectives as the MSE"
+    ),
+    not = c(
+      "Not only re-fitting the assessment: the HCR and implementation are part of the test",
+      "Not a substitute for a designed MSE, but the empirical counterpart on history"
+    ),
+    mse = "Backtesting is closed-loop on history; MSE is closed-loop on an OM. Both ask whether the strategy meets objectives.",
+    leaveWith = "Whether the candidate strategy would have met the risk tolerance on the historical path."
+  )
+)
+
 ok=example %in% names(catalogue)
 if (!ok) {
   stop(
@@ -209,6 +299,10 @@ if (!ok) {
   )
 }
 ex=catalogue[[example]]
+if (!procedure %in% names(peels)) {
+  stop("procedure must be one of: ", paste(names(peels), collapse = ", "))
+}
+px=peels[[procedure]]
 ```
 
 # Example: the three strands
@@ -250,7 +344,58 @@ knitr::kable(rows)
 
 **They leave with (this example).** `r ex$leaveWith`
 
-# Example 3: map to verification / validation
+# Example 3: three peel-back procedures
+
+Three procedures all withhold recent data and re-run the assessment. They answer different questions. Mixing them up is a common review error.
+
+Source: the peel-back section of @kellcardinale2026strands.
+
+| Procedure | Strand | Quantity scored | Reference | Score | Failure mode |
+|:---|:---|:---|:---|:---|:---|
+| **Retrospective** | Internal | Latent states (SSB, F, R) | Full-data estimates | Mohn's rho; peel pattern for SSB, F | Internal inconsistency as years are added |
+| **Hindcast** | External | Observable indices / CPUE | Withheld observations | MASE (or equivalent) on withheld indices | No prediction skill |
+| **Backtest** | Robustness | Full management strategy | Management objectives | Objective metrics under the HCR on history | Strategy fails closed-loop |
+
+## The procedure you selected
+
+```{r show-procedure, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Item = c("Procedure", "Strand", "They leave with"),
+    Value = c(px$label, px$strand, px$leaveWith)
+  ),
+  col.names = c("Item", "Value")
+)
+```
+
+```{r do, echo=FALSE}
+knitr::kable(data.frame(Do = px$do), col.names = "Do")
+```
+
+```{r not, echo=FALSE}
+knitr::kable(data.frame(`Do not` = px$not), col.names = "Do not confuse with")
+```
+
+**MSE link.** `r px$mse`
+
+## The peel-back that matters for this stock
+
+```{r peel-stock, echo=FALSE, results="asis"}
+# Filled for blueShark and shortfinMako.
+if (is.null(ex$peel)) {
+  cat("No stock-specific peel-back is recorded for this example. Set `example` to `blueShark` or `shortfinMako` to see one.\n")
+} else {
+  print(knitr::kable(
+    data.frame(
+      Item = c("Stock", "Strand", "They leave with", "MSE link"),
+      Value = c(ex$peel$label, ex$peel$strand, ex$peel$leaveWith, ex$peel$mse)),
+    col.names = c("Item", "Value")))
+  print(knitr::kable(data.frame(Do = ex$peel$do), col.names = "Do"))
+  print(knitr::kable(data.frame(Not = ex$peel$not), col.names = "Do not"))
+}
+```
+
+# Example 4: map to verification / validation
 
 Same vocabulary as the paper. Use it when someone says the model is “validated” after a residual plot.
 
@@ -260,11 +405,11 @@ Same vocabulary as the paper. Use it when someone says the model is “validated
 | External | Validation against held-out or independent evidence | Predictions or biology outside the likelihood hold |
 | Robustness | Structural validation for the decision | Advice does not flip under pre-specified alternatives |
 
-Self-test (simulate from the fitted model and refit) is **Internal**. Cross-test (fit a different structure to the same data, or fit under wrong assumptions) is **Robustness**. Hindcast against withheld observations is **External**.
+Self-test (simulate from the fitted model and refit) is **Internal**. Cross-test (fit a different structure to the same data, or fit under wrong assumptions) is **Robustness**. Hindcast against withheld observations is **External**. A self-test is not a substitute for a hindcast or a backtest.
 
-# Example 4: your case
+# Example 5: your case
 
-Change only this block for the stock you brought. Score each strand as `pass`, `partial`, `fail`, or `missing`. A blank strand is `missing`.
+Change only this block for the stock you brought. Score each strand, and each peel-back procedure, as `pass`, `partial`, `fail`, or `missing`. A blank strand is `missing`.
 
 ```{r their-case}
 theirStock="type the stock name"
@@ -272,6 +417,10 @@ theirMethod="SS3 / JABBA / depletion / UWTV / ERA / other"
 internalScore="partial"   # pass | partial | fail | missing
 externalScore="missing"
 robustnessScore="missing"
+haveRetro="missing"
+haveHindcast="missing"
+haveBacktest="missing"
+whichMovesAdvice="retro / hindcast / backtest / none yet"
 adviceSentence="one sentence: what the three strands allow you to say"
 ```
 
@@ -281,11 +430,15 @@ knitr::kable(
     Item = c(
       "Stock", "Method",
       "Internal", "External", "Robustness",
+      "Retrospective", "Hindcast", "Backtest",
+      "Which would move the advice",
       "Advice sentence"
     ),
     Value = c(
       theirStock, theirMethod,
       internalScore, externalScore, robustnessScore,
+      haveRetro, haveHindcast, haveBacktest,
+      whichMovesAdvice,
       adviceSentence
     )
   ),
@@ -302,10 +455,10 @@ Rules for the scores:
 
 If Internal is pass and External and Robustness are missing, the product is a fitted model, not advice-ready evidence. Say that in the sentence.
 
-# Example 5: switch example and re-knit
+# Example 6: switch example and re-knit
 
-Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in Example 1. Then set it to your IOTC analogue (`blueShark`, `shortfinMako`, or `oceanicWhitetip`) and fill Example 4.
+Set `example` to each of `cephalopod`, `mesopelagic`, and `nephrops` once, and match the failure mode in Example 1. Set `procedure` to each of `retrospective`, `hindcast` and `backtest` once, and match Example 3. Then set it to your IOTC analogue (`blueShark`, `shortfinMako`, or `oceanicWhitetip`) and fill Example 5.
 
-Someone without a case uses `shortfinMako`: Internal partial (ensemble residuals unevenly reported), External partial (mortality and codes), Robustness pass (nine-model weight of evidence is the advice).
+Someone without a case uses `shortfinMako`: Internal partial (ensemble residuals unevenly reported), External partial (mortality and codes), Robustness pass (nine-model weight of evidence is the advice). Among the procedures, retrospective is often partial, hindcast is often missing in the summary, and backtest/projection is present as the 10-year green probability at 1,217 t.
 
 # References

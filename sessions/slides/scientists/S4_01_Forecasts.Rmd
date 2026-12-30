@@ -29,9 +29,9 @@ execute:
 
 The Kobe framework introduced the advice problem at the start: [Kobe framework](S1_01_KobeFramework.Rmd) and [07](../../../Rmd/07.0_advice.Rmd). This hour is forecasts and advice ([@iotc2025bsh]; [@walterwinker2020k2sm]). A model should pass its diagnostics before it is projected ([S2_01](S2_01_JABBA.Rmd)).
 
-- Notebook [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) projects Indian Ocean blue shark at $F = 0$ and $F = F_{\mathrm{MSY}}$, and draws the MVLN status cloud from SS3.
+- Notebook [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) projects Indian Ocean blue shark at $F = 0$ and $F = F_{\mathrm{MSY}}$, and draws the MVLN status cloud from SS3.
 - A Kobe II matrix is advice under constant catch or constant $F$: the probability of staying in the green cell.
-- `07.2` writes no cache. These slides use objects already in `data/bsh-iotc/RData/`.
+- These slides use objects already in `data/bsh-iotc/RData/`.
 - Forecast numbers below are read from those files. None are invented.
 
 Class does not re-run SS3 or a JABBA NUTS fit for this deck.
@@ -116,37 +116,37 @@ A forecast starts from the current Kobe point. Indian Ocean SS3 in `r if (!is.nu
 
 Current-state figures stay on [S1_01_KobeFramework](S1_01_KobeFramework.Rmd).
 
-## What notebook 07.2 actually computes {#fc-072}
+## What notebook 07.1 actually computes {#fc-071}
 
-[07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) is the worked forecast notebook.
+[07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) is the worked forecast notebook.
 
 1. Read catch from `flstock.rds` and CPUE from `cpue.rds` for `S1_JPN`, `S3_EU_ESP` and `S4_TWN`.
-2. Fit JABBA3 with the marked Schaefer priors, `ndraws = 500`.
+2. Fit JABBA3 with the marked Schaefer priors, `ndraws = 400`.
 3. Project 10 years at $F = 0$ and $F = F_{\mathrm{MSY}}$, with process error.
 4. If `Report.sso` has a covariance matrix, draw an MVLN status cloud ([@kell2023kobe]; [@winker2019kobe]).
-5. SS3 is not re-fitted. The notebook writes nothing.
+5. SS3 is not re-fitted. The notebook writes `kobe2jabba.rds` and `kobeJabba.rds`.
 
 The marked block can be changed for another stock. The default stock is `bsh-iotc`.
 
-## How to run 07.2, and what these slides use instead {#fc-run}
+## How to run 07.1, and what these slides use instead {#fc-run}
 
 ```r
 # working directory: the project folder
-knitr::purl("Rmd/07.2_forecast-mvln-bsh-io.Rmd", output = "scripts/07.2_forecast-mvln-bsh-io.R")
+knitr::purl("Rmd/07.1_kobe-bsh-io.Rmd", output = "scripts/07.1_kobe-bsh-io.R")
 ```
 
 | Product | Live source | Cache used on these slides |
 |:---|:---|:---|
-| MVLN status cloud | `07.2`, from `Report.sso` | `kobePhase.rds` from `01` |
-| $F = 0$ and $F = F_{\mathrm{MSY}}$ | `07.2` trajectories | `kobe2jabba.rds` `$f`, written by `07.1` |
+| MVLN status cloud | `07.1`, from `Report.sso` | `kobePhase.rds` from `01` |
+| $F = 0$ and $F = F_{\mathrm{MSY}}$ | `07.1` trajectories | `kobe2jabba.rds` `$f`, written by `07.1` |
 | Constant-catch advice | Kobe II matrix | `kobe2iotc.rds` `$pooled` |
-| Biomass trajectories | `jbplot_projection` in `07.2` | No trajectory cache. Open the knitted notebook |
+| Biomass trajectories | `jbplot_projection` in `07.1` | No trajectory cache. Open the knitted notebook |
 
 If a cache is missing, that plot is omitted. The published advice text still stands.
 
 ## MVLN status cloud from the cache {#fc-mvln}
 
-`kobePhase.rds` stores terminal-year joint draws: `iter`, `year`, `stock` ($B/B_{\mathrm{MSY}}$), `harvest` ($F/F_{\mathrm{MSY}}$). That is the status cloud `07.2` redraws from the SS3 report when covariance is present ([@kell2023kobe]).
+`kobePhase.rds` stores terminal-year joint draws: `iter`, `year`, `stock` ($B/B_{\mathrm{MSY}}$), `harvest` ($F/F_{\mathrm{MSY}}$). That is the status cloud `07.1` redraws from the SS3 report when covariance is present ([@kell2023kobe]).
 
 ```{r mvln-plot, echo=FALSE, fig.width=7.2, fig.height=4.6}
 if (is.null(cloud) || !nrow(cloud)) {
@@ -184,15 +184,15 @@ if (is.null(cloud) || !nrow(cloud)) {
 - The median should sit near the SS3 Kobe point from `kobe.rds`.
 - A cloud that stays inside one cell supports a point-status sentence. A cloud that crosses an axis does not.
 - This Indian Ocean cloud is the SS3 approximation already saved by `01`. It is not a JABBA posterior.
-- `07.2` uses the same idea after reading `CoVar` from the report. If covariance is absent, that live block is skipped and the saved cloud remains the figure to read.
+- `07.1` uses the same idea after reading `CoVar` from the report. If covariance is absent, that live block is skipped and the saved cloud remains the figure to read.
 
 ## F = 0 and F = Fmsy {#fc-f}
 
-`07.2` plots projected $B/B_{\mathrm{MSY}}$ under $F = 0$ and $F = F_{\mathrm{MSY}}$. No trajectory object is saved. The strategy matrix for those two $F$ scenarios is cached as `kobe2jabba.rds` `$f`, with cells equal to P(green) in percent of draws ([@walterwinker2020k2sm]).
+`07.1` plots projected $B/B_{\mathrm{MSY}}$ under $F = 0$ and $F = F_{\mathrm{MSY}}$. No trajectory object is saved. The strategy matrix for those two $F$ scenarios is cached as `kobe2jabba.rds` `$f`, with cells equal to P(green) in percent of draws ([@walterwinker2020k2sm]).
 
 ```{r f-matrix, echo=FALSE, fig.width=8.6, fig.height=3.6}
 if (!hasFmat) {
-  cat("kobe2jabba.rds does not contain the F=0 / F=Fmsy matrix, so that plot is omitted. Notebook 07.2 produces the projection.\n")
+  cat("kobe2jabba.rds does not contain the F=0 / F=Fmsy matrix, so that plot is omitted. Notebook 07.1 produces the projection.\n")
 } else {
   print(plotK2(k2$f, "F scenario"))
 }
@@ -227,7 +227,7 @@ Cells are P(green): biomass at least $B_{\mathrm{MSY}}$ and $F$ at most $F_{\mat
 - These course matrices report P(green). The published IOTC strategy figure on the Kobe deck reports the chance of violating a reference point. Read the caption before comparing a cell.
 - `07.1` also writes a finer JABBA catch grid in `kobe2jabba.rds` `$catch`. Open that file if you need steps between 0 and the JABBA MSY scale.
 
-The matrix is the forecast product. The trajectory plot in `07.2` shows the same idea as biomass paths.
+The matrix is the forecast product. The trajectory plot in `07.1` shows the same idea as biomass paths.
 
 ## Published advice, without a new projection {#fc-published}
 
@@ -265,13 +265,13 @@ Then stop. Choosing the measure is a Commission decision. MCS is whether that me
 
 ## Summary {#fc-summary}
 
-- [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) projects $F = 0$ and $F = F_{\mathrm{MSY}}$ and draws an MVLN cloud. It writes no cache.
+- [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) projects $F = 0$ and $F = F_{\mathrm{MSY}}$, draws an MVLN cloud, and writes the JABBA matrices.
 - These slides read `kobePhase.rds` for the status cloud and `kobe2jabba.rds` / `kobe2iotc.rds` for P(green) matrices.
-- Trajectory plots are left to the knitted `07.2` page, so that no JABBA NUTS run is repeated here.
+- Trajectory plots are left to the knitted `07.1` page, so that no JABBA NUTS run is repeated here.
 - Published IOTC advice remains: no increase in catch until the catch series is revised ([@iotc2025bsh]).
 - A Kobe II matrix is advice under constant catch or $F$. It is not a harvest control rule.
 
-Notebook: [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd). Related: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd), [S1_01_KobeFramework](S1_01_KobeFramework.Rmd).
+Notebook: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd). Related: [S1_01_KobeFramework](S1_01_KobeFramework.Rmd).
 
 ## References {#fc-references}
 

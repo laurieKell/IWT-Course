@@ -51,7 +51,7 @@ themeLh = function() {
 
 indoPath = file.path("..", "..", "..", "data", "indonesia", "lh-indonesia.rds")
 if (!file.exists(indoPath))
-  stop("Missing ", indoPath, ". Knit Rmd/03.1_lh-indonesia.Rmd first.")
+  stop("Missing ", indoPath, ". Knit Rmd/03.1_lh-indonesia.Rmd, then Rmd/03.3_lh-scores.Rmd.")
 indo = suppressWarnings(readRDS(indoPath))
 elasmo = indo$elasmo
 avail = indo$avail
@@ -127,7 +127,7 @@ This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)). Life
 6. **Value of information.** Better data help when they change the product used for advice.
 7. **Research questions.** Susceptibility as swept area times habitat.
 
-Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd). The operating model is the next session ([S1_04](S1_04_OperatingModel.Rmd)); `03.2` reads it, so it is run there. The priors are used in JABBA ([S2_01](S2_01_JABBA.Rmd)), and growth, $M$ and maturity in FLicc ([S2_02](S2_02_FLicc.Rmd)).
+Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.3](../../../Rmd/03.3_lh-scores.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd). The operating model is the next session ([S1_04](S1_04_OperatingModel.Rmd)); `03.2` reads it, so it is run there. The priors are used in JABBA ([S2_01](S2_01_JABBA.Rmd)), and growth, $M$ and maturity in FLicc ([S2_02](S2_02_FLicc.Rmd)).
 
 ## Indonesian sharks and rays {#lh-list}
 
@@ -175,7 +175,7 @@ Most species have length-based indicators or an ecological risk assessment recor
 
 ## Products from the same traits {#lh-products}
 
-FishLife supplies trait means. [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) turns those traits into several products. Each product answers its own question.
+FishLife supplies trait means. [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) and [03.3](../../../Rmd/03.3_lh-scores.Rmd) turn those traits into several products. Each product answers its own question.
 
 | Product | What it is | Use on this list |
 |:---|:---|:---|
@@ -202,7 +202,7 @@ Ecological risk assessment ranks species by the risk that fishing will deplete t
 | $L_{50}$, $F_{\mathrm{MSY}}$ | Maturity and a harvest reading beside the rank |
 | Taxon match | Data quality of the prediction |
 
-FishBase maximum length can supply the size attribute when the recorded length is total length. Susceptibility needs fishery overlap, selectivity, and survival after release. [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) leaves susceptibility unscored.
+FishBase maximum length can supply the size attribute when the recorded length is total length. Susceptibility needs fishery overlap, selectivity, and survival after release. [03.3](../../../Rmd/03.3_lh-scores.Rmd) leaves susceptibility unscored.
 
 ## Taxon matching {#lh-match}
 
@@ -301,7 +301,7 @@ The IOTC shark assessment puts $\lambda$ from a Leslie matrix on the productivit
 | Uncertainty | Hidden inside a bin | Carried by draws of the traits |
 | Compared with $F$ | No | Yes, once $S$ is also a rate |
 
-Blue shark shows the consequence of the trait source. The FishLife rate of `r fmt(rates$rDemo, 3)` scores 1 on the bins in [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), where the cut is 0.16. The ICCAT rates of 0.385 and 0.299 [@cortes2023vital] score 2.
+Blue shark shows the consequence of the trait source. The FishLife rate of `r fmt(rates$rDemo, 3)` scores 1 on the bins in [03.3](../../../Rmd/03.3_lh-scores.Rmd), where the cut is 0.16. The ICCAT rates of 0.385 and 0.299 [@cortes2023vital] score 2.
 
 # Parameters and priors
 
@@ -531,9 +531,9 @@ Medians: FLife SSB `r fmt(median(prod$rSsb, na.rm = TRUE), 3)`, FLife EB `r fmt(
 
 ## Scoring choices on the same traits {#lh-choices}
 
-The traits stay the same when a scoring choice changes. [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) records the choices used for the worked $P$, and other choices used in published scores. The table is a record of those choices.
+The traits stay the same when a scoring choice changes. [03.3](../../../Rmd/03.3_lh-scores.Rmd) records the choices used for the worked $P$, and other choices used in published scores. The table is a record of those choices.
 
-| Choice | Worked score in 03.1 | Other recorded choices |
+| Choice | Worked score in 03.3 | Other recorded choices |
 |:---|:---|:---|
 | Attributes | $r$, maximum age, length, $k$, $M$, age at maturity | Fecundity, $L_{50}$, $L_{50}/L_{\max}$ ([@lucenafredou2017psa]) |
 | Rate entered as $r$ | FishLife demographic $r$ | Leslie $r$ at the same trait means |
@@ -840,7 +840,7 @@ Blue shark is the test case. It has operating models, so $U$ from overlap can be
 - Better information is valuable when it changes the ranking, the prior, or the control.
 - $S$ as swept area times habitat would put susceptibility on the same scale as $P$. That is a research question.
 
-Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd). Next session: [S1_04](S1_04_OperatingModel.Rmd), with [03.2](../../../Rmd/03.2_bsh-prior.Rmd). Compare with [Kobe framework](S1_01_KobeFramework.Rmd).
+Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.3](../../../Rmd/03.3_lh-scores.Rmd). Next session: [S1_04](S1_04_OperatingModel.Rmd), with [03.2](../../../Rmd/03.2_bsh-prior.Rmd). Compare with [Kobe framework](S1_01_KobeFramework.Rmd).
 
 Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It reads `data/lhs.RData`. See [what-if apps](../../../shiny/README.md).
 

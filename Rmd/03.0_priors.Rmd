@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook uses life-history traits to develop priors for surplus-production assessments. The comparison of life-history products is `03.1_lh-indonesia.Rmd`. The data-rich example is blue shark (`03.2_bsh-prior.Rmd`), where the same rates can be compared with the conditioned operating model (`02.0_cond-om.Rmd`).
+This notebook uses life-history traits to develop priors for surplus-production assessments. The comparison of life-history products is `03.1_lh-indonesia.Rmd` for traits, rates and priors, and `03.3_lh-scores.Rmd` for productivity scores and length ratios. The data-rich example is blue shark (`03.2_bsh-prior.Rmd`), where the same rates can be compared with the conditioned operating model (`02.0_cond-om.Rmd`).
 
 The demographic rate is the intrinsic rate of increase from survival and spawning output. The production rate is the \(r\) of a surplus-production model. The definitions are in Rates. JABBA3 and SPiCT use the production rate.
 
@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-This notebook reads FishLife trait means and writes `data/bsh-rates.rds`, which the life-history slides read. `03.1_lh-indonesia.Rmd` writes `data/indonesia/lh-indonesia.rds`. `03.2_bsh-prior.Rmd` reads the operating models in `om/` and writes `data/bsh-lh-prior.rds`.
+This notebook reads FishLife trait means and writes `data/bsh-rates.rds`, which the life-history slides read. `03.1_lh-indonesia.Rmd` writes `data/indonesia/lh-traits.rds`. `03.3_lh-scores.Rmd` reads that file and writes `data/indonesia/lh-indonesia.rds`. `03.2_bsh-prior.Rmd` reads the operating models in `om/` and writes `data/bsh-lh-prior.rds`.
 
 ## Libraries and packages
 
@@ -53,6 +53,7 @@ source("../methods/course-style.R")
 | `steep` | Demographic and production rates over steepness |
 | `03.1` | Indonesian species-list: comparison of life-history methods, and the products they give for assessment and management |
 | `03.2` | Blue shark data-rich comparison of demographic and production rates, and the JABBA3 and SPiCT prior lists |
+| `03.3` | Indonesian species-list: productivity scores and length ratios, and what a change of method does to the rank and the prior |
 
 # Traits
 
@@ -204,7 +205,7 @@ The spread depends on the quality of the inputs, i.e. the information available.
 | Data-limited | Production rate from the trait equilibrium | Wider than the operating-model default, because the traits are a prediction |
 | Data-rich | Production rate from the operating-model equilibrium | Log-SD 0.3 on $r$, the Rebuild–SPiCT default used in `03.2` |
 
-`03.1_lh-indonesia.Rmd` compares the life-history methods and the products they give for a data-limited and data-moderate species-list. The same traits give demographic and production rates, harvest rates, a productivity score, a length ratio, and a production prior. The scoring choices, the length ratio, and the consequences for uncertainty, risk and robustness are in that notebook. Species values are saved for expert review of a stock prior. `03.2_bsh-prior.Rmd` compares the blue shark demographic and production rates with the three operating models.
+`03.1_lh-indonesia.Rmd` and `03.3_lh-scores.Rmd` compare the life-history methods and the products they give for a data-limited and data-moderate species-list. The same traits give demographic and production rates, harvest rates, a productivity score, a length ratio, and a production prior. The scoring choices, the length ratio, and the consequences for uncertainty, risk and robustness are in `03.3_lh-scores.Rmd`. Species values are saved for expert review of a stock prior. `03.2_bsh-prior.Rmd` compares the blue shark demographic and production rates with the three operating models.
 
 `04.0_jabba.Rmd` uses the operating-model equilibrium to derive the prior.
 

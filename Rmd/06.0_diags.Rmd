@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook looks at diagnostics for the three blue shark stocks, with the same figure style for each: runs tests of the SS3 index residuals, production residuals (process error) from the operating models, and the residuals and process deviations of JABBA3. It is the parent of `06.1_diags-3strands.Rmd` and `06.2_diags-peelback.Rmd`.
+This notebook looks at diagnostics for the three blue shark stocks, with the same figure style for each: runs tests of the SS3 index residuals, production residuals (process error) from the operating models, and the residuals and process deviations of JABBA3. It is the parent of `06.1_diags-3strands.Rmd`.
 
 The JABBA prior \(r\) is the production rate from the operating-model equilibrium. The production rate is the \(r\) of a surplus-production model. Production residuals are residuals of the surplus-production curve. The definitions of the demographic rate and the production rate are in `03.0_priors.Rmd`.
 
@@ -55,6 +55,7 @@ stockID=stockID[!startsWith(stockID, "sma")]
 stockID=stockID[!grepl("-(matsel|rand)", stockID)]
 
 source("../methods/course-style.R")
+source("../methods/jabba-om.R")
 asStock<-function(x) factor(x, levels = stockID)
 
 readPiece<-function(id, file) {
@@ -78,7 +79,7 @@ stockID
 
 Internal checks on the fits already produced for Indian Ocean, North Atlantic, and South Atlantic blue shark. SS3 index residuals are `cpue.rds`. The production residuals are `production.rds` from `curveSS`. JABBA is refit at the posterior mode (`ndraws = 0`), the same priors as `04.0_jabba.Rmd`.
 
-A hindcast, a posterior predictive check, and the probability of a Kobe quadrant need posterior draws or peeled fits. This page does not compute them. The three-strand checklist is `06.1_diags-3strands.Rmd`. Retrospective, hindcast, and backtest are `06.2_diags-peelback.Rmd`. Where an input file is missing, that panel is skipped.
+A hindcast, a posterior predictive check, and the probability of a Kobe quadrant need posterior draws or peeled fits. This page does not compute them. The three-strand checklist, with the retrospective, hindcast and backtest, is `06.1_diags-3strands.Rmd`. Where an input file is missing, that panel is skipped.
 
 | Object | Contents |
 |:---|:---|
@@ -317,44 +318,12 @@ if (is.null(prod)) {
 Same exploitable-biomass fit as `04.0_jabba.Rmd`: Pella-Tomlinson priors from the operating-model equilibrium, `ndraws = 0`. One-step-ahead residuals are turned off. Ordinary log residuals of the index, and process deviations when JABBA returns them, are the mode diagnostics.
 
 ```{r jabba-mode, fig.width=9, fig.height=4.5, results='asis'}
-cv=list(r = 0.25, K = 1, bk = 0.25)
-cv2lsd=function(cv) sqrt(log(1 + cv^2))
-
+# omPrior() is in methods/jabba-om.R, shared with 04.0.
 fits=lapply(setNames(stockID, stockID), function(id) {
   tryCatch({
-    om=readRDS(file.path("../om", paste0(id, ".rds")))
-    eql=om$eql
-    sel=c(landings.sel(eql))
-    sel=sel / max(sel)
-    n=stock.n(eql)@.Data[, , 1, 1, 1, 1]
-    curve=data.frame(
-      f = c(fbar(eql)),
-      eb = as.numeric(colSums(n * c(catch.wt(eql)) * sel)))
-    rp=refpts(eql)
-    fmsy=c(rp["msy", "harvest"])
-    msy=c(rp["msy", "yield"])
-    i=which.min(abs(curve$f - fmsy))
-    K=curve$eb[which.min(curve$f)]
-    ebmsy=curve$eb[i]
-    BmsyK=ebmsy / K
-    r=as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
-
-    stk=FLCore::simplify(om$stk)
-    mf=model.frame(
-      FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
-      drop = TRUE)
-    B1K=mf$ebiomass[which.min(mf$year)] / K
-    se=data.frame(year = mf$year, ebiomass = 0.2)
-    dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
-    pr=jb3_priors(
-      dat,
-      r = c(r, cv2lsd(cv$r)),
-      K = c(K, cv2lsd(cv$K)),
-      bkinit = c(B1K, cv2lsd(cv$bk)),
-      sdb = "igamma",
-      igamma = c(4, 0.01))
-    model=jb3_model(shape = "pella", BmsyK = BmsyK, start = "index")
-    jabba3(dat, pr, model, ndraws = 0, osa = FALSE)
+    p=omPrior(readRDS(file.path("../om", paste0(id, ".rds"))), id,
+      cv = list(r = 0.25, K = 1, bk = 0.25))
+    jabba3(p$dat, p$pr, p$model, ndraws = 0, osa = FALSE)
   }, error = function(e) {
     message(labStock(id), ": JABBA mode fit skipped: ", conditionMessage(e))
     NULL

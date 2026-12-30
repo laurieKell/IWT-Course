@@ -1,0 +1,292 @@
+---
+title: "Spawning and exploitable biomass — North Atlantic blue shark"
+subtitle: "Why SSB/SSBmsy from SS3 and B/Bmsy from a production model can move apart: maturity and selectivity at age"
+bibliography: ../references.bib
+link-citations: true
+output:
+  html_document:
+    math_method: mathml
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+This notebook works out the spawning, exploitable and total biomass of the North Atlantic blue shark SS3 model [@courtney2023ss3natl], by age and through time. It follows `07.4_kobe-bsh-natl.Rmd`, which compares $SSB/SSB_{MSY}$ from SS3 with $B/B_{MSY}$ from the JABBA3 recreation of the ICCAT 2023 assessment (`04.1_jabba-bsh-natl.Rmd`; @fernandez2023jabba). The two ratios are comparable when the ratio of exploitable biomass to SSB stays constant.
+
+```{r setup, include=FALSE, purl=FALSE}
+# Hide package startup notes.
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 9, fig.height = 4.2)
+iFig=0
+```
+
+# Running
+
+Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
+
+This notebook reads the SS3 run in `data/<stock>/` (`Report.sso`), `metadata.rds` in `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`), and the JABBA3 fit cached by `04.1_jabba-bsh-natl.Rmd` in `data/<stock>/jabba/cache/fit.rds`. Nothing is written.
+
+## Libraries and packages
+
+```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(r4ss)
+  # JABBA3 only provides the class of the cached fit; reading it does not need it
+  if (requireNamespace("JABBA3", quietly = TRUE))
+    library(JABBA3)
+})
+```
+
+```{r inputs}
+stockId="bsh-natl"
+dataDir=file.path("..", "data", stockId)
+```
+
+## Objects
+
+| Object | Contents |
+|:---|:---|
+| `meta` | Assessment metadata read from `metadata.rds`: directory, years, fleet names |
+| `rep` | `r4ss::SS_output()` of the SS3 run |
+| `fit` | JABBA3 assessment fit, used for its median biomass |
+| `selAt()`, `bioAt()` | Fishery selectivity at age, and spawning, total and exploitable biomass at age, for a year |
+| `bioYr` | Spawning, total and exploitable biomass by year |
+| `a50sel` | Ages at 50% maturity times fecundity and at 50% selectivity, by year |
+
+```{r data, message=FALSE}
+meta=readRDS(file.path(dataDir, "RData", "metadata.rds"))
+ey=meta$endyr
+
+rep=SS_output(
+  dataDir, covar = FALSE, verbose = FALSE, printstats = FALSE,
+  hidewarn = TRUE, NoCompOK = TRUE)
+
+fitFile=file.path(dataDir, "jabba", "cache", "fit.rds")
+if (!file.exists(fitFile))
+  stop("JABBA3 fit not found. Knit 04.1_jabba-bsh-natl.Rmd first.")
+fit=readRDS(fitFile)
+```
+
+# SSB and exploitable biomass in SS3
+
+The two biomass are different slices of the same population. SSB weights each age by its maturity and fecundity, so it counts mature females. Exploitable biomass weights each age by its selectivity to the fisheries, so it counts the ages that are caught. When maturity and selectivity peak at different ages, the two follow different cohorts and need not move together. Everything below comes from the SS3 run: the fecundity-at-age (maturity times fecundity), the selectivity-at-age and the numbers-at-age.
+
+Selectivity at age is the fishery-wide value: the fishing mortality at age summed over the fleets, scaled to its maximum. Exploitable biomass is the sum over age and sex of numbers times weight times this selectivity. As a check, the same sums give the SS3 spawning biomass and total biomass exactly.
+
+```{r ss3-ages}
+ages=0:rep$accuage
+ac=as.character(ages)
+nat=rep$natage[rep$natage$`Beg/Mid` == "B" & rep$natage$Era == "TIME", ]
+wt=rep$wtatage
+fa=rep$fatage[rep$fatage$Era == "TIME", ]
+asel=rep$ageselex
+
+# a row of values at age for a year and sex
+numAt<-function(yr, sex) as.numeric(unlist(nat[nat$Yr == yr & nat$Sex == sex, ac]))
+# wtatage.ss_new is not in the clone. SS_output then leaves wtatage NULL, and
+# wt$year fails with "$ operator is invalid for atomic vectors".
+# This assessment uses the same weights in every year, and Report.sso already
+# stores them: Wt_Beg is fleet 0, Mat_F_wtatage is fleet -2.
+wtAt<-function(fleet, yr, sex) {
+  if (is.data.frame(wt)) {
+    hit=wt[wt$year == yr & wt$sex == sex & wt$fleet == fleet, ac, drop = FALSE]
+    if (!nrow(hit))
+      hit=wt[wt$sex == sex & wt$fleet == fleet, ac, drop = FALSE]
+    if (nrow(hit))
+      return(as.numeric(unlist(hit[1, ])))
+  }
+  eg=rep$endgrowth
+  eg=eg[eg$Sex == sex & eg$Platoon == 1, ]
+  eg=eg[order(eg$int_Age), ]
+  if (!nrow(eg))
+    stop("Weight-at-age is missing from Report.sso.")
+  if (fleet == 0)
+    return(as.numeric(eg$Wt_Beg))
+  if (fleet == -2)
+    return(as.numeric(eg$Mat_F_wtatage))
+  stop("No weight-at-age for fleet ", fleet)
+}
+# wtatage fleets: -2 fecundity (mature females), 0 population weight at the start of the year
+
+# fishery selectivity: F at age summed over the fleets, scaled to the maximum over both sexes
+selAt<-function(yr) {
+  f1=colSums(fa[fa$Yr == yr & fa$Sex == 1, ac])
+  f2=colSums(fa[fa$Yr == yr & fa$Sex == 2, ac])
+  m=max(f1, f2)
+  list(f = as.numeric(f1) / m, m = as.numeric(f2) / m)
+}
+
+# biomass at age for a year: spawning, total and exploitable
+bioAt<-function(yr) {
+  s=selAt(yr)
+  n1=numAt(yr, 1); n2=numAt(yr, 2)
+  w1=wtAt(0, yr, 1); w2=wtAt(0, yr, 2)
+  list(
+    ssb = n1 * wtAt(-2, yr, 1),
+    total = n1 * w1 + n2 * w2,
+    exploit = n1 * w1 * s$f + n2 * w2 * s$m)
+}
+
+bioYr=do.call(rbind, lapply(meta$startyr:ey, function(y) {
+  b=bioAt(y)
+  data.frame(year = y, SSB = sum(b$ssb), Total = sum(b$total),
+             Exploitable = sum(b$exploit))
+}))
+
+# the sums reproduce SS3
+ts3=rep$timeseries[rep$timeseries$Yr %in% bioYr$year, ]
+stopifnot(
+  isTRUE(all.equal(bioYr$SSB, ts3$SpawnBio, tolerance = 1e-3)),
+  isTRUE(all.equal(bioYr$Total, ts3$Bio_all, tolerance = 1e-3)))
+
+bEy=bioAt(ey)
+mnAge=c(
+  Exploitable = sum(ages * bEy$exploit) / sum(bEy$exploit),
+  SSB = sum(ages * bEy$ssb) / sum(bEy$ssb),
+  Total = sum(ages * bEy$total) / sum(bEy$total))
+
+up<-function(v, thr) {
+  i=which(v >= thr)[1]
+  if(is.na(i)) NA else if(i == 1) ages[1] else ages[i - 1] + (thr - v[i - 1]) / (v[i] - v[i - 1])
+}
+down<-function(v, thr) {
+  j=max(which(v >= thr))
+  if(j == length(v)) NA else ages[j] + (v[j] - thr) / (v[j] - v[j + 1])
+}
+a50sel=do.call(rbind, lapply(meta$startyr:ey, function(y) {
+  s=selAt(y)
+  fec=wtAt(-2, y, 1)
+  data.frame(year = y,
+    a50 = up(fec, 0.5 * max(fec)),
+    selF = up(s$f, 0.5), selM = up(s$m, 0.5),
+    selFdown = down(s$f, 0.5))
+}))
+```
+
+# Maturity and selectivity at age
+
+```{r fig-mat-sel, fig.width=9, fig.height=4}
+# long data frame from a table with one column per age
+longAge<-function(d, ids)
+  data.frame(
+    d[rep(seq_len(nrow(d)), each = length(ages)), ids, drop = FALSE],
+    age = rep(ages, nrow(d)),
+    value = as.vector(t(matrix(as.numeric(unlist(d[, ac])), nrow(d)))))
+
+# selectivity of each fleet that fishes, scaled to its maximum
+fl=sort(unique(fa$Fleet))
+sf=asel[asel$Factor == "Asel2" & asel$Yr == ey & asel$Fleet %in% fl, ]
+sf=longAge(sf, c("Fleet", "Sex"))
+sf$value=ave(sf$value, sf$Fleet, sf$Sex, FUN = function(v) v / max(v))
+sf$sex=ifelse(sf$Sex == 1, "Female", "Male")
+
+# the fishery as a whole
+s=selAt(ey)
+sc=data.frame(
+  sex = rep(c("Female", "Male"), each = length(ages)), age = rep(ages, 2),
+  value = c(s$f, s$m))
+
+# maturity times fecundity, females only, scaled to its maximum
+fec=wtAt(-2, ey, 1)
+sm=data.frame(sex = "Female", age = ages, value = fec / max(fec))
+
+cols=c("Fishery" = "#1b4f72", "Maturity x fecundity" = "#1a7a4c")
+
+ggplot() +
+  geom_line(data = sf, aes(age, value, group = Fleet), colour = "grey70", linewidth = 0.4) +
+  geom_line(data = sc, aes(age, value, colour = "Fishery"), linewidth = 1.2) +
+  geom_line(data = sm, aes(age, value, colour = "Maturity x fecundity"), linewidth = 1.2) +
+  facet_wrap(~sex) +
+  scale_colour_manual(values = cols) +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(x = "Age", y = "Relative to the maximum", colour = NULL) +
+  theme_bw(11) + theme(legend.position = "bottom")
+```
+
+**Figure 07.7.**`r iFig=iFig+1; iFig` Maturity times fecundity at age (females) and fishery selectivity at age, in `r ey`. The grey lines are the selectivities of the individual fleets and the blue line is the fishery as a whole (fishing mortality at age summed over fleets, scaled to its maximum).
+
+# Where the biomass sits by age
+
+```{r fig-bio-age, fig.width=8, fig.height=4}
+b=bioAt(ey)
+ba=rbind(
+  data.frame(what = "Spawning (SSB)", age = ages, value = b$ssb / sum(b$ssb)),
+  data.frame(what = "Exploitable", age = ages, value = b$exploit / sum(b$exploit)),
+  data.frame(what = "Total", age = ages, value = b$total / sum(b$total)))
+ba$what=factor(ba$what, c("Total", "Exploitable", "Spawning (SSB)"))
+
+ggplot(ba, aes(age, value, colour = what)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(Total = "grey40", Exploitable = "#1b4f72",
+                                 `Spawning (SSB)` = "#1a7a4c")) +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(x = "Age", y = "Share of the biomass", colour = NULL) +
+  theme_bw(11) + theme(legend.position = "bottom")
+```
+
+**Figure 07.7.**`r iFig=iFig+1; iFig` Share of the total, exploitable and spawning biomass at each age in `r ey`. The mean age is `r sprintf("%.1f", mnAge[["Exploitable"]])` for the exploitable biomass, `r sprintf("%.1f", mnAge[["SSB"]])` for SSB and `r sprintf("%.1f", mnAge[["Total"]])` for the total biomass.
+
+# Through time
+
+SSB and the exploitable biomass follow the same stock but weight its ages differently, so the ratio between them is the quantity that has to stay constant for $SSB/SSB_{MSY}$ and $B/B_{MSY}$ to be comparable. The JABBA3 biomass is added in tonnes, for reference.
+
+```{r fig-bio-time, fig.width=9, fig.height=4.2}
+bj=data.frame(year = fit$years, JABBA3 = apply(fit$draws[["B"]], 2, median))
+bt=merge(bioYr, bj, by = "year")
+
+ser=c("SSB", "Exploitable", "Total", "JABBA3")
+tl=rbind(
+  data.frame(panel = "Biomass (t)",
+             year = rep(bt$year, length(ser)),
+             what = rep(ser, each = nrow(bt)),
+             value = unlist(bt[ser], use.names = FALSE)),
+  data.frame(panel = "Relative to SSB",
+             year = rep(bt$year, length(ser) - 1),
+             what = rep(ser[-1], each = nrow(bt)),
+             value = unlist(bt[ser[-1]], use.names = FALSE) / rep(bt$SSB, length(ser) - 1)))
+tl$what=factor(tl$what, ser)
+tl$panel=factor(tl$panel, c("Biomass (t)", "Relative to SSB"))
+
+ggplot(tl, aes(year, value, colour = what, linetype = what)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_colour_manual(values = c(SSB = "#1a7a4c", Exploitable = "#1b4f72",
+                                 Total = "grey40", JABBA3 = "#b03a2e")) +
+  scale_linetype_manual(values = c(SSB = "solid", Exploitable = "solid",
+                                   Total = "solid", JABBA3 = "dashed")) +
+  labs(x = "Year", y = NULL, colour = NULL, linetype = NULL) +
+  theme_bw(11) + theme(legend.position = "bottom")
+```
+
+**Figure 07.7.**`r iFig=iFig+1; iFig` SS3 spawning, exploitable and total biomass, with the JABBA3 median biomass (dashed), in tonnes (left) and relative to SSB (right). The exploitable-to-SSB ratio is `r sprintf("%.2f", bioYr$Exploitable[1] / bioYr$SSB[1])` in `r meta$startyr` and `r sprintf("%.2f", bioYr$Exploitable[nrow(bioYr)] / bioYr$SSB[nrow(bioYr)])` in `r ey`.
+
+# Age at 50% maturity and at 50% selectivity
+
+The two ages can be followed year by year. $a_{50}$ is the age at which the female maturity times fecundity reaches half of its maximum, and $sel_{50}$ is the age at which the fishery selectivity first reaches half of its maximum (linear interpolation between ages). Selectivity is the fishery-wide curve used above, so $sel_{50}$ changes with the mix of fleets and with how hard each one fishes. Female selectivity is dome-shaped, so the age at which it falls back to 50% is added as a dotted line; the male curve never falls below one half.
+
+```{r fig-a50-sel50, fig.width=8, fig.height=4}
+ag=rbind(
+  data.frame(what = "a50 (maturity x fecundity)", year = a50sel$year, age = a50sel$a50),
+  data.frame(what = "sel50 females", year = a50sel$year, age = a50sel$selF),
+  data.frame(what = "sel50 males", year = a50sel$year, age = a50sel$selM),
+  data.frame(what = "females, falling to 50%", year = a50sel$year, age = a50sel$selFdown))
+ag$what=factor(ag$what, c("a50 (maturity x fecundity)", "sel50 females", "sel50 males",
+                          "females, falling to 50%"))
+
+ggplot(ag, aes(year, age, colour = what, linetype = what)) +
+  geom_line(linewidth = 0.9, na.rm = TRUE) +
+  scale_colour_manual(values = c("a50 (maturity x fecundity)" = "#1a7a4c",
+    "sel50 females" = "#1b4f72", "sel50 males" = "#5dade2",
+    "females, falling to 50%" = "#1b4f72")) +
+  scale_linetype_manual(values = c("a50 (maturity x fecundity)" = "solid",
+    "sel50 females" = "solid", "sel50 males" = "solid",
+    "females, falling to 50%" = "dotted")) +
+  labs(x = "Year", y = "Age", colour = NULL, linetype = NULL) +
+  theme_bw(11) + theme(legend.position = "bottom")
+```
+
+**Figure 07.7.**`r iFig=iFig+1; iFig` Age at 50% of the maximum maturity times fecundity (green, females) and age at 50% of the maximum fishery selectivity (blue) by year. The dotted line is the age at which the female selectivity falls back to 50%. a50 is `r sprintf("%.1f", a50sel$a50[1])` in every year, since the fecundity-at-age in this model does not change. Female sel50 goes from `r sprintf("%.1f", a50sel$selF[1])` in `r meta$startyr` to `r sprintf("%.1f", a50sel$selF[nrow(a50sel)])` in `r ey`.
+
+# References

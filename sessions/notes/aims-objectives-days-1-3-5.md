@@ -81,7 +81,7 @@ By the end of the methods sessions you should be able to:
 | Welcome | Project setup; pace for assisted R use | README |
 | Kobe framework | Introduce the advice problem: status, forecasts, and uncertainty | 07, 07.1 |
 | Stock assessment | Introduce the assessment through Internal, External, and Robustness diagnostics; extract catch, CPUE and lengths (IOTC BSH) | 01 |
-| Data-limited life history | From life history to the demographic rate, the production rate, $F_{MSY}$, and starting values | 03, 03.1 |
+| Data-limited life history | From life history to the demographic rate, the production rate, $F_{MSY}$, and starting values | 03, 03.1, 03.3 |
 | Operating model | Condition the operating model, then compare the trait rates with it | 02, 03.2 |
 | JABBA | Fit, plot, summarise a surplus-production assessment | 04 |
 | FLicc | Length-based fit on simulation, then BSH lengths | 05, 05.1 |
