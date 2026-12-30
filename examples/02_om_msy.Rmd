@@ -9,7 +9,7 @@ output:
 
 This example reads `om/<stock>.rds` written by `02.0_cond-om.Rmd`. Change the stock id for another ocean.
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
 iFig=0
 ```
@@ -31,7 +31,7 @@ knitr::kable(
   data.frame(
     Stock = stockId,
     MSY = round(as.numeric(rp["msy", "yield"])),
-    Bmsy = round(as.numeric(rp["msy", "biomass"])),
+    SSBmsy = round(as.numeric(rp["msy", "ssb"])),
     Fmsy = round(as.numeric(rp["msy", "harvest"]), 3)),
   row.names = FALSE)
 ```

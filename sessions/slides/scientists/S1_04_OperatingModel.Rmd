@@ -36,7 +36,7 @@ An **operating model** (OM) is a population that can be projected. In this cours
 
 The Commission has not adopted reference points for IOTC sharks. The OM still needs equilibrium benchmarks so projections and simpler models have a common scale ([@iotc2025bsh]).
 
-Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Read the assessment first: [01](../../../Rmd/01.0_ss-out.Rmd).
+Notebooks: [02](../../../Rmd/02.0_cond-om.Rmd), then [03.2](../../../Rmd/03.2_bsh-prior.Rmd), which compares its rates with life history. Read the assessment first: [01](../../../Rmd/01.0_ss-out.Rmd).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -413,6 +413,37 @@ The replay stock is **not** saved. Catch, SSB, and recruits on `stk` still match
 
 This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule ([@iotcres1510]). These notebooks stop at conditioning, simpler fits, and scenarios.
 
+## The North Atlantic test stock {#test-stock}
+
+JABBA ([S2_01](S2_01_JABBA.Rmd)) and FLicc ([S2_02](S2_02_FLicc.Rmd)) are tested on a simplified North Atlantic OM, `om/bsh-natl-matsel-rand.rds`. [02](../../../Rmd/02.0_cond-om.Rmd) makes two further changes to the conditioned stock:
+
+- **Maturity is set equal to selectivity**, so spawning and exploitable biomass are on the same scale.
+- **Recruitment residuals are put in random order**, which removes their autocorrelation. The values, and so their SD, stay the same.
+
+```{r test-stock-table, echo=FALSE}
+natl = lapply(c("bsh-natl", "bsh-natl-matsel-rand"), function(id) {
+  om = readRDS(omPath(id))
+  stk = FLCore::simplify(om$stk)
+  par = FLRebuild::pellatParams(FLRebuild::refsEB(om$eql))
+  eb = c(icesdata::ebiomass(stk))
+  n = length(eb)
+  c(eb[n] / par["bmsy"], c(catch(stk))[n] / eb[n] / par["fmsy"])
+})
+metaNa = readRDS(file.path("..", "..", "..", "data", "bsh-natl", "RData", "metadata.rds"))
+kbNa = readRDS(file.path("..", "..", "..", "data", "bsh-natl", "RData", "kobe.rds"))
+kbNa = tail(kbNa[kbNa$year == metaNa$endyr, ], 1)
+knitr::kable(
+  data.frame(
+    stock = c("ICCAT SS3 assessment", "Conditioned OM", "Test stock"),
+    scale = c("Spawning", "Exploitable", "Exploitable"),
+    b = fmt(c(kbNa$stock, natl[[1]][1], natl[[2]][1])),
+    f = fmt(c(kbNa$harvest, natl[[1]][2], natl[[2]][2]))),
+  row.names = FALSE, align = "llrr",
+  col.names = c(paste("North Atlantic blue shark,", metaNa$endyr), "Biomass", "B/Bmsy", "F/Fmsy"))
+```
+
+The test stock has a different status because its recruitment history is different. It is the known truth for checking a method. It is not the ICCAT stock status.
+
 ## What the OM can and cannot say
 
 **Can say**
@@ -439,7 +470,7 @@ Validation of simpler methods against this OM is the next step ([@kell2021valida
 - Later notebooks take priors, JABBA inputs, diagnostics, and three-ocean comparisons from those files.
 - Assessment advice stays with the SS3 Kobe objects. The OM is the truth those checks are scored against.
 
-Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_ss-out.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd), [08](../../../Rmd/08.0_scenarios.Rmd). Compare with [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S1_01_KobeFramework.Rmd).
+Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_ss-out.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd), [08](../../../Rmd/08.0_scenarios.Rmd). The OM is used next in [JABBA](S2_01_JABBA.Rmd) and [FLicc](S2_02_FLicc.Rmd). Compare with [Life history](S1_03_LifeHistory.Rmd) and [Kobe framework](S1_01_KobeFramework.Rmd).
 
 ## References
 

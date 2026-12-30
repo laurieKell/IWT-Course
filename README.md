@@ -7,6 +7,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Timetable](sessions/timetable.md) | Sessions that can be slotted into the host course, with one five-day layout |
 | [Tutorial](sessions/notes/tutorial.md) | Operating model, then a simulated length fit |
 | [Running the notebooks](sessions/notes/running-notebooks.md) | Knit, purl, hidden code, and folder paths |
+| [Notebook 01 handout](sessions/notes/ss3-extracts.md) | Run `01`, what it extracts, and which notebooks read each file |
 | [Simple examples](examples/README.md) | Short Rmds that purl to adaptable R scripts |
 | [References](sessions/references.md) | Software and papers |
 | [`references.bib`](references.bib) | Shared BibTeX file cited by the notebooks |
@@ -22,8 +23,9 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Life history slides](sessions/slides/scientists/S1_03_LifeHistory.Rmd) | Scientists: data-limited life history, traits, priors, ERA/PSA, size limits |
 | [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `data/lhs.RData`; see [what-if apps](shiny/README.md) |
 | [Operating model slides](sessions/slides/scientists/S1_04_OperatingModel.Rmd) | Scientists: condition an SS3 assessment into an OM |
-| [JABBA slides](sessions/slides/scientists/S2_01_JABBA.Rmd) | Scientists: JABBA3 fit, status, and OM check |
+| [JABBA slides](sessions/slides/scientists/S2_01_JABBA.Rmd) | Scientists: JABBA3 fit, diagnostics, status, and OM check |
 | [FLicc slides](sessions/slides/scientists/S2_02_FLicc.Rmd) | Scientists: length compositions, F, and SPR |
+| [Forecast slides](sessions/slides/scientists/S4_01_Forecasts.Rmd) | Scientists: status uncertainty, projections, and the Kobe II matrix |
 
 ## Getting started
 

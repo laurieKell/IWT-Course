@@ -9,7 +9,7 @@ output:
 
 This example reads `kobe.rds` and `metadata.rds` written by `01.0_ss-out.Rmd`. Change the stock id, then purl the file if you want a plain R script.
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
 iFig=0
 ```

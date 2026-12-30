@@ -1295,6 +1295,27 @@ ggplot(cmp, aes(P, rEb, colour = taxLevel)) +
 
 Susceptibility is not scored here, so the species order under a vulnerability rank is not shown. That order needs the fishery scores.
 
+## What P settles without S
+
+With \(S\) unknown, \(V\) lies between \(3 - P\) at \(S = 1\) and \(\sqrt{(3 - P)^2 + 4}\) at \(S = 3\).
+
+```{r v-bounds}
+psa$Vlo=3 - psa$P
+psa$Vhi=sqrt((3 - psa$P)^2 + 4)
+# A pair is settled when the least productive species has the higher V whatever S is.
+pr=combn(nrow(psa), 2)
+settled=sum(pmax(psa$Vlo[pr[1, ]], psa$Vlo[pr[2, ]]) > pmin(psa$Vhi[pr[1, ]], psa$Vhi[pr[2, ]]))
+knitr::kable(
+  data.frame(
+    Item = c("Species", "Pairs", "Pairs whose order of V is fixed by P", "Lowest P", "Highest P"),
+    Value = c(nrow(psa), ncol(pr), settled, min(psa$P), max(psa$P))),
+  digits = 2, row.names = FALSE)
+```
+
+\(P\) and \(S\) have the same range, so \(S\) can change the order of any two species. \(P\) alone gives the order of recovery capacity. It does not give the order of vulnerability.
+
+A research question is whether \(S\) can be measured as swept area times habitat, on the same scale as the rates used here. The question is set out in the life-history slides, [S1_03](../sessions/slides/scientists/S1_03_LifeHistory.Rmd).
+
 # Approaches, uses, strengths and weaknesses
 
 Each row is a different product. One value is not a substitute for another. The table records the use of each approach on this species-list, and the strength and the weakness that the comparison shows.

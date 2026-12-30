@@ -29,7 +29,7 @@ iFig=0
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`); nothing is written to disk. JABBA3 is installed by `source("scripts/pkgs.R")`. On Windows the first fit also needs Rtools, because JABBA3 compiles the model.
+Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploitable-biomass index and equilibrium (`eql`), and the SS3 comparison reads `kobe.rds` from `data/<stock>/RData/` (written by `01.0_ss-out.Rmd`). The comparison of \(r\) priors reads `data/bsh-lh-prior.rds` (from `03.2_bsh-prior.Rmd`) and writes `data/bsh-rprior.rds`, which the life-history slides read. JABBA3 is installed by `source("scripts/pkgs.R")`. On Windows the first fit also needs Rtools, because JABBA3 compiles the model.
 
 ## Libraries and packages
 
@@ -76,6 +76,8 @@ stockID
 | `tab` | Prior values for each stock |
 | `fits` | `jabba3()` fits at the posterior mode |
 | `cmp` | JABBA and SS3 $B/B_{MSY}$ and $F/F_{MSY}$ series |
+| `rDemo()`, `rTab` | Demographic rate from an operating-model equilibrium, and the two rates by stock |
+| `rFit` | JABBA3 estimates under four $r$ priors |
 
 # Example: priors from the operating model
 
@@ -222,5 +224,88 @@ ggplot(cmp, aes(year, value, colour = source, linetype = source)) +
 ```
 
 **Figure 04.0.**`r iFig=iFig+1; iFig` B/Bmsy and F/Fmsy by stock. Navy is the JABBA mode. Rust is the SS3 series in kobe.rds. The horizontal line is 1. The SS3 series is the assessment Kobe track. JABBA's series is exploitable biomass.
+
+# Example: which r is the prior
+
+The two rates are defined in `03.0_priors.Rmd`. Here both are read from the same operating-model equilibrium, so the traits and steepness are the same and only the definition changes.
+
+```{r two-rates}
+# The Beverton-Holt slope at the origin gives the steepness that jb3_leslie() uses.
+rDemo<-function(eql) {
+  at=function(x) c(x[, 1])
+  lh=data.frame(age = as.numeric(dimnames(m(eql))$age), M = at(m(eql)),
+                wt = at(stock.wt(eql)), mat = at(mat(eql)))
+  spr0=jb3_leslie(lh, h = 0.5)[["spr0"]]
+  alpha=spr0 * c(params(eql)["a"]) / c(params(eql)["b"])
+  c(h = alpha / (4 + alpha), r = jb3_leslie(lh, h = alpha / (4 + alpha))[["r"]])
+}
+
+dem=sapply(stockID, function(id) rDemo(readRDS(file.path("../om", paste0(id, ".rds")))$eql))
+rTab=data.frame(
+  stock = stockID, h = dem["h", ], demographic = dem["r", ], production = tab$r,
+  BmsyK = tab$BmsyK, Hmsy = tab$MSY / (tab$K * tab$BmsyK), row.names = NULL)
+rTab$halfDemo=rTab$demographic / 2
+
+knitr::kable(
+  transform(rTab, stock = labStock(stock)), digits = 3, row.names = FALSE,
+  col.names = c("Stock", "Steepness", "Demographic r", "Production r", "Bmsy/K", "Hmsy", "Demographic r / 2"))
+```
+
+The demographic rate is the larger in all three operating models. In `03.2_bsh-prior.Rmd` it is the smaller, because the FishLife mean steepness is lower.
+
+Four priors on $r$ are then compared. The data, the shape, and the priors on $K$ and $B_1/K$ stay as above.
+
+| Prior | Median | Log-SD |
+|:---|:---|:---|
+| Production, operating model | Production rate from `eql` | CV 0.25 |
+| Production, FishLife | Trait production rate from `03.2` | Spread of the trait draws |
+| Demographic, operating model | Demographic rate from `eql` | CV 0.25 |
+| Demographic, FishLife | Demographic rate at the FishLife means | CV 0.25 |
+
+```{r r-prior, fig.height=5}
+fl=readRDS("../data/bsh-lh-prior.rds")$fishlife
+lsd=cv2lsd(cv$r)
+rPrior<-function(id) {
+  i=match(id, rTab$stock)
+  list(
+    "Production, operating model" = c(rTab$production[i], lsd),
+    "Production, FishLife" = unname(fl$rEb),
+    "Demographic, operating model" = c(rTab$demographic[i], lsd),
+    "Demographic, FishLife" = c(fl$rEuler, lsd))
+}
+
+oneFit<-function(id, prior) {
+  p=priors[[id]]
+  r=rPrior(id)[[prior]]
+  pr=jb3_priors(
+    p$dat, r = r, K = c(p$tab$K, cv2lsd(cv$K)), bkinit = c(p$tab$B1K, cv2lsd(cv$bk)),
+    sdb = "igamma", igamma = c(4, 0.01))
+  fit=jabba3(p$dat, pr, p$model, ndraws = 0)
+  est=setNames(fit$pars$est, fit$pars$par)
+  last=function(q) tail(fit$ts$est[fit$ts$quant == q], 1)
+  hmsy=est[["r"]] / as.numeric(jb3_fmsy2r(1, BmsyK = p$tab$BmsyK, shape = "pella"))
+  data.frame(
+    stock = id, prior = prior, rPrior = r[1], logSd = r[2],
+    r = est[["r"]], K = est[["K"]], MSY = hmsy * p$tab$BmsyK * est[["K"]],
+    omMSY = p$tab$MSY,
+    BBmsy = last("B/Bmsy"), FFmsy = last("F/Fmsy"),
+    converged = isTRUE(fit$convergence$pdHess))
+}
+
+run=expand.grid(prior = names(rPrior(stockID[1])), id = stockID, stringsAsFactors = FALSE)
+rFit=do.call(rbind, Map(oneFit, run$id, run$prior))
+row.names(rFit)=NULL
+
+knitr::kable(
+  transform(rFit, stock = labStock(stock)), digits = c(0, 0, 3, 2, 3, 0, 0, 0, 2, 2), row.names = FALSE,
+  col.names = c("Stock", "Prior", "Prior r", "Log-SD", "r", "K", "MSY", "Operating-model MSY", "B/Bmsy", "F/Fmsy", "Hessian OK"))
+
+saveRDS(list(rates = rTab, fits = rFit, fishlife = fl[c("rEuler", "rEb", "BmsyK")]),
+        "../data/bsh-rprior.rds")
+```
+
+The index is relative, so the scale of the stock is estimated from the catch and the priors. A low prior on $r$ is offset partly by a larger $K$, and what remains is a lower MSY and a higher $F/F_{MSY}$. $B/B_{MSY}$ follows the shape of the index and moves less.
+
+In the Indian Ocean the production prior gives an MSY about twice the operating-model value, and the lowest prior gives the closest MSY. That is one error offsetting another: the prior is too low for the model, and the index holds little information on scale. Agreement in one stock is not support for a prior.
 
 # References

@@ -1,0 +1,193 @@
+---
+title: "FLicc against the operating model"
+subtitle: "SPR and Z from length samples, compared with known values"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example fits FLicc to lengths sampled from `om/<stock>.rds`, using the same settings and seed as `09_lengths_z.Rmd`. Change the stock, the weight-length parameters and the maturity lengths together. `05_flicc_lengths.Rmd` fits real lengths. The slides are `S2_02_FLicc`.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-natl-matsel-rand"
+omFile = file.path("..", "om", paste0(stockId, ".rds"))
+
+bin = 5         # length bin (cm)
+yrs = 10        # years per group
+n = 250         # fish sampled per year
+lc = 150        # lower edge of a bin, at or above the largest mode
+seed = 1234
+aLw = 3.1841e-6 # kg, cm fork length; Kohler et al. 1995
+bLw = 3.1313
+L50 = 200       # this OM sets maturity equal to selectivity
+L95 = 221
+```
+
+## Operating model and samples
+
+```{r samples}
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(data.table)
+  library(FLCore)
+  library(FLicc)
+  library(FLife)
+})
+theme_set(theme_bw())
+
+lw = FLPar(a = aLw, b = bLw)
+stk = readRDS(omFile)$stk
+catch.n(stk)[is.na(catch.n(stk))] = 0
+age = as.numeric(dimnames(stk)$age)
+
+growth = nls(data ~ linf * (1 - exp(-k * (age - t0))),
+             data = as.data.frame(wt2len(stock.wt(stk), lw)),
+             start = list(linf = 300, k = 0.13, t0 = -1.9))
+cf = coef(growth)
+vb = function(age) cf[["linf"]] * (1 - exp(-cf[["k"]] * (age - cf[["t0"]])))
+
+set.seed(seed)
+alk = invALK(params = cf, model = vonbert, age = age, lmax = 1.2)
+lfd = lenSamples(catch.n(stk), invALK = alk, n = n)
+lfd = group(lfd, sum, year = year - year %% yrs)
+lfd = group(lfd, sum, len = len - len %% bin)
+units(lfd) = "cm"
+```
+
+## Life history
+
+```{r life-history}
+lh = FLPar(
+  linf = cf[["linf"]], k = cf[["k"]],
+  M = sum(m(stk) * catch.n(stk)) / sum(catch.n(stk)), # catch-weighted mean
+  L50 = L50, L95 = L95, a = aLw, b = bLw)
+lh
+```
+
+## Fit
+
+```{r fit}
+fitLen = function(lh, sel = "dsnormal")
+  fiticc(FLQuants(Fishery = lfd), stocklen(FLQuants(Fishery = lfd), lh, m_model = "constant"),
+         sel_fun = sel, catch_by_gear = 1, verbose = FALSE)
+
+fits = list(logistic = fitLen(lh, "logistic"), dome = fitLen(lh, "dsnormal"))
+
+knitr::kable(
+  data.frame(
+    Selectivity = names(fits),
+    AIC = sapply(fits, function(x) AIC(LLflicc(x))),
+    Converged = sapply(fits, function(x) x$diagnostics$conv_tier)),
+  digits = 1, row.names = FALSE)
+```
+
+```{r fit-plot}
+plot_len(fits$dome)
+```
+
+**Figure 10.**`r iFig=iFig+1; iFig` Observed and fitted lengths with domed selectivity.
+
+```{r residual-plot}
+plot_resid_len(fits$dome, type = "osa")
+```
+
+**Figure 10.**`r iFig=iFig+1; iFig` One-step-ahead residuals with domed selectivity.
+
+## SPR against the operating model
+
+```{r spr}
+decade = function(x) as.data.table(as.data.frame(x))[
+  , .(true = mean(data)), by = .(year = year - year %% yrs)]
+
+# Equilibrium SPR at each year's F, from M, F and mature weight at age
+sprTrue = function(stk, mat) {
+  ssb = function(z) {
+    na = dim(z)[1]
+    cum = apply(z, 2, cumsum)
+    srv = rbind(1, exp(-cum[-na, , drop = FALSE]))
+    srv[na, ] = srv[na, ] / (1 - exp(-z[na, ])) # plus group
+    colSums(srv * mat * stock.wt(stk)[, , drop = TRUE])
+  }
+  mAge = m(stk)[, , drop = TRUE]
+  fAge = harvest(stk)[, , drop = TRUE]
+  res = quantSums(m(stk))
+  res[] = ssb(mAge + fAge) / ssb(mAge)
+  res
+}
+
+mat = 1 / (1 + exp(-log(19) * (vb(age) - L50) / (L95 - L50)))
+tru = decade(sprTrue(stk, mat))
+
+spr = rbindlist(lapply(fits, function(x) as.data.table(spr_ci_flicc(x))), idcol = "sel")
+spr[, year := as.numeric(as.character(year))]
+knitr::kable(
+  merge(tru, dcast(spr, year ~ sel, value.var = "spr"), by = "year"), digits = 2,
+  col.names = c("First year", "OM SPR", "Dome", "Logistic"))
+
+ggplot(spr, aes(year, spr, colour = sel)) +
+  geom_line(aes(y = true), data = tru, colour = "black") +
+  geom_pointrange(aes(ymin = lwr, ymax = upr), position = position_dodge(width = 3)) +
+  expand_limits(y = c(0, 1)) +
+  labs(x = "First year of group", y = "SPR", colour = "Selectivity")
+```
+
+**Figure 10.**`r iFig=iFig+1; iFig` SPR by selectivity, with 95% intervals. The black line is equilibrium SPR in the operating model.
+
+## Z above the cutoff
+
+```{r z}
+zTrue = function(stk, len, lc) {
+  keep = len >= lc
+  cn = catch.n(stk)[keep]
+  quantSums((m(stk) + harvest(stk))[keep] * cn) / quantSums(cn)
+}
+zFlicc = function(fit, lc) {
+  keep = as.numeric(dimnames(fit$report$F)$len) >= lc
+  cn = fit$report$predlen_gear[[1]][keep]
+  quantSums((fit$report$M + fit$report$F)[keep] * cn) / quantSums(cn)
+}
+
+z = decade(zTrue(stk, vb(age + 0.5), lc))
+for (i in names(fits)) z[[i]] = c(zFlicc(fits[[i]], lc))
+knitr::kable(z, digits = 3, col.names = c("First year", "OM Z", "Logistic", "Dome"))
+```
+
+## Sensitivity to M and Linf
+
+```{r sensitivity}
+alter = function(par, mult) {
+  res = lh
+  res[par] = res[par] * mult
+  res
+}
+runs = list(
+  "Base" = lh,
+  "M -20%" = alter("M", 0.8), "M +20%" = alter("M", 1.2),
+  "Linf -10%" = alter("linf", 0.9), "Linf +10%" = alter("linf", 1.1))
+
+sens = rbindlist(lapply(runs, function(x) {
+  f = fitLen(x)
+  data.table(
+    year = as.numeric(dimnames(lfd)$year), spr = c(f$report$spr),
+    AIC = AIC(LLflicc(f)), converged = f$diagnostics$conv_tier)
+}), idcol = "run")
+sens[, run := factor(run, names(runs))]
+knitr::kable(dcast(sens, run + AIC + converged ~ year, value.var = "spr"), digits = 2)
+
+ggplot(sens, aes(year, spr, colour = run)) +
+  geom_line(aes(y = true), data = tru, colour = "black") +
+  geom_line() +
+  geom_point() +
+  expand_limits(y = c(0, 1)) +
+  labs(x = "First year of group", y = "SPR", colour = NULL)
+```
+
+**Figure 10.**`r iFig=iFig+1; iFig` SPR with domed selectivity as M and Linf change. The black line is the operating model.

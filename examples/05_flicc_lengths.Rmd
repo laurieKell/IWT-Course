@@ -9,7 +9,7 @@ output:
 
 This example reads `data/bsh-iotc/flicc_inputs.rds` and fits FLicc. Change `nYears` or the cache path for another extract. The full notebook is `Rmd/05.1_flicc-bsh-io.Rmd`.
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
 iFig=0
 ```

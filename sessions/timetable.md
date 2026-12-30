@@ -46,7 +46,7 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 ## Manager sessions
 
 | Session | Suggested length | Before this session | Slides and apps |
-|:---|:---|:---|:---|
+|:-----------------|:-----------------|:-----------------|:-----------------|
 | Case studies | 75 min | — | [slides](slides/managers/M1_01_CaseStudies.Rmd), `shiny::runApp("shiny/status-page")` |
 | Kobe framework | 75 min | Case studies | [slides](slides/managers/M1_02_KobeManagers.Rmd), `shiny::runApp("shiny/production")`, `shiny::runApp("shiny/catch-options")` |
 | CITES and IUCN | 75 min | Case studies | [slides](slides/managers/M2_01_CitesIucn.Rmd), `shiny::runApp("shiny/frameworks")` |
@@ -58,23 +58,28 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 
 ## Scientist sessions
 
-| Session | Suggested length | Before this session | Notebooks and slides |
-|:---|:---|:---|:---|
-| Case studies and operating model | 75 min | Project setup in the [README](../README.md#getting-started) | [01](../Rmd/01.0_ss-out.Rmd), [02](../Rmd/02.0_cond-om.Rmd), [data-rich assessment slides](slides/scientists/S1_02_CaseStudies_dataRich.Rmd), [operating-model slides](slides/scientists/S1_02_OperatingModel.Rmd) |
-| Priors and reference points | 75 min | Case studies and operating model | [03](../Rmd/03.0_priors.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [03.2](../Rmd/03.2_bsh-prior.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) |
-| JABBA | 75 min | Operating model | [04](../Rmd/04.0_jabba.Rmd), [slides](slides/scientists/S2_01_JABBA.Rmd) |
-| FLicc | 60 min | Case studies | [05](../Rmd/05.0_flicc-sim.Rmd), [05.1](../Rmd/05.1_flicc-bsh-io.Rmd), [slides](slides/scientists/S2_02_FLicc.Rmd) |
-| Sensitivities and diagnostics | 75 min | JABBA | [06](../Rmd/06.0_diags.Rmd), [06.1](../Rmd/06.1_diags-3strands.Rmd), [06.2](../Rmd/06.2_diags-peelback.Rmd), [slides](slides/scientists/S3_01_Diagnostics.Rmd) |
-| Compare the three oceans | 75 min | Operating model, and JABBA for the length bridge | [08](../Rmd/08.0_scenarios.Rmd), [09](../Rmd/09.0_jabba-len.Rmd), [slides](slides/scientists/S3_02_Oceans.Rmd) |
-| Kobe, current state | 75 min | Case studies, and JABBA | [07](../Rmd/07.0_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S1_01_KobeFramework.Rmd) |
-| Forecasts and advice | 60 min | Kobe, current state | [07.2](../Rmd/07.2_forecast-mvln-bsh-io.Rmd), [slides](slides/scientists/S4_02_Forecasts.Rmd) |
+| Session | Suggested length | Before this session | Notebooks and slides | Examples |
+|:-----------------|:-----------------|:-----------------|:-----------------|:-----------------|
+| Kobe framework | 75 min | Project setup in the [README](../README.md#getting-started) | [07](../Rmd/07.0_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S1_01_KobeFramework.Rmd) | [01](../examples/01_kobe_status.Rmd), [07](../examples/07_kobe_plot.Rmd) |
+| Stock assessment | 75 min | Kobe framework | [01](../Rmd/01.0_ss-out.Rmd), [slides](slides/scientists/S1_02_StockAssessment.Rmd), [notebook 01 handout](notes/ss3-extracts.md) | [06](../examples/06_cpue_residuals.Rmd) |
+| Data-limited life history | 75 min | Stock assessment | [03](../Rmd/03.0_priors.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) | [03](../examples/03_fishlife_traits.Rmd) |
+| Operating model | 60 min | Stock assessment, and life history | [02](../Rmd/02.0_cond-om.Rmd), [03.2](../Rmd/03.2_bsh-prior.Rmd), [slides](slides/scientists/S1_04_OperatingModel.Rmd) | [02](../examples/02_om_msy.Rmd) |
+| JABBA | 75 min | Life history, and operating model | [04](../Rmd/04.0_jabba.Rmd), [slides](slides/scientists/S2_01_JABBA.Rmd) | [04](../examples/04_jabba_mode.Rmd) |
+| FLicc | 60 min | Life history, and operating model | [05](../Rmd/05.0_flicc-sim.Rmd), [05.1](../Rmd/05.1_flicc-bsh-io.Rmd), [slides](slides/scientists/S2_02_FLicc.Rmd) | [05](../examples/05_flicc_lengths.Rmd), [09](../examples/09_lengths_z.Rmd), [10](../examples/10_flicc_om.Rmd) |
+| Sensitivities and diagnostics | 45 min | JABBA | [06](../Rmd/06.0_diags.Rmd), [06.1](../Rmd/06.1_diags-3strands.Rmd), [06.2](../Rmd/06.2_diags-peelback.Rmd) | [06](../examples/06_cpue_residuals.Rmd) |
+| Compare the three oceans | 60 min | Operating model, and JABBA for the length bridge | [08](../Rmd/08.0_scenarios.Rmd), [09](../Rmd/09.0_jabba-len.Rmd), [slides](slides/scientists/S3_01_Oceans.Rmd) | — |
+| Forecasts and advice | 60 min | Kobe framework, and JABBA | [07.2](../Rmd/07.2_forecast-mvln-bsh-io.Rmd), [slides](slides/scientists/S4_01_Forecasts.Rmd) | [08](../examples/08_catch_options.Rmd) |
+
+The Kobe slides open the scientist track. Notebooks `07` and `07.1` read files written by `01` and `02`, so run them once those files exist. The JABBA and FLicc slides already work through the three strands, so the diagnostics session is for the notebooks.
+
+The examples are short notebooks for questions that come up in discussion. The [examples README](../examples/README.md) lists the question each one answers.
 
 `04.1` recreates the ICCAT North Atlantic JABBA assessment. Use it with the methods check when that stock is on the table. `07.3`–`07.6` are the North Atlantic Kobe and forecast notebooks for the same check.
 
 ## Joint cases
 
 | Session | Suggested length | Before this session | Slides |
-|:---|:---|:---|:---|
+|:-----------------|:-----------------|:-----------------|:-----------------|
 | Cases, transfer, and expectations | One working day, or the time the host course has | Manager advice sessions and scientist status sessions that the cases will use | [slides](slides/joint/D5_01_Joint.Rmd) |
 
 Other prepared stocks, participant cases, and discussion of what transfers to domestic assessments. Managers and scientists work together.
@@ -111,33 +116,34 @@ This five-day layout places the sessions in the suggested order. Each day runs 0
 | 14:30–15:30 | Stock-by-stock measures         |
 | 15:30–16:00 | Close                           |
 
-## Scientists, priors, length and biomass methods
+## Scientists, Kobe to the operating model
 
-| Time        | Session                          |
-|:------------|:---------------------------------|
-| 09:00–09:15 | Welcome                          |
-| 09:15–10:30 | Case studies and operating model |
-| 10:30–10:45 | Coffee                           |
-| 10:45–12:00 | Priors and reference points      |
-| 12:00–13:00 | Lunch                            |
-| 13:00–14:15 | JABBA                            |
-| 14:15–14:30 | Coffee                           |
-| 14:30–15:30 | FLicc                            |
-| 15:30–16:00 | Wrap up                          |
+| Time        | Session                   |
+|:------------|:--------------------------|
+| 09:00–09:15 | Welcome                   |
+| 09:15–10:30 | Kobe framework            |
+| 10:30–10:45 | Coffee                    |
+| 10:45–12:00 | Stock assessment          |
+| 12:00–13:00 | Lunch                     |
+| 13:00–14:15 | Data-limited life history |
+| 14:15–14:30 | Coffee                    |
+| 14:30–15:30 | Operating model           |
+| 15:30–16:00 | Wrap up                   |
 
-## Scientists, diagnostics, Kobe and forecasts
+## Scientists, JABBA to forecasts
 
 | Time        | Session                       |
 |:------------|:------------------------------|
 | 09:00–09:15 | Recap                         |
-| 09:15–10:30 | Sensitivities and diagnostics |
+| 09:15–10:30 | JABBA                         |
 | 10:30–10:45 | Coffee                        |
-| 10:45–12:00 | Compare the three oceans      |
-| 12:00–13:00 | Lunch                         |
-| 13:00–14:15 | Kobe, current state           |
-| 14:15–14:30 | Coffee                        |
-| 14:30–15:30 | Forecasts and advice          |
-| 15:30–16:00 | Close                         |
+| 10:45–11:45 | FLicc                         |
+| 11:45–12:30 | Sensitivities and diagnostics |
+| 12:30–13:30 | Lunch                         |
+| 13:30–14:30 | Compare the three oceans      |
+| 14:30–14:45 | Coffee                        |
+| 14:45–15:45 | Forecasts and advice          |
+| 15:45–16:00 | Close                         |
 
 ## Joint cases
 

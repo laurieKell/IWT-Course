@@ -28,14 +28,18 @@ knitr::opts_chunk$set(
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-This notebook reads FishLife trait means and writes no files. `03.1_lh-indonesia.Rmd` writes `data/indonesia/lh-indonesia.rds`. `03.2_bsh-prior.Rmd` reads the operating models in `om/` and writes `data/bsh-lh-prior.rds`.
+This notebook reads FishLife trait means and writes `data/bsh-rates.rds`, which the life-history slides read. `03.1_lh-indonesia.Rmd` writes `data/indonesia/lh-indonesia.rds`. `03.2_bsh-prior.Rmd` reads the operating models in `om/` and writes `data/bsh-lh-prior.rds`.
 
 ## Libraries and packages
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
 suppressPackageStartupMessages({
   library(FishLife)
+  library(JABBA3)
+  library(ggplot2)
 })
+
+source("../methods/course-style.R")
 ```
 
 ## Objects
@@ -44,6 +48,9 @@ suppressPackageStartupMessages({
 |:---|:---|
 | `db`, `taxon`, `row` | `FishLife::FishBase_and_RAM` and the matched blue shark row |
 | `lhMn` | FishLife means on the natural scale |
+| `lhPars()`, `rates()` | Blue shark traits at a given steepness, and the two rates from them |
+| `euler` | Terms of the Euler–Lotka sum at age |
+| `steep` | Demographic and production rates over steepness |
 | `03.1` | Indonesian species-list: comparison of life-history methods, and the products they give for assessment and management |
 | `03.2` | Blue shark data-rich comparison of demographic and production rates, and the JABBA3 and SPiCT prior lists |
 
@@ -95,6 +102,96 @@ The same symbol \(r\) is therefore used for two calculations. The demographic ra
 Surplus production is the biomass increase, recruitment and growth less mortality. It is a quantity of biomass. \(F_{\mathrm{MSY}}\) is the fishing mortality at MSY. \(H_{\mathrm{MSY}}\) is the harvest rate, catch divided by the biomass at MSY. FishLife \(F_{\mathrm{MSY}}\) is FishLife's predicted fishing mortality at MSY. The closed form of @mangel2013steepness is a separate calculation of that fishing mortality. The production rate is a separate quantity.
 
 A production rate is read from an equilibrium. With traits only, that equilibrium is built from the FishLife means, as in `03.1`. With a conditioned assessment, the same map is applied to the operating-model equilibrium, as in `03.2`. The two production rates can then be compared.
+
+## From the Leslie matrix to the demographic rate
+
+The Leslie matrix holds survival below the diagonal and spawning output in the first row. Its dominant eigenvalue is \(\lambda\), and \(r = \log \lambda\). The Euler–Lotka equation gives the same rate from survivorship \(l_a\) and recruits per female \(m_a\),
+
+$$
+\sum_a e^{-r(a + 1)}\, l_a\, m_a = 1 .
+$$
+
+`jb3_leslie()` sets \(m_a\) from weight, maturity and the slope of the stock–recruitment relationship at the origin, \(4h / \{\mathrm{SPR}_0 (1 - h)\}\). Recruits enter the matrix one year after spawning, hence \(a + 1\). Without the discount the terms sum to \(4h / (1 - h)\), the lifetime reproductive rate at low abundance. The demographic rate is therefore set by steepness, natural mortality and the ages at which spawning takes place. Selectivity is not used.
+
+```{r leslie}
+# t0 puts length at the age of maturity at L50, as in 03.2.
+lhPars<-function(h) {
+  linf=lhMn[["linf"]]; k=lhMn[["k"]]; L50=lhMn[["l50"]]
+  c(linf = linf, k = k, t0 = lhMn[["amat"]] + log(1 - L50 / linf) / k,
+    M = lhMn[["m"]], L50 = L50, L95 = L50 + 0.1 * linf,
+    a = lhMn[["winf"]] / linf^3, b = 3, s = h)
+}
+
+p=lhPars(lhMn[["s"]])
+rDemo=jb3_leslie(p)[["r"]]
+
+age=0:200
+len=p[["linf"]] * (1 - exp(-p[["k"]] * (age - p[["t0"]])))
+fec=p[["a"]] * len^p[["b"]] / (1 + exp(-log(19) * (len - p[["L50"]]) / (p[["L95"]] - p[["L50"]])))
+la=exp(-p[["M"]] * age)
+ma=4 * p[["s"]] / (1 - p[["s"]]) * fec / sum(la * fec)
+
+euler=data.frame(age = age, undiscounted = la * ma,
+                 discounted = exp(-rDemo * (age + 1)) * la * ma)
+
+knitr::kable(
+  data.frame(
+    Item = c("Demographic r, jb3_leslie()", "Lifetime reproductive rate, 4h / (1 - h)",
+             "Undiscounted sum", "Discounted sum"),
+    Value = c(rDemo, 4 * p[["s"]] / (1 - p[["s"]]),
+              sum(euler$undiscounted), sum(euler$discounted))),
+  digits = 3, row.names = FALSE)
+```
+
+The discounted sum is close to 1. The small difference is the plus group, which `jb3_leslie()` closes at the age where 1% survive.
+
+## From the equilibrium to the production rate
+
+The Pella–Tomlinson model with shape \(m\) is
+
+$$
+\mathrm{SP} = \frac{r}{m - 1} B \left\{ 1 - \left( \frac{B}{K} \right)^{m - 1} \right\}, \qquad
+H_{\mathrm{MSY}} = \frac{r}{m}, \qquad
+\frac{B_{\mathrm{MSY}}}{K} = m^{-1 / (m - 1)} .
+$$
+
+Per-capita surplus production at low biomass is \(r / (m - 1)\) when \(m > 1\). It equals \(r\) only at \(m = 2\), the Schaefer model. It has no finite limit when \(m \le 1\), that is when \(B_{\mathrm{MSY}}/K \le 1/e\). Under the Pella–Tomlinson shape the production rate is a harvest rate at MSY multiplied by \(m\), and it is not a growth rate at low abundance. The SPMpriors README restricts the FishLife Leslie \(r\) to a Schaefer model.
+
+## Which rate is larger
+
+The demographic rate is growth of the whole population. The production rate is a harvest rate on the exploitable part of it. Neither has to be the larger. Steepness is varied here with every other blue shark trait held at the FishLife mean.
+
+```{r steepness, fig.height=4}
+rates<-function(h) {
+  p=lhPars(h)
+  eq=jb3_asem_prior(
+    c(p, amax = 40),
+    selpar = c(SL50 = p[["L50"]], SL95 = p[["L50"]] + 0.15 * p[["linf"]]),
+    nsim = 1, state = "EB")
+  hmsy=as.numeric(eq$draws$Hmsy)[1]
+  bmsyK=as.numeric(eq$BmsyK)[1]
+  data.frame(
+    h = h, demographic = jb3_leslie(p)[["r"]],
+    production = as.numeric(jb3_fmsy2r(hmsy, BmsyK = bmsyK, shape = "pella")),
+    Hmsy = hmsy, BmsyK = bmsyK)
+}
+steep=do.call(rbind, lapply(seq(0.25, 0.95, 0.01), rates))
+hCross=approx(steep$demographic - steep$production, steep$h, 0)$y
+hFl=lhMn[["s"]]
+
+ggplot(steep, aes(h)) +
+  geom_line(aes(y = demographic, colour = "Demographic rate"), linewidth = 0.9) +
+  geom_line(aes(y = production, colour = "Production rate"), linewidth = 0.9) +
+  geom_vline(xintercept = hFl, linetype = "dashed") +
+  scale_colour_manual(values = c("Demographic rate" = pal[["navy"]], "Production rate" = pal[["orange"]])) +
+  labs(x = "Steepness", y = "r", colour = NULL) +
+  themeOm()
+
+saveRDS(list(rDemo = rDemo, euler = euler, steep = steep, hCross = hCross, hFishLife = hFl),
+        "../data/bsh-rates.rds")
+```
+
+The dashed line is the FishLife mean steepness, `r round(hFl, 2)`. The two rates cross at a steepness of `r round(hCross, 2)`. Below it the demographic rate is the smaller, and above it the larger. The demographic rate keeps rising with steepness. The production rate levels off, because \(H_{\mathrm{MSY}}\) rises while \(B_{\mathrm{MSY}}/K\), and so \(m\), falls. @cortes2023vital report steepness of 0.86 and 0.80, and a demographic rate of 0.385 and 0.299, for North and South Atlantic blue shark. `04.0_jabba.Rmd` puts both rates into JABBA3.
 
 ## Priors
 

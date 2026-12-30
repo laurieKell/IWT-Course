@@ -25,7 +25,7 @@ execute:
   message: false
 ---
 
-## What this half-session compares {#oc-aim}
+## What this session compares {#oc-aim}
 
 After diagnostics, compare Indian Ocean, North Atlantic, and South Atlantic blue shark ([@iotc2025bsh]; [@courtney2023ss3natl]; [@cardoso2023ss3satl]).
 

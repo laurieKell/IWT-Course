@@ -27,7 +27,7 @@ execute:
 
 ## What this session adds {#fc-aim}
 
-The Kobe framework introduced the advice problem at the start: [Kobe framework](S1_01_KobeFramework.Rmd) and [07](../../../Rmd/07.0_advice.Rmd). This hour is forecasts and advice ([@iotc2025bsh]; [@walterwinker2020k2sm]).
+The Kobe framework introduced the advice problem at the start: [Kobe framework](S1_01_KobeFramework.Rmd) and [07](../../../Rmd/07.0_advice.Rmd). This hour is forecasts and advice ([@iotc2025bsh]; [@walterwinker2020k2sm]). A model should pass its diagnostics before it is projected ([S2_01](S2_01_JABBA.Rmd)).
 
 - Notebook [07.2](../../../Rmd/07.2_forecast-mvln-bsh-io.Rmd) projects Indian Ocean blue shark at $F = 0$ and $F = F_{\mathrm{MSY}}$, and draws the MVLN status cloud from SS3.
 - A Kobe II matrix is advice under constant catch or constant $F$: the probability of staying in the green cell.

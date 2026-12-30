@@ -1,0 +1,128 @@
+---
+title: "Z from the right-hand limb"
+subtitle: "Total mortality from length samples, compared with the operating model"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example samples lengths from `om/<stock>.rds` and estimates total mortality, \(Z\), from the mean length above a cutoff, \(L_c\). Change the stock, the weight-length parameters and the cutoff together. `10_flicc_om.Rmd` fits FLicc to the same samples.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-natl-matsel-rand"
+omFile = file.path("..", "om", paste0(stockId, ".rds"))
+
+bin = 5         # length bin (cm)
+yrs = 10        # years per group
+n = 250         # fish sampled per year
+lc = 150        # lower edge of a bin, at or above the largest mode
+seed = 1234
+aLw = 3.1841e-6 # kg, cm fork length; Kohler et al. 1995
+bLw = 3.1313
+```
+
+## Operating model and growth
+
+```{r growth}
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(data.table)
+  library(FLCore)
+  library(FLife)
+})
+theme_set(theme_bw())
+
+lw = FLPar(a = aLw, b = bLw)
+stk = readRDS(omFile)$stk
+catch.n(stk)[is.na(catch.n(stk))] = 0
+age = as.numeric(dimnames(stk)$age)
+len = as.data.frame(wt2len(stock.wt(stk), lw))
+
+fit = nls(data ~ linf * (1 - exp(-k * (age - t0))),
+          data = len,
+          start = list(linf = 300, k = 0.13, t0 = -1.9))
+cf = coef(fit)
+vb = function(age) cf[["linf"]] * (1 - exp(-cf[["k"]] * (age - cf[["t0"]])))
+round(cf, 3)
+
+ggplot(len, aes(age, data)) +
+  geom_point(colour = "grey60") +
+  geom_function(fun = vb, colour = "#b03a2e") +
+  labs(x = "Age", y = "Length (cm)", title = stockId)
+```
+
+**Figure 09.**`r iFig=iFig+1; iFig` Length at age in the operating model (points) and the fitted von Bertalanffy curve (line).
+
+## Length samples
+
+```{r samples, warning=TRUE}
+set.seed(seed)
+alk = invALK(params = cf, model = vonbert, age = age, lmax = 1.2)
+lfd = lenSamples(catch.n(stk), invALK = alk, n = n)
+lfd = group(lfd, sum, year = year - year %% yrs)
+lfd = group(lfd, sum, len = len - len %% bin)
+if (max(lmode(lfd)) > lc) warning("lc is below the largest mode")
+```
+
+## Z above the cutoff
+
+The Beverton-Holt estimator is \(Z = k(L_\infty - \bar{L}) / (\bar{L} - L_c)\).
+
+```{r z}
+zRight = function(x, linf, k, lc, bin) {
+  d = as.data.table(as.data.frame(x))[len >= lc & data > 0]
+  d[, .(lbar = sum((len + bin / 2) * data) / sum(data)), by = year][
+    , Z := k * (linf - lbar) / (lbar - lc)][]
+}
+
+# Catch-weighted Z in the operating model, for ages longer than lc mid-year
+zTrue = function(stk, len, lc) {
+  keep = len >= lc
+  cn = catch.n(stk)[keep]
+  quantSums((m(stk) + harvest(stk))[keep] * cn) / quantSums(cn)
+}
+
+tru = as.data.table(as.data.frame(zTrue(stk, vb(age + 0.5), lc)))[
+  , .(true = mean(data)), by = .(year = year - year %% yrs)]
+z = merge(zRight(lfd, cf[["linf"]], cf[["k"]], lc, bin), tru, by = "year")
+z[, ratio := Z / true]
+knitr::kable(z, digits = 3,
+  col.names = c("First year", "Mean length above Lc", "Z", "OM Z", "Z / OM Z"))
+```
+
+```{r limb-plot}
+ggplot(as.data.frame(lfd), aes(len + bin / 2, data, fill = len >= lc)) +
+  geom_col(width = bin) +
+  geom_vline(xintercept = lc, colour = "#1b4f72") +
+  geom_vline(aes(xintercept = lbar), data = z, colour = "#b03a2e") +
+  scale_fill_manual(values = c("grey80", "grey40"), guide = "none") +
+  facet_wrap(~year, scales = "free_y") +
+  labs(x = "Length (cm)", y = "Numbers")
+```
+
+**Figure 09.**`r iFig=iFig+1; iFig` Sampled lengths by group of years. Dark bars are used in the estimate. The blue line is the cutoff and the red line is the mean length above it.
+
+## Sensitivity to the cutoff and Linf
+
+```{r sensitivity}
+sens = CJ(lc = lc + c(0, 20, 40), linf = c(0.9, 1, 1.1))
+sens = sens[, zRight(lfd, cf[["linf"]] * linf, cf[["k"]], lc, bin), by = .(lc, linf)]
+
+ggplot(sens, aes(year, Z)) +
+  geom_line(aes(y = true), data = tru) +
+  geom_line(aes(colour = factor(linf))) +
+  geom_point(aes(colour = factor(linf))) +
+  facet_wrap(~lc, labeller = label_both) +
+  expand_limits(y = 0) +
+  labs(x = "First year of group", y = "Z (per year)", colour = "Linf multiplier")
+```
+
+**Figure 09.**`r iFig=iFig+1; iFig` Z by cutoff and Linf multiplier. The black line is the operating model, for ages above the first cutoff.

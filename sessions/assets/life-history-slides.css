@@ -20,7 +20,12 @@
 .reveal #lh-harvest img,
 .reveal #lh-demo img,
 .reveal #lh-prod img,
-.reveal #lh-sens img {
+.reveal #lh-sens img,
+.reveal #lh-p-only img,
+.reveal #lh-leslie img,
+.reveal #lh-steepness img,
+.reveal #lh-wrong-prior img,
+.reveal #lh-rq-overlap img {
   max-height: 360px !important;
 }
 
@@ -34,6 +39,11 @@
 .reveal #lh-unc-traits table,
 .reveal #lh-unc-method table,
 .reveal #lh-robust table,
+.reveal #lh-p-rate table,
+.reveal #lh-pella table,
+.reveal #lh-bsh-rates table,
+.reveal #lh-rq-s table,
+.reveal #lh-rq-limit table,
 .reveal #lh-voi table {
   font-size: 0.62em;
 }

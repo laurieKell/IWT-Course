@@ -7,8 +7,10 @@
 
 # knitr / renders
 **/cache/
-Rmd/*_files/
-examples/*_files/
+**/*_cache/
+**/*_files/
+**/.quarto/
+**/_freeze/
 examples/*.R
 *.html
 !sessions/assets/kobe-colors.html
@@ -77,6 +79,13 @@ data/**
 # Indian Ocean forecast folders are regenerated locally
 data/bsh-iotc/fwd/
 data/**/refit/
+
+# Cache folders stay ignored even where data directories are re-included
+**/cache/
+**/*_cache/
+**/*_files/
+**/.quarto/
+**/_freeze/
 
 # Offline package bundle (published as a release asset, not committed)
 offline/

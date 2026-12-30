@@ -9,7 +9,7 @@ output:
 
 This example reads `kobePhase.rds` written by `01.0_ss-out.Rmd`. Change the stock id for another assessment. The full notebook is `Rmd/07.5_kobe-phase.Rmd`.
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 6.5, fig.height = 6)
 iFig=0
 ```

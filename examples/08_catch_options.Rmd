@@ -9,7 +9,7 @@ output:
 
 This example reads the same CSV as the catch-options Shiny app. Change the stock name and year. The app is `shiny/catch-options`.
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(message = FALSE, fig.width = 7, fig.height = 4)
 iFig=0
 ```

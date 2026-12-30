@@ -1,6 +1,6 @@
 # Quick start from https://github.com/Henning-Winker/JABBA3
 # The bigeye data are replaced by the North Atlantic blue shark series
-# used in sessions/slides/scientists/S3_01_JABBADiagnostics.Rmd.
+# used in sessions/slides/scientists/S2_01_JABBA.Rmd.
 
 library(JABBA3)
 library(FLCore)
@@ -11,7 +11,7 @@ root = if (file.exists("om/bsh-natl-matsel-rand.rds")) "." else
     stop("Run from the course folder or from scripts/.")
 om = readRDS(file.path(root, "om", "bsh-natl-matsel-rand.rds"))
 
-# Catch and exploitable biomass, as in S3_01_JABBADiagnostics.Rmd.
+# Catch and exploitable biomass, as in S2_01_JABBA.Rmd.
 # The index is exploitable biomass with lognormal observation error.
 stk0 = FLCore::simplify(om$stk)
 mf = model.frame(FLQuants(catch = catch(stk0), index = icesdata::ebiomass(stk0)), drop = TRUE)

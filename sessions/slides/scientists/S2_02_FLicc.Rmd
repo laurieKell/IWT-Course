@@ -46,15 +46,7 @@ Categorised into three strands [@kellcardinale2026strands]:
 - **External evidence:** can the model predict lengths it has not seen?
 - **Robustness:** does the advice hold under credible alternative hypotheses?
 
-Notebook: [05](../../../Rmd/05.0_flicc-sim.Rmd). The blue shark length example is [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd). Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
-
-## Operating Model {#fl-om}
-
-SPR is seldom observed. A simulation or **Operating Model** where fishing and status are known lets the FLicc estimates be compared with the true values.
-
-The **Operating Model** is a cohort simulator in monthly steps, with variation in $L_\infty$ among fish. Default life history is $L_\infty = 60$ cm, $k = 0.2$, $M = 0.3$ and $L_{50} = 33$ cm. Early $F$ is 0.06. Current $F$ is 0.45, raised 30 years before sampling. The samples are 200 fish in 1985, when fishing was low, and 200 fish in 2025. Seed 1 draws the lengths. True SPR is the equilibrium value at each year's $F$.
-
-The simulator is in the appendix of [05](../../../Rmd/05.0_flicc-sim.Rmd). This notebook writes no files.
+Notebooks: [05](../../../Rmd/05.0_flicc-sim.Rmd) has a simulated example with two years of lengths, and [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd) fits blue shark lengths. Guide: [FLicc user guide](https://henning-winker.github.io/FLicc/FLicc_user_guide.html).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.align = "center")
@@ -68,50 +60,6 @@ suppressPackageStartupMessages(suppressWarnings({
 fmt = function(x, k = 2) formatC(x, format = "f", digits = k)
 themeFl = function() theme_bw(base_size = 16) +
   theme(legend.position = "bottom", legend.title = element_blank(), panel.grid.minor = element_blank())
-
-lh <- c(linf = 60, k = 0.2, M = 0.3, L50 = 33, a = 1e-5, b = 3, s = 0.75)
-
-simLen <- function(Fearly = 0.06, Fnow = 0.45, lh. = lh, SL50 = c(28, 28), rsd = Inf, since = 30,
-                   sigR = 0, n = c(200, 200), years = c(1985, 2025)) {
-  dt  <- 1/12; age <- seq(dt/2, 25, dt); brk <- seq(0, 100, 2)
-  z   <- seq(-2, 2, length = 15); wz <- dnorm(z)/sum(dnorm(z))
-  sel <- function(L, s) ifelse(L < s + 8, 1/(1 + exp(-log(19)*(L - s)/5)), exp(-(L - s - 8)^2/(2*rsd^2)))
-  mat <- function(L) 1/(1 + exp(-log(19)*(L - lh.[["L50"]])/4))
-  pop <- function(F1, F2, since, s, rec = rep(1, 26)) {
-    cl <- 0; sb <- 0
-    for (g in seq_along(z)) {
-      L   <- lh.[["linf"]]*(1 + 0.1*z[g])*(1 - exp(-lh.[["k"]]*age)); S <- sel(L, s)
-      cum <- cumsum(S)*dt
-      old <- c(rep(0, round(since/dt)), cum)[seq_along(cum)]
-      N   <- wz[g]*rec[floor(age) + 1]*exp(-lh.[["M"]]*age - F1*old - F2*(cum - old))
-      cl  <- cl + tapply(N*S, cut(L, brk, right = FALSE), sum, default = 0)
-      sb  <- sb + sum(N*mat(L)*L^lh.[["b"]])
-    }
-    list(cl = c(cl), sb = sb)
-  }
-  rec <- function() exp(rnorm(26, -sigR^2/2, sigR))
-  cl  <- list(pop(Fearly, Fearly, 0, SL50[1], rec())$cl, pop(Fearly, Fnow, since, SL50[2], rec())$cl)
-  spr <- c(pop(Fearly, Fearly, 0, SL50[1])$sb, pop(Fnow, Fnow, 0, SL50[2])$sb)/pop(0, 0, 0, SL50[1])$sb
-  list(spr = spr, data = do.call(rbind, lapply(1:2, function(i)
-    data.frame(len = head(brk, -1), year = years[i], data = c(rmultinom(1, n[i], cl[[i]])), qname = "Fishery"))))
-}
-
-toLfd <- function(dat) FLQuantLen(lfd_long_to_wide(dat), unit = "cm", midL = FALSE)
-fitLen <- function(dat, lh, shape = "logistic", ...) {
-  lfd <- toLfd(dat)
-  fiticc(lfd, stocklen(lfd, do.call(FLPar, as.list(lh)), m_model = "constant"),
-         sel_fun = shape, catch_by_gear = 1,
-         settings = list(obs_model = "mn", prior_sigmaF = FALSE), ...)
-}
-with1 <- function(...) { x <- c(...); lh[names(x)] <- x; lh }
-
-set.seed(1)
-sim <- simLen()
-dat <- sim$data
-fit <- fitLen(dat, lh)
-status <- spr_ci_flicc(fit)[, c("year", "spr", "lwr", "upr")]
-conv <- flicc_convergence(fit)
-selPar <- selpars_flicc(fit)
 ```
 
 ## FLicc {#fl-flicc}
@@ -119,417 +67,520 @@ selPar <- selpars_flicc(fit)
 FLicc fits a catch curve to length intervals. Life history stays fixed. The fit returns selectivity, $F$ and SPR.
 
 - **Lengths** enter as `FLQuantLen`, with bin labels as lower bounds (`midL = FALSE`).
-- **Life history** enters as `FLPar`: growth, $M$, maturity and weight at length.
+- **Life history** enters as `FLPar`: growth, $M$, maturity and weight at length. Sources and their uncertainty are in [S1_03](S1_03_LifeHistory.Rmd).
 - **Stock** is built with `stocklen()`, then fitted with `fiticc()`.
 - **SPR** is spawners per recruit, fished over unfished.
 
-Two years of lengths are enough to ask whether SPR has changed, and whether the fitted shape matches the samples.
+## Blue shark: lengths from an Operating Model {#fl-bsh}
 
-## Length data {#fl-data}
+SPR is seldom observed, so an **Operating Model** where it is known is used to check the FLicc estimates. The lengths come from the North Atlantic blue shark **Operating Model**, conditioned on the SS3 assessment with its recruitment residuals permuted, so $M$, $F$ and SPR are known in every year. It is a test stock ([S1_04](S1_04_OperatingModel.Rmd)), not the ICCAT stock status.
 
-The length table has four columns: lower bound of the length bin, year, number measured, and gear.
+```{r fl-bsh-run, include=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(ggplotFL)
+  library(FLife)
+  library(data.table)
+}))
+bshFile = "../../../om/bsh-natl-matsel-rand.rds"
+if (!file.exists(bshFile)) stop("Blue shark Operating Model not found: ", bshFile)
 
-```{r fl-data-code, echo=TRUE, eval=FALSE}
-plot_lfd(toLfd(dat))
-```
+bin = 5      # length bin (cm)
+yrs = 10     # years per group
+nLen = 250   # fish sampled per year
+lc  = 150    # cutoff: lower edge of a bin, at or above the largest mode
+lw  = FLPar(a = 3.1841e-6, b = 3.1313)   # kg, cm FL; Kohler et al. 1995
+# This OM sets maturity equal to selectivity; these come from bsh-natl-rand.rds
+L50 = 200; L95 = 221
 
-```{r fl-data-plot, fig.width=10.4, fig.height=4.4}
-plot_lfd(toLfd(dat)) + theme(legend.position = "none")
-```
+decade = function(x) as.data.table(as.data.frame(x))[, .(true = mean(data)), by = .(year = year - year %% yrs)]
 
-::: caption
-Simulated length frequencies for 1985, when fishing was low, and for 2025. Bin labels are lower bounds in centimetres. Each year has `r sum(dat$data[dat$year == 1985])` fish. In 1985 the mode sits near the larger lengths; in 2025 the mode has moved left.
-:::
-
-## Life history held fixed {#fl-lh}
-
-FLicc holds growth, $M$, maturity and weight at length at the **Operating Model** values. The fit estimates selectivity, $F$ and SPR from the lengths.
-
-```{r fl-lh-table}
-knitr::kable(data.frame(
-  Parameter = c("Linf (cm)", "k", "M", "L50 (cm)", "Weight-length a", "Weight-length b", "Steepness"),
-  Value = c(fmt(lh[["linf"]], 0), fmt(lh[["k"]], 2), fmt(lh[["M"]], 2), fmt(lh[["L50"]], 0),
-            format(lh[["a"]], scientific = TRUE, digits = 1), fmt(lh[["b"]], 0), fmt(lh[["s"]], 2)),
-  Role = c("Asymptotic length", "von Bertalanffy growth", "Natural mortality",
-           "Length at 50% maturity; SPR uses spawners", "Weight at length", "Weight at length",
-           "Used later for the JABBA3 r prior")),
-  row.names = FALSE, align = "lrl")
-```
-
-::: caption
-A miss on $L_\infty$, $k$ or $M$ moves $F$ and SPR. The internal strand can still fit the lengths, because $F$ absorbs that error.
-:::
-
-## Run FLicc {#fl-run}
-
-Fitting FLicc takes the lengths, the fixed life history, and a selectivity shape. Selectivity is logistic, and the same in both years.
-
-```{r fl-run-code, echo=TRUE, eval=FALSE}
-fitLen <- function(dat, lh, shape = "logistic", ...) {
-  lfd <- toLfd(dat)
-  fiticc(lfd, stocklen(lfd, do.call(FLPar, as.list(lh)), m_model = "constant"),
-         sel_fun = shape, catch_by_gear = 1,
-         settings = list(obs_model = "mn", prior_sigmaF = FALSE), ...)
+# Equilibrium SPR at each year's F
+sprTrue = function(stk, mat) {
+  ssb = function(z) {
+    na  = dim(z)[1]
+    cum = apply(z, 2, cumsum)
+    srv = rbind(1, exp(-cum[-na, , drop = FALSE]))
+    srv[na, ] = srv[na, ]/(1 - exp(-z[na, ]))
+    colSums(srv*mat*stock.wt(stk)[, , drop = TRUE])
+  }
+  M = m(stk)[, , drop = TRUE]
+  F = harvest(stk)[, , drop = TRUE]
+  res = quantSums(m(stk))
+  res[] = ssb(M + F)/ssb(M)
+  res
 }
-fit <- fitLen(dat, lh)
-status <- spr_ci_flicc(fit)[, c("year", "spr", "lwr", "upr")]
+
+# Catch-weighted Z at or above lc: Beverton-Holt, Operating Model, FLicc
+zRight = function(x, linf, k, lc, bin) {
+  d = as.data.table(as.data.frame(x))[len >= lc & data > 0]
+  d[, .(n = sum(data), lbar = sum((len + bin/2)*data)/sum(data)), by = year][
+    , Z := k*(linf - lbar)/(lbar - lc)][]
+}
+zTrue = function(stk, len, lc) {
+  keep = len >= lc
+  cn   = catch.n(stk)[keep]
+  quantSums((m(stk) + harvest(stk))[keep]*cn)/quantSums(cn)
+}
+zFlicc = function(fit, lc) {
+  keep = as.numeric(dimnames(fit$report$F)$len) >= lc
+  cn   = fit$report$predlen_gear[[1]][keep]
+  quantSums((fit$report$M + fit$report$F)[keep]*cn)/quantSums(cn)
+}
+
+# Operating Model, growth and length samples
+stk = readRDS(bshFile)$stk
+catch.n(stk)[is.na(catch.n(stk))] = 0
+age = as.numeric(dimnames(stk)$age)
+cf  = coef(nls(data ~ linf*(1 - exp(-k*(age - t0))),
+               data  = as.data.frame(wt2len(stock.wt(stk), lw)),
+               start = list(linf = 300, k = 0.13, t0 = -1.9)))
+vb  = function(age) cf[["linf"]]*(1 - exp(-cf[["k"]]*(age - cf[["t0"]])))
+
+set.seed(1234)
+iAlk = invALK(params = cf, model = vonbert, age = age, lmax = 1.2)
+lsmp = lenSamples(catch.n(stk), invALK = iAlk, n = nLen)
+lfd  = group(lsmp, sum, year = year - year %% yrs)
+lfd  = group(lfd,  sum, len  = len - len %% bin)
+units(lfd) = "cm"
+lfds = FLQuants(Fishery = lfd)
+
+# Year groups are labelled by the years they hold
+yrNames = tapply(as.numeric(dimnames(stk)$year), as.numeric(dimnames(stk)$year) %/% yrs*yrs,
+                 function(x) paste0(min(x), "-", substr(max(x), 3, 4)))
+grp = function(x) factor(yrNames[as.character(x)], yrNames)
+
+# FLicc
+lhBsh = FLPar(linf = cf[["linf"]], k = cf[["k"]], M = sum(m(stk)*catch.n(stk))/sum(catch.n(stk)),
+              L50 = L50, L95 = L95, a = c(lw["a"]), b = c(lw["b"]))
+fitBsh = function(lh, shape = "dsnormal", x = lfds, ...)
+  fiticc(x, stocklen(x, lh, m_model = "constant"),
+         sel_fun = shape, catch_by_gear = 1, verbose = FALSE, ...)
+fits = list(Logistic = fitBsh(lhBsh, "logistic"), Dome = fitBsh(lhBsh, "dsnormal"))
+
+# SPR and Z beside the Operating Model
+sprOm  = decade(sprTrue(stk, 1/(1 + exp(-log(19)*(vb(age) - L50)/(L95 - L50)))))
+sprBsh = rbindlist(lapply(fits, function(x) as.data.table(spr_ci_flicc(x))), idcol = "sel")
+sprBsh[, year := as.numeric(as.character(year))]
+sprBsh = merge(sprBsh, sprOm, by = "year")
+zBsh   = merge(decade(zTrue(stk, vb(age + 0.5), lc)),
+               zRight(lfd, cf[["linf"]], cf[["k"]], lc, bin), by = "year")
+for (i in names(fits)) zBsh[[i]] = c(zFlicc(fits[[i]], lc))
+
+# Sensitivity to M, Linf and a stronger dome
+alter = function(par, mult) { res = lhBsh; res[par] = res[par]*mult; res }
+runs = list("Base" = list(lhBsh), "M -20%" = list(alter("M", 0.8)), "M +20%" = list(alter("M", 1.2)),
+            "Linf -10%" = list(alter("linf", 0.9)), "Linf +10%" = list(alter("linf", 1.1)),
+            "Stronger dome" = list(lhBsh, sel_fixed = list(Fishery = list(rsd = 150))))
+sensBsh = rbindlist(lapply(runs, function(x) {
+  f = do.call(fitBsh, x)
+  data.table(year = as.numeric(dimnames(lfd)$year), spr = c(f$report$spr),
+             AIC = AIC(LLflicc(f)), converged = f$diagnostics$conv_tier)
+}), idcol = "run")
+sensBsh[, run := factor(run, names(runs))]
+convBsh = sapply(fits, function(x) { d = flicc_convergence(x); as.character(d$value[d$check == "Overall"]) })
+aicBsh  = sapply(fits, function(x) AIC(LLflicc(x)))
+at = function(d, col, y) fmt(d[[col]][d$year == y])
+dome = sprBsh[sel == "Dome"]
+sprMat = decade(sprTrue(stk, c(apply(mat(stk), 1, mean))))   # maturity stored in this OM
 ```
 
-Two settings differ from the FLicc defaults, because there are only two years:
+- **Lengths:** `r nLen` fish a year, drawn from the catch at age with an inverse age–length key, then pooled by decade in `r bin` cm bins.
+- **Growth:** von Bertalanffy, fitted to the **Operating Model** weights at age: $L_\infty$ = `r fmt(cf[["linf"]], 1)` cm, $k$ = `r fmt(cf[["k"]], 3)`.
+- **Natural mortality:** $M$ = `r fmt(c(lhBsh["M"]))`, the catch-weighted mean of $M$ at age.
+- **Maturity:** $L_{50}$ = `r L50` cm and $L_{95}$ = `r L95` cm, applied to both FLicc and the true SPR. The test stock has maturity equal to its domed selectivity, which FLicc's logistic ogive cannot describe; with that maturity the true SPR in 2010–19 would be `r fmt(sprMat[year == 2010]$true)`, not `r at(dome, "true", 2010)`.
+- **Selectivity:** domed in the **Operating Model**, falling to about half its peak by 300 cm.
 
-- **No random walk on F** (`prior_sigmaF = FALSE`). A random walk would pull 1985 and 2025 together, although they are decades apart.
-- **Multinomial likelihood** (`obs_model = "mn"`). Two samples cannot estimate overdispersion. Scale real counts to an effective sample size of about 150–200 per year with `lfdess()`.
+Two readings of the same lengths follow, $Z$ from the right-hand limb and then FLicc. The FLicc fit is then taken through the three strands.
 
-## Fits: SPR {#fl-status}
+## Blue shark: the right-hand limb {#fl-bsh-limb}
 
-Status then and now is SPR, with a 95% interval, set beside the **Operating Model**.
+Above a cutoff $L_c$, mean length gives total mortality at equilibrium (Beverton and Holt):
 
-```{r fl-status-plot, fig.width=9.6, fig.height=4.5}
-statusPlot = rbind(
-  data.frame(year = factor(status$year), spr = status$spr, lwr = status$lwr, upr = status$upr, series = "FLicc"),
-  data.frame(year = factor(c(1985, 2025)), spr = sim$spr, lwr = NA, upr = NA, series = "Operating Model"))
-ggplot(statusPlot, aes(year, spr, colour = series, shape = series)) +
+$$Z = k\,\frac{L_\infty - \bar{L}}{\bar{L} - L_c}$$
+
+```{r fl-bsh-limb-plot, fig.width=10.4, fig.height=4.1}
+lfdShow = transform(as.data.frame(lfd), group = grp(year))
+ggplot(lfdShow, aes(len + bin/2, data)) +
+  geom_col(width = bin, fill = "grey80") +
+  geom_col(width = bin, fill = "grey40", data = subset(lfdShow, len >= lc)) +
+  geom_vline(xintercept = lc, colour = "#1b4f72", linewidth = 0.8) +
+  geom_vline(aes(xintercept = lbar), data = transform(zBsh, group = grp(year)), colour = "#b03a2e", linewidth = 0.8) +
+  facet_wrap(~group, scales = "free_y") +
+  labs(x = "Length (cm)", y = "Numbers") +
+  themeFl()
+```
+
+::: caption
+Blue: the cutoff, $L_c$ = `r lc` cm, the same in every period and above the largest mode. Red: mean length above the cutoff. The last period has two years and `r zBsh$n[zBsh$year == 2020]` fish above the cutoff.
+:::
+
+## Blue shark: run FLicc {#fl-bsh-run-slide}
+
+```{r fl-bsh-fit-code, echo=TRUE, eval=FALSE}
+fiticc(lfds, stocklen(lfds, lhBsh, m_model = "constant"), sel_fun = "dsnormal", catch_by_gear = 1)
+```
+
+- **Six periods**, so the FLicc defaults are kept: a random walk on $F$ and a Dirichlet-multinomial likelihood. With only two years, use neither; see [05](../../../Rmd/05.0_flicc-sim.Rmd).
+- **Life history** is held at the **Operating Model** values, with one $M$ for all lengths.
+- **Selectivity** is the same in every period, as it is in the **Operating Model**.
+- **Two shapes** are fitted: logistic, and `dsnormal`, which allows a dome.
+
+The base run is the `dsnormal` fit, labelled Dome. The fit has the right life history and may still fail, because it assumes each period is at equilibrium.
+
+## Blue shark: SPR beside the Operating Model {#fl-bsh-spr}
+
+```{r fl-bsh-spr-plot, fig.width=10.4, fig.height=4.7}
+ggplot(sprBsh, aes(grp(year), spr, colour = sel)) +
   geom_hline(yintercept = 0.4, linetype = 2, colour = "grey40") +
-  geom_pointrange(data = subset(statusPlot, series == "FLicc"),
-                  aes(ymin = lwr, ymax = upr), size = 0.7, linewidth = 0.8) +
-  geom_point(data = subset(statusPlot, series == "Operating Model"), size = 3.4) +
-  scale_colour_manual(values = c(FLicc = "#1b4f72", `Operating Model` = "#b03a2e")) +
-  scale_shape_manual(values = c(FLicc = 16, `Operating Model` = 4)) +
+  geom_line(aes(y = true, group = 1, colour = "Operating Model"), linewidth = 0.9) +
+  geom_pointrange(aes(ymin = lwr, ymax = upr), position = position_dodge(width = 0.35), size = 0.7, linewidth = 0.8) +
+  scale_colour_manual(values = c(Dome = "#1b4f72", Logistic = "#7fb3d5", `Operating Model` = "#b03a2e")) +
   expand_limits(y = c(0, 1)) +
   labs(x = NULL, y = "SPR") +
   themeFl()
 ```
 
 ::: caption
-Bars are the 95% interval. The dashed line is SPR 40%. In 1985 FLicc has SPR `r fmt(status$spr[1])` (`r fmt(status$lwr[1])`–`r fmt(status$upr[1])`) and the **Operating Model** has `r fmt(sim$spr[1])`. In 2025 FLicc has `r fmt(status$spr[2])` (`r fmt(status$lwr[2])`–`r fmt(status$upr[2])`) and the **Operating Model** has `r fmt(sim$spr[2])`. The intervals assume the model is right. The three strands ask whether to believe them.
+Bars are the 95% interval; the dashed line is SPR 40%. From 2000 to 2019 the domed fit is close to the **Operating Model** (`r at(dome, "spr", 2010)` and `r at(dome, "true", 2010)` in 2010–19). In 2020–21 it gives `r at(dome, "spr", 2020)` where the **Operating Model** has `r at(dome, "true", 2020)`. The true value is the equilibrium SPR at each year's $F$. The diagnostics ask whether this gap could be seen without the **Operating Model**.
 :::
 
-## Diagnostics {#fl-review-early}
+## Blue shark: two readings of Z {#fl-bsh-z}
 
-### Internal:
+$Z$ above `r lc` cm, weighted by the catch.
 
-- Convergence of the length fit
-- Observed and fitted lengths, and one-step-ahead residuals
+```{r fl-bsh-z-table}
+knitr::kable(data.frame(
+  Period = as.character(grp(zBsh$year)), `Operating Model` = fmt(zBsh$true), `Mean length` = fmt(zBsh$Z),
+  `FLicc, logistic` = fmt(zBsh$Logistic), `FLicc, dome` = fmt(zBsh$Dome), check.names = FALSE),
+  row.names = FALSE, align = "lrrrr")
+```
 
-::: diag-later
-### External
+- The mean-length estimator and FLicc agree to within `r fmt(max(abs(zBsh$Z - zBsh$Dome), abs(zBsh$Z - zBsh$Logistic)))`. They share the lengths, growth and the equilibrium assumption, so agreement between them is not independent support.
+- Both follow the rise in $Z$ to 2010–19, and both miss the fall in 2020–21.
+- $M$ is most of $Z$, so $F = Z - M$ is less certain than $Z$.
 
-- Can the model predict the early lengths it has not seen?
+## Blue shark: three strands {#fl-bsh-strands}
 
-### Robustness
+The three strands, applied to the six periods.
 
-- Does the advice hold if an assumption is changed, or if the truth is changed?
+::: {style="font-size: 1.3em;"}
+| Strand | Question | Test on blue shark |
+|:---|:---|:---|
+| **Internal** | Does the model fit the lengths? | Convergence, fitted lengths, one-step-ahead residuals, selectivity |
+| **External** | Can it predict lengths it has not seen? | Leave out one period, predict its mean length, and compare with a naive prediction |
+| **Robustness: assumptions** | Does the advice hold if an input is wrong? | Change $M$, $L_\infty$ and the dome, with the same lengths |
+| **Robustness: truth** | Does the advice hold if the stock is different? | Change the **Operating Model**, with the same assumptions |
 :::
 
-## Internal Diagnostics: Convergence {#fl-conv}
+The internal and external strands can be run on real data. Comparisons with the true SPR need an **Operating Model**.
 
-Each check should pass, and the overall result should be `ok`, before SPR is read.
+## Blue shark: Internal, convergence {#fl-bsh-conv}
 
-```{r fl-conv-code, echo=TRUE, eval=FALSE}
-flicc_convergence(fit)[, c("check", "value", "passed")]
-```
-
-```{r fl-conv-table}
-cvShow = conv[, c("check", "value", "passed")]
-cvShow$value = ifelse(is.numeric(cvShow$value) | grepl("e", as.character(cvShow$value), ignore.case = TRUE),
-                      format(cvShow$value, scientific = TRUE, digits = 3),
-                      as.character(cvShow$value))
-knitr::kable(cvShow, row.names = FALSE, align = "lrl")
-```
-
-::: caption
-FLicc convergence for the two-year fit. Overall result: `r as.character(conv$value[conv$check == "Overall"])`. A usable fit still needs the length plots and the later strands.
-:::
-
-## Internal Diagnostics: Fits to the lengths {#fl-len}
-
-The fitted length composition should follow the observed lengths in both years.
-
-```{r fl-len-code, echo=TRUE, eval=FALSE}
-plot_len(fit)
-```
-
-```{r fl-len-plot, fig.width=10.4, fig.height=4.5}
-plot_len(fit)
-```
-
-::: caption
-Observed length proportions and the FLicc fit in 1985 and 2025. The fitted curves follow the main mode in each year. Selectivity from this fit has $L_{50}$ = `r fmt(c(selPar[[1]]["SL50"]), 1)` cm and $L_{95}$ = `r fmt(c(selPar[[1]]["SL95"]), 1)` cm.
-:::
-
-## Internal Diagnostics: Residuals {#fl-osa}
-
-One-step-ahead residuals compare each length observation with the value predicted from the rest of the fit. Look for runs of one sign. At the same lengths in both years they suggest a selectivity mismatch; in one year only, a year class or a change in selectivity.
-
-```{r fl-osa-code, echo=TRUE, eval=FALSE}
-plot_resid_len(fit, type = "osa")
-```
-
-```{r fl-osa-plot, fig.width=10.4, fig.height=4.5}
-plot_resid_len(fit, type = "osa")
-```
-
-::: caption
-One-step-ahead residuals of the length fit. Passing this strand is necessary for a usable length fit. A wrong $M$ or $L_\infty$ can still fit, because $F$ absorbs the error.
-:::
-
-## Diagnostics {#fl-review}
-
-### Internal:
-
-- Convergence, the length fit and the residuals have already been read.
-
-### External
-
-- Can the model predict the early lengths it has not seen?
-
-### Robustness {.diag-later}
-
-- Does the advice hold if an assumption is changed, or if the truth is changed?
-
-```{r fl-external-run, include=FALSE, cache=TRUE}
-predictEarly <- function(dat, lh, FM = 0.2, nboot = 50, ...) {
-  now  <- subset(dat, year == max(year)); early <- subset(dat, year == min(year))
-  mlen <- function(n, len) sum(n*(len + 1))/sum(n)
-  sims <- sapply(seq(nboot), function(i) {
-    b <- transform(now, data = c(rmultinom(1, sum(data), data)))
-    f <- fitLen(b, lh, se = FALSE, verbose = FALSE, ...)
-    p <- c(cf_flicc(f, FM = FM))
-    mlen(rmultinom(1, sum(early$data), p), as.numeric(dimnames(f$report$N)$len))
-  })
-  q <- quantile(sims, c(0.5, 0.025, 0.975), names = FALSE)
-  o <- mlen(early$data, early$len)
-  data.frame(observed = o, predicted = q[1], lwr = q[2], upr = q[3], inside = o >= q[2] & o <= q[3])
+```{r fl-bsh-conv-table}
+cvBsh = lapply(fits, function(x) flicc_convergence(x)[, c("check", "value", "passed")])
+showVal = function(x) {
+  num = suppressWarnings(as.numeric(as.character(x)))
+  ifelse(is.na(num), as.character(x), format(num, digits = 2, scientific = TRUE, trim = TRUE))
 }
-set.seed(4)
-FMs <- c(0.1, 0.2, 0.3)
-ext <- cbind(FM = FMs, do.call(rbind, lapply(FMs, function(x) predictEarly(dat, lh, FM = x))))
-```
-
-## External: Predict the early year {#fl-external}
-
-The early year makes this test possible. Fit 2025 only, then predict the 1985 lengths at the $F/M$ believed for that time, and compare them with the sample that was held out.
-
-```{r fl-external-code, echo=TRUE, eval=FALSE}
-set.seed(4)
-FMs <- c(0.1, 0.2, 0.3)
-cbind(FM = FMs, do.call(rbind, lapply(FMs, function(x) predictEarly(dat, lh, FM = x))))
-```
-
-```{r fl-external-table}
-extShow = data.frame(
-  `F/M` = fmt(ext$FM, 1),
-  Observed = fmt(ext$observed, 2),
-  Predicted = fmt(ext$predicted, 2),
-  Lower = fmt(ext$lwr, 2),
-  Upper = fmt(ext$upr, 2),
-  Inside = ifelse(ext$inside, "yes", "no"),
-  check.names = FALSE)
-knitr::kable(extShow, align = "rrrrrl")
+knitr::kable(data.frame(
+  Check = cvBsh$Dome$check, Logistic = showVal(cvBsh$Logistic$value), Dome = showVal(cvBsh$Dome$value),
+  Passed = ifelse(cvBsh$Logistic$passed & cvBsh$Dome$passed, "both", "no")),
+  row.names = FALSE, align = "lrrl")
 ```
 
 ::: caption
-Mean length (cm) in the 1985 sample and its 95% predictive interval, after a fit to 2025 only. The observed mean length is `r fmt(ext$observed[1], 2)` cm. At $F/M$ = 0.2 the predicted mean is `r fmt(ext$predicted[2], 2)` cm (`r fmt(ext$lwr[2], 2)`–`r fmt(ext$upr[2], 2)`). The interval covers sampling error in both years. The test needs a belief about early $F$ from outside the length data, such as effort or landings. It checks whether biology and selectivity carry over between the years.
+Both fits converge, and AIC is `r fmt(aicBsh[["Logistic"]] - aicBsh[["Dome"]], 1)` lower for the dome. Convergence shows that the optimiser found a minimum. It does not show that the model is right.
 :::
 
-## Diagnostics {#fl-review-robust}
+## Blue shark: Internal, fits to the lengths {#fl-bsh-fit}
 
-### Internal:
+The fitted composition should follow the observed lengths in every period.
 
-- Convergence, the length fit and the residuals have already been read.
-
-### External
-
-- The early-year prediction has already been read.
-
-### Robustness
-
-- Does the advice hold if an assumption is changed, or if the truth is changed?
-
-```{r fl-sens-run, include=FALSE, cache=TRUE}
-alt <- list("base"     = list(lh = lh),
-            "M -20%"   = list(lh = with1(M = 0.24)),
-            "M +20%"   = list(lh = with1(M = 0.36)),
-            "Linf -5%" = list(lh = with1(linf = 57)),
-            "Linf +5%" = list(lh = with1(linf = 63)),
-            "dome"     = list(lh = lh, shape = "dsnormal", sel_fixed = list(Fishery = list(rsd = 15))))
-set.seed(5)
-sens <- do.call(rbind, lapply(alt, function(a) {
-  f <- do.call(fitLen, c(list(dat), a)); s <- c(f$report$spr)
-  data.frame(early = round(s[1], 2), now = round(s[2], 2), ratio = round(s[2]/s[1], 2),
-             AIC = round(AIC(LLflicc(f)), 1), converged = f$diagnostics$conv_tier,
-             external = if (do.call(predictEarly, c(list(dat), a))$inside) "inside" else "outside")
-}))
-```
-
-## Robustness: Change the assumptions {#fl-sens}
-
-Same data, one assumption changed at a time. The last column repeats the external test, to see which alternatives it can rule out. `ratio` is SPR now relative to the early year.
-
-```{r fl-sens-table}
-sensShow = cbind(Assumption = rownames(sens), sens)
-knitr::kable(sensShow, row.names = FALSE, align = "lrrrrll")
+```{r fl-bsh-fit-plot, fig.width=10.4, fig.height=4.1}
+plot_len(fits$Dome) + theme(plot.title = element_blank())
 ```
 
 ::: caption
-SPR now runs from `r fmt(min(sens$now))` to `r fmt(max(sens$now))`, always below 40%. The early value runs from `r fmt(min(sens$early))` to `r fmt(max(sens$early))`, and the ratio from `r fmt(min(sens$ratio))` to `r fmt(max(sens$ratio))`. AIC is the same to 0.1 for all three values of $M$. The external test places M −20% and $L_\infty$ +5% outside the interval, and leaves M +20%, $L_\infty$ −5% and the dome inside.
+Observed proportions and the domed fit, labelled by the first year of each period. The fit follows the mode and the right-hand limb, with more scatter in 2020–21, where the sample is smaller.
 :::
 
-```{r fl-robust-run, include=FALSE, cache=TRUE}
-nsim  <- 50
-truth <- list("as assumed"            = list(),
-              "F rose 5 years ago"    = list(since = 5),
-              "variable recruitment"  = list(sigR = 0.6),
-              "dome in both years"    = list(rsd = 12),
-              "selectivity shifted"   = list(SL50 = c(28, 34)),
-              "M 20% higher"          = list(lh. = with1(M = 0.36)))
-est <- function(dat, lh) c(fitLen(dat, lh, se = FALSE, verbose = FALSE)$report$spr)
-set.seed(2)
-rob <- do.call(rbind, lapply(names(truth), function(nm) do.call(rbind, lapply(seq(nsim), function(i) {
-  x <- do.call(simLen, truth[[nm]])
-  e <- est(x$data, lh)
-  data.frame(truth = nm, early = e[1]/x$spr[1], now = e[2]/x$spr[2],
-             ratio = (e[2]/e[1])/(x$spr[2]/x$spr[1]), right = (e[2] < 0.4) == (x$spr[2] < 0.4))
-}))))
-rob$truth <- factor(rob$truth, names(truth))
-robTab <- aggregate(cbind(early, now, ratio) ~ truth, rob, function(x) round(median(x), 2))
-robTab$right <- paste0(100 * tapply(rob$right, rob$truth, mean), "%")
+## Blue shark: Internal, residuals {#fl-bsh-osa}
+
+```{r fl-bsh-osa-run, include=FALSE}
+osaBsh = as.data.table(resid_flicc(fits$Dome, type = "osa"))[is.finite(resid) & exp >= 1]
+osaTab = osaBsh[, .(sd = sd(resid), out = mean(abs(resid) > 2)), by = year]
 ```
 
-## Robustness: Change the truth {#fl-robust-tab}
-
-Here the assumptions stay the same and the data come from a stock that breaks one of them. The question is whether the advice, “SPR is below 40%”, is still right. Values are the median estimate divided by the truth.
-
-```{r fl-robust-table}
-knitr::kable(robTab, row.names = FALSE, align = "lrrrr")
-```
-
-::: caption
-Fifty simulations of each case. As assumed, current SPR is recovered with median ratio `r fmt(robTab$now[robTab$truth == "as assumed"])`. A dome fitted as logistic lowers current SPR to `r fmt(robTab$now[robTab$truth == "dome in both years"])` of the truth. If $F$ rose only 5 years ago, current SPR is `r fmt(robTab$now[robTab$truth == "F rose 5 years ago"])` times its equilibrium value. The advice is right in at least `r min(as.numeric(sub("%", "", robTab$right)))`% of runs. True SPR is far below 40% in these cases.
-:::
-
-## Robustness: Current SPR {#fl-robust}
-
-Each box is current SPR divided by the **Operating Model**, across fifty simulations of one break in the assumptions.
-
-```{r fl-robust-code, echo=TRUE, eval=FALSE}
-ggplot(rob, aes(now, truth)) + geom_vline(xintercept = 1, linetype = 2) +
-  geom_boxplot() + labs(x = "SPR now, estimate / truth", y = NULL)
-```
-
-```{r fl-robust-plot, fig.width=10.2, fig.height=4.6}
-ggplot(rob, aes(now, truth)) +
-  geom_vline(xintercept = 1, linetype = 2, colour = "grey40") +
-  geom_boxplot(fill = "#1b4f72", alpha = 0.35, colour = "#1b4f72") +
-  labs(x = "SPR now, estimate / truth", y = NULL) +
+```{r fl-bsh-osa-plot, fig.width=10.4, fig.height=4.5}
+ggplot(osaBsh, aes(lmid, resid)) +
+  geom_hline(yintercept = c(-2, 2), linetype = 2, colour = "grey60") +
+  geom_col(aes(fill = resid > 0), width = bin*0.9) +
+  geom_hline(yintercept = 0, colour = "grey30") +
+  scale_fill_manual(values = c(`TRUE` = "#1b4f72", `FALSE` = "#b03a2e")) +
+  facet_wrap(~grp(year)) +
+  labs(x = "Length (cm)", y = "OSA residual") +
   themeFl() +
   theme(legend.position = "none")
 ```
 
 ::: caption
-Current SPR, estimate divided by the **Operating Model**, under each break of the assumptions. The dashed line is 1. The ratio of current SPR to early SPR holds when $M$ is wrong (`r fmt(robTab$ratio[robTab$truth == "M 20% higher"])`), and moves further from 1 when a dome is missed (`r fmt(robTab$ratio[robTab$truth == "dome in both years"])`) or selectivity shifts between the years (`r fmt(robTab$ratio[robTab$truth == "selectivity shifted"])`).
+One-step-ahead residuals, for bins with an expected count of at least one. If the model is right they are standard normal: an SD of 1, and about 5% outside ±2. Here the SD is `r fmt(min(osaTab$sd))`–`r fmt(max(osaTab$sd))`, and `r round(100*mean(abs(osaBsh$resid) > 2))`% are outside ±2. Nothing here warns that SPR is wrong in 2020–21.
 :::
 
-```{r fl-voi-run, include=FALSE, cache=TRUE}
-nvoi <- 100
-calM <- function(dat, target = 0.2) {
-  M  <- seq(0.15, 0.55, 0.08)
-  FM <- sapply(M, function(m)
-    c(fitLen(dat, with1(M = m), se = FALSE, verbose = FALSE)$report$Fap)[1]/m)
-  ok <- !duplicated(round(FM, 3))
-  approx(FM[ok], M[ok], target, rule = 2)$y
-}
-set.seed(3)
-voi <- do.call(rbind, lapply(seq(nvoi), function(i) {
-  tr  <- with1(M = 0.3*exp(rnorm(1, 0, 0.2)), linf = 60*exp(rnorm(1, 0, 0.05)))
-  M   <- tr[["M"]]
-  simv <- function(n) simLen(Fearly = 0.2*M, Fnow = Fnow, lh. = tr, n = n)
-  Fnow <- M*runif(1, 0.3, 2.5)
-  x   <- simv(c(200, 200)); big <- simv(c(1000, 1000))
-  now <- subset(x$data, year == 2025)
-  e   <- c("now only"             = est(now, lh)[1],
-           "both years"           = est(x$data, lh)[2],
-           "+ five times the fish" = est(big$data, lh)[2],
-           "+ early F known"      = est(x$data, with1(M = calM(x$data)))[2],
-           "+ M known"            = est(x$data, with1(M = M))[2],
-           "+ Linf known"         = est(x$data, with1(linf = tr[["linf"]]))[2])
-  data.frame(info = names(e), est = e, true = x$spr[2])
-}))
-voi$info <- factor(voi$info, unique(voi$info))
-voiTab <- do.call(rbind, lapply(split(voi, voi$info), function(x)
-  data.frame(wrong_calls = paste0(round(100*mean((x$est < 0.4) != (x$true < 0.4))), "%"),
-             typical_error = paste0(round(100*(exp(sqrt(mean(log(x$est/x$true)^2))) - 1)), "%"))))
-voiTab = cbind(Information = rownames(voiTab), voiTab)
-```
+## Blue shark: Internal, selectivity {#fl-bsh-sel}
 
-## Value of information {#fl-voi}
-
-What would be worth knowing or collecting? In each run $M$, $L_\infty$ and current $F$ are drawn at random, while the analyst assumes the base values. One thing is then improved at a time. Information has value if it reduces wrong calls on SPR 40%.
-
-```{r fl-voi-table}
-knitr::kable(voiTab, row.names = FALSE, align = "lrr",
-             col.names = c("Information", "Wrong calls", "Typical error"))
+```{r fl-bsh-sel-plot, fig.width=10.4, fig.height=4.3}
+selOm = harvest(stk)[, ac(2015)]
+selShow = rbind(
+  rbindlist(lapply(fits, function(x) {
+    v = x$report$sel[, 1]
+    data.table(len = as.numeric(dimnames(v)$len) + bin/2, sel = c(v)/max(v))
+  }), idcol = "series"),
+  data.table(series = "Operating Model", len = vb(age + 0.5), sel = c(selOm)/max(selOm)))
+ggplot(selShow[len <= 320], aes(len, sel, colour = series)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(Dome = "#1b4f72", Logistic = "#7fb3d5", `Operating Model` = "#b03a2e")) +
+  expand_limits(y = 0) +
+  labs(x = "Length (cm)", y = "Selectivity") +
+  themeFl()
+domeAt = selShow[series == "Dome", approx(len, sel, 300)$y]
+omAt = selShow[series == "Operating Model", approx(len, sel, 300)$y]
 ```
 
 ::: caption
-One hundred runs. Typical error is `r voiTab$typical_error[voiTab$Information == "now only"]` with 2025 lengths only, `r voiTab$typical_error[voiTab$Information == "both years"]` with both years, and `r voiTab$typical_error[voiTab$Information == "+ five times the fish"]` with five times the fish. Knowing early $F$ reduces the error to `r voiTab$typical_error[voiTab$Information == "+ early F known"]`, and knowing $M$ reduces it to `r voiTab$typical_error[voiTab$Information == "+ M known"]`. Wrong calls range from `r min(as.numeric(sub("%", "", voiTab$wrong_calls)))`% to `r max(as.numeric(sub("%", "", voiTab$wrong_calls)))`%. With 100 runs the standard error is about 3 points.
+The fit labelled Dome is nearly flat: selectivity at 300 cm is `r fmt(domeAt)`, against `r fmt(omAt)` in the **Operating Model**. Few large fish can mean a dome or a high $F$, and lengths alone separate them poorly. Lower AIC for the dome is not evidence that the dome was found. The **Operating Model** curve is selectivity at age, plotted at mean length.
 :::
 
-## What two years can tell you {#fl-years}
+```{r fl-bsh-ext-run, include=FALSE, cache=TRUE, cache.extra=list(c(lfd), c(lhBsh), c(harvest(stk)))}
+set.seed(1234)
+pyBsh  = dimnames(lfd)$year
+lenBsh = as.numeric(dimnames(lfd)$len)
+mlenB  = function(n, len) sum(n*(len + bin/2))/sum(n)
+fOm    = decade(apply(harvest(stk), 2:6, max))$true
+names(fOm) = pyBsh
+asLfd  = function(x) { units(x) = "cm"; FLQuants(Fishery = x) }
 
-Two years of lengths can answer some questions about the fit, and they leave others open.
+# Fit without period y, then the catch at length expected at that period's F
+predLfd = function(y, run, x = lfd) {
+  f = do.call(fitBsh, c(run, list(x = asLfd(x[, setdiff(pyBsh, y)]), se = FALSE)))
+  p = c(cf_flicc(f, FM = fOm[[y]]/c(run[[1]]["M"])))
+  list(p = p, len = as.numeric(dimnames(f$report$N)$len))
+}
+resample = function(x) { for (y in pyBsh) x[, y] = rmultinom(1, sum(x[, y]), c(x[, y])); x }
 
-| Strand | Two years can show | They leave open | If it fails |
-|:---|:---|:---|:---|
-| **Internal** | Whether the fitted shape matches the lengths | Whether $M$ or $L_\infty$ is right | Try another selectivity shape; check sampling |
-| **External** | Whether biology and selectivity carry over to the early year, given early $F$ | Whether current status or a later year is right | Report it; check early $F$ and selectivity before changing $M$ |
-| **Robustness** | Which errors would change the advice | Which of them is happening | Report the range; collect what narrows it |
+obsBsh = sapply(pyBsh, function(y) mlenB(c(lfd[, y]), lenBsh))
+bootB  = sapply(pyBsh, function(y) replicate(50, {
+  q = predLfd(y, runs$Base, resample(lfd))
+  mlenB(rmultinom(1, sum(lfd[, y]), q$p), q$len)
+}))
+extBsh = data.table(year = as.numeric(pyBsh), obs = obsBsh, naive = c(NA, head(obsBsh, -1)),
+                    pred = apply(bootB, 2, median),
+                    lwr = apply(bootB, 2, quantile, 0.025), upr = apply(bootB, 2, quantile, 0.975))
+extBsh[, inside := obs >= lwr & obs <= upr]
+maeBsh = sapply(runs, function(run)
+  mean(abs(sapply(pyBsh, function(y) { q = predLfd(y, run); mlenB(q$p, q$len) }) - obsBsh)))
+```
 
-A failed strand belongs in the advice. Tuning until the strand passes spends the evidence that the failure provided.
+## Blue shark: External, predict a period left out {#fl-bsh-ext}
 
-## On to JABBA3 {#fl-jabba}
+Fit five periods, then predict the mean length in the sixth at its $F/M$. The naive prediction is the mean length in the period before.
+
+```{r fl-bsh-ext-plot, fig.width=10.4, fig.height=4}
+ggplot(extBsh, aes(grp(year))) +
+  geom_pointrange(aes(y = pred, ymin = lwr, ymax = upr, colour = "FLicc prediction"), size = 0.7, linewidth = 0.8) +
+  geom_point(aes(y = naive, colour = "Naive"), shape = 1, size = 3.4, stroke = 1.1, na.rm = TRUE,
+             position = position_nudge(x = 0.15)) +
+  geom_point(aes(y = obs, colour = "Observed"), shape = 4, size = 3.4, stroke = 1.4) +
+  scale_colour_manual(values = c("FLicc prediction" = "#1b4f72", Naive = "grey50", Observed = "#b03a2e")) +
+  labs(x = NULL, y = "Mean length (cm)") +
+  themeFl()
+extMae = extBsh[!is.na(naive), .(model = mean(abs(pred - obs)), naive = mean(abs(naive - obs)))]
+```
+
+::: caption
+Bars are 95% intervals for sampling error. The observed value is inside in `r sum(extBsh$inside)` of `r nrow(extBsh)` periods. From 1980 the mean absolute error is `r fmt(extMae$model, 1)` cm for FLicc and `r fmt(extMae$naive, 1)` cm for the naive prediction. $F/M$ is taken from the **Operating Model**; with real data it must come from outside the lengths, such as effort or landings.
+:::
+
+## Blue shark: External, why it misses {#fl-bsh-why}
+
+- **Where it works:** in 2000–09 and 2010–19 $F$ had been steady for some time, and the prediction is within `r fmt(max(extBsh[year %in% c(2000, 2010), abs(pred - obs)]), 1)` cm.
+- **At the start** (1971–79), the fish were smaller than predicted. The **Operating Model** begins with fewer old fish than its 1971 $F$ would give at equilibrium.
+- **While $F$ was rising** (1980–99), the fish were larger than predicted. Older fish had lived through the lower $F$.
+- **After $F$ fell** (2020–21), the fish were smaller than predicted. The older ages had not yet built up.
+- **Selectivity** is constant in this **Operating Model**, so a change in selectivity is not the cause.
+
+FLicc reads each period as if its $F$ had always applied, and year classes also move the mean length.
+
+### Consequence for advice
+
+The 2020–21 lengths describe the $F$ of the years before as well as current $F$. SPR in the last period should not be read as current status when $F$ has just changed. The residuals passed; the held-out period shows the problem.
+
+## Blue shark: Robustness, change the assumptions {#fl-bsh-sens}
+
+Same lengths, domed selectivity, one assumption changed at a time.
+
+```{r fl-bsh-sens-plot, fig.width=10.4, fig.height=4.3}
+ggplot(sensBsh, aes(grp(year), spr, colour = run, group = run)) +
+  geom_hline(yintercept = 0.4, linetype = 2, colour = "grey40") +
+  geom_line(aes(grp(year), true, group = 1), data = sprOm, colour = "black", linewidth = 1.1, inherit.aes = FALSE) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.4) +
+  expand_limits(y = c(0, 1)) +
+  labs(x = NULL, y = "SPR") +
+  themeFl()
+```
+
+::: caption
+Black: **Operating Model**. Dashed: SPR 40%. SPR in 2010–19 runs from `r fmt(min(sensBsh$spr[sensBsh$year == 2010]))` to `r fmt(max(sensBsh$spr[sensBsh$year == 2010]))`, so the reading against 40% depends on $M$, $L_\infty$ and the dome. The stronger dome fixes the right-hand spread at 150 cm.
+:::
+
+## Blue shark: Robustness, what can the strands rule out? {#fl-bsh-rule}
+
+```{r fl-bsh-rule-table}
+ruleBsh = sensBsh[, .(early = spr[year == 1970], now = spr[year == 2010], AIC = AIC[1], conv = converged[1]), by = run]
+ruleBsh[, mae := maeBsh[as.character(run)]]
+knitr::kable(ruleBsh[, .(Assumption = run, Convergence = conv, `Difference in AIC` = fmt(AIC - min(AIC), 1),
+                         `Prediction error (cm)` = fmt(mae, 1), `SPR 2010-19` = fmt(now),
+                         `Reading` = ifelse(now < 0.4, "below 40%", "above 40%"))],
+             row.names = FALSE, align = "llrrrl")
+```
+
+::: caption
+Difference in AIC is internal evidence; prediction error is the mean absolute error over the six periods left out. The **Operating Model** has SPR `r at(dome, "true", 2010)` in 2010–19.
+:::
+
+- **AIC prefers `r ruleBsh[which.min(AIC), run]`**, although the base $M$ is the **Operating Model** value.
+- **Prediction error** is largest for `r ruleBsh[which.max(mae), run]`, and lowest for `r ruleBsh[which.min(mae), run]`. The rest are within `r fmt(diff(range(ruleBsh[!run %in% c("Linf -10%", "Linf +10%"), mae])), 1)` cm of each other.
+- **The reading changes** with $M$, $L_\infty$ and the dome. AIC ranks a wrong $M$ first, so it should not be used to drop the others. The range belongs in the advice.
+
+```{r fl-bsh-truth-run, include=FALSE, cache=TRUE, cache.extra=list(c(lfd), c(lhBsh), c(harvest(stk)))}
+set.seed(1234)
+nSim  = 30
+recOm = c(rec(stk))
+ogive = 1/(1 + exp(-log(19)*(vb(age) - L50)/(L95 - L50)))
+
+# Cohorts projected at the Operating Model F, with its recruitment permuted
+project = function(mMult = 1, flat = FALSE, steady = FALSE) {
+  res = stk
+  na  = length(age); ny = dim(stk)[2]
+  m(res) = m(res)*mMult
+  if (flat) for (a in 6:na) harvest(res)[a, ] = apply(harvest(stk), 2:6, max)
+  F = harvest(res)[, , drop = TRUE]
+  Z = F + m(res)[, , drop = TRUE]
+  eq = function(z) {
+    n = mean(recOm)*c(1, exp(-cumsum(z)[-na]))
+    n[na] = n[na]/(1 - exp(-z[na]))
+    n
+  }
+  N = apply(Z, 2, eq)
+  if (!steady) {
+    N[, 1] = N[, 1]*sample(recOm, na, TRUE)/mean(recOm)
+    N[1, ] = sample(recOm)
+    for (y in 2:ny) {
+      srv = N[, y - 1]*exp(-Z[, y - 1])
+      N[-1, y] = srv[-na]
+      N[na, y] = N[na, y] + srv[na]
+    }
+  }
+  catch.n(res)[] = F/Z*N*(1 - exp(-Z))
+  res
+}
+truthBsh = list("As conditioned" = list(), "Steady state" = list(steady = TRUE), "M 20% higher" = list(mMult = 1.2),
+                "M 20% lower" = list(mMult = 0.8), "Flat-topped" = list(flat = TRUE))
+robBsh = rbindlist(lapply(names(truthBsh), function(nm) rbindlist(lapply(seq(nSim), function(i) {
+  om = do.call(project, truthBsh[[nm]])
+  x  = lenSamples(catch.n(om), invALK = iAlk, n = nLen)
+  x  = group(group(x, sum, year = year - year %% yrs), sum, len = len - len %% bin)
+  f  = fitBsh(lhBsh, x = asLfd(x), se = FALSE)
+  data.table(truth = nm, year = as.numeric(dimnames(x)$year), est = c(f$report$spr),
+             true = decade(sprTrue(om, ogive))$true)
+}))))
+robBsh[, truth := factor(truth, names(truthBsh))]
+```
+
+## Blue shark: Robustness, change the truth {#fl-bsh-truth}
+
+Same assumptions, new lengths each time. `r nSim` simulations of each stock; values are SPR estimated by FLicc divided by the truth.
+
+```{r fl-bsh-truth-plot, fig.width=11, fig.height=4.1}
+ggplot(robBsh, aes(factor(year), est/true)) +
+  geom_hline(yintercept = 1, linetype = 2, colour = "grey40") +
+  geom_boxplot(fill = "#1b4f72", alpha = 0.35, colour = "#1b4f72", outlier.size = 0.8) +
+  facet_wrap(~truth, nrow = 1) +
+  scale_x_discrete(labels = function(x) paste0("'", substr(x, 3, 4))) +
+  labs(x = "First year of period", y = "SPR, estimate / truth") +
+  themeFl()
+robMed = robBsh[, .(ratio = median(est/true), right = round(100*mean((est < 0.4) == (true < 0.4)))), by = .(truth, year)]
+rb = function(tr, y, col = "ratio") robMed[truth == tr & year == y][[col]]
+```
+
+::: caption
+With $M$ and growth right (As conditioned), the median ratio is `r fmt(rb("As conditioned", 2010))` in 2010–19 and `r fmt(rb("As conditioned", 2020))` in 2020–21. At steady state the 2020–21 ratio is `r fmt(rb("Steady state", 2020))`, so most of that gap comes from the lag in the lengths and from year classes. If true $M$ is 20% lower than assumed, SPR in 2010–19 is `r fmt(rb("M 20% lower", 2010))` times the truth, and the reading against 40% is right in `r rb("M 20% lower", 2010, "right")`% of runs.
+:::
+
+## Blue shark: what the strands say {#fl-bsh-verdict}
+
+::: {style="font-size: 1.3em;"}
+| Strand | Result | Consequence for advice |
+|:---|:---|:---|
+| **Internal** | Passes. Convergence, fits and residuals are acceptable; the dome is not recovered | The fit is usable. It is not evidence for $M$ or for the selectivity of large fish |
+| **External** | Good when $F$ is steady, poor after a change; error `r fmt(extMae$model, 1)` cm against `r fmt(extMae$naive, 1)` cm for the naive prediction | Read SPR as an average over past $F$, not as current status |
+| **Robustness: assumptions** | SPR in 2010–19 from `r fmt(min(ruleBsh$now))` to `r fmt(max(ruleBsh$now))` | "Below 40%" depends on $M$, $L_\infty$ and the dome. Report the range |
+| **Robustness: truth** | 2020–21 ratio `r fmt(rb("As conditioned", 2020))` even with the right $M$ | A better $M$ does not remove the lag. Catch and an index are needed |
+:::
+
+- A model can pass the internal strand and still give the wrong advice.
+- The external strand shows when the equilibrium assumption matters, provided $F$ is known from another source.
+- Robustness shows which uncertainties to report, and which information would narrow them.
+- A failed strand belongs in the advice. Tuning until the strand passes spends the evidence that the failure provided.
+
+## Link to JABBA3 {#fl-jabba}
 
 With catch and an index, the same life history and the fitted selectivity give the $r$ prior for JABBA3 [@jabba3; @winker2018jabba].
 
-```{r fl-jabba-code, echo=TRUE, eval=FALSE}
-prior <- jb3_asem_prior(lh, selpars_flicc(fit), state = "EB", M.cv = 0.2, h.sd = 0.08, nsim = 300)
-prior
+```{r fl-jabba-setup, include=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(FLBRP)
+  library(FLRebuild)
+}))
+bshOm = readRDS(bshFile)
+ssb0 = c(refpts(bshOm$eql)["virgin", "ssb"])
+bSr = c(params(bshOm$sr)["b"])
+lhJb = rbind(lhBsh, FLPar(t0 = cf[["t0"]], s = 0.2*(bSr + ssb0)/(bSr + 0.2*ssb0)))
+omJb = pellatParams(refsEB(bshOm$eql))
 ```
 
-```{r fl-jabba-prior, include=FALSE}
-prior <- jb3_asem_prior(lh, selpars_flicc(fit), state = "EB", M.cv = 0.2, h.sd = 0.08, nsim = 300)
+```{r fl-jabba-code, echo=TRUE}
+prior = jb3_asem_prior(lhJb, selpars_flicc(fits$Dome), state = "EB", M.cv = 0.2, h.sd = 0.08, nsim = 300)
 ```
 
 ```{r fl-jabba-table}
 knitr::kable(data.frame(
-  Quantity = c("F_MSY", "H_MSY", "B_MSY/K", "r median", "r log.sd"),
-  Value = c(fmt(median(prior$draws$Fmsy), 3), fmt(median(prior$draws$Hmsy), 3),
-            fmt(prior$BmsyK, 3), fmt(prior$r[1], 3), fmt(prior$r[2], 3))),
-  row.names = FALSE, align = "lr")
+  Quantity = c("$F_{\\mathrm{MSY}}$", "$B_{\\mathrm{MSY}}/K$", "$r$, median", "$r$, log SD"),
+  Prior = c(fmt(median(prior$draws$Fmsy), 3), fmt(prior$BmsyK, 3), fmt(prior$r[1], 3), fmt(prior$r[2], 3)),
+  OM = c(fmt(c(omJb["fmsy"]), 3), fmt(c(omJb["bmsy"]/omJb["virgin"]), 3), fmt(c(omJb["r"]), 3), "")),
+  col.names = c("Quantity", "Prior from FLicc", "Operating Model"),
+  row.names = FALSE, align = "lrr")
 ```
 
 ::: caption
-ASEM prior on exploitable biomass from the life history and the FLicc selectivity, 300 draws. Compare the direction of change first, because SPR and $B/B_{\mathrm{MSY}}$ are different quantities. The two models share $M$, growth, maturity and selectivity, so agreement between them reflects those shared assumptions. Catch and an index then go to [04](../../../Rmd/04.0_jabba.Rmd).
+Age-structured prior on exploitable biomass, 300 draws, from the life history, the FLicc selectivity and the **Operating Model** steepness (`r fmt(c(lhJb["s"]))`). With real data steepness has to come from elsewhere. FLicc and JABBA3 then share $M$, growth, maturity and selectivity, so agreement between them reflects those shared assumptions. The JABBA3 fit to this stock is in the previous session ([S2_01](S2_01_JABBA.Rmd)).
 :::
 
 ## Summary {#fl-summary}
 
-| Aspect | Result |
-|:---|:---|
-| 1985 SPR | FLicc `r fmt(status$spr[1])`; **Operating Model** `r fmt(sim$spr[1])` |
-| 2025 SPR | FLicc `r fmt(status$spr[2])`; **Operating Model** `r fmt(sim$spr[2])` |
-| Internal | Convergence `r as.character(conv$value[conv$check == "Overall"])`; length fit and residuals read |
-| External | Early mean length inside the interval at $F/M$ = 0.2 |
-| Sensitivity | SPR now `r fmt(min(sens$now))`–`r fmt(max(sens$now))`; ratio `r fmt(min(sens$ratio))`–`r fmt(max(sens$ratio))` |
-| Robustness | Advice right in at least `r min(as.numeric(sub("%", "", robTab$right)))`% of runs |
+| SPR | FLicc | **Operating Model** |
+|:---|---:|---:|
+| 2010–19 | `r at(dome, "spr", 2010)` | `r at(dome, "true", 2010)` |
+| 2020–21 | `r at(dome, "spr", 2020)` | `r at(dome, "true", 2020)` |
 
 - FLicc fits length compositions with life history held fixed, and returns selectivity, $F$ and SPR.
-- In this **Operating Model**, SPR falls from 1985 to 2025, and the 2025 interval sits below 40%.
-- The internal strand reads the length fit. The external strand asks whether the early year can be predicted. Robustness asks whether SPR below 40% still holds when an assumption or the truth is changed.
-- Typical error in current SPR falls more when $M$ or early $F$ is known than when more fish are measured.
+- SPR is close to the **Operating Model** while $F$ is steady, and too low after $F$ falls, because the lengths still reflect the earlier $F$.
+- The internal strand passes in both cases. Predicting a period left out shows the problem.
+- The reading against SPR 40% depends on $M$, $L_\infty$ and the dome, so the range belongs in the advice.
 - A length-only fit is a spawning-potential reading. Catch and an index support a JABBA fit of $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$.
 
-Notebooks: [05](../../../Rmd/05.0_flicc-sim.Rmd), [05.1](../../../Rmd/05.1_flicc-bsh-io.Rmd).
+Value of information, i.e. what would be worth collecting, is worked through in [05](../../../Rmd/05.0_flicc-sim.Rmd).
 
 ## References {#fl-references}
 

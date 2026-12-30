@@ -59,6 +59,7 @@ lh = indo$lh
 mat = indo$mat
 prod = indo$prod
 psa = indo$psa
+rebuild = indo$rebuild
 
 lev = c("species", "genus", "family")
 lh$taxLevel = factor(lh$taxLevel, levels = lev)
@@ -97,6 +98,17 @@ boxRates = function(d, ylab) {
     theme(legend.position = "none")
 }
 
+needRds = function(file, nb) {
+  path = file.path("..", "..", "..", "data", file)
+  if (!file.exists(path)) stop("Missing ", path, ". Knit Rmd/", nb, " first.")
+  readRDS(path)
+}
+rates = needRds("bsh-rates.rds", "03.0_priors.Rmd")
+rPri = needRds("bsh-rprior.rds", "04.0_jabba.Rmd")
+bshLab = c("bsh-iotc" = "Indian Ocean", "bsh-natl" = "North Atlantic", "bsh-satl" = "South Atlantic")
+rng = function(x, d = 2) paste(fmt(min(x), d), "to", fmt(max(x), d))
+ratePal = c("Demographic rate" = pal[["navy"]], "Production rate" = pal[["orange"]])
+
 ex = indo$jabba$species
 exRow = prod[prod$name == ex, ]
 lowP = as.character(have$name)[order(have$P, as.character(have$name))][1:10]
@@ -111,10 +123,11 @@ This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)). Life
 2. **Parameters and priors.** The same traits supply surplus-production parameters and a prior.
 3. **Differences and reconciliation.** Alternative methods give different values from the same traits.
 4. **Uncertainty.** Trait prediction, sources, methods, and prior spread sit together.
-5. **Sensitivity and robustness.** A change of method can move a value, a rank, or both.
+5. **Sensitivity and stability.** A change of method can move a value, a rank, or both.
 6. **Value of information.** Better data help when they change the product used for advice.
+7. **Research questions.** Susceptibility as swept area times habitat.
 
-Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd). The operating model is the next session ([S1_04](S1_04_OperatingModel.Rmd)).
+Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd). The operating model is the next session ([S1_04](S1_04_OperatingModel.Rmd)); `03.2` reads it, so it is run there. The priors are used in JABBA ([S2_01](S2_01_JABBA.Rmd)), and growth, $M$ and maturity in FLicc ([S2_02](S2_02_FLicc.Rmd)).
 
 ## Indonesian sharks and rays {#lh-list}
 
@@ -139,6 +152,25 @@ ggplot(dat, aes(variable, fill = value)) +
 
 ::: caption
 Catch is available for `r sum(avail$catch == "Available")` species and CPUE for `r sum(avail$cpue == "Available")`. Life history is available for `r sum(avail$life_history == "Available")` species. Ecological risk assessment or length-based indicators are the recorded primary method for most of the list.
+:::
+
+## Recorded assessment methods {#lh-methods}
+
+```{r lh-method-plot, fig.width=9, fig.height=4.2}
+mth = as.data.frame(table(method = avail$method_primary))
+mth$method = vapply(strwrap(as.character(mth$method), 45, simplify = FALSE),
+                    paste, "", collapse = "\n")
+mth$method = factor(mth$method, levels = mth$method[order(mth$Freq)])
+ggplot(mth, aes(Freq, method)) +
+  geom_col(fill = pal[["navy"]], width = 0.7) +
+  geom_text(aes(label = Freq), hjust = -0.3, size = 5) +
+  expand_limits(x = max(mth$Freq) * 1.1) +
+  labs(x = "Species", y = NULL) +
+  themeLh()
+```
+
+::: caption
+Most species have length-based indicators or an ecological risk assessment recorded as the primary method. Both draw on life history.
 :::
 
 ## Products from the same traits {#lh-products}
@@ -233,6 +265,44 @@ ggplot(have, aes(lmLmax, P, colour = group, shape = length_type)) +
 `r nrow(have)` species have both FishBase lengths. Rank correlation of the length ratio and $P$ is `r fmt(sp(have$lmLmax, have$P))`. The 10 lowest $P$ and the 10 highest length ratios share `r length(intersect(lowP, highRatio))` species. The two readings use different traits.
 :::
 
+## What P settles without S {#lh-p-only}
+
+Vulnerability is the distance from high productivity and low susceptibility, $V = \sqrt{(3 - P)^2 + (S - 1)^2}$. With $P$ scored and $S$ unknown, $V$ is an interval.
+
+```{r lh-p-only-plot, fig.width=8.8, fig.height=3.7}
+pp = seq(1, 3, 0.01)
+band = data.frame(P = pp, lo = 3 - pp, hi = sqrt((3 - pp)^2 + 4))
+obs = as.data.frame(table(P = round(psa$P, 3)), responseName = "n")
+obs$P = as.numeric(as.character(obs$P))
+ggplot(band, aes(P)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey88") +
+  geom_line(aes(y = lo, colour = "S = 1"), linewidth = 0.9) +
+  geom_line(aes(y = hi, colour = "S = 3"), linewidth = 0.9) +
+  geom_linerange(data = obs, aes(P, ymin = 3 - P, ymax = sqrt((3 - P)^2 + 4)), linewidth = 0.5) +
+  geom_text(data = obs, aes(P, sqrt((3 - P)^2 + 4) + 0.14, label = n), size = 4) +
+  scale_colour_manual(values = c("S = 1" = pal[["green"]], "S = 3" = pal[["rust"]])) +
+  labs(x = "Productivity score P", y = "Vulnerability V") +
+  themeLh()
+```
+
+::: caption
+Each vertical line is a value of $P$ on this list, with the number of species above it. $P$ and $S$ have the same range, so $S$ can change the order of any two species. $P$ orders recovery capacity. It does not order vulnerability.
+:::
+
+## P as a score, or as a rate {#lh-p-rate}
+
+The IOTC shark assessment puts $\lambda$ from a Leslie matrix on the productivity axis [@murua2018era], following the Atlantic assessment [@cortes2010era]. The demographic rate is then $P$ itself. The production rate is not used.
+
+| | $P$ as a mean score | $P$ as the demographic rate |
+|:---|:---|:---|
+| Inputs | Binned traits, equal or chosen weights | Survival, maturity, fecundity |
+| Scale | 1 to 3, set by the bins | Per year |
+| Correlated traits | Counted several times | Enter once, through the matrix |
+| Uncertainty | Hidden inside a bin | Carried by draws of the traits |
+| Compared with $F$ | No | Yes, once $S$ is also a rate |
+
+Blue shark shows the consequence of the trait source. The FishLife rate of `r fmt(rates$rDemo, 3)` scores 1 on the bins in [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), where the cut is 0.16. The ICCAT rates of 0.385 and 0.299 [@cortes2023vital] score 2.
+
 # Parameters and priors
 
 ## Traits to surplus-production parameters {#lh-spm-map}
@@ -271,6 +341,61 @@ ggplot(cmp, aes(rFishLife, rEb)) +
 Median FishLife demographic $r$ is `r fmt(median(prod$rFishLife, na.rm = TRUE), 3)`. Median production $r$ on exploitable biomass is `r fmt(median(prod$rEb, na.rm = TRUE), 3)`. Median relative difference is `r pct(relDiff(prod$rFishLife, prod$rEb))`. The surplus-production prior mean is the production rate. The dashed line is equality.
 :::
 
+## The demographic rate from a Leslie matrix {#lh-leslie}
+
+Survival sits below the diagonal and recruits per female $m_a$ in the first row. The dominant eigenvalue is $\lambda$, and $r = \log\lambda$ solves $\sum_a e^{-r(a+1)}\, l_a\, m_a = 1$.
+
+```{r lh-leslie-plot, fig.width=8.8, fig.height=3.5}
+e = subset(rates$euler, age <= 40)
+e = rbind(
+  data.frame(age = e$age, value = e$undiscounted, term = "No discount"),
+  data.frame(age = e$age, value = e$discounted, term = "Discounted by r"))
+e$term = factor(e$term, levels = c("No discount", "Discounted by r"))
+ggplot(e, aes(age, value, fill = term)) +
+  geom_col(position = "identity", width = 0.8) +
+  scale_fill_manual(values = c("No discount" = "grey75", "Discounted by r" = pal[["navy"]])) +
+  labs(x = "Age", y = "Recruits per recruit") +
+  themeLh()
+```
+
+::: caption
+Blue shark at the FishLife means ([03](../../../Rmd/03.0_priors.Rmd)). The grey bars sum to `r fmt(sum(rates$euler$undiscounted))`, the lifetime reproductive rate $4h/(1-h)$ at a steepness of `r fmt(rates$hFishLife)`. A rate of `r fmt(rates$rDemo, 3)` brings the sum to 1. Steepness, $M$ and the ages at spawning set the rate. Selectivity is not used.
+:::
+
+## What r means in a production function {#lh-pella}
+
+$$\mathrm{SP} = \frac{r}{m-1}\,B\left\{1 - \left(\frac{B}{K}\right)^{m-1}\right\}, \qquad H_{\mathrm{MSY}} = \frac{r}{m}, \qquad \frac{B_{\mathrm{MSY}}}{K} = m^{-1/(m-1)}$$
+
+| Property | Demographic rate | Schaefer, $m = 2$ | Pella–Tomlinson, $1 < m < 2$ | $m \le 1$ |
+|:---|:---|:---|:---|:---|
+| $B_{\mathrm{MSY}}/K$ | Not defined | 0.5 | $1/e$ to 0.5 | $1/e$ or less |
+| Per-capita growth at low $B$ | $r$ | $r$ | $r/(m-1)$, above $r$ | No finite limit |
+| $H_{\mathrm{MSY}}$ | Not defined | $r/2$ | $r/m$, above $r/2$ | $r$ or more |
+| Applies to | Whole population | Exploitable biomass | Exploitable biomass | Exploitable biomass |
+
+The two rates share a definition only for a Schaefer model with every age exploited. In JABBA3 the shape is set by $B_{\mathrm{MSY}}/K$, so $r$ is $H_{\mathrm{MSY}}$ multiplied by $m$. The North and South Atlantic blue shark operating models have $B_{\mathrm{MSY}}/K$ of `r fmt(rPri$rates$BmsyK[2])` and `r fmt(rPri$rates$BmsyK[3])`, below $1/e$.
+
+## Which rate is larger {#lh-steepness}
+
+Steepness is varied with every other blue shark trait held at the FishLife mean.
+
+```{r lh-steepness-plot, fig.width=8.8, fig.height=3.6}
+st = rates$steep
+ggplot(st, aes(h)) +
+  geom_line(aes(y = demographic, colour = "Demographic rate"), linewidth = 1) +
+  geom_line(aes(y = production, colour = "Production rate"), linewidth = 1) +
+  geom_vline(xintercept = rates$hFishLife, linetype = 2) +
+  annotate("text", x = rates$hFishLife + 0.01, y = max(st$demographic) * 0.95,
+           label = "FishLife mean", hjust = 0, size = 4.2) +
+  scale_colour_manual(values = ratePal) +
+  labs(x = "Steepness", y = "r (per year)") +
+  themeLh()
+```
+
+::: caption
+The rates cross at a steepness of `r fmt(rates$hCross)`. Below it the demographic rate is the smaller. Above it the demographic rate keeps rising, while the production rate levels off because $B_{\mathrm{MSY}}/K$, and so $m$, falls. A demographic rate cannot be corrected to a production rate with a fixed multiplier.
+:::
+
 ## Harvest rates {#lh-harvest}
 
 FishLife stores a predictive $F_{\mathrm{MSY}}$. The trait equilibrium gives FLBRP $F_{\mathrm{MSY}}$. Mangel $F_{\mathrm{MSY}} = M(\sqrt{4h/(1-h)} - 1)$ uses $M$ and steepness ([@mangel2013steepness]). $H_{\mathrm{MSY}}$ is catch divided by biomass at MSY.
@@ -283,6 +408,26 @@ boxRates(stackCols(prod, c(
 
 ::: caption
 Median FishLife $F_{\mathrm{MSY}}$ is `r fmt(median(prod$FmsyFishLife, na.rm = TRUE), 3)`. Median Mangel $F_{\mathrm{MSY}}$ is `r fmt(median(prod$FmsyMangel, na.rm = TRUE), 3)`. Median FLife $F_{\mathrm{MSY}}$ is `r fmt(median(prod$FmsyFLife, na.rm = TRUE), 3)`. Median $H_{\mathrm{MSY}}$ on exploitable biomass is `r fmt(median(prod$HmsyEb, na.rm = TRUE), 3)`. Production $r$ is recovered from $H_{\mathrm{MSY}}$ and $B_{\mathrm{MSY}}/K$. The vertical scale is logarithmic.
+:::
+
+## Rebuilding time {#lh-rebuild}
+
+The trait equilibrium also gives the time to rebuild from $0.2B_0$ toward $B_{\mathrm{MSY}}$ with no fishing.
+
+```{r lh-rebuild-plot, fig.width=8.6, fig.height=3.8}
+rb = subset(rebuild, is.finite(Trec_F0) & is.finite(Trec_F0_GT))
+rb = rbind(data.frame(unit = "Years", value = rb$Trec_F0),
+           data.frame(unit = "Generations", value = rb$Trec_F0_GT))
+rb$unit = factor(rb$unit, levels = c("Years", "Generations"))
+ggplot(rb, aes(value)) +
+  geom_histogram(bins = 15, fill = pal[["navy"]], colour = "white") +
+  facet_wrap(~unit, scales = "free_x") +
+  labs(x = "Rebuilding time at F = 0", y = "Species") +
+  themeLh()
+```
+
+::: caption
+Median rebuilding time is `r fmt(median(rebuild$Trec_F0, na.rm = TRUE), 0)` years, or `r fmt(median(rebuild$Trec_F0_GT, na.rm = TRUE), 1)` generations.
 :::
 
 ## A production prior {#lh-prior}
@@ -299,7 +444,60 @@ knitr::kable(
   row.names = FALSE)
 ```
 
-Log-SD 0.3 is the default from a conditioned **Operating Model** in [03.2](../../../Rmd/03.2_bsh-prior.Rmd). With traits only, a wider spread is expected. The spread is a separate choice from the mean and from the productivity score. Median $B_{\mathrm{MSY}}/K$ on this list is `r fmt(median(prod$BmsyKeb, na.rm = TRUE), 2)`.
+Log-SD 0.3 is the default from a conditioned **Operating Model** in [03.2](../../../Rmd/03.2_bsh-prior.Rmd). With traits only, a wider spread is expected. The examples differ: the fits later in this session use a CV of 0.25 and [S2_01](S2_01_JABBA.Rmd) uses 0.2, both set by choice. In [S2_02](S2_02_FLicc.Rmd) the spread is calculated from uncertainty in $M$ and steepness. The spread is a separate choice from the mean and from the productivity score. Median $B_{\mathrm{MSY}}/K$ on this list is `r fmt(median(prod$BmsyKeb, na.rm = TRUE), 2)`.
+
+## The same stock, two rates {#lh-bsh-rates}
+
+The definition and the trait source both change $r$. Here each blue shark operating model gives both rates from one equilibrium ([04](../../../Rmd/04.0_jabba.Rmd)).
+
+```{r lh-bsh-rates-table}
+rt = rPri$rates
+knitr::kable(
+  data.frame(
+    Source = c("FishLife", unname(bshLab[rt$stock])),
+    h = fmt(c(rates$hFishLife, rt$h)),
+    demo = fmt(c(rPri$fishlife$rEuler, rt$demographic), 3),
+    prod = fmt(c(rPri$fishlife$rEb[1], rt$production), 3),
+    pub = c("", "", "0.385 (0.224 to 0.596)", "0.299 (0.165 to 0.389)")),
+  row.names = FALSE, align = "lrrrr",
+  col.names = c("Source", "Steepness", "Demographic r", "Production r", "ICCAT demographic r"))
+```
+
+- With FishLife traits the demographic rate is the smaller. In all three operating models it is the larger.
+- The ICCAT values are stochastic Leslie estimates with 95% intervals [@cortes2023vital]. They were proposed as priors for production models.
+- Between trait sources the demographic rate changes by a factor of `r fmt(min(rt$demographic) / rPri$fishlife$rEuler, 0)` to `r fmt(max(rt$demographic) / rPri$fishlife$rEuler, 0)`. The production rate changes by less than a factor of 2.
+
+## If the wrong rate is the prior {#lh-wrong-prior}
+
+JABBA3 is fitted to each blue shark operating model with four priors on $r$. Data, shape, and the other priors stay the same ([04](../../../Rmd/04.0_jabba.Rmd)).
+
+```{r lh-wrong-prior-plot, fig.width=10.4, fig.height=3.7}
+ft = rPri$fits
+short = c(
+  "Production, operating model" = "Production\noperating model",
+  "Production, FishLife" = "Production\nFishLife, wide",
+  "Demographic, operating model" = "Demographic\noperating model",
+  "Demographic, FishLife" = "Demographic\nFishLife")
+w = rbind(
+  data.frame(ft[c("stock", "prior")], q = "MSY / operating-model MSY", value = ft$MSY / ft$omMSY),
+  data.frame(ft[c("stock", "prior")], q = "B/Bmsy", value = ft$BBmsy),
+  data.frame(ft[c("stock", "prior")], q = "F/Fmsy", value = ft$FFmsy))
+w$prior = factor(short[w$prior], levels = rev(unname(short)))
+w$q = factor(w$q, levels = unique(w$q))
+w$stock = bshLab[w$stock]
+ggplot(w, aes(value, prior, colour = stock, shape = stock)) +
+  geom_vline(xintercept = 1, colour = "grey50", linewidth = 0.4) +
+  geom_point(size = 3) +
+  facet_wrap(~ q, scales = "free_x") +
+  scale_colour_manual(values = unname(pal[c("orange", "green", "rust")])) +
+  expand_limits(x = 0) +
+  labs(x = NULL, y = NULL) +
+  themeLh()
+```
+
+::: caption
+Spread on $r$ is a CV of 0.25, except the FishLife production prior, where it is the spread of the trait draws (log-SD `r fmt(rPri$fishlife$rEb[2])`). A low, tight prior lowers MSY and raises $F/F_{\mathrm{MSY}}$. $B/B_{\mathrm{MSY}}$ moves less. In the Indian Ocean the lowest prior gives the closest MSY because two errors offset, so agreement in one stock is not support for a prior.
+:::
 
 # Differences, consequences, reconciliation
 
@@ -484,7 +682,7 @@ knitr::kable(
 
 The prior spread is chosen separately from the prior mean. On this list, most species are assessed with length-based indicators, a risk ranking, or a trait prior, so a different length ratio, score, or prior mean changes the product those methods use.
 
-# Sensitivity and robustness
+# Sensitivity and stability
 
 ## Sensitivity of the productivity order {#lh-sens}
 
@@ -511,9 +709,9 @@ ggplot(sens, aes(choice, value)) +
 The distribution of scores stays on the 1–3 scale. List tertiles move species relative to the rest of this list. The lowest ten under the worked score stay largely at that end under the other choices, as the rank table showed.
 :::
 
-## Robustness of the species order {#lh-robust}
+## Stability of the species order {#lh-robust}
 
-A result is robust on this list when a change of method leaves the same reading. Rank correlation asks whether the species order stays similar. A high correlation means the order stayed similar. The two methods can still give different values.
+The ranking is stable on this list when a change of method leaves the same reading. This is not the robustness strand, which asks whether the advice holds if the model is wrong ([S1_02](S1_02_StockAssessment.Rmd)). Rank correlation asks whether the species order stays similar. A high correlation means the order stayed similar. The two methods can still give different values.
 
 ```{r lh-robust-table}
 rateCmp = subset(prod, is.finite(rFishLife) & is.finite(rEuler) & is.finite(rEb))
@@ -556,16 +754,93 @@ Value of information is the benefit of better data for the advice. It is highest
 
 A fuller score, a local length, or a catch series is worth collecting when it would change the measure. Thin data usually means stronger control, so that risk stays equivalent across tiers.
 
+# Research questions
+
+## S as swept area times habitat {#lh-rq-s}
+
+$P$ now has a rate. In most productivity–susceptibility analyses $S$ is still a score. Can $S$ be measured as fishing (swept area) times biology (habitat)?
+
+$$S = \sum_k s_k\, h_k, \qquad s_k = \frac{\text{swept area in cell } k}{\text{area of cell } k}, \qquad h_k = \text{share of the population in cell } k$$
+
+| Component of $S$ in the IOTC assessment | Swept area times habitat | Side |
+|:---|:---|:---|
+| Availability: horizontal overlap | $\sum_k s_k h_k$ | Fishing and ecology |
+| Encounterability: vertical overlap | Depth as a further dimension of $k$ | Fishing and ecology |
+| Selectivity | Capture probability inside the swept area | Fishing |
+| Post-capture mortality | $1 -$ released $\times$ surviving | Fishing and biology |
+
+The IOTC assessment multiplies the four components [@murua2018era]. SAFE [@zhou2008safe], EASI-Fish [@griffiths2019easifish] and the approach proposed to IOTC [@edwards2026qra] go on to estimate a fishing mortality or an exploitation rate from overlap.
+
+## The same swept area, a different S {#lh-rq-overlap}
+
+With $n$ cells of equal area, $S = \bar{s} + n\,\mathrm{cov}(s_k, h_k)$: mean swept area, plus how closely fishing follows habitat.
+
+```{r lh-rq-overlap-plot, fig.width=10, fig.height=3.5}
+n = 20
+hab = dnorm(seq_len(n), 6, 3)
+hab = hab / sum(hab)
+eff = list("Follows habitat" = hab, "Even" = rep(1 / n, n), "Away from habitat" = rev(hab))
+ov = do.call(rbind, lapply(names(eff), function(k) {
+  s = 0.2 * n * eff[[k]]
+  data.frame(cell = seq_len(n), s = s, h = hab,
+             panel = paste0(k, ", S = ", fmt(sum(s * hab))))
+}))
+ov$panel = factor(ov$panel, levels = unique(ov$panel))
+ggplot(ov, aes(cell)) +
+  geom_col(aes(y = s, fill = "Swept-area fraction s"), width = 0.85) +
+  geom_line(aes(y = h * n / 4, colour = "Habitat share h (rescaled)"), linewidth = 1) +
+  facet_wrap(~ panel) +
+  scale_fill_manual(values = c("Swept-area fraction s" = "grey70")) +
+  scale_colour_manual(values = c("Habitat share h (rescaled)" = pal[["green"]])) +
+  labs(x = "Cell", y = NULL) +
+  themeLh()
+```
+
+::: caption
+Constructed example, not data. Mean swept-area fraction is 0.2 in every panel. A range map with even density sets the covariance to zero, so $S$ becomes mean swept area. The habitat model then carries the information that separates the species.
+:::
+
+## P and S on one scale {#lh-rq-limit}
+
+If $S$ is an exploitation rate $U$, it can be divided by a limit that comes from $P$. The approach proposed to IOTC uses half the demographic rate [@edwards2026qra]. A production model uses $H_{\mathrm{MSY}} = r/m$.
+
+```{r lh-rq-limit-table}
+knitr::kable(
+  data.frame(
+    Stock = unname(bshLab[rt$stock]),
+    half = fmt(rt$halfDemo, 3), hmsy = fmt(rt$Hmsy, 3),
+    ratio = fmt(rt$halfDemo / rt$Hmsy)),
+  row.names = FALSE, align = "lrrr",
+  col.names = c("Blue shark operating model", "Demographic r / 2", "Hmsy", "Ratio"))
+```
+
+- Half the demographic rate assumes logistic growth, with $B_{\mathrm{MSY}}/K$ of 0.5. It is `r fmt(min(rt$halfDemo / rt$Hmsy))` to `r fmt(max(rt$halfDemo / rt$Hmsy))` of $H_{\mathrm{MSY}}$ in these operating models.
+- $U$ applies to the population and $H_{\mathrm{MSY}}$ to exploitable biomass, so the denominators also have to match.
+- The same choice of rate therefore arises twice: in the JABBA3 prior, and in the limit for $S$.
+
+## Research questions {#lh-rq-list}
+
+1. **Definition.** Does $S = \sum_k s_k h_k$ rank species as the scored $S$ does, and where it differs, which predicts $F$ from an assessment? PSA scores have performed poorly in simulation [@hordyk2018psa]. SAFE has been compared with assessments [@zhou2016psasafe].
+2. **Swept area.** What is the swept area of a hook or a gillnet set? For a longline, bait plume and soak time replace width times distance.
+3. **Habitat.** How much does $S$ change between a range map, a habitat model and tagging data? How should the habitat of juveniles and adults be combined?
+4. **Scale.** How does $S$ change with cell size and season, and when does fishing deplete a cell faster than it refills?
+5. **Reference.** Which rate gives the limit for $S$: half the demographic rate, or $H_{\mathrm{MSY}}$ on the same biomass?
+6. **Value of information.** For which species would better $S$ change the advice more than better $P$?
+
+Blue shark is the test case. It has operating models, so $U$ from overlap can be compared with a known $F$ before the method is used on the `r nSpp` Indonesian species.
+
 ## Summary {#lh-summary}
 
 - FishLife traits can inform an ERA or PSA productivity reading. The scoring scheme is a separate, stated choice. Susceptibility needs fishery data.
 - Surplus-production models take production $r$, shape, and a prior spread from a trait equilibrium, or from a conditioned **Operating Model** when one exists.
 - The same traits give demographic rates, production rates, harvest rates, scores, and length ratios. Label the product, the biomass, and the method.
+- The demographic rate can serve as $P$. The production rate is the prior for JABBA3. Steepness decides which is larger, so one cannot stand in for the other.
 - Uncertainty includes taxon match, length source, method, equilibrium assumptions, and prior spread.
 - Rates and worked scores can keep a similar species order while the values change. Length ratios can change the order itself.
 - Better information is valuable when it changes the ranking, the prior, or the control.
+- $S$ as swept area times habitat would put susceptibility on the same scale as $P$. That is a research question.
 
-Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd). Next session: [S1_04](S1_04_OperatingModel.Rmd). Compare with [Kobe framework](S1_01_KobeFramework.Rmd).
+Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd). Next session: [S1_04](S1_04_OperatingModel.Rmd), with [03.2](../../../Rmd/03.2_bsh-prior.Rmd). Compare with [Kobe framework](S1_01_KobeFramework.Rmd).
 
 Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It reads `data/lhs.RData`. See [what-if apps](../../../shiny/README.md).
 
@@ -580,6 +855,10 @@ Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It r
 - @spmpriors
 - @jabba3
 - @mangel2013steepness
+- @cortes2023vital
+- @edwards2026qra
+- @zhou2008safe
+- @zhou2016psasafe
 :::
 
 ::: {.column width="50%"}
@@ -589,6 +868,9 @@ Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It r
 - @arrizabalaga2011psa
 - @winker2018jabba
 - @murua2018era
+- @cortes2010era
+- @griffiths2019easifish
+- @hordyk2018psa
 :::
 :::::
 
