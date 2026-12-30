@@ -27,7 +27,7 @@ iFig=0
 
 Details on how to run notebooks using `knitr` and `purl`, and location of data folders are found in [Running the notebooks](../sessions/notes/running-notebooks.md).
 
-This notebook reads the length extract from the cache `data/<stockId>/flicc_inputs.rds`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back. `smry.RData` is read for the SS3 terminal status if it is present. For another stock, change `stockId` and `ss3Dir` in the folders chunk and the settings in the change block.
+This notebook reads the length extract from the cache `data/<stockId>/flicc_inputs.rds`. If the cache is missing, or `rebuild` is `TRUE`, the extract is rebuilt from the SS3 run in that folder (`Report.sso` and `CompReport.sso`, read with `sstruth::ssLen()`) and written back. The SS3 terminal status is read from `kobe.rds` at the assessment end year in `metadata.rds`, both in `data/<stockId>/RData/` (written by `01.0_ss-out.Rmd`), if they are present. For another stock, change `stockId` and `ss3Dir` in the folders chunk and the settings in the change block.
 
 ## Libraries and packages
 
@@ -130,7 +130,7 @@ haveCache=!is.na(cachePath) && !isTRUE(rebuild)
 
 if (haveCache) {
   list2env(readRDS(cachePath), environment())
-  # objects: lfdDf, lhDf, meta, ss3B, ss3F
+  # objects: lfdDf, lhDf, meta
 } else {
   if (!requireNamespace("sstruth", quietly = TRUE) ||
       !requireNamespace("r4ss", quietly = TRUE)) {
@@ -202,21 +202,21 @@ if (haveCache) {
     ss3Dir = basename(ss3Dir),
     midL = TRUE
   )
-  ss3B=ss3F=NA_real_
-  smryPath=firstHit(c(
-    file.path(ss3Dir, "smry.RData"),
-    file.path("data", stockId, "smry.RData"),
-    file.path("..", "data", stockId, "smry.RData")))
-  if (!is.na(smryPath)) {
-    e=new.env()
-    load(smryPath, envir = e)
-    kb=e$smry$kb
-    ss3B=kb$stock[nrow(kb)]
-    ss3F=kb$harvest[nrow(kb)]
-  }
   # Save the small extract so the class path does not need CompReport.sso.
-  saveRDS(list(lfdDf = lfdDf, lhDf = lhDf, meta = meta, ss3B = ss3B, ss3F = ss3F), cache)
+  saveRDS(list(lfdDf = lfdDf, lhDf = lhDf, meta = meta), cache)
   message("Saved ", cache, " (", round(file.size(cache) / 1024), " KB). Commit this file.")
+}
+
+# SS3 status at the assessment end year (kobe.rds can run on into forecast years).
+ss3B=ss3F=NA_real_
+rdDir=firstDir(
+  c(file.path("..", "data", stockId, "RData"), file.path("data", stockId, "RData")),
+  "kobe.rds")
+if (!is.na(rdDir) && file.exists(file.path(rdDir, "metadata.rds"))) {
+  kb=readRDS(file.path(rdDir, "kobe.rds"))
+  endYr=readRDS(file.path(rdDir, "metadata.rds"))$endyr
+  ss3B=kb$stock[match(endYr, kb$year)]
+  ss3F=kb$harvest[match(endYr, kb$year)]
 }
 
 knitr::kable(

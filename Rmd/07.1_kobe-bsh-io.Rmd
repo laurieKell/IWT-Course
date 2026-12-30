@@ -171,7 +171,7 @@ end=kb[nrow(kb), ]
   geom_point(data = kb, aes(stock, harvest), size = 1.2, col = "grey20") +
   geom_point(data = end, aes(stock, harvest), size = 3, col = "black") +
   geom_text(data = end, aes(stock, harvest, label = year),
-            nudgeX = 0.08, nudgeY = 0.08, size = 3.2) +
+            nudge_x = 0.08, nudge_y = 0.08, size = 3.2) +
   labs(title = paste(stockId, "— SS3 Kobe trajectory"))
 ```
 

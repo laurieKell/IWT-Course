@@ -199,7 +199,7 @@ knitr::kable(end[, intersect(names(end),
 
 Multivariate lognormal draws from the SS3 Hessian (`CoVar`). Joint trajectories: `method = "joint"`. `fwd = TRUE` adds SS3 forecast years when they are in the report.
 
-```{r mvln, message=FALSE, fig.width=7, fig.height=6}
+```{r mvln, message=FALSE, results="asis", fig.width=7, fig.height=6}
 if (!isTRUE(runMvln)) {
   message("runMvln is FALSE — skipped.")
 } else if (is.na(ss3Dir)) {
@@ -222,7 +222,7 @@ if (!isTRUE(runMvln)) {
   stockCol=if ("stock" %in% names(kobeDraws)) "stock" else "B/Btgt"
   harvCol=if ("harvest" %in% names(kobeDraws)) "harvest" else "F/Ftgt"
 
-  knitr::kable(
+  print(knitr::kable(
     data.frame(
       Item = c("SS3 folder", "Terminal year", "Draws",
                "Median B/Bmsy", "Median F/Fmsy"),
@@ -235,16 +235,16 @@ if (!isTRUE(runMvln)) {
       )
     ),
     col.names = c("Item", "Value")
-  )
+  ))
 
-  ggplot(kobeDraws, aes(.data[[stockCol]], .data[[harvCol]])) +
+  print(ggplot(kobeDraws, aes(.data[[stockCol]], .data[[harvCol]])) +
     geom_point(alpha = 0.25, size = 1) +
     geom_hline(yintercept = 1, linetype = 2) +
     geom_vline(xintercept = 1, linetype = 2) +
     coord_cartesian(xlim = c(0, NA), ylim = c(0, NA)) +
     theme_minimal(10) +
     labs(x = expression(B / B[MSY]), y = expression(F / F[MSY]),
-         title = paste("MVLN Kobe cloud,", ey))
+         title = paste("MVLN Kobe cloud,", ey)))
 
   if (exists("ss3stk", mode = "function")) {
     stki=ss3stk(mv)

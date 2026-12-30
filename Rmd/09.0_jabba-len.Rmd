@@ -364,8 +364,8 @@ knitr::kable(
       "SL50 (cm)", "SL95 (cm)", "B/K", "F/Fmsy", "B/Bmsy"),
     Simulated = unname(c(
       sim$truth["SL50"], sim$truth["SL95"],
-      sim$truth["BK_terminal"], sim$truth["FFmsy_terminal"],
-      sim$truth["BBmsy_terminal"])),
+      sim$truth["BKTerminal"], sim$truth["FFmsyTerminal"],
+      sim$truth["BBmsyTerminal"])),
     Fit = c(
       sl$SL50, sl$SL95,
       val("B/K"), val("F/Fmsy"), val("B/Bmsy"))),

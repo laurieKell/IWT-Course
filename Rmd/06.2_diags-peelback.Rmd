@@ -45,8 +45,8 @@ Change only this block, knit, and match the table for that procedure.
 #   "hindcast"       MASE vs persistence; withheld index years
 #   "backtest"       assessment + HCR replayed on history
 # Course link:
-#   "blue_shark"     catch series / green cell story
-#   "shortfin_mako"  ensemble projections and risk tolerance
+#   "blueShark"      catch series / green cell story
+#   "shortfinMako"   ensemble projections and risk tolerance
 
 procedure="hindcast"
 ```

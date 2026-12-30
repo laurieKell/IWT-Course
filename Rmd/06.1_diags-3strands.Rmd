@@ -45,9 +45,9 @@ Change only this block, knit, and match the table for that example.
 #   "mesopelagic"  new fishery, short series, uncertain acoustics
 #   "nephrops"     UWTV burrow survey; scale fixed by assertion
 # Course stocks (same three strands, different failure modes):
-#   "blue_shark"   IOTC SS3 / JABBA; catch series under revision
-#   "shortfin_mako" IOTC JABBA ensemble; cloud crosses both axes
-#   "oceanic_whitetip" no assessment; retention ban; ERA only
+#   "blueShark"    IOTC SS3 / JABBA; catch series under revision
+#   "shortfinMako" IOTC JABBA ensemble; cloud crosses both axes
+#   "oceanicWhitetip" no assessment; retention ban; ERA only
 
 example="cephalopod"
 ```
