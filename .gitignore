@@ -15,6 +15,7 @@ examples/*.R
 *.html
 !sessions/assets/kobe-colors.html
 Rmd/knit-check/
+run-all-log/
 *.log
 
 # Local copies of superseded session drafts

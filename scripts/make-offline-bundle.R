@@ -210,7 +210,7 @@ if (have_git) {
     "(^|/)\\.Rhistory$", "(^|/)\\.RData$", "^Rplots\\.pdf$",
     "(^|/)(Thumbs\\.db|Desktop\\.ini|\\.DS_Store)$", "~$", "\\.py$",
     "^scripts/(oms-ss\\.R|_debug_asem_args\\.R|03.0_bsh-prior \\[conflicted\\]\\.R|prototypes\\.R)$",
-    "^scratch_.*\\.R$", "^methods/_hess", "^backup/",
+    "^run-all-log/", "^scratch_.*\\.R$", "^methods/_hess", "^backup/",
     "^data/bsh-iotc/fwd/",
     "^sessions/.+\\.html$")
   for (d in drop) files <- files[!grepl(d, files)]
@@ -226,6 +226,7 @@ if (have_git) {
     "^data/bsh-natl/(fwd|mh)/.+/((control|data|forecast|starter)\\.ss|",
     "Report\\.sso|covar\\.sso)$|",
     "^data/bsh-natl/jabba/[^/]+\\.csv$|",
+    "^data/lhs\\.RData$|",
     "^data/indonesia/(elasmo|elasmo_data)\\.csv$"), files)
   files <- files[!in_data | keep_data]
   dirs <- unique(dirname(files))
@@ -234,6 +235,17 @@ if (have_git) {
   ok <- file.copy(file.path(root, files), file.path(course, files))
   if (!all(ok))
     stop("Could not copy: ", paste(head(files[!ok], 5), collapse = ", "))
+}
+# SS3 itself and the estimated parameters are not in git. run-iotc-fwd.R needs
+# them on the laptop, because the Indian Ocean forecasts are not in git either.
+for (s in c("bsh-iotc", "bsh-natl")) {
+  ss <- file.path("data", s, c("ss3.exe", "ss3.par"))
+  lost <- ss[!file.exists(file.path(root, ss))]
+  if (length(lost))
+    warning("Not in the bundle, so SS3 cannot run for ", s, ": ",
+            paste(lost, collapse = ", "), call. = FALSE, immediate. = TRUE)
+  ss <- setdiff(ss, lost)
+  file.copy(file.path(root, ss), file.path(course, ss), overwrite = TRUE)
 }
 # The laptop installer must be in the bundle even if it is still untracked.
 invisible(file.copy(
@@ -421,7 +433,7 @@ steps <- if (no_installers) c(
   "2. Open IWT-Course.Rproj in RStudio.",
   "3. In the console run:  source(\"scripts/pkgs.R\")",
   "   It must end with: All course packages are installed (offline).",
-  "4. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")") else c(
+  "4. In the console run:  source(\"scripts/run-all.R\")") else c(
   "On the offline Windows PC:",
   "1. Double-click INSTALL.cmd on this stick and accept the administrator prompt.",
   "   It first asks where to put the course files: press Enter for",
@@ -434,7 +446,8 @@ steps <- if (no_installers) c(
   "   An RStudio installer window may pop up near the end; click through it.",
   "2. Open IWT-Course.Rproj from the folder you chose (default",
   "   C:\\IWT-Course, i.e. look on the C: drive) in RStudio.",
-  "3. Knit the notebooks in Rmd/, or run:  source(\"scripts/knit-all.R\")",
+  "3. In the console run:  source(\"scripts/run-all.R\")",
+  "   It creates the data sets, then renders the notebooks, examples and slides.",
   "",
   "If INSTALL.cmd does not work, do it by hand: run the installers in the",
   "installers folder, copy IWT-Course to C:\\IWT-Course, open the .Rproj and run",

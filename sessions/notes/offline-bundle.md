@@ -1,5 +1,7 @@
 # Offline bundle (Windows, no internet)
 
+For the course team. Attendees: see [Install the course](install.md).
+
 For classroom or "burner" PCs with **no internet**. You build one bundle on a PC that has internet, copy it to a USB stick, and install from the stick on the offline PC. The bundle holds the installers for R 4.6.2, Rtools45 and RStudio, the course files, and every R package the notebooks need (about 185, as Windows binaries).
 
 Windows only. macOS and Linux are not supported.
@@ -62,14 +64,20 @@ Notes:
    - It first asks **where to put the course files**. Press Enter for the default `C:\IWT-Course` (on the C: drive), or type another folder such as `D:\IWT-Course`.
 3. **Wait, and do not worry if the window looks blank or frozen.** The installers run silently, so the window can stay blank or show only lines such as `Installing: Rtools, RStudio ...` with no progress bar. The whole install takes 10 to 25 minutes; Rtools alone can take 5 to 15 minutes from a stick. Do not close the window. An RStudio installer window may pop up near the end; click through it. Task Manager shows the installer running, and `C:\rtools45` grows while Rtools installs.
 4. **It ends with** `Done.` after the package step prints `All course packages are installed (offline).` The last lines tell you the folder the course files are in (by default `C:\IWT-Course`). Everything is skipped if already done, so you can run it again safely.
-5. **Open `IWT-Course.Rproj` in that folder** (by default `C:\IWT-Course\IWT-Course.Rproj`) in RStudio. Run the SS3 scripts, then knit the notebooks. The clone already contains the SS3 results, so the first command skips those runs. `knit-all.R` knits all 20 notebooks in course order:
+5. **Open `IWT-Course.Rproj` in that folder** (by default `C:\IWT-Course\IWT-Course.Rproj`) in RStudio. One command creates the data sets and renders everything:
 
    ```r
-   source("scripts/run-ss3.R")
-   source("scripts/knit-all.R")
+   source("scripts/run-all.R")
    ```
 
+   It runs `run-ss3.R` (the North Atlantic results are included, so this is quick), `knit-all.R`, `run-iotc-fwd.R` (runs SS3 for the Indian Ocean forecasts), then renders the examples and the slides. A failed step does not stop the others. Logs and `summary.csv` are in `run-all-log/`. To repeat one step from a terminal: `Rscript scripts/run-all.R slides`.
+
    The HTML goes to `Rmd/`. Equations are rendered by the browser itself (MathML), so they show without internet in Chrome or Edge 109 or later, Firefox and Safari.
+
+6. **If you are testing the bundle**, use a PC that has never had R, and keep it offline from step 1 to the end. Then send back:
+   - the `run-all-log` folder (`summary.csv` shows what passed and how long each step took);
+   - `Rmd/knit-check/knit-summary.csv`;
+   - a photo of the last lines of the `INSTALL.cmd` window, if it did not end with `Done.`
 
 What `INSTALL.cmd` does: installs R 4.6.2 if it is missing (the one step that cannot be an R script), then runs `IWT-Course\scripts\install-offline.R`, which installs Rtools45 and RStudio (if the silent RStudio install fails, the normal installer window opens), copies the course to `C:\IWT-Course`, and installs the packages from `offline\` with no download calls. R may warn that a package was built under a slightly different R 4.6.x, and `haven` may mention `S7`. Both are harmless.
 

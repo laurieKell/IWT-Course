@@ -13,7 +13,8 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [`references.bib`](references.bib) | Shared BibTeX file cited by the notebooks |
 | [Case studies](sessions/notes/casestudies-iotc.md) | Stocks used in class |
 | [VoI / VoC framework](sessions/notes/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
-| [Offline bundle](sessions/notes/offline-bundle.md) | Install packages on a Windows PC with no internet |
+| [Install the course](sessions/notes/install.md) | Attendees: install from a USB stick or the internet, then check it works |
+| [Offline bundle](sessions/notes/offline-bundle.md) | Course team: build the USB bundle, and test it on a Windows PC with no internet |
 | [Manager slides](sessions/timetable.md#manager-sessions) | Executive summaries, Kobe, CITES and IUCN, ERA/PSA, risk, MCS |
 | [What-if apps](shiny/README.md) | One Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
 | [Scientist slides](sessions/timetable.md#scientist-sessions) | Kobe framework, stock assessment, life history, operating model, JABBA, FLicc, diagnostics, oceans, forecasts |
@@ -28,6 +29,8 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Forecast slides](sessions/slides/scientists/S4_01_Forecasts.Rmd) | Scientists: status uncertainty, projections, and the Kobe II matrix |
 
 ## Getting started
+
+Attendees: follow [Install the course](sessions/notes/install.md). The steps below give the detail.
 
 1. Install R 4.6 and RStudio.
    - Windows: the course packages are bundled as binaries. `04.1` also needs Rtools, because the JABBA3 NUTS fit compiles the model.
