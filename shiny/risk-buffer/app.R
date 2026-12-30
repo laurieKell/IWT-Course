@@ -29,8 +29,8 @@ ui <- fluidPage(
       plotOutput("bars", height = "300px"),
       plotOutput("curve", height = "340px"),
       h4("What to look for"),
-      p("At 50% accepted risk the two limits are the same, so uncertainty costs nothing and there is no precaution in the number. Below 50%, thin data gives a lower catch for the same risk. That is risk equivalence."),
-      p("The gap between the two limits is what better data could be worth. The rise in risk when the limit is overshot is what better control could be worth.")
+      p("At 50% accepted risk the two limits are the same, so uncertainty does not change the limit and there is no precaution in the number. The harm when the limit is wrong can still be larger with thin data. Below 50%, thin data gives a lower catch for the same risk. That is risk equivalence."),
+      p("The gap between the two limits is the precaution that thin data needs. It is not the value of better data, because new data can also show that the best estimate was too high. The information app works that out. The rise in risk when the limit is overshot is the case for better control.")
     )
   )
 )

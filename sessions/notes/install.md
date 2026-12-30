@@ -38,4 +38,6 @@ source("scripts/knit-all.R")
 
 This creates the data sets and knits every notebook in course order. One model fit in `04.1` takes about 8 minutes on its own. The pages are written to `Rmd/`, and the pass or fail of each notebook to `Rmd/knit-check/knit-summary.csv`. If any fail, send that file to the course team before the first session.
 
+Bring data for your own stock if you can: [what to collect](../../mystock/README.md#before-the-course).
+
 Next: [Running the notebooks](running-notebooks.md), then the [simple examples](../../examples/README.md).

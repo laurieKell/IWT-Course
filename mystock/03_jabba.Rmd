@@ -1,0 +1,113 @@
+---
+title: "Step 3. JABBA: catch and an index"
+subtitle: "Goes with the JABBA slides, S2_01"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s3-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+```{r s3-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages(library(JABBA3))
+library(ggplot2)
+my = readMyStock(stockDir)
+needData(my, "jabba")
+p = readStep(my, "prior", "02_prior.Rmd")
+```
+
+## Change this block
+
+```{r s3-inputs}
+b1 = c(0.9, 0.25)   # biomass / K in the first year: median and log SD.
+                    # Near 1 only if fishing had hardly started.
+nPeel = 5           # years removed in the retrospective and the hindcast
+```
+
+## Fit
+
+```{r s3-fit}
+fitJabba = function(prior = p$prior, shape = "pella", b1. = b1, from = -Inf, ndraws = 1000) {
+  ct = my$catch[my$catch$year >= from, c("year", "catch")]
+  d = jb3_data(ct, my$index, my$se, stock = my$name)
+  r = if (shape == "pella") prior$r else             # another shape, with the same Fmsy
+    c(jb3_fmsy2r(jb3_r2fmsy(prior$r[[1]], shape = "pella", BmsyK = prior$BmsyK), shape = shape), prior$r[[2]])
+  mod = if (shape == "pella") jb3_model(shape = "pella", BmsyK = prior$BmsyK) else jb3_model(shape = shape)
+  jabba3(d, jb3_priors(d, r = r, bkinit = b1.), mod, ndraws = ndraws)
+}
+fit = fitJabba()
+saveStep(fit, my, "jabba")
+fit
+```
+
+## Internal: does the model fit?
+
+```{r s3-conv}
+jb3_convergence(fit)[c("check", "value", "pass")]
+jb3_diags(fit, type = "osa")
+```
+
+```{r s3-fits}
+jbplot_fits(fit)
+jbplot_runs(fit, type = "osa")
+```
+
+```{r s3-priorpost, fig.height=3}
+jbplot_priorpost(fit, pars = c("r", "K", "bkinit"))
+```
+
+A posterior on top of its prior means that the data said little about that parameter.
+
+```{r s3-retro, fig.height=3.2}
+retro = jb3_retro(fit, n = nPeel)
+retro$rho
+jbplot_retro(retro)
+```
+
+## External: does it predict data it has not seen?
+
+```{r s3-hindcast}
+hc = jb3_hindcast(fit, n = nPeel)
+hc$mase
+jbplot_hcxval(hc)
+```
+
+MASE below 1 means that the model predicts better than repeating the last observation.
+
+## Robustness: does the advice hold if the model is wrong?
+
+```{r s3-robust}
+suppressPackageStartupMessages(library(FLCore))
+other = function(...) { lh = my$lh; x = c(...); lh[names(x)] = x
+  jb3_asem_prior(lh, p$sel, state = "EB", M.cv = p$cvM, h.sd = p$sdH, nsim = 300) }
+runs = list("Base" = list(),
+            "Fox" = list(shape = "fox"), "Schaefer" = list(shape = "schaefer"),
+            "M -20%" = list(prior = other(M = 0.8 * my$lh[["M"]])),
+            "M +20%" = list(prior = other(M = 1.2 * my$lh[["M"]])),
+            "Steepness -15%" = list(prior = other(s = 0.85 * my$lh[["s"]])),
+            "Selection at maturity" = list(prior = jb3_asem_prior(my$lh, p$maturity, state = "EB", M.cv = p$cvM, h.sd = p$sdH, nsim = 300)),
+            "Lower at the start" = list(b1. = c(0.6 * b1[1], b1[2])))
+last = function(f, q) f$ts[f$ts$quant == q & f$ts$year == max(f$years), c("est", "lci", "uci")]
+rob = do.call(rbind, lapply(names(runs), function(i) {
+  f = tryCatch(do.call(fitJabba, runs[[i]]), error = function(e) NULL)
+  if (is.null(f)) return(data.frame(Run = i, B = NA, lo = NA, hi = NA, F = NA, MSY = NA, green = NA, converged = FALSE))
+  d = jb3_draws(f, 1000); y = as.character(max(f$years)); b = last(f, "B/Bmsy")
+  data.frame(Run = i, B = b$est, lo = b$lci, hi = b$uci, F = last(f, "F/Fmsy")$est,
+             MSY = round(f$refpts$est[f$refpts$par == "MSY"]),
+             green = mean(d[["B/Bmsy"]][, y] >= 1 & d[["F/Fmsy"]][, y] <= 1), converged = all(jb3_convergence(f)$pass))
+}))
+saveStep(list(rob = rob, mase = hc$mase, rho = retro$rho, diags = jb3_diags(fit, type = "osa")), my, "jabba-strands")
+knitr::kable(rob, digits = 2, col.names = c("Run", "B/Bmsy", "lower", "upper", "F/Fmsy", "MSY", "Chance of green", "Converged"))
+```
+
+If the early years do not fit, or selectivity has changed, also try `fitJabba(from = ...)` with a later first year and a lower `b1`.
+
+## Write down
+
+1. Does it fit, and is there a run of residuals of one sign?
+2. Does it beat the naive forecast for the index you trust most?
+3. Which change moves the status across a line? Is that change credible for your stock?

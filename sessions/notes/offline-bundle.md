@@ -70,7 +70,7 @@ Notes:
    source("scripts/run-all.R")
    ```
 
-   It runs `run-ss3.R` (the North Atlantic results are included, so this is quick), `knit-all.R`, `run-iotc-fwd.R` (runs SS3 for the Indian Ocean forecasts), then renders the examples and the slides. A failed step does not stop the others. Logs and `summary.csv` are in `run-all-log/`. To repeat one step from a terminal: `Rscript scripts/run-all.R slides`.
+   It runs `run-ss3.R` (the North Atlantic results are included, so this is quick), `knit-all.R`, `run-iotc-fwd.R` (runs SS3 for the Indian Ocean forecasts), then renders the examples, the own-stock assessment and the slides. A failed step does not stop the others. Logs and `summary.csv` are in `run-all-log/`. To repeat one step from a terminal: `Rscript scripts/run-all.R slides`.
 
    The HTML goes to `Rmd/`. Equations are rendered by the browser itself (MathML), so they show without internet in Chrome or Edge 109 or later, Firefox and Safari.
 

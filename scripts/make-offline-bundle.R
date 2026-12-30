@@ -447,7 +447,7 @@ steps <- if (no_installers) c(
   "2. Open IWT-Course.Rproj from the folder you chose (default",
   "   C:\\IWT-Course, i.e. look on the C: drive) in RStudio.",
   "3. In the console run:  source(\"scripts/run-all.R\")",
-  "   It creates the data sets, then renders the notebooks, examples and slides.",
+  "   It creates the data sets, then renders the notebooks, examples, own-stock assessment and slides.",
   "",
   "If INSTALL.cmd does not work, do it by hand: run the installers in the",
   "installers folder, copy IWT-Course to C:\\IWT-Course, open the .Rproj and run",

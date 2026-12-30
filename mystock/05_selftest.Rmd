@@ -1,0 +1,67 @@
+---
+title: "Step 5. Would the method work on a stock like mine?"
+subtitle: "Goes with the operating model slides, S1_04"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s5-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+Your fitted model is treated as the truth. New indices are simulated from it and fitted again. A method that cannot recover its own truth from your data will not recover the real one.
+
+```{r s5-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages(library(JABBA3))
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+needData(my, "jabba")
+fit = readStep(my, "jabba", "03_jabba.Rmd")
+p = readStep(my, "prior", "02_prior.Rmd")
+```
+
+## Change this block
+
+```{r s5-inputs}
+nsim = 50
+sdIndex = 0.2       # observation error of the simulated index
+wrongR = 1.5        # second test: the r prior is this many times too high
+```
+
+## Simulate and refit
+
+```{r s5-run}
+B = fit$ts[fit$ts$quant == "B", c("year", "est")]
+truth = fit$ts$est[fit$ts$quant == "B/Bmsy" & fit$ts$year == max(fit$years)]
+refit = function(rMult) {
+  ix = my$index
+  for (i in names(ix)[-1]) ix[[i]] = ifelse(is.na(ix[[i]]), NA, B$est[match(ix$year, B$year)] * rlnorm(nrow(ix), 0, sdIndex))
+  d = jb3_data(my$catch[c("year", "catch")], ix, stock = my$name)
+  pr = jb3_priors(d, r = c(p$prior$r[[1]] * rMult, p$prior$r[[2]]), bkinit = fit$priors$bkinit)
+  f = tryCatch(jabba3(d, pr, jb3_model(shape = "pella", BmsyK = p$prior$BmsyK), se = FALSE, osa = FALSE), error = function(e) NULL)
+  if (is.null(f)) NA else f$ts$est[f$ts$quant == "B/Bmsy" & f$ts$year == max(f$years)]
+}
+set.seed(1)
+self = rbind(data.frame(test = "Prior is right", est = replicate(nsim, refit(1))),
+             data.frame(test = paste("r prior", wrongR, "times too high"), est = replicate(nsim, refit(wrongR))))
+self$test = factor(self$test, rev(unique(self$test)))
+ggplot(self, aes(est / truth, test)) + geom_vline(xintercept = 1, linetype = 2) + geom_boxplot() +
+  labs(x = "B/Bmsy, estimate / truth", y = NULL)
+```
+
+```{r s5-table}
+knitr::kable(do.call(rbind, lapply(split(self, self$test), function(x) data.frame(
+  Test = x$test[1], Median = median(x$est / truth, na.rm = TRUE),
+  Typical.error = exp(sqrt(mean(log(x$est / truth)^2, na.rm = TRUE))) - 1,
+  Right.side.of.Bmsy = mean((x$est >= 1) == (truth >= 1), na.rm = TRUE)))), digits = 2, row.names = FALSE)
+```
+
+## Write down
+
+1. Is the method unbiased when its assumptions hold?
+2. How far does a wrong prior move the status? Would it change the advice?
+3. This test shares the structure of the fitted model, so it is the easiest one. An age-based operating model is harder; see [S1_04](../sessions/slides/scientists/S1_04_OperatingModel.Rmd).

@@ -1179,6 +1179,38 @@ Comparing the two shows whether the next investment is better spent on data, on 
 
 - This is one realisation of the observation error. Repeating it with other draws would show how stable each result is.
 
+## Research questions {#jd-rq}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+1. **Early data.** When should early data be dropped or down-weighted because selection has changed? See [11](../../../examples/11_jabba_bsh_iotc.Rmd).
+2. **Selectivity in the prior.** The $r$ prior depends on which fish are caught. When does an error in selectivity change the advice more than an error in $M$ or steepness?
+3. **Buffers.** What buffer gives JABBA the same risk as a data-rich assessment, and does one buffer serve fast and slow stocks?
+
+## Try it on your stock {#jd-try .try}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+Fit, then the first test of each strand. Run step 2 first.
+
+```r
+setwd("mystock")                        # from the project folder
+source("../methods/my-stock.R")
+my = readMyStock("example")             # then the name of your own folder
+library(JABBA3)
+p = readStep(my, "prior", "02_prior.Rmd")$prior
+
+d   = jb3_data(my$catch, my$index, my$se, stock = my$name)
+pr  = jb3_priors(d, r = p$r, bkinit = c(0.9, 0.25))
+fit = jabba3(d, pr, jb3_model(shape = "pella", BmsyK = p$BmsyK), ndraws = 1000)
+
+jbplot_runs(fit, type = "osa")          # internal
+jb3_hindcast(fit, n = 5)$mase           # external
+jabba3(d, pr, jb3_model(shape = "fox")) # robustness: another shape
+```
+
+Full version: [03_jabba](../../../mystock/03_jabba.Rmd). It also changes $M$, steepness, selectivity and initial biomass. More JABBA3 options are on the last slide.
+
 ## References {#jd-references}
 
 ::: {#refs}

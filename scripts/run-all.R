@@ -9,6 +9,7 @@
 #   notebooks  scripts/knit-all.R      writes data/<stock>/RData/ and om/
 #   iotc       scripts/run-iotc-fwd.R  SS3 forecasts and kobe2iotc.rds
 #   examples   every notebook in examples/
+#   mystock    mystock/assessment.Rmd, on the example stock
 #   slides     every deck in sessions/slides, with Quarto
 #
 # A step that fails does not stop the others. The logs and summary.csv are in
@@ -23,7 +24,7 @@ root <- local({
 })
 old <- setwd(root)
 
-known <- c("ss3", "notebooks", "iotc", "examples", "slides")
+known <- c("ss3", "notebooks", "iotc", "examples", "mystock", "slides")
 want <- if (interactive()) character() else commandArgs(TRUE)
 if (!length(want)) want <- known
 if (length(setdiff(want, known)))
@@ -65,6 +66,10 @@ if ("examples" %in% want)
   for (f in list.files("examples", "[.]Rmd$", full.names = TRUE))
     runOne("examples", sub("[.]Rmd$", "", basename(f)), rscript,
            c("-e", shQuote(sprintf("rmarkdown::render('%s', quiet = TRUE)", f))))
+
+if ("mystock" %in% want)
+  runOne("mystock", "assessment", rscript,
+         c("-e", shQuote("rmarkdown::render('mystock/assessment.Rmd', quiet = TRUE)")))
 
 if ("slides" %in% want) {
   if (is.na(quarto)) {

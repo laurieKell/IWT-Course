@@ -294,6 +294,14 @@ Use `08` to see whether the three truth stocks occupy the same region of the Kob
 
 Notebooks: [08](../../../Rmd/08.0_scenarios.Rmd), [09](../../../Rmd/09.0_jabba-len.Rmd).
 
+## Research questions {#oc-rq}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+1. **Borrowing.** What can be borrowed from another stock of the same species, such as $M$, steepness, selectivity or $r$, and when does it mislead?
+2. **Shared error.** If several stocks share a prior, an error in it affects them all. How should that be shown in advice given stock by stock?
+3. **Real differences.** How different must two assessments be before the difference is in the stocks, and not in the data or the settings?
+
 ## References {#oc-references}
 
 ::::: columns

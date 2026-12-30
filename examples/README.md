@@ -17,6 +17,8 @@ source("examples/01_kobe_status.R", print.eval = TRUE, chdir = TRUE)
 
 Add `documentation = 2` to `knitr::purl()` to keep the text as comments. Git ignores `examples/*.R`. Running `purl()` again overwrites the script, so save an adapted copy under another name.
 
+To take your own stock from data to advice, use [`mystock/`](../mystock/README.md).
+
 The full course notebooks stay in [`Rmd/`](../Rmd/). These files only show the first useful step.
 
 | If someone asks | Example | Session | Needs | What you get |

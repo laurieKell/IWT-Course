@@ -1,0 +1,84 @@
+---
+title: "Step 2. A production prior from life history"
+subtitle: "Goes with the life history slides, S1_03"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s2-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+JABBA needs a prior for $r$ of the surplus-production model. It is calculated here from growth, $M$, maturity, steepness and selectivity.
+
+```{r s2-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages(library(JABBA3))
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+```
+
+## Change this block
+
+```{r s2-inputs}
+cvM = if ("M" %in% names(my$cv)) my$cv[["M"]] else 0.2       # uncertainty in M
+sdH = if ("s" %in% names(my$cv)) my$cv[["s"]] * my$lh[["s"]] else 0.1
+nsim = 300
+
+# Selectivity: from lifehistory.csv; otherwise read off the lengths, where the
+# numbers reach half their peak and their peak; otherwise set equal to maturity.
+maturity = c(SL50 = my$lh[["L50"]], SL95 = my$lh[["L95"]])
+sel = maturity
+selFrom = "maturity"
+if (all(c("SL50", "SL95") %in% names(my$lh))) {
+  sel = my$lh[c("SL50", "SL95")]
+  selFrom = "lifehistory.csv"
+} else if (!is.null(my$lengths)) {
+  h = density(my$lengths$len, weights = my$lengths$n / sum(my$lengths$n))
+  peak = which.max(h$y)
+  sel = c(SL50 = h$x[which(h$y >= h$y[peak] / 2)[1]], SL95 = h$x[peak])
+  selFrom = "the lengths"
+}
+```
+
+## Prior
+
+```{r s2-prior}
+makePrior = function(lh, sel, M.cv = cvM, h.sd = sdH)
+  jb3_asem_prior(lh, sel, state = "EB", M.cv = M.cv, h.sd = h.sd, nsim = nsim)
+
+prior = makePrior(my$lh, sel)
+saveStep(list(prior = prior, sel = sel, maturity = maturity, cvM = cvM, sdH = sdH), my, "prior")
+data.frame(selectivity.from = selFrom, SL50 = sel[[1]], SL95 = sel[[2]], r = prior$r[[1]], logSD = prior$r[[2]], BmsyK = prior$BmsyK)
+if (selFrom == "maturity") cat("Look: with no lengths and no SL50 and SL95, fish are assumed to be caught from\nmaturity. If they are caught younger, the status in step 3 can be far too optimistic.\nAsk the fishery for the smallest and the most common size, and fill in SL50 and SL95.\n")
+```
+
+## What moves it?
+
+One input is changed at a time.
+
+```{r s2-sens}
+change = function(par, mult) { lh = my$lh; lh[par] = min(lh[par] * mult, if (par == "s") 0.99 else Inf); lh }
+runs = list("Base" = list(my$lh, sel),
+            "M -20%" = list(change("M", 0.8), sel), "M +20%" = list(change("M", 1.2), sel),
+            "Steepness -15%" = list(change("s", 0.85), sel), "Steepness +15%" = list(change("s", 1.15), sel),
+            "Selection at maturity" = list(my$lh, maturity))
+tab = do.call(rbind, lapply(names(runs), function(i) {
+  p = do.call(makePrior, runs[[i]])
+  data.frame(Run = factor(i, rev(names(runs))), r = p$r[[1]], lo = qlnorm(0.025, log(p$r[[1]]), p$r[[2]]),
+             hi = qlnorm(0.975, log(p$r[[1]]), p$r[[2]]))
+}))
+ggplot(tab, aes(r, Run)) + geom_pointrange(aes(xmin = lo, xmax = hi)) +
+  geom_vline(xintercept = prior$r[[1]], linetype = 2) + labs(x = "r of the production model, 95% interval", y = NULL)
+```
+
+Selectivity matters because $r$ and $B_{MSY}/K$ apply to the fish that are caught. If young fish are caught before they mature, setting selectivity equal to maturity gives the wrong prior.
+
+## Write down
+
+1. Where does each life history value come from: your stock, another area or another species?
+2. Which input moves $r$ most? Is that the one you know least about?
+3. This is the production rate, not the demographic rate from a life table. See [S1_03](../sessions/slides/scientists/S1_03_LifeHistory.Rmd).

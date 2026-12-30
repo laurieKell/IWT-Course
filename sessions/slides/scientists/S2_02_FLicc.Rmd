@@ -582,6 +582,37 @@ Age-structured prior on exploitable biomass, 300 draws, from the life history, t
 
 Value of information, i.e. what would be worth collecting, is worked through in [05](../../../Rmd/05.0_flicc-sim.Rmd).
 
+## Research questions {#fl-rq}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+1. **From life history to risk.** How does error in $M$ and $L_\infty$ carry through to the chance of being below an SPR limit?
+2. **Lag.** How many years after $F$ changes does SPR from lengths describe the stock again, and can effort or landings correct it sooner?
+3. **Dome or high $F$.** Which extra data separate a dome in selectivity from high $F$: a second gear, tags, or ages?
+
+## Try it on your stock {#fl-try .try}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+Fit, then read SPR with its interval.
+
+```r
+setwd("mystock")                        # from the project folder
+source("../methods/my-stock.R")
+my = readMyStock("example")             # then the name of your own folder
+library(FLCore); library(FLicc)
+L   = transform(my$lengths, len = len - len %% 5)      # 5 cm bins
+lfd = FLQuantLen(lfd_long_to_wide(data.frame(len = L$len, year = L$year, data = L$n, qname = "Fishery")),
+                 unit = "cm", midL = FALSE)
+lh  = do.call(FLPar, as.list(my$lh[c("linf", "k", "M", "L50", "L95", "a", "b")]))
+fit = fiticc(lfd, stocklen(lfd, lh, m_model = "constant"), sel_fun = "logistic", catch_by_gear = 1)
+
+plot_len(fit); plot_resid_len(fit, type = "osa")       # internal
+spr_ci_flicc(fit)                                      # then repeat with sel_fun = "dsnormal"
+```
+
+Full version: [04_flicc](../../../mystock/04_flicc.Rmd), with the three strands and settings for two or three years of data. Related: [05](../../../examples/05_flicc_lengths.Rmd), [09](../../../examples/09_lengths_z.Rmd), [10](../../../examples/10_flicc_om.Rmd).
+
 ## References {#fl-references}
 
 ::: {#refs}

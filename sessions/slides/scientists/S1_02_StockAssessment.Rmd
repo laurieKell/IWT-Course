@@ -370,6 +370,32 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 - The next session is data-limited life history: [S1_03](S1_03_LifeHistory.Rmd).
 - The operating model follows life history: [S1_04](S1_04_OperatingModel.Rmd).
 
+## Research questions {#cs-rq}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+1. **Diagnostics and advice.** Which diagnostics predict poor advice, not just poor fit? Simulate stocks with known status, then ask which failed test goes with the wrong Kobe quadrant.
+2. **Hindcast length.** How many years must be held out before a hindcast can tell two models apart, given a short and noisy index?
+3. **Wrong catch.** If catch is under-reported, and the amount changes over time, which strand shows it first? The Indian Ocean blue shark catch series is a test case.
+
+## Try it on your stock {#cs-try .try}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+Check catch, index, lengths and life history before fitting anything.
+
+```r
+setwd("mystock")                        # from the project folder
+source("../methods/my-stock.R")
+my = readMyStock("example")             # then the name of your own folder
+
+checkMyStock(my)                        # "ok", "look" or "fix" for each check
+plot(catch ~ year, my$catch, type = "h")
+matplot(my$index$year, my$index[-1], type = "b", pch = 1)
+```
+
+Full version: [01_data](../../../mystock/01_data.Rmd). The layout of the files, and what to collect: [mystock](../../../mystock/README.md). Index residuals: [06](../../../examples/06_cpue_residuals.Rmd).
+
 ## References {#cs-references}
 
 ::::: columns

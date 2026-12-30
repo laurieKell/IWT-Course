@@ -9,6 +9,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Running the notebooks](sessions/notes/running-notebooks.md) | Knit, purl, hidden code, and folder paths |
 | [Notebook 01 handout](sessions/notes/ss3-extracts.md) | Run `01`, what it extracts, and which notebooks read each file |
 | [Simple examples](examples/README.md) | Short Rmds that purl to adaptable R scripts |
+| [Your own stock](mystock/README.md) | What to collect before the course, then six steps from data to advice in one report |
 | [References](sessions/references.md) | Software and papers |
 | [`references.bib`](references.bib) | Shared BibTeX file cited by the notebooks |
 | [Case studies](sessions/notes/casestudies-iotc.md) | Stocks used in class |

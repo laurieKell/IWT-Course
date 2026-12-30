@@ -10,7 +10,7 @@ shiny::runApp("shiny/catch-options")
 
 In RStudio you can also open the app's `app.R` and click **Run App**.
 
-The manager apps need only `shiny` and `ggplot2`, which `scripts/pkgs.R` installs. They run without internet. Each app reads the CSV in its own folder.
+The manager apps need only `shiny` and `ggplot2`, which `scripts/pkgs.R` installs. They run without internet. Apps that need data read the CSV in their own folder.
 
 | App | Session | What if |
 |:---|:---|:---|
@@ -20,6 +20,8 @@ The manager apps need only `shiny` and `ggplot2`, which `scripts/pkgs.R` install
 | [`frameworks`](frameworks/app.R) | 2. CITES & IUCN, Framework comparison | One framework changes its answer? |
 | [`psa`](psa/app.R) | 3. ERA/PSA | A measure lowers susceptibility? |
 | [`risk-buffer`](risk-buffer/app.R) | 3. Risk tolerance | We know less, or accept less risk? |
+| [`robustness`](robustness/app.R) | 3. Risk tolerance | The assessment is wrong? |
+| [`information`](information/app.R) | 3. Risk tolerance | We could buy better data, or better control? |
 | [`mcs`](mcs/app.R) | 4. MCS, Stock-by-stock measures | We cannot see it? |
 
 [`prior`](prior/app.R) is for scientists. From the project folder:
@@ -56,6 +58,18 @@ It reads `data/lhs.RData` (an object named `lhs` with `Genus`, `Species`, `r` an
 2. Accept 30%. Answer: 1,785 t with good data and 1,507 t with thin data.
 3. Now overshoot by 20%. Answer: The risk becomes 76% with good data and 44% with thin data. The thin-data limit started lower, so it has more room.
 
+**`robustness`**
+
+1. Leave the starting values, 8,000 t a year. What is the chance of falling below the limit? Answer: 75% if the stock is less productive than assessed, 4% if the assessment is right, and 0% if the stock is more productive.
+2. What is the largest catch that is within 10% risk in all three? Answer: About 5,000 t, against about 8,500 t if the assessment is right. The difference is what robustness costs.
+3. Make both things wrong, by 60%. Answer: If the stock is worse than assessed the chance is 100%, and no catch, not even zero, is within 10% in all three. The advice has to say so.
+
+**`information`**
+
+1. Leave the starting values. What is better data worth? Answer: $2.88m. The average limit rises by 1,439 t, but there is a 38% chance that the new data lower it.
+2. The limit will not change whatever the data say. What are they worth now? Answer: Nothing. Data have value only through a decision.
+3. Accept 50% risk. Data or control? Answer: Control. It is worth $2.38m and data $1.41m, at a cost of $2m each.
+
 **`mcs`**
 
 1. Mako landings are 930 t. Set unreported landings to 50%. Is the catch within 1,217 t? Answer: No. With the starting values it is 1,615 t, and the landings record alone would show compliance.
@@ -72,7 +86,7 @@ It reads `data/lhs.RData` (an object named `lhs` with `Genus`, `Species`, `r` an
 | Retention ban: oceanic whitetip, threshers | [IOTC Resolution 25/08](https://iotc.org/sites/default/files/documents/compliance/cmm/iotc_cmm_2508_0.pdf) |
 | Mako release rule | [IOTC Resolution 25/09](https://zenodo.org/records/20485048/files/IOTC_Resolution_25-09.pdf?download=1) |
 
-These are examples, to be replaced by the group: the PSA scores, the two CVs in `risk-buffer`, and in `mcs` the discards, release deaths, percentage kept and observer coverage.
+These are examples, to be replaced by the group: the PSA scores, the two CVs in `risk-buffer`, the stock and the size of the errors in `robustness`, the CVs, prices and costs in `information`, and in `mcs` the discards, release deaths, percentage kept and observer coverage.
 
 ## Add a stock
 

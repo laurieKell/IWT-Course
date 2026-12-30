@@ -1,0 +1,104 @@
+---
+title: "Step 6. Status, catch options and advice"
+subtitle: "Goes with the Kobe and forecast slides, S1_01 and S4_01"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s6-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+```{r s6-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages(library(JABBA3))
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+```
+
+## Change this block
+
+```{r s6-inputs}
+years = 10                               # years ahead
+accept = 0.6                             # chance of B at or above Bmsy that managers ask for
+steps = c(0, 0.5, 0.75, 1, 1.25, 1.5, 2)   # catches to try, relative to the last three years
+```
+
+```{r s6-have, include=FALSE}
+haveJ = my$can[["jabba"]]
+haveL = my$can[["flicc"]]
+```
+
+## Status
+
+```{r s6-kobe, fig.height=5, fig.width=5.5}
+if (my$can[["jabba"]]) {
+  fit = readStep(my, "jabba", "03_jabba.Rmd")
+  print(jbplot_kobe(fit) + theme(aspect.ratio = 1))
+}
+```
+
+```{r s6-spr, fig.height=3}
+if (my$can[["flicc"]]) {
+  len = readStep(my, "flicc", "04_flicc.Rmd")
+  ggplot(len$spr, aes(factor(year), spr)) + geom_pointrange(aes(ymin = lwr, ymax = upr)) +
+    geom_hline(yintercept = 0.4, linetype = 2) + coord_cartesian(ylim = c(0, 1)) +
+    labs(x = NULL, y = "SPR", caption = "Dashed: SPR 40%, a common proxy. Choose one for your stock.")
+}
+```
+
+SPR is not $B/B_{MSY}$. Compare the direction of change, not the values.
+
+## Catch options
+
+`r if (!haveJ) "Lengths alone do not give a catch in tonnes. Advise on fishing pressure, size or season, or bring a catch series and an index."`
+
+```{r s6-k2, results="asis"}
+if (my$can[["jabba"]]) {
+  recent = mean(tail(my$catch$catch, 3))
+  set.seed(1)
+  proj = jb3_project(fit, catch = round(recent * steps), nyears = years, ndraws = 1000)
+  k2 = jb3_kobematrix(proj, what = "B")
+  print(knitr::kable(k2, caption = "Chance that B is at or above Bmsy"))
+  ok = k2$TAC[k2[[ncol(k2)]] >= accept]
+  cat(if (length(ok)) sprintf("\nLargest catch tried with at least a %.0f%% chance in %s: **%s**. The mean of the last three years is %s.%s\n",
+                              100 * accept, tail(names(k2), 1), format(max(ok), big.mark = ","), format(round(recent), big.mark = ","),
+                              if (max(ok) == max(k2$TAC)) " It is the largest one tried, so add larger ones to `steps`." else "")
+      else "\nNo catch that was tried meets the objective.\n")
+}
+```
+
+## The three strands
+
+```{r s6-strands, results="asis"}
+fm = function(x) paste(sprintf("%.2f", range(x, na.rm = TRUE)), collapse = " to ")
+if (my$can[["jabba"]]) {
+  st = readStep(my, "jabba-strands", "03_jabba.Rmd")
+  print(knitr::kable(data.frame(
+    Strand = c("Internal", "External", "Robustness"),
+    JABBA = c(paste0("Runs test passed by ", sum(st$diags$runs.p > 0.05), " of ", nrow(st$diags), " indices; retrospective rho for B/Bmsy ", sprintf("%.2f", st$rho$rho[st$rho$quant == "B/Bmsy"])),
+              paste("MASE", paste(st$mase$index, sprintf("%.2f", st$mase$MASE), collapse = ", ")),
+              paste0("B/Bmsy ", fm(st$rob$B), " and chance of green ", fm(st$rob$green), " across ", nrow(st$rob), " runs")))))
+}
+if (my$can[["flicc"]]) {
+  e = len$external
+  cat("\n\n")
+  print(knitr::kable(data.frame(
+    Strand = c("Internal", "External", "Robustness"),
+    FLicc = c(paste("Convergence:", len$rob$Converged[1]),
+              if (is.null(e)) "Not possible" else sprintf("Error %.2f of the naive forecast", mean(abs(e$predicted - e$observed)) / mean(abs(e$naive - e$observed))),
+              paste0("SPR ", fm(len$rob$SPR), " across ", nrow(len$rob), " runs")))))
+}
+```
+
+## Write the advice
+
+Complete these in your own words. Leave a line blank if the evidence does not support an answer.
+
+1. **Status:** where is the stock, and how sure are you?
+2. **What could make this wrong:** which strand is weakest, and which assumption moves the answer most?
+3. **Catch or other measure:** what do you advise, at what risk, over how many years?
+4. **Next:** which one data set, or which improvement in control, would most change this advice?

@@ -1,0 +1,58 @@
+---
+title: "Assessment of one stock"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    math_method: mathml
+params:
+  stock: example
+---
+
+This joins the six steps into one report. A step with no data is left out. Set the folder at the top, or from the project folder:
+
+`rmarkdown::render("mystock/assessment.Rmd", params = list(stock = "silky_wio"), output_file = "silky_wio.html")`
+
+```{r setup, include=FALSE}
+stockDir = params$stock
+source("../methods/my-stock.R")
+can = readMyStock(stockDir)$can
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+# 1. Data
+
+```{r, child="01_data.Rmd"}
+```
+
+# 2. Prior
+
+```{r, child="02_prior.Rmd"}
+```
+
+# 3. JABBA
+
+`r if (!can[["jabba"]]) "Left out: no data for this step."`
+
+```{r, child=if (can[["jabba"]]) "03_jabba.Rmd"}
+```
+
+# 4. FLicc
+
+`r if (!can[["flicc"]]) "Left out: no data for this step."`
+
+```{r, child=if (can[["flicc"]]) "04_flicc.Rmd"}
+```
+
+# 5. Self-test
+
+`r if (!can[["jabba"]]) "Left out: no data for this step."`
+
+```{r, child=if (can[["jabba"]]) "05_selftest.Rmd"}
+```
+
+# 6. Advice
+
+```{r, child="06_advice.Rmd"}
+```

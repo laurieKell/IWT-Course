@@ -1,6 +1,6 @@
 ---
 title: "Risk Tolerance and Catch Advice"
-subtitle: "Managers · Precaution, targets, and limits"
+subtitle: "Managers · Choosing a catch limit when the assessment could be wrong"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -23,129 +23,335 @@ execute:
   message: false
 ---
 
-## The decision after status
+```{r setup, include=FALSE}
+library(ggplot2)
+# One made-up stock is used throughout. The numbers match the starting values of
+# the apps: shiny/risk-buffer, shiny/robustness and shiny/information.
+mid = 10000; risk = 0.3; cvGood = 0.15; cvThin = 0.5; unrep = 0.2
+sdOf = function(cv) sqrt(log(1 + cv^2))
+limitAt = function(s) mid * exp(qnorm(risk) * s)
+good = limitAt(sdOf(cvGood)); thin = limitAt(sdOf(cvThin)); now = thin / (1 + unrep)
 
-The opening manager sessions read status. This session asks what risk the manager will accept, and what catch or other control follows.
+# The robustness app, without its interface
+appFile = "../../../shiny/robustness/app.R"
+app = new.env()
+src = parse(appFile, encoding = "UTF-8")
+isUi = function(e) any(grepl("^(ui <-|server <-|shinyApp|library\\(shiny)", deparse(e)[1]))
+for (e in as.list(src)) if (!isUi(e)) eval(e, app)
+runApp = function(catch, prod) app$project(catch / mid, prod, 0.3, 1, 0.2, 20)$B
+chance = function(catch, prod) mean(rowSums(runApp(catch, prod) < 0.4) > 0)
 
-- Risk is the chance of missing a target or breaching a limit.
-- Advice is a measure that keeps that chance acceptable.
+t0 = function(x) paste(format(round(x), big.mark = ",", trim = TRUE), "t")
+pc = function(x) sprintf("%.0f%%", 100 * x)
+navy = "#1b4f72"; rust = "#b03a2e"; orange = "#d4762c"; green = "#4d9221"; grey = "#5d6d7e"
+themeMg = function() theme_bw(base_size = 17) +
+  theme(legend.position = "bottom", legend.title = element_blank(), panel.grid.minor = element_blank())
+```
+
+## The decision {#rk-decision}
+
+<style>
+.reveal .slides .caption { font-size: 0.8em; }
+.reveal .slides .caption p { font-size: 1em; }
+.reveal .slides table { font-size: 0.85em; }
+</style>
+
+You are asked to set a catch limit. The assessment gives a best estimate of 10,000 t for the catch the stock can sustain. Is 10,000 t the right limit?
+
+| Scientists | Managers |
+|:---|:---|
+| Estimate the state of the stock, and how sure they are | Decide what outcome is unacceptable |
+| Say what each catch is likely to do | Decide what chance of it to accept, and over how many years |
+| Say what would change the advice | Choose the measure, and make sure it is followed |
+
+The best estimate cannot settle this, because it could be wrong. If the estimate is as likely to be too high as too low, 10,000 t carries an even chance of overfishing.
+
+This session uses one made-up stock. Every number can be changed in the apps.
+
+## Risk: how likely, and how bad {#rk-risk}
+
+***Risk*** is the chance of an outcome you do not want, together with the harm it does.
+
+```{r rk-harm, fig.width=10.4, fig.height=3.7}
+recover = function(r, yrs = 90) {
+  b = 0.3
+  for (y in seq_len(yrs)) b[y + 1] = b[y] + r * b[y] * (1 - b[y] / 2)
+  data.frame(year = 0:yrs, b = b)
+}
+rec = rbind(cbind(recover(0.3), stock = "Fast-growing stock"), cbind(recover(0.06), stock = "Slow-growing stock"))
+back = tapply(seq_len(nrow(rec)), rec$stock, function(i) rec$year[i][which(rec$b[i] >= 0.9)[1]])
+ggplot(rec, aes(year, b, colour = stock)) +
+  geom_line(linewidth = 1.4) +
+  geom_hline(yintercept = 1, linetype = 2, colour = "grey40") +
+  scale_colour_manual(values = c(navy, rust)) +
+  coord_cartesian(xlim = c(0, 60), ylim = c(0, 1.6)) +
+  labs(x = "Years after all fishing stops", y = "B / BMSY") + themeMg()
+```
+
+::: caption
+Made-up example. Both stocks were fished down to 0.3 of B~MSY~. With no catch at all, the fast stock is back to 90% of B~MSY~ in `r back[["Fast-growing stock"]]` years and the slow one in `r back[["Slow-growing stock"]]`. Many sharks are slow.
+:::
+
+- **If ignored:** the same 10% chance is treated as the same risk for both stocks.
+- **Ask:** if this goes wrong, how low could the stock go, and how long would it take to recover?
+
+## Reading a probability {#rk-prob}
+
+```{r rk-dots, fig.width=10.4, fig.height=3.5}
+dots = do.call(rbind, lapply(c(50, 70, 90), function(p) data.frame(
+  x = rep(1:10, 10), y = rep(10:1, each = 10), ok = seq_len(100) <= p, p = paste0(p, "% chance"))))
+ggplot(dots, aes(x, y, fill = ok)) +
+  geom_point(shape = 21, size = 4, colour = "white") + facet_wrap(~p) +
+  scale_fill_manual(values = c("TRUE" = green, "FALSE" = rust), labels = c("TRUE" = "Meets the objective", "FALSE" = "Does not")) +
+  coord_fixed() + theme_void(base_size = 17) + theme(legend.position = "bottom", legend.title = element_blank())
+```
+
+- A **50%** chance means that about half of the simulated futures meet the objective and half do not. It is not a safe choice.
+- A probability needs four parts: the outcome, the chance, the years, and what is counted as catch.
+- For shortfin mako the advice gives all four: green quadrant, 50%, 10 years, and 1,217 t including dead discards and post-release deaths. The Commission still chooses whether 50% in 10 years is the risk it wants.
+- **Ask:** what catch would give 60% or 70%, and what would it give in fewer years?
+
+## Targets and limits {#rk-limits}
+
+- A **target** is where you aim to be: biomass at least B~MSY~, and F at most F~MSY~. Falling a little short does little harm.
+- A **limit** is a line you do not want to cross, because recovery may be slow or uncertain. It needs a much smaller chance.
+
+IOTC Resolution 15/10 asks for harvest control rules that meet targets on average and avoid limits with a high probability [@iotcres1510]. IOTC has not adopted those reference points for sharks.
+
+- **If ignored:** a stock can be "on target on average" and still have an unacceptable chance of collapse.
+- **Ask:** which line is this probability about, the target or the limit?
+
+## Uncertainty: what the interval leaves out {#rk-uncertainty}
+
+```{r rk-models, fig.width=10.4, fig.height=3.3}
+mods = data.frame(m = factor(c("Assessment used for advice", "Lower natural mortality", "Another index"),
+                             c("Another index", "Lower natural mortality", "Assessment used for advice")),
+                  b = c(1.2, 0.75, 1.0), lo = c(1.0, 0.6, 0.8), hi = c(1.42, 0.93, 1.25), used = c(TRUE, FALSE, FALSE))
+ggplot(mods, aes(b, m, colour = used)) +
+  geom_vline(xintercept = 1, linetype = 2, colour = "grey40") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), size = 1.1, linewidth = 1.6) +
+  scale_colour_manual(values = c("TRUE" = navy, "FALSE" = orange), guide = "none") +
+  labs(x = "B / BMSY, with its interval", y = NULL) + themeMg()
+```
+
+::: caption
+Made-up example. Each interval assumes that its own model is right.
+:::
+
+| Kind of uncertainty | Do more data help? |
+|:---|:---|
+| Few or noisy data | Yes |
+| Good and bad years | No, the measure has to allow for them |
+| The model could be wrong | Sometimes, if the data can tell the models apart |
+| The catch taken is not the catch allowed | Better control helps, more science does not |
+
+- **Ask:** is the uncertainty shown from one model, or from several credible ones?
+
+## Risk equivalence: the same risk for every stock {#rk-equivalence}
+
+***Risk equivalence*** means that advice carries the same chance of harm, whether data are good or thin [@fischer2023risk].
+
+```{r rk-equiv, fig.width=10.4, fig.height=3.1}
+eq = data.frame(d = factor(c("Good data", "Thin data"), c("Thin data", "Good data")), y = c(good, thin))
+ggplot(eq, aes(d, y, fill = d)) + geom_col(width = 0.6) +
+  geom_hline(yintercept = mid, linetype = 2) +
+  geom_text(aes(y = y / 2, label = t0(y)), colour = "white", size = 6.5) +
+  scale_fill_manual(values = c("Good data" = navy, "Thin data" = grey), guide = "none") + coord_flip() +
+  labs(x = NULL, y = "Catch limit at a 30% chance of overfishing (t)") + themeMg()
+```
+
+::: caption
+Made-up example. The best estimate is 10,000 t for both (dashed). The uncertainty is a CV of `r pc(cvGood)` with good data and `r pc(cvThin)` with thin data.
+:::
+
 - Thin data is a reason for stronger control. It is not a reason to accept a higher chance of harm.
+- **If ignored:** the stocks we know least about carry the most risk, and nobody decided that they should.
+- **Ask:** is the chance of harm here the same as for the stocks we know well?
+
+## When there is no number {#rk-unknown}
+
+Risk equivalence still applies when status is Unknown. The control has to work without an estimate.
+
+- **Oceanic whitetip and threshers:** retention is prohibited. For threshers, hooking mortality is very high, so live release may do little.
+- **Silky shark:** cautious approach, no catch level, reduce at-vessel and post-release mortality.
+- **Scalloped hammerhead:** cautious approach, no catch level. Coastal mortality is high and unmonitored.
+
+Unknown status does not mean unknown action.
+
+- **Ask:** would this measure still protect the stock if its status turned out to be poor?
+
+## Robustness: what if the assessment is wrong? {#rk-robust}
+
+A ***robust*** measure keeps the risk acceptable even when the assessment is wrong in ways that are credible.
+
+```{r rk-robust-fig, fig.width=10.4, fig.height=3.5}
+rb = expand.grid(catch = c(8000, 5000), w = 1:3)
+rb$ch = mapply(chance, rb$catch, c(0.6, 1, 1.4)[rb$w])
+rb$world = factor(c("40% less productive", "As assessed", "40% more productive")[rb$w],
+                  c("40% less productive", "As assessed", "40% more productive"))
+rb$lab = factor(ifelse(rb$catch == 8000, "8,000 t a year", "5,000 t a year"), c("8,000 t a year", "5,000 t a year"))
+get = function(ca, w) rb$ch[rb$catch == ca & rb$w == w]
+ggplot(rb, aes(world, 100 * ch, fill = world)) + geom_col(width = 0.65) +
+  geom_hline(yintercept = 10, linetype = 2) +
+  geom_label(aes(y = pmax(100 * ch, 12), label = pc(ch)), vjust = -0.1, size = 5.5, label.size = 0, fill = "white") +
+  facet_wrap(~lab) +
+  scale_fill_manual(values = c(rust, navy, green)) + scale_x_discrete(labels = NULL) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = NULL, y = "Chance of falling\nbelow the limit (%)") + themeMg() + theme(axis.ticks.x = element_blank())
+```
+
+::: caption
+Made-up example: chance of falling below 0.4 of B~MSY~ at least once in 20 years. Dashed: a 10% chance is accepted.
+:::
+
+- 8,000 t is acceptable if the assessment is right. If the stock is 40% less productive, the chance is `r pc(get(8000, 1))`. It is not robust, but 5,000&nbsp;t is.
+- **If ignored:** the measure works only if the assessment is right, and nobody has said so.
+- **Ask:** what is the most likely way for this to be wrong, and would the advice still hold?
+
+## Two ways to be robust {#rk-rule}
+
+- **Catch less from the start.** This is simple, and it costs catch every year, even if the assessment was right.
+- **Agree a rule in advance** that lowers the catch when the stock falls. This costs less if the assessment was right. It needs an index that shows the fall in time, and a rule that is followed.
+
+Scientists can test rules by simulation before you choose one. That is management strategy evaluation.
+
+Robustness is not free, and no measure is robust to everything. Managers choose which errors the measure must survive, and what that is worth.
+
+- **Ask:** which errors was this measure tested against, and which were left out?
+
+## Is better data worth paying for? {#rk-voi}
+
+```{r rk-voi-calc, include=FALSE}
+s0 = sdOf(cvThin); s1 = sdOf(0.25)
+aft = limitAt(s1) * exp((s0^2 - s1^2) / 2) / (1 + unrep)
+down = pnorm(qnorm(risk) * (s0 - s1) / sqrt(s0^2 - s1^2))
+ctl = thin / 1.05
+```
+
+***Value of information*** is how much better the decision becomes because of new data.
+
+```{r rk-voi-fig, fig.width=10.4, fig.height=3.2}
+x = seq(50, 20000, length.out = 600)
+vd = data.frame(x, y = dlnorm(x, log(limitAt(s1) / (1 + unrep)), sqrt(s0^2 - s1^2)))
+vd$side = ifelse(vd$x < now, "Data show the limit should be lower", "Data show the limit could be higher")
+ggplot(vd, aes(x, y, fill = side)) + geom_area(alpha = 0.85) +
+  geom_vline(xintercept = now, linetype = 2, linewidth = 0.9) +
+  scale_fill_manual(values = c("Data show the limit should be lower" = orange, "Data show the limit could be higher" = navy)) +
+  scale_x_continuous(labels = function(v) format(v, big.mark = ",", trim = TRUE)) +
+  labs(x = "Catch limit after the new data (t)", y = NULL) + themeMg() +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+```
+
+::: caption
+Made-up example. Uncertainty falls from a CV of 50% to 25%, at the same 30% risk. Dashed: the limit without new data, `r t0(now)` after allowing for 20% unreported catch.
+:::
+
+- On average the limit rises by `r t0(aft - now)` a year. There is also a `r pc(down)` chance that the data point to a lower limit, which is overfishing avoided.
+- Data that would not change the measure are worth nothing to this decision, however good they are.
+- **Ask:** what result would make us change the measure, and how likely is it?
+
+## Is better control worth more? {#rk-voc}
+
+***Value of control*** is how much better the outcome becomes because the measure is followed.
+
+| Same stock, same 30% risk | Reported catch limit |
+|:---|---:|
+| Act now, with 20% unreported catch | `r t0(now)` |
+| Better control: unreported catch falls to 5% | `r t0(ctl)` |
+| Better data: uncertainty falls from 50% to 25% | `r t0(aft)` on average |
+
+- Unreported catch uses up part of what the stock can sustain. If it is not allowed for, the risk is higher than the one you chose.
+- Which is the better buy depends on what each costs, how long the benefit lasts, and how large the problem is now.
+- For mako, checking that dead discards and post-release deaths are inside the 1,217 t is a control task. For blue shark, revising the catch series is an information task that the advice already names.
+- **Ask:** with the same money, would data or control do more for this stock?
 
 Course notes: [hierarchical framework](../../notes/hierarchical-framework-voi-voc.md).
 
-## Risk equivalence
+## One stock, four limits {#rk-ladder}
 
-Keep the same risk tolerance across data-poor and data-rich stocks.
+```{r rk-ladder-fig, fig.width=10.4, fig.height=3.7}
+ld = data.frame(step = c("Best estimate", "Accept a 30% chance of overfishing", "Allow for 20% unreported catch",
+                         "Hold if the stock is 40% less productive"), y = c(mid, thin, now, 5000))
+ld$step = factor(ld$step, rev(ld$step))
+ggplot(ld, aes(step, y)) + geom_col(width = 0.65, fill = c(grey, navy, navy, rust)) +
+  geom_text(aes(label = t0(round(y, -2))), hjust = -0.12, size = 6) + coord_flip(ylim = c(0, 11800)) +
+  scale_y_continuous(labels = function(v) format(v, big.mark = ",", trim = TRUE)) +
+  labs(x = NULL, y = "Catch limit (t)") + themeMg()
+```
 
-- More uncertainty means a more precautionary measure, or stronger MCS, or both.
-- A wider interval is not a licence for a higher catch.
-- Moving to a richer assessment only relaxes controls if uncertainty and compliance both support the same risk.
+::: caption
+Made-up example, rounded to 100 t. The last bar comes from a different test: a 10% chance of falling below 0.4 of B~MSY~ in 20 years, with no unreported catch. It is an alternative to the others and is not added to them.
+:::
 
-ERA ranks and MSY advice should rest on the same biology. They should not tell opposite stories without a reason.
+The science is the same in all four. What differs is the risk accepted and the errors allowed for. Those are management choices, so they should be written down.
 
-## Precaution in manager language
+## Precaution in the published advice {#rk-precaution}
 
-Precaution means: when the evidence is weak, choose the control that still protects the stock if the point estimate is wrong.
+Precaution means: when the evidence is weak, choose the control that still protects the stock if the best estimate is wrong.
 
-- For blue shark, the median is green, and advice is still no increase in catch until the catch series is revised.
-- For shortfin mako, intervals are wide, and advice is a catch at or below 1,217 t.
-- For oceanic whitetip, status is Unknown, and retention is prohibited.
+| Stock | What is weak | Advice |
+|:---|:---|:---|
+| Blue shark | The status is green, but the catch series is unresolved | No increase in catch until it is revised [@iotc2025bsh] |
+| Shortfin mako | Wide intervals | Catch at or below 1,217 t |
+| Oceanic whitetip | Status is Unknown | Retention prohibited |
 
-Each line is precaution matched to the evidence on the page.
+Mako advice names a probability. Blue shark advice does not yet. Ask the Scientific Committee what chance of remaining green is implied by "no increase".
 
-## Targets and limits
+## Questions to put to the scientists {#rk-questions}
 
-In Kobe language:
+| Idea | Question |
+|:---|:---|
+| Risk | If this goes wrong, how low and for how long? |
+| Probability | Chance of what, by when, counting which catch? |
+| Uncertainty | One model, or several credible ones? |
+| Risk equivalence | Is the risk the same as for stocks we know well? |
+| Robustness | Which errors would change the advice? |
+| Value of information | What result would change the measure? |
+| Value of control | What if the catch taken is not the catch allowed? |
 
-- A **target** is where you aim to be: biomass at least B~MSY~, and F at most F~MSY~. The green quadrant is that target region.
-- A **limit** is a line you do not want to cross. Limit risk is judged in the tails, not only at the median.
-
-IOTC Resolution 15/10 asks for harvest control rules that meet targets on average and avoid limits with a high probability ([@iotcres1510]). IOTC has not adopted those reference points for sharks. The Commission still chooses the catch, the ban, and the probability it will accept.
-
-## Blue shark advice
-
-From the 2025 summary ([@iotc2025bsh]):
-
-- Status: F/F~MSY~ 0.39 (0.21–0.57); cSB/SB~MSY~ 2.22 (1.76–2.68).
-- MSY about 30,800 t. Nominal catch about 9,500 t.
-- Advice: no increase in catch until the catch series is revised.
-
-The target region looks occupied. The advice still withholds a catch increase because the catch series is unresolved. Risk here is about the data behind the catch, not only the colour of the median.
-
-## Shortfin mako advice
-
-From the 2025 summary:
-
-- Status: F/F~MSY~ 1.53 (0.65–3.71); B/B~MSY~ 0.96 (0.58–1.41).
-- MSY about 1,930 t.
-- Advice: catch at or below **1,217 t** (40% of 2020–2022) for a **50%** chance of the green quadrant in **10 years**.
-- That catch includes dead discards and post-release mortality.
-
-The Commission still chooses whether 50% in 10 years is the risk it wants. The advice already states a catch, a probability, and a time frame.
-
-## Reading a probability
-
-A 50% chance of green means that, in the forecast, about half of the outcomes sit in the green quadrant and half do not.
-
-Managers can ask for a higher chance, a shorter time, or both. Each of those choices usually means a lower catch, or stronger compliance so that the catch actually taken matches the catch advised.
-
-Mako advice is already explicit. Blue shark advice does not yet name a probability. Ask the Scientific Committee what chance of remaining green is implied by “no increase”.
-
-## When status is Unknown
-
-Silky shark: cautious approach, no catch level, reduce at-vessel and post-release mortality.
-
-Scalloped hammerhead: cautious approach, no catch level. Coastal mortality is high and unmonitored.
-
-Oceanic whitetip and threshers: keep the retention ban. For threshers, hooking mortality is very high, so live release may do little.
-
-Unknown status does not mean unknown action. The advice still names a control. Risk equivalence says that control should be robust.
-
-## Value of information and value of control
-
-- **Value of information:** better data are worth paying for when they would change the control, not only shrink an interval.
-- **Value of control:** better MCS is worth paying for when it holds the outcome even if status is uncertain.
-
-For mako, verifying that dead discards and post-release mortality sit inside the 1,217 t is a control task. For blue shark, revising the catch series is an information task that the advice already names.
-
-Often the choice is a mix of more science and more control.
-
-## What you choose this year
-
-Write four lines for the stock in front of you.
-
-1. Target: green quadrant, a catch hold, or a ban?
-2. Limit: what outcome is unacceptable?
-3. Probability and years: stated, or still missing?
-4. Measure and monitoring: what must be true at sea and in port for the risk to hold?
-
-If any line is blank, the advice is not yet a complete decision.
-
-## What-if: risk and catch options
+## What-if apps {#rk-apps}
 
 From the project folder:
 
 ```r
-shiny::runApp("shiny/risk-buffer")
-shiny::runApp("shiny/catch-options")
+shiny::runApp("shiny/risk-buffer")    # the same risk with good and thin data
+shiny::runApp("shiny/robustness")     # one catch, three versions of the stock
+shiny::runApp("shiny/information")    # act now, buy data, or buy control
+shiny::runApp("shiny/catch-options")  # published catch tables
 ```
 
-At 50% accepted risk, thin data costs nothing. Below 50%, thin data gives a lower catch for the same risk. Then read the published catch table for the chance you ask for.
+1. In `risk-buffer`, accept 30% and then 50%. When does thin data stop lowering the limit?
+2. In `robustness`, find a catch that is acceptable in all three versions. What does it cost if the assessment was right?
+3. In `information`, set the chance that the limit is changed to 0%. What are the data worth?
 
-Class notes: [what-if apps](../../../shiny/README.md).
+Questions with answers: [what-if apps](../../../shiny/README.md).
 
-## Summary
+## What you choose this year {#rk-choose}
 
-- Risk equivalence: thin data means stronger control, and the same risk tolerance.
-- Precaution matches the measure to the evidence: catch hold, catch cap, or retention ban.
-- Targets aim at the green region. Limits are judged with a stated risk.
-- Blue shark: no increase in catch until the catch series is revised.
-- Shortfin mako: 1,217 t for a 50% chance of green in 10 years, including dead discards and post-release mortality.
+Write six lines for the stock in front of you.
+
+1. **Target:** green quadrant, a catch hold, or a ban?
+2. **Limit:** what outcome is unacceptable?
+3. **Risk:** what chance of it do you accept, and over how many years?
+4. **Robustness:** which errors must the measure survive?
+5. **Measure and monitoring:** what must be true at sea and in port for the risk to hold?
+6. **Next investment:** data or control, and what would it change?
+
+If any line is blank, the advice is not yet a complete decision.
+
+## Summary {#rk-summary}
+
+- **Risk** is how likely and how bad. Scientists estimate it; managers decide what is acceptable.
+- **Risk equivalence:** thin data means stronger control, at the same risk.
+- **Robustness:** the measure still works if the assessment is wrong in credible ways.
+- **Value of information:** data are worth paying for when they change the measure.
+- **Value of control:** a limit works only if it is followed.
 
 ## References
 
 ::::: columns
 ::: {.column width="50%"}
+- @fischer2023risk
 - @iotc2025bsh
 - @iotcstatus
 - @iotcres1510

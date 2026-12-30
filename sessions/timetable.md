@@ -52,7 +52,7 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 | CITES and IUCN | 75 min | Case studies | [slides](slides/managers/M2_01_CitesIucn.Rmd), `shiny::runApp("shiny/frameworks")` |
 | Framework comparison | 60 min | CITES and IUCN | [slides](slides/managers/M2_02_Frameworks.Rmd), `shiny::runApp("shiny/frameworks")` |
 | ERA/PSA ranking | 75 min | Case studies | [slides](slides/managers/M3_01_EraPsa.Rmd), `shiny::runApp("shiny/psa")` |
-| Risk tolerance and catch advice | 75 min | Kobe framework | [slides](slides/managers/M3_02_RiskAdvice.Rmd), `shiny::runApp("shiny/risk-buffer")`, `shiny::runApp("shiny/catch-options")` |
+| Risk tolerance and catch advice | 75 min | Kobe framework | [slides](slides/managers/M3_02_RiskAdvice.Rmd), `shiny::runApp("shiny/risk-buffer")`, `shiny::runApp("shiny/robustness")`, `shiny::runApp("shiny/information")`, `shiny::runApp("shiny/catch-options")` |
 | MCS | 75 min | Risk tolerance, or a measure already chosen | [slides](slides/managers/M4_01_Mcs.Rmd), `shiny::runApp("shiny/mcs")` |
 | Stock-by-stock measures | 60 min | MCS | [slides](slides/managers/M4_02_StockMeasures.Rmd), `shiny::runApp("shiny/mcs")` |
 
@@ -71,6 +71,8 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 | Forecasts and advice | 60 min | Kobe framework, and JABBA | [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S4_01_Forecasts.Rmd) | [08](../examples/08_catch_options.Rmd) |
 
 The Kobe slides open the scientist track. Notebooks `07` and `07.1` read files written by `01` and `02`, so run them once those files exist. The JABBA and FLicc slides already work through the three strands, so the diagnostics session is for the notebooks.
+
+Attendees who bring a stock work through [`mystock/`](../mystock/README.md) alongside the sessions: [data](../mystock/01_data.Rmd) with stock assessment, [prior](../mystock/02_prior.Rmd) with life history, [JABBA](../mystock/03_jabba.Rmd), [FLicc](../mystock/04_flicc.Rmd), the [self-test](../mystock/05_selftest.Rmd) with sensitivities and diagnostics, and [advice](../mystock/06_advice.Rmd) with forecasts. [`assessment`](../mystock/assessment.Rmd) joins them for the joint cases. Send attendees [what to collect](../mystock/README.md#before-the-course) well before the course.
 
 The examples are short notebooks for questions that come up in discussion. The [examples README](../examples/README.md) lists the question each one answers.
 

@@ -34,6 +34,12 @@ Rplots.pdf
 # Notebook outputs
 om/
 
+# Attendees' own stocks stay on their laptop
+mystock/*/
+!mystock/example/
+mystock/*/results/
+mystock/*.R
+
 # renv package store (keep activate.R and settings.json)
 renv/library/
 renv/local/

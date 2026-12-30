@@ -1,0 +1,62 @@
+---
+title: "Step 1. Check the data"
+subtitle: "Goes with the stock assessment slides, S1_02"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s1-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+Every step starts with this block. Change the folder name to use your own stock.
+
+```{r s1-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+```
+
+Stock: **`r my$name`**.
+
+```{r s1-check}
+chk = checkMyStock(my)
+cat(sum(chk$Status == "ok"), "of", nrow(chk), "checks are ok.\n")
+if (any(chk$Status != "ok")) knitr::kable(chk[chk$Status != "ok", ], row.names = FALSE)
+```
+
+```{r s1-stop}
+if (any(chk$Status == "fix")) stop("Correct the rows marked fix, then run this step again.")
+```
+
+```{r s1-catch, fig.height=3}
+if (!is.null(my$catch))
+  ggplot(my$catch, aes(year, catch)) + geom_col(fill = "#1b4f72") + labs(x = NULL, y = "Catch")
+```
+
+```{r s1-index, fig.height=3}
+if (!is.null(my$index)) {
+  ix = reshape(my$index, direction = "long", varying = names(my$index)[-1], v.names = "value",
+               timevar = "index", times = names(my$index)[-1], idvar = "year")
+  ix$value = ix$value / ave(ix$value, ix$index, FUN = function(x) mean(x, na.rm = TRUE))
+  ggplot(ix[!is.na(ix$value), ], aes(year, value, colour = index)) + geom_line() + geom_point() +
+    expand_limits(y = 0) + labs(x = NULL, y = "Index / mean", colour = NULL)
+}
+```
+
+```{r s1-lengths}
+if (!is.null(my$lengths))
+  ggplot(my$lengths, aes(len, weight = n)) + geom_histogram(binwidth = my$lh[["linf"]] / 40, fill = "grey60") +
+    geom_vline(xintercept = my$lh[["L50"]], linetype = 2, colour = "#b03a2e") +
+    geom_vline(xintercept = my$lh[["linf"]], colour = "#b03a2e") +
+    facet_wrap(~year) + labs(x = "Length", y = "Number", caption = "Dashed: L50. Solid: Linf")
+```
+
+## Write down
+
+1. What does the catch leave out, such as discards, other fleets or other species under the same name?
+2. Do the indices agree? If not, which one follows the stock?
+3. Has the size of fish caught, the gear or the area changed over these years?

@@ -273,6 +273,35 @@ Then stop. Choosing the measure is a Commission decision. MCS is whether that me
 
 Notebook: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd). Related: [S1_01_KobeFramework](S1_01_KobeFramework.Rmd).
 
+## Research questions {#fc-rq}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+1. **Calibration.** When a Kobe II matrix says 60%, does it happen 60% of the time? Test past forecasts against later assessments, and against a simulated truth.
+2. **Horizon.** After how many years does the forecast reflect the prior and not the data?
+3. **Catch error.** If catch is under-reported by a constant fraction, does advice relative to recent catch still hold? What if the fraction changes?
+
+## Try it on your stock {#fc-try .try}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+What catch meets the chance that managers ask for? Run steps 1 to 3 first.
+
+```r
+library(JABBA3)
+source("methods/my-stock.R")            # from the project folder
+my  = readMyStock("mystock/example")    # then your own folder
+fit = readRDS("mystock/example/results/jabba.rds")
+
+recent = mean(tail(my$catch$catch, 3))
+proj   = jb3_project(fit, catch = round(recent * c(0, 0.5, 1, 1.5, 2)), nyears = 10)
+jb3_kobematrix(proj, what = "B")        # chance of B at or above Bmsy
+jb3_kobematrix(proj, what = "F")        # chance of F at or below Fmsy
+jbplot_projection(proj)
+```
+
+Full version: [06_advice](../../../mystock/06_advice.Rmd). With published numbers: [08](../../../examples/08_catch_options.Rmd). All six steps in one report: [assessment](../../../mystock/assessment.Rmd).
+
 ## References {#fc-references}
 
 ::::: columns

@@ -704,6 +704,24 @@ ggplot() +
 - A model should pass diagnostics before it enters a grid or the advice. The sessions use three strands: **internal**, **external** and **robustness**.
 - JABBA and FLicc are tested on a simulated stock based on North Atlantic blue shark. Its status is known, and differs from the ICCAT status shown here.
 
+## Try it on your stock {#kf-try .try}
+
+<!-- For Nicola: new closing slide, please review. -->
+
+Where is the stock, and how sure are you? Run steps 1 to 3 first, then:
+
+```r
+library(JABBA3)
+setwd("mystock")                        # from the project folder
+fit = readRDS("example/results/jabba.rds")
+jbplot_kobe(fit)                        # status, with its uncertainty
+
+proj = jb3_project(fit, catch = c(10000, 20000, 30000), nyears = 10)
+jb3_kobematrix(proj, what = "B")        # Kobe II: chance of B at or above Bmsy
+```
+
+Full version: [06_advice](../../../mystock/06_advice.Rmd). It adds the three strands and the advice in words. Short examples: [01](../../../examples/01_kobe_status.Rmd), [07](../../../examples/07_kobe_plot.Rmd).
+
 ## References
 
 ::::: columns

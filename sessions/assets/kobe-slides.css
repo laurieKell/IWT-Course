@@ -207,3 +207,7 @@
   padding: 0.28em 0.45em;
   vertical-align: top;
 }
+
+/* "Try it on your stock" slides: code large enough to read in a room */
+.reveal section.try div.sourceCode pre code,
+.reveal section.try pre.sourceCode code { font-size: 19px; line-height: 1.35; }

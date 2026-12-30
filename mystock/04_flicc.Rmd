@@ -1,0 +1,118 @@
+---
+title: "Step 4. FLicc: lengths"
+subtitle: "Goes with the FLicc slides, S2_02"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s4-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+```{r s4-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages({library(FLCore); library(FLicc)})
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+needData(my, "flicc")
+```
+
+## Change this block
+
+```{r s4-inputs}
+bin = 5              # length bin, in the unit of your lengths
+shape = "logistic"   # or "dsnormal", if large fish may escape the gear (a dome)
+maxN = 200           # most fish counted per year: a large sample is rarely independent
+```
+
+## Fit
+
+```{r s4-fit}
+L = aggregate(n ~ year + len, transform(my$lengths, len = len - len %% bin), sum)
+nYear = tapply(L$n, L$year, sum)
+L$n = L$n * pmin(1, maxN / nYear[as.character(L$year)])
+few = length(nYear) < 4
+
+toLfd = function(d) FLQuantLen(lfd_long_to_wide(data.frame(len = d$len, year = d$year, data = d$n, qname = "Fishery")),
+                               unit = "cm", midL = FALSE)
+fitLen = function(lh = my$lh, shape. = shape, d = L, ...) {
+  lfd = toLfd(d)
+  lhp = do.call(FLPar, as.list(lh[c("linf", "k", "M", "L50", "L95", "a", "b")]))
+  # With few years: no random walk on F, and a multinomial likelihood
+  set = if (few) list(obs_model = "mn", prior_sigmaF = FALSE) else list(obs_model = "dm")
+  fiticc(lfd, stocklen(lfd, lhp, m_model = "constant"), sel_fun = shape., catch_by_gear = 1,
+         settings = set, verbose = FALSE, ...)
+}
+fitL = fitLen()
+spr = spr_ci_flicc(fitL)[c("year", "spr", "lwr", "upr")]
+knitr::kable(spr, digits = 2)
+```
+
+## Internal: does the model fit?
+
+```{r s4-internal}
+flicc_convergence(fitL)[c("check", "value", "passed")]
+plot_len(fitL)
+plot_resid_len(fitL, type = "osa")
+```
+
+## External: does it predict data it has not seen?
+
+Fit the years before, then predict the mean length in the next year at the last estimated $F/M$. Compare with repeating the last observed mean.
+
+```{r s4-external}
+yrs = sort(unique(L$year))
+mlen = function(n, len) sum(n * (len + bin / 2)) / sum(n)
+obs = sapply(yrs, function(y) with(L[L$year == y, ], mlen(n, len)))
+ext = do.call(rbind, lapply(tail(seq_along(yrs)[-1], 3), function(i) {
+  f = tryCatch(fitLen(d = L[L$year < yrs[i], ], se = FALSE), error = function(e) NULL)
+  if (is.null(f)) return(NULL)
+  FM = tail(c(f$report$Fap), 1) / my$lh[["M"]]
+  data.frame(year = yrs[i], observed = obs[i], predicted = mlen(c(cf_flicc(f, FM = FM)), as.numeric(dimnames(f$report$N)$len)),
+             naive = obs[i - 1])
+}))
+if (is.null(ext)) "No prediction: only one year of lengths, or the shorter fits failed." else {
+  mase = mean(abs(ext$predicted - ext$observed)) / mean(abs(ext$naive - ext$observed))
+  knitr::kable(ext, digits = 1, row.names = FALSE, caption = sprintf("Error relative to the naive forecast: %.2f. Below 1 is better than naive.", mase))
+}
+```
+
+With two or three years this is a weak test. One good or bad year class can decide it.
+
+## Robustness: does the advice hold if the model is wrong?
+
+```{r s4-robust}
+lh1 = function(par, mult) { lh = my$lh; lh[par] = lh[par] * mult; lh }
+runs = list("Base" = list(), "Other selectivity" = list(shape. = setdiff(c("logistic", "dsnormal"), shape)),
+            "M -20%" = list(lh = lh1("M", 0.8)), "M +20%" = list(lh = lh1("M", 1.2)),
+            "Linf -5%" = list(lh = lh1("linf", 0.95)), "Linf +5%" = list(lh = lh1("linf", 1.05)))
+robL = do.call(rbind, lapply(names(runs), function(i) {
+  f = tryCatch(do.call(fitLen, runs[[i]]), error = function(e) NULL)
+  if (is.null(f)) return(data.frame(Run = i, SPR = NA, lower = NA, upper = NA, AIC = NA, Converged = "fail"))
+  s = tail(spr_ci_flicc(f), 1)
+  data.frame(Run = i, SPR = s$spr, lower = s$lwr, upper = s$upr, AIC = AIC(LLflicc(f)), Converged = f$diagnostics$conv_tier)
+}))
+saveStep(list(spr = spr, rob = robL, external = ext, sel = selpars_flicc(fitL)), my, "flicc")
+knitr::kable(robL, digits = c(0, 2, 2, 2, 1, 0), caption = paste("SPR in", max(yrs)))
+```
+
+The internal strand cannot choose between runs with nearly the same AIC. Carry the range into the advice.
+
+## Link to JABBA
+
+The fitted selectivity can replace the assumed one in step 2. Put these values in `lifehistory.csv` as `SL50` and `SL95` if the shape is logistic, then run steps 2 and 3 again.
+
+```{r s4-link}
+selpars_flicc(fitL)[[1]]
+```
+
+JABBA and FLicc would then share growth, $M$, maturity and selectivity, so their agreement is not independent evidence.
+
+## Write down
+
+1. Do the lengths come from the whole fishery, or from one gear or landing site?
+2. Which assumption moves SPR most?
+3. Has $F$ changed recently? FLicc reads each year as if its $F$ had always applied.
