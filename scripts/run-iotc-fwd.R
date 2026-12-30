@@ -147,22 +147,14 @@ km3 = data.frame(scenario = as.character(matrixCatches), round(scale * k3[, yr3]
 if (!file.exists(file.path(rdDir, "flstock.rds")) ||
     !file.exists(file.path(rdDir, "cpue.rds")))
   stop("Knit 01.0_ss-out.Rmd before the JABBA part of this script.")
-stk = readRDS(file.path(rdDir, "flstock.rds"))
-u = readRDS(file.path(rdDir, "cpue.rds"))
-meta = readRDS(file.path(rdDir, "metadata.rds"))
+# Same data and priors as Rmd/07.1_kobe-bsh-io.Rmd: early years left out and a
+# one-sided K prior. The checks are in examples/11_jabba_bsh_iotc.Rmd.
+methodsDir = if (dir.exists("methods")) "methods" else "../methods"
+source(file.path(methodsDir, "jabba-cpue.R"))
 cv2lsd = function(cv) sqrt(log(1 + cv^2))
-cq = as.data.frame(unitSums(catch(stk)))
-ct = data.frame(year = cq$year, catch = cq$data)
-ct = ct[ct$year >= meta$startyr & ct$year <= meta$endyr, ]
-iy = sort(unique(u$year))
-cpue = data.frame(year = iy)
-for (nm in indices) {
-  sub = u[u$name == nm, c("year", "obs")]
-  cpue[[nm]] = sub$obs[match(iy, sub$year)]
-}
-d = jb3_data(ct, cpue, stock = stockId)
-pr = jb3_priors(d, r = c(0.267, cv2lsd(0.075)), K = c(600000, cv2lsd(2.0)),
-                bkinit = c(1.0, cv2lsd(0.25)), sdb = "igamma")
+d = cpueData(rdDir, stockId, indices, firstYear = 2001)
+pr = jb3_priors(d, r = c(0.267, cv2lsd(0.075)), K = "half8",
+                bkinit = c(0.9, 0.5), sdb = "igamma")
 m = jb3_model(shape = "schaefer", se.min = 0.25, start = "index")
 fit = jabba3(d, pr, m, ndraws = nDraws, run = paste(stockId, "matrix"))
 

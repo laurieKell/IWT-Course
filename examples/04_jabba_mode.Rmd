@@ -63,7 +63,7 @@ dat = jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")],
 pr = jb3_priors(
   dat,
   r = c(r, cv2lsd(0.25)),
-  K = c(K, cv2lsd(1)),
+  K = "half8",  # one-sided, 8 times the largest catch
   bkinit = c(B1K, cv2lsd(0.25)),
   sdb = "igamma",
   igamma = c(4, 0.01))

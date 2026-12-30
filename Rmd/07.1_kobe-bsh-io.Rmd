@@ -60,8 +60,12 @@ ss3Dir=dataDir
 indices=c("S1_JPN", "S3_EU_ESP", "S4_TWN")
 source("../methods/course-style.R")
 rPrior=c(0.267, cv2lsd(0.075))
-KPrior=c(600000, cv2lsd(2.0))
-psiPrior=c(1.0, cv2lsd(0.25))
+# Selection changes before 2001, and K has no upper limit in these data, so the
+# early years are left out and the K prior is one-sided, 8 times the largest catch.
+# The checks are in examples/11_jabba_bsh_iotc.Rmd. firstYear=NULL keeps all years.
+firstYear=2001
+KPrior="half8"
+psiPrior=c(0.9, 0.5)
 
 # --- draws / projection length ---
 nDraws=400L
@@ -90,7 +94,6 @@ ss3Dir=ss3Candidates[file.exists(file.path(ss3Candidates, "Report.sso"))][1]
 kb=readRDS(file.path(dataDir, "RData", "kobe.rds"))
 meta=readRDS(file.path(dataDir, "RData", "metadata.rds"))
 kb=kb[kb$year >= meta$startyr & kb$year <= meta$endyr, ]
-u=readRDS(file.path(dataDir, "RData", "cpue.rds"))
 
 .kobe_bg<-function(xmax = 3, ymax = 2.5) {
   data.frame(
@@ -147,7 +150,6 @@ Sub-document of `07.0_advice.Rmd` (the point status). Kobe-type figures for the 
 |:---|:---|
 | `kb` | SS3 Kobe series read from `kobe.rds`: year, $B/B_{MSY}$ (`stock`), $F/F_{MSY}$ (`harvest`), cut to the assessment years |
 | `meta` | Assessment metadata read from `metadata.rds`: directory, years, fleet names |
-| `u` | CPUE residuals and observations read from `cpue.rds` (`name`, `year`, `obs`) |
 | `mv` | MVLN list (`kb` draws, `mle`) from `sstruth::ss3mvln` |
 | `fit` | JABBA3 assessment fit |
 | `projF` | Projections at $F = 0$ and $F = F_{MSY}$ |
@@ -258,7 +260,7 @@ if (!isTRUE(runMvln)) {
 
 # Example: JABBA3 Kobe
 
-Fit on the same catch and CPUE extract, then the package Kobe plot.
+Fit on the catch and CPUE extract from `firstYear`, then the package Kobe plot. The choice of first year and of the prior on $K$ is worked through in [11_jabba_bsh_iotc](../examples/11_jabba_bsh_iotc.Rmd). The upper end of $K$, and so the JABBA MSY, rests on that prior.
 
 ```{r jabba-kobe, message=FALSE, fig.width=7, fig.height=6}
 if (!isTRUE(runJabba)) {
@@ -266,23 +268,8 @@ if (!isTRUE(runJabba)) {
 } else if (!requireNamespace("JABBA3", quietly = TRUE)) {
   message("Install JABBA3 for this panel.")
 } else {
-  stk=readRDS(file.path(dataDir, "RData", "flstock.rds"))
-  cq=as.data.frame(unitSums(catch(stk)))
-  catch=data.frame(year = cq$year, catch = cq$data)
-  catch=catch[catch$year >= meta$startyr & catch$year <= meta$endyr, ]
-  dg=u
-  years=sort(unique(dg$year))
-  missing=setdiff(indices, unique(as.character(dg$name)))
-  if (length(missing))
-    stop("Index not in cpue.rds: ", paste(missing, collapse = ", "),
-         "\nAvailable: ", paste(unique(as.character(dg$name)), collapse = ", "))
-  cpue=data.frame(year = years)
-  for (nm in indices) {
-    sub=dg[dg$name == nm, c("year", "obs")]
-    cpue[[nm]]=sub$obs[match(years, sub$year)]
-  }
-
-  d=jb3_data(catch, cpue, stock = stockId)
+  source("../methods/jabba-cpue.R")
+  d=cpueData(file.path(dataDir, "RData"), stockId, indices, firstYear)
   pr=jb3_priors(
     d, r = rPrior, K = KPrior, bkinit = psiPrior, sdb = "igamma")
   m=jb3_model(shape = "schaefer", se.min = 0.25, start = "index")
@@ -292,7 +279,7 @@ if (!isTRUE(runJabba)) {
 }
 ```
 
-**Figure 07.1.**`r iFig=iFig+1; iFig` JABBA3 Kobe plot for Indian Ocean blue shark, fitted to the same catch and CPUE extract.
+**Figure 07.1.**`r iFig=iFig+1; iFig` JABBA3 Kobe plot for Indian Ocean blue shark, fitted to the catch and CPUE extract from the first year set in the marked block.
 
 # Example: projections and Kobe II strategy matrices
 

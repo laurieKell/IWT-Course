@@ -1,0 +1,148 @@
+---
+title: "JABBA3 on Indian Ocean blue shark"
+subtitle: "Down-weight the early years, and stop K running away"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example fits JABBA3 to the catch and CPUE of the Indian Ocean blue shark assessment. It reads `flstock.rds`, `cpue.rds`, `kobe.rds` and `metadata.rds`, written by `Rmd/01.0_ss-out.Rmd`. The same fit is used in `Rmd/07.1_kobe-bsh-io.Rmd`.
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-iotc"
+rdDir = file.path("..", "data", stockId, "RData")
+indices = c("S1_JPN", "S3_EU_ESP", "S4_TWN")
+
+# First year fitted. Earlier years have a different selection pattern.
+firstYear = 2001
+
+# Priors: median and log-SD. "half8" is one-sided, 8 times the largest catch.
+source("../methods/course-style.R")
+rPrior = c(0.267, cv2lsd(0.075))
+KPrior = "half8"
+startPrior = c(0.9, 0.5)
+nDraws = 400
+```
+
+## Has selection changed?
+
+JABBA has one $K$ for all years, so it assumes that the fishery sees the same part of the stock throughout. The check applies the SS3 selection of each year to the same unfished stock.
+
+```{r selection}
+suppressPackageStartupMessages({
+  library(FLCore)
+  library(JABBA3)
+  library(ggplot2)
+})
+source("../methods/jabba-cpue.R")
+
+stk = readRDS(file.path(rdDir, "flstock.rds"))
+meta = readRDS(file.path(rdDir, "metadata.rds"))
+stk = window(stk, start = meta$startyr, end = meta$endyr)
+years = as.numeric(dimnames(stk)$year)
+byAge = function(x) matrix(c(x), ncol = length(years))
+sel = byAge(harvest(stk))
+sel = sweep(sel, 2, apply(sel, 2, max), "/")
+unfished = c(stock.n(stk)[, 1]) * c(catch.wt(stk)[, 1])
+exposed = data.frame(year = years, share = colSums(unfished * sel) / sum(unfished))
+
+ggplot(exposed, aes(year, share)) +
+  geom_vline(xintercept = firstYear, linetype = 2) +
+  geom_line(colour = "#1b4f72") +
+  expand_limits(y = 0) +
+  labs(x = NULL, y = "Share of unfished biomass selected") +
+  theme_bw()
+```
+
+**Figure 11.**`r iFig=iFig+1; iFig` Share of the unfished biomass selected by the fishery, from the SS3 selection of each year. The dashed line is the first year fitted.
+
+Most of the change is before 1985. The first year is set to 2001 because the second index starts then and the catch has begun to rise, so the later years carry most of the information.
+
+## Four fits
+
+The first fit uses all years and a wide prior on $K$. The others change one thing at a time.
+
+```{r fits}
+model = jb3_model(shape = "schaefer", se.min = 0.25, start = "index")
+all = cpueData(rdDir, stockId, indices)
+down = cpueData(rdDir, stockId, indices, firstYear, c(catch = 1, index = 0.6))
+late = cpueData(rdDir, stockId, indices, firstYear)
+
+fitOne = function(d, K, start, draws = 0) {
+  pr = jb3_priors(d, r = rPrior, K = K, bkinit = start, sdb = "igamma")
+  jabba3(d, pr, model, ndraws = draws)
+}
+unfishedStart = c(1, cv2lsd(0.25))
+
+set.seed(1)
+fits = list(
+  "All years, wide K prior" = fitOne(all, c(600000, cv2lsd(2)), unfishedStart),
+  "All years, one-sided K prior" = fitOne(all, KPrior, unfishedStart),
+  "Early years down-weighted, one-sided K prior" = fitOne(down, KPrior, unfishedStart),
+  "Early years left out, one-sided K prior" = fitOne(late, KPrior, startPrior, nDraws))
+
+maxCatch = max(catch(stk))
+last = function(fit, q) tail(fit$ts$est[fit$ts$quant == q], 1)
+kb = readRDS(file.path(rdDir, "kobe.rds"))
+kb = kb[kb$year == meta$endyr, ]
+
+tab = do.call(rbind, lapply(names(fits), function(nm) {
+  f = fits[[nm]]
+  data.frame(
+    Fit = nm, K = f$refpts["K", "est"], ratio = f$refpts["K", "est"] / maxCatch,
+    MSY = f$refpts["MSY", "est"], B = last(f, "B/Bmsy"), F = last(f, "F/Fmsy"))
+}))
+tab = rbind(tab, data.frame(
+  Fit = "SS3 assessment", K = NA, ratio = NA, MSY = NA, B = kb$stock, F = kb$harvest))
+options(knitr.kable.NA = "")
+knitr::kable(
+  tab, digits = c(0, 0, 1, 0, 2, 2), row.names = FALSE,
+  col.names = c("Fit", "K (t)", "K / largest catch", "MSY (t)", "B/Bmsy", "F/Fmsy"))
+```
+
+SS3 status is spawning biomass and JABBA status is exploitable biomass, so the two need not agree. The SS3 MSY is in the assessment report.
+
+## Do the data hold K?
+
+$K$ is fixed at a range of values and the rest is refitted. The $K$ prior adds nothing at its own median, so the curve shows what the data and the other priors say. A curve that never turns up on the right means that the data give a lower limit for $K$ and no upper limit.
+
+```{r profile}
+ratios = c(8, 10, 12, 16, 20, 30, 60, 120)
+profileOne = function(d, start, nm) data.frame(
+  data = nm, ratio = ratios,
+  objective = sapply(ratios, function(x)
+    fitOne(d, c(x * maxCatch, 0.01), start)$opt$objective))
+prof = rbind(
+  profileOne(all, unfishedStart, "All years"),
+  profileOne(late, startPrior, paste("From", firstYear)))
+prof$change = prof$objective - ave(prof$objective, prof$data, FUN = min)
+
+ggplot(prof, aes(ratio, change, colour = data)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10(breaks = ratios) +
+  labs(x = "K / largest catch", y = "Objective above its minimum", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+**Figure 11.**`r iFig=iFig+1; iFig` Profile of the objective over $K$, for all years and for the later years.
+
+## The fit to use
+
+```{r final}
+fit = fits[["Early years left out, one-sided K prior"]]
+print(plot(fit, "simple") + labs(title = stockId))
+```
+
+**Figure 11.**`r iFig=iFig+1; iFig` JABBA3 fit from the first year fitted to the assessment end year.
+
+The upper end of $K$, and with it MSY, comes from the prior. Repeat the fit with `KPrior` set to `"half4"` and `"half16"`, and with other values of `firstYear`, before using the result as advice.

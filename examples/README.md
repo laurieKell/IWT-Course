@@ -31,5 +31,6 @@ The full course notebooks stay in [`Rmd/`](../Rmd/). These files only show the f
 | What catch meets our risk level? | [08_catch_options](08_catch_options.Rmd) | Forecasts and advice | `shiny/catch-options/kobe2.csv` | Catch versus P(not overfished). Indian Ocean blue shark years in that table are 2028 and 2035 |
 | What can lengths tell me without fitting a model? | [09_lengths_z](09_lengths_z.Rmd) | FLicc | `02.0_cond-om.Rmd` | $Z$ from mean length above a cutoff, against the operating model |
 | Does FLicc recover a known answer? | [10_flicc_om](10_flicc_om.Rmd) | FLicc | `02.0_cond-om.Rmd` | SPR and $Z$ against the operating model, and sensitivity to $M$ and $L_\infty$ |
+| What if the early years do not fit? | [11_jabba_bsh_iotc](11_jabba_bsh_iotc.Rmd) | JABBA | `01.0_ss-out.Rmd` | Indian Ocean blue shark: selection by year, four JABBA3 fits, and a profile on $K$ |
 
 Run notebooks `01.0` and `02.0` before the examples that read their files. Sessions are in the [timetable](../sessions/timetable.md#scientist-sessions). See the [course README](../README.md#getting-started).

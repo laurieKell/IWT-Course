@@ -92,7 +92,7 @@ JABBA's biomass is the exploitable biomass, so $K$, $B_{MSY}/K$, the production 
 | Production rate $r$ | $m \times \mathrm{MSY} / B_{MSY}$, with $m$ the Pella-Tomlinson shape for that $B_{MSY}/K$ |
 | $B_1/K$ | Exploitable biomass in the first index year, divided by $K$ |
 
-The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
+The equilibrium object is a point estimate. The lognormal CVs are $r$ 0.25, $K$ 1, and $B_1/K$ 0.25. The Indian Ocean is the exception for $K$: its index gives no upper limit, so the prior is one-sided, 8 times the largest catch (`half8`), and the table shows the operating-model $K$ for reference. Process variance stays the inverse-gamma used for the 2017 run, shape and rate `c(4, 0.01)`. The index log-SE is 0.2. $B_1/K$ can sit a little above 1: the index scales selectivity by the annual peak F, and $K$ uses the selectivity stored on `eql`.
 
 ```{r priors}
 cv=list(r = 0.25, K = 1, bk = 0.25)
@@ -238,7 +238,7 @@ oneFit<-function(id, prior) {
   p=priors[[id]]
   r=rPrior(id)[[prior]]
   pr=jb3_priors(
-    p$dat, r = r, K = c(p$tab$K, cv2lsd(cv$K)), bkinit = c(p$tab$B1K, cv2lsd(cv$bk)),
+    p$dat, r = r, K = p$K, bkinit = c(p$tab$B1K, cv2lsd(cv$bk)),
     sdb = "igamma", igamma = c(4, 0.01))
   fit=jabba3(p$dat, pr, p$model, ndraws = 0)
   est=setNames(fit$pars$est, fit$pars$par)

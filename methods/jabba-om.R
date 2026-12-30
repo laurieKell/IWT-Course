@@ -26,6 +26,11 @@ omRef<-function(eql) {
   list(r = r, K = K, BmsyK = BmsyK, MSY = msy)
 }
 
+# Stocks with a one-sided K prior, 8 times the largest catch. The index of the
+# Indian Ocean stock gives a lower limit for K and no upper limit, so a prior
+# centred on the operating-model K lets the estimate run to twice that value.
+halfK="bsh-iotc"
+
 # Data, priors and model for jabba3(), with the prior values in tab.
 omPrior<-function(om, id, cv = list(r = 0.25, K = 1, bk = 0.25)) {
   ref=omRef(om$eql)
@@ -37,17 +42,18 @@ omPrior<-function(om, id, cv = list(r = 0.25, K = 1, bk = 0.25)) {
 
   se=data.frame(year = mf$year, ebiomass = 0.2)
   dat=jb3_data(mf[c("year", "catch")], mf[c("year", "ebiomass")], se, stock = id)
+  K=if (id %in% halfK) "half8" else c(ref$K, cv2lsd(cv$K))
   pr=jb3_priors(
     dat,
     r = c(ref$r, cv2lsd(cv$r)),
-    K = c(ref$K, cv2lsd(cv$K)),
+    K = K,
     bkinit = c(B1K, cv2lsd(cv$bk)),
     sdb = "igamma",
     igamma = c(4, 0.01))
   model=jb3_model(shape = "pella", BmsyK = ref$BmsyK, start = "index")
 
   list(
-    id = id, dat = dat, pr = pr, model = model,
+    id = id, dat = dat, pr = pr, model = model, K = K,
     tab = data.frame(
       stock = id, r = ref$r, K = ref$K, BmsyK = ref$BmsyK, B1K = B1K,
       MSY = ref$MSY))
