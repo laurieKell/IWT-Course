@@ -13,7 +13,7 @@
 # Offline (Windows, R 4.6): unzip iwt-offline-win-r4.6.zip inside the
 # IWT-Course folder, so that offline/bin/windows/contrib/4.6/PACKAGES exists.
 # The script then installs every package from that folder and makes no
-# internet calls. The bundle is on the GitHub release page.
+# internet calls. To build it, see sessions/notes/offline-bundle.md.
 # CRAN r4ss 1.44.1 is a stub. The FLR universe is listed first and
 # supplies r4ss 1.56.0, which contains SS_output.
 

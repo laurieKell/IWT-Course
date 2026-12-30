@@ -129,7 +129,7 @@ By the end of the joint cases session you should be able to:
 - Honest close: what worked, what needs follow-up (data prep, pacing, own-stock runs)
 
 ::: notes
-Closing ritual: check whether expectations were met. Questionnaire: 24/28 may bring data; BSH is template not main national stock. Keep CPUE standardisation out of scope unless a group explicitly needs it.
+Closing ritual: check whether expectations were met. BSH is template not main national stock. Keep CPUE standardisation out of scope unless a group explicitly needs it.
 :::
 
 ------------------------------------------------------------------------

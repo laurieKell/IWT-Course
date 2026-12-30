@@ -45,8 +45,7 @@
 # Course files: with git, the tracked files as they are now (committed plus
 # local edits; untracked files are listed and left out). Without git, or with
 # --no-git, the project folder is copied minus generated and ignored files.
-# --release-zip also writes iwt-offline-win-r4.6.zip (the offline/ folder only)
-# for the GitHub release page.
+# --release-zip also writes iwt-offline-win-r4.6.zip (the offline/ folder only).
 
 if (.Platform$OS.type != "windows")
   stop("The offline bundle holds Windows binaries; build it on Windows.")

@@ -34,7 +34,7 @@ Options, from a terminal in the repo root:
 .\scripts\make-bundle.cmd --no-installers       # small bundle (about 480 MB), no R/Rtools/RStudio installers
 .\scripts\make-bundle.cmd --no-rstudio          # leave out only RStudio
 .\scripts\make-bundle.cmd --no-git              # copy the folder instead of using git to pick course files
-.\scripts\make-bundle.cmd --release-zip         # also write iwt-offline-win-r4.6.zip for a GitHub release
+.\scripts\make-bundle.cmd --release-zip         # also write iwt-offline-win-r4.6.zip
 ```
 
 `scripts/make-bundle.cmd` only locates R and runs `scripts/make-offline-bundle.R`, which does all the work. The option list is at the top of that file.
@@ -119,9 +119,9 @@ Each package zip in `offline/` carries a freshly generated `MD5` file, so instal
 
 The small `bin/windows/contrib/4.6/` tree inside the git repo is only the six course packages used for an *online* Windows install. It is not the offline bundle.
 
-### Older method: the GitHub release zip
+### The `offline/` folder alone
 
-Without the USB bundle you can still use `iwt-offline-win-r4.6.zip` (the `offline/` folder alone) from the [v1.0-offline release](https://github.com/laurieKell/IWT-Course/releases/tag/v1.0-offline), or build it with `--release-zip`. On a PC that already has R 4.6 and RStudio: put the course at `C:\IWT-Course`, unzip so `C:\IWT-Course\offline\bin\windows\contrib\4.6\PACKAGES` exists (not nested one folder deeper), open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")`.
+`--release-zip` also writes `iwt-offline-win-r4.6.zip`, for a PC that already has R 4.6 and RStudio. Put the course at `C:\IWT-Course`, unzip so `C:\IWT-Course\offline\bin\windows\contrib\4.6\PACKAGES` exists (not nested one folder deeper), open `IWT-Course.Rproj` and run `source("scripts/pkgs.R")`.
 
 ## Limits
 
