@@ -567,37 +567,6 @@ Sources: IOTC Resolution 15/10, paragraphs 1, 2 and 6, and Annex 1; ICCAT Rec. 1
 - Scientists model **uncertainty**
 - Commissions decide on **risks** and targets, limits, probabilities and time frames.
 
-## Ensemble weighting
-
-The blue-shark comparison used two models. What if a larger grid was used? How should candidate models and scenarios be selected, rejected and weighted?
-
-Wang, Punt, Kell and Zhang. Manuscript in revision. Simulated Atlantic yellowfin in Stock Synthesis. Nine candidates: M of 0.2, 0.3 and 0.4, crossed with steepness 0.7, 0.8 and 0.9. True M was 0.32, 0.22 or 0.38.
-
-::::: columns
-::: {.column width="50%"}
-- **What the simulation showed**
-  - Equal weights were accurate when true M sat near the centre of the grid.
-  - Near a grid bound, equal weights were biased, and the bias changed sign between the lower and upper bound.
-  - AIC weights need the same data and the same likelihood. AIC-$\Delta$ did not consistently beat equal weighting. A better fit did not guarantee a better status estimate.
-  - Weights from retrospective patterns added little. Use Mohn's $\rho$ to screen models.
-  - Hindcasts of conditional age-at-length distinguished the models better than hindcasts of CPUE.
-  - A more accurate median did not guarantee calibrated uncertainty.
-:::
-
-::: {.column width="50%"}
-- **For Kobe advice**
-  - Keep equal weighting as the transparent benchmark.
-  - Grid design is already a weight. Each M level is counted once for every steepness it is crossed with.
-  - Screen models before weighting. Weighting cannot repair a hypothesis that no model represents.
-  - Pool the member distributions. Averaging point estimates pulls the tails in.
-  - Report whether a limit probability depends on the edge members and on the weights.
-  - Use the same ensemble for status and for projections, or say why not.
-:::
-:::::
-
-::: notes
-Source: Wang, Punt, Kell and Zhang, ensemble weighting under natural-mortality misspecification, manuscript in revision for ICES Journal of Marine Science. Practice points also from the accompanying note on Kobe advice and operating-model conditioning. The simulation grid brackets the true M in every scenario. Misspecification here means that the truth sits near a bound, not that it lies outside the grid. No single weighting scheme was best for every scenario, quantity and metric.
-:::
 
 ## Has the Kobe Framework been a Success?
 
@@ -667,3 +636,38 @@ IOTC Resolution 15/10, paragraph 6, asks the Scientific Committee to recommend h
 
 ::: {#refs}
 :::
+
+# Research Questions
+
+## Ensembles
+
+***Wang, Punt, Kell and Zhang. Manuscript in revision. Simulated Atlantic yellowfin in Stock Synthesis. Nine candidates: M of 0.2, 0.3 and 0.4, crossed with steepness 0.7, 0.8 and 0.9. True M was 0.32, 0.22 or 0.38.***
+
+The blue-shark comparison used two models. What if a larger grid was used? How should candidate models and scenarios be selected, rejected and weighted?
+
+::::: columns
+::: {.column width="50%"}
+- **What the simulation showed**
+  - Equal weights were accurate when true M sat near the centre of the grid.
+  - Near a grid bound, equal weights were biased, and the bias changed sign between the lower and upper bound.
+  - AIC weights need the same data and the same likelihood. AIC-$\Delta$ did not consistently beat equal weighting. A better fit did not guarantee a better status estimate.
+  - Weights from retrospective patterns added little. Use Mohn's $\rho$ to screen models.
+  - Hindcasts of conditional age-at-length distinguished the models better than hindcasts of CPUE.
+  - A more accurate median did not guarantee calibrated uncertainty.
+:::
+
+::: {.column width="50%"}
+- **Implications for Advice**
+  - Keep equal weighting as the transparent benchmark.
+  - Grid design is already a weight. Each M level is counted once for every steepness it is crossed with.
+  - Screen models before weighting. Weighting cannot repair a hypothesis that no model represents.
+  - Pool the member distributions. Averaging point estimates pulls the tails in.
+  - Report whether a limit probability depends on the edge members and on the weights.
+  - Use the same ensemble for status and for projections, or say why not.
+:::
+:::::
+
+::: notes
+Source: Wang, Punt, Kell and Zhang, ensemble weighting under natural-mortality misspecification, manuscript in revision for ICES Journal of Marine Science. Practice points also from the accompanying note on Kobe advice and operating-model conditioning. The simulation grid brackets the true M in every scenario. Misspecification here means that the truth sits near a bound, not that it lies outside the grid. No single weighting scheme was best for every scenario, quantity and metric.
+:::
+

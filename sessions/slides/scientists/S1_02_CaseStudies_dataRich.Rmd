@@ -1,6 +1,6 @@
 ---
 title: "Data-Rich Stock Assessment"
-subtitle: "Scientists. What a data-rich assessment is, and how the course uses it"
+subtitle: "Simulation"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -30,9 +30,9 @@ execute:
 This session has two parts.
 
 1.  **Introduction to data-rich stock assessment.** A data-rich assessment uses catch, abundance indices, and composition to estimate the history of the stock and its status against reference points.
-2.  **How those assessments are used in the course.** The fitted SS3 assessments are the known stocks. Class reads them, conditions an operating model, and scores the simpler methods against that history.
+2.  **How those assessments are used in the course.** The fitted SS3 assessments are the known stocks, and provide a benchmark against which data-limited methods can be compared, i.e. by conditioning an operating model.
 
-Indian Ocean blue shark is the data-rich worked example ([@methot2013ss3]; [@rice2025ss3]; [@iotc2025bsh]). Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
+Take the Indian Ocean blue shark as the data-rich worked example ([@methot2013ss3]; [@rice2025ss3]; [@iotc2025bsh]). Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
