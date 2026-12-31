@@ -1150,7 +1150,15 @@ jbplot_trj(fitF, type = c("B/Bmsy", "F/Fmsy"), bthr = NULL, blim = NULL)
 In `r max(fitF$years)` the fit to $F$ has $B/B_{\mathrm{MSY}}$ `r fmt(lastOf("B/Bmsy", fitF))` and $F/F_{\mathrm{MSY}}$ `r fmt(lastOf("F/Fmsy", fitF))`. The index fit has `r fmt(last("B/Bmsy"))` and `r fmt(last("F/Fmsy"))`. The **Operating Model** has `r fmt(tail(truth$eb, 1) / par["bmsy"])` and `r fmt(tail(truth$catch / truth$eb, 1) / par["fmsy"])`.
 :::
 
-## What this fit can and cannot say {#jd-limits}
+## What this example can and cannot say {#jd-limits}
+
+<!--
+Aide memoire
+
+"This example" is the base Pella fit to catch and the index (slide 10), compared with Fox, Schaefer and B1/K from the OM (slides 22–24). Not the prior predictive runs or the fit to F. We can only say whether it recovers status because the OM is known; for a real stock that can't be checked. The general points: one fit doesn't show how often the method is right, and status isn't a catch limit.
+-->
+
+The example is the base Pella fit to catch and the index, compared with the Fox, Schaefer and initial-depletion runs.
 
 **It can say**
 
