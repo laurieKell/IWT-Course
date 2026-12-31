@@ -1239,9 +1239,8 @@ Aide memoire
 Main direction: question 3, buffers and value of information. Same risk across tiers, so the yield lost to a larger buffer is the value of the missing data. Needs an age-based assessment fitted to data from the same OM; not done yet. Questions 1 and 2 are sources of bias that the buffer has to cover. Complexity may just add bias. Agree the direction with Nicola before the session.
 -->
 
-1. **Early data.** When should early data be dropped or down-weighted because selection has changed? See [11](../../../examples/11_jabba_bsh_iotc.Rmd).
-2. **Selectivity in the prior.** The $r$ prior depends on which fish are caught. When does an error in selectivity change the advice more than an error in $M$ or steepness?
-3. **Buffers.** What buffer gives JABBA the same risk as a data-rich assessment, and does one buffer serve fast and slow stocks?
+
+- **Buffers.** What buffer gives advice based on JABBA the same risk as a data-rich assessment, and does one buffer work for fast and slow growing stocks? see @mildenberger2022implementing
 
 ## Try it on your stock {#jd-try .try}
 
