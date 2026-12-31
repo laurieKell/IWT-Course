@@ -121,13 +121,21 @@ todo = allCatches[!vapply(allCatches, hasCovar, logical(1))]
 if (length(todo)) {
   dirs = vapply(todo, setup, character(1))
   message("Running ", length(dirs), " SS3 forecasts")
-  nCores = min(length(dirs), max(1L, parallel::detectCores() - 2L))
+  # Each SS3 run needs about 1.2 GB, so the free memory limits how many run at once.
+  gb = if (requireNamespace("ps", quietly = TRUE)) ps::ps_system_memory()$avail / 1e9 else 3
+  nCores = min(length(dirs), max(1L, parallel::detectCores() - 2L), max(1L, floor(gb / 1.5)))
+  message(nCores, " at a time, with ", round(gb, 1), " GB of memory free")
   cl = parallel::makeCluster(nCores)
-  ok = parallel::parLapply(cl, dirs, runOne)
+  ok = unlist(parallel::parLapply(cl, dirs, runOne))
   parallel::stopCluster(cl)
-  print(setNames(unlist(ok), basename(dirs)))
-  if (!all(unlist(ok)))
-    stop("One or more SS3 forecasts failed.")
+  for (i in which(!ok)) {
+    message("Trying again on its own: ", basename(dirs[i]))
+    ok[i] = runOne(setup(todo[i]))
+  }
+  print(setNames(ok, basename(dirs)))
+  if (!all(ok))
+    stop("SS3 forecasts failed: ", paste(basename(dirs[!ok]), collapse = ", "),
+         ". See run.log in each folder under data/bsh-iotc/fwd/.")
 } else {
   message("All forecast folders already have covar.sso.")
 }
