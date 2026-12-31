@@ -240,6 +240,14 @@ In this example, catch is observed without error, and the index is equal to expl
 
 ## Production Function and Priors {#jd-priors}
 
+<!--
+Aide memoire
+
+Yes, a modelling choice. The shape is fixed at the operating model's Bmsy/K, so JABBA and the age-based model share the same production function and so any differences come from other sources of error.
+
+It also sets up the value-of-information argument on slides 36–37. If a simple model gives a wider distribution for current B/Bmsy than a more complex one, it needs a larger buffer above the biomass limit for the same risk. Better information could then allow a smaller buffer, and potentially higher exploitation and yield. Of course, complexity may just add bias, so both models have to be tested against the operating model.  The deck doesn't show this yet, as it would need an age-based assessment fitted to data from the same operating model. Fixing the shape also makes JABBA look more certain than it would be in practice. Two ways to handle this, i) JABBA3 can also estimate m with a prior as notebook 04.1 does or run a sensitivity analysis with also Fox and Schaefer, see  Slides 22–23
+-->
+
 In JABBA dynamics are modelled based on surplus production
 
 $$
