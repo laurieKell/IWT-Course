@@ -275,7 +275,6 @@ Notebook: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd). Related: [S1_01_KobeFramewo
 
 ## Research questions {#fc-rq}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 1. **Calibration.** When a Kobe II matrix says 60%, does it happen 60% of the time? Test past forecasts against later assessments, and against a simulated truth.
 2. **Horizon.** After how many years does the forecast reflect the prior and not the data?
@@ -283,7 +282,6 @@ Notebook: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd). Related: [S1_01_KobeFramewo
 
 ## Try it on your stock {#fc-try .try}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 What catch meets the chance that managers ask for? Run steps 1 to 3 first.
 

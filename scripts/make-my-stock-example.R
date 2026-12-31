@@ -18,7 +18,7 @@ stk <- om$stk
 catch.n(stk)[is.na(catch.n(stk))] <- 0
 years <- as.numeric(dimnames(stk)$year)
 age <- as.numeric(dimnames(stk)$age)
-eb <- c(icesdata::ebiomass(FLCore::simplify(stk)))
+eb <- c(FLRebuild::ebiomass(FLCore::simplify(stk)))
 
 # Catch, and two indices of exploitable biomass with lognormal error
 set.seed(2027)

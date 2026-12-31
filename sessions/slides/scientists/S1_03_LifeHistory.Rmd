@@ -846,7 +846,6 @@ Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It r
 
 ## Try it on your stock {#lh-try .try}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 From life history to a production prior, and what moves it.
 

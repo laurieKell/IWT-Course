@@ -11,6 +11,7 @@
 #   examples   every notebook in examples/
 #   mystock    mystock/assessment.Rmd, on the example stock
 #   slides     every deck in sessions/slides, with Quarto
+#   apps       starts each Shiny app for a few seconds, then stops it
 #
 # A step that fails does not stop the others. The logs and summary.csv are in
 # run-all-log/.
@@ -24,7 +25,7 @@ root <- local({
 })
 old <- setwd(root)
 
-known <- c("ss3", "notebooks", "iotc", "examples", "mystock", "slides")
+known <- c("ss3", "notebooks", "iotc", "examples", "mystock", "slides", "apps")
 want <- if (interactive()) character() else commandArgs(TRUE)
 if (!length(want)) want <- known
 if (length(setdiff(want, known)))
@@ -82,6 +83,14 @@ if ("slides" %in% want) {
       runOne("slides", sub("[.]Rmd$", "", basename(d)), quarto, c("render", shQuote(d)))
   }
 }
+
+# This checks that an app starts. To use them, close each window to open the next:
+#   for (a in list.dirs("shiny", recursive = FALSE)) shiny::runApp(a)
+if ("apps" %in% want)
+  for (a in list.dirs("shiny", recursive = FALSE))
+    runOne("apps", basename(a), rscript,
+           c("-e", shQuote(sprintf(
+             "later::later(shiny::stopApp, 3); shiny::runApp('%s', launch.browser = FALSE)", a))))
 
 write.csv(results, file.path(logDir, "summary.csv"), row.names = FALSE)
 print(results, row.names = FALSE)

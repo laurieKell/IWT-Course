@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook simulates two years of length data, fits `FLicc`, and judges the fit by three strands of evidence. The example is simulated, so the true status is known. The same methods sit in the FLicc quick start. The blue shark SS3 length example is `05.1_flicc-bsh-io.Rmd`.
+This notebook simulates two years of length data, fits `FLicc`, and judges the fit by three strands of evidence. The example is simulated, so the true status is known. The blue shark SS3 length example is `05.1_flicc-bsh-io.Rmd`.
 
 FLicc [@flicc] generalises length-based catch-curve and SPR methods [@hordyk2015lbspr; @hordyk2016lbspr; @medley2025fishblicc] and is built on TMB [@kristensen2016tmb]. The three strands follow @kellcardinale2026strands.
 

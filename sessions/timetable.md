@@ -1,12 +1,12 @@
 # Course Outline
 
-The course is organised around half-day sessions, each one introduces a concept, followed by examples and applications, then there is a chance to work on case studies. Following a session these applications can be further developed in attendees own time.
+The course is organised around half-day sessions, each one introduces a concept, followed by examples and applications, then there is a chance to work on case studies. Following a session these applications can be further developed in attendees' own time.
 
 **Participants:** are encouraged to bring their own stocks. Attendees can work with the prepared IOTC/ICCAT stocks or adapt the notebooks to their own case studies.
 
 **Half Day Sessions:** based on i) theory, ii) worked example, iii) application to RFMO stocks (prepared in advance) and iv) participant case studies. In the latter case ideally case studies are agreed in advance so attendees can collaborate and apply methods to their own case studies.
 
-**Examples:** are available as R Markdown notebooks based on i) data-rich stocks assessed by [IOTC](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) and ICCAT [casestudies-iotc](notes/casestudies-iotc.md); and ii) Indonesian sharks, as examples. The data-rich stocks are assessed using Stock Synthesis (SS3. @methot); The data inputs are used to run data-limited (ength based ([FLicc](https://github.com/henning-Winker/FLIcc)) and data-moderate biomass-based ([JABBA3](https://github.com/Henning-Winker/JABBA3)) methods. The SS3 estimates can be used as the “truth” to validate the simpler methods. The notebooks are the primary resource, and can be adapted by scientists to work with their own stocks. Shiny-apps are also available for managers in the form of [what-if apps](../shiny/README.md) to conduct sensitivity analysis.
+**Examples:** are available as R Markdown notebooks based on i) data-rich stocks assessed by [IOTC](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) and ICCAT [casestudies-iotc](notes/casestudies-iotc.md); and ii) Indonesian sharks, as examples. The data-rich stocks are assessed using Stock Synthesis (SS3; [Methot and Wetzel, 2013](references.md)). The data inputs are used to run data-limited length-based ([FLicc](https://github.com/Henning-Winker/FLicc)) and data-moderate biomass-based ([JABBA3](https://github.com/Henning-Winker/JABBA3)) methods. The SS3 estimates can be used as the “truth” to validate the simpler methods. The notebooks are the primary resource, and can be adapted by scientists to work with their own stocks. Shiny-apps are also available for managers in the form of [what-if apps](../shiny/README.md) to ask what-if questions about risk, uncertainty and the value of information.
 
 **Notebooks:** numbered under [Rmd/](../Rmd/), starting at [01.0_ss-out](../Rmd/01.0_ss-out.Rmd). Open the project and knit from `Rmd/`, as in the [course README](../README.md#getting-started) and [Running the notebooks](notes/running-notebooks.md). Full list: [README](../README.md).
 
@@ -16,10 +16,10 @@ The course is organised around half-day sessions, each one introduces a concept,
 
 ## Managers
 
-**Aims:** Interpretion of IOTC executive summaries, setting of targets and limits, agree on Conservation and Management Measures (CMMs), and appropriate, Monitoring, Control & Surveillance.
+**Aims:** Interpretation of IOTC executive summaries, setting of targets and limits, agree on Conservation and Management Measures (CMMs), and appropriate Monitoring, Control & Surveillance.
 
 1.  **IOTC Executive Summaries**
-2.  **Kobe advice framework** — status, reference points. forecasts, uncertainty.
+2.  **Kobe advice framework** — status, reference points, forecasts, uncertainty.
 3.  **CITES & IUCN** — comparison with IOTC.
 4.  **ERA/PSA** — Ranking v MSY reference points.
 5.  **Risk Tolerance** — Links to precaution & advice
@@ -27,13 +27,13 @@ The course is organised around half-day sessions, each one introduces a concept,
 
 ## Scientists
 
-**Aims:** development of scientific advice frameworks. Stock assessment requires assessing the historical state of stocks relative to reference point and to evaluate the impact of management measures. Fit data-moderate (biomass, [JABBA3](https://github.com/Henning-Winker/JABBA3)) and limited (length, [FLicc](https://github.com/henning-Winker/FLIcc)) methods, use goodness-of-fit diagnostics and validate against data-rich assessments, summarise status and a forecasts using the Kobe advice framework.
+**Aims:** development of scientific advice frameworks. Stock assessment requires assessing the historical state of stocks relative to reference points and to evaluate the impact of management measures. Fit data-moderate (biomass, [JABBA3](https://github.com/Henning-Winker/JABBA3)) and limited (length, [FLicc](https://github.com/Henning-Winker/FLicc)) methods, use goodness-of-fit diagnostics and validate against data-rich assessments, summarise status and forecasts using the Kobe advice framework.
 
 1.  **Case studies:** — introduction to data-rich stock assessment, and how those assessments are used in the course. SS3 as operating model ("truth") — extract catch, CPUE and lengths from the fitted report.
-2.  **Priors, ERA/PSA:** — use life history to derive $r$, $F_{MSY}$; qualititive (ranking) v qualitative (reference points).
+2.  **Priors, ERA/PSA:** — use life history to derive $r$, $F_{MSY}$; qualitative (ranking) v quantitative (reference points).
 3.  **JABBA:** with defaults — fit, plot, summarise, diagnostics.
 4.  **FLicc:** with defaults — fit, plot, summarise, diagnostics.
-5.  **Sensitivities:** — to uncertainty about growth/maturity/m; Internal/External/Robustness.
+5.  **Sensitivities:** — to uncertainty about growth/maturity/M; Internal/External/Robustness.
 6.  **Diagnostics:** — Internal/External/Robustness.
 7.  **Validation:** — Use data-rich assessment as truth.
 

@@ -2554,17 +2554,6 @@
       "Source": "Repository",
       "Repository": "CRAN"
     },
-    "icesdata": {
-      "Package": "icesdata",
-      "Version": "0.2.3",
-      "Source": "GitHub",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteUsername": "flr",
-      "RemoteRepo": "icesdata",
-      "RemoteRef": "main",
-      "RemoteSha": "c084fca84e86ec22f580cd747f91b974b18c6e3d"
-    },
     "ids": {
       "Package": "ids",
       "Version": "1.0.1",

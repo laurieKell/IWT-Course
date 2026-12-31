@@ -39,7 +39,6 @@ suppressPackageStartupMessages(suppressWarnings({
   library(FLCore)
   library(FLBRP)
   library(FLasher)
-  library(icesdata)
   library(ggplot2)
 }))
 ```
@@ -125,7 +124,7 @@ In an age-structured stock, spawning biomass rebuilds after young fish grow and 
 bio=do.call(rbind, lapply(stockID, function(id) {
   df=as.data.frame(FLQuants(
     `Spawning biomass` = ssb(stks[[id]]),
-    `Exploitable biomass` = ebiomass(stks[[id]])))
+    `Exploitable biomass` = FLRebuild::ebiomass(stks[[id]])))
   data.frame(stock = labStock(id), year = df$year, data = df$data, series = df$qname)
 }))
 bio$series=factor(bio$series, levels = c("Spawning biomass", "Exploitable biomass"))
@@ -177,6 +176,9 @@ for (id in stockID) {
              fixed = c(s = c(params(srrs[[id]])["s"]), spr0 = spr0(stk)),
              control = list(trace = 0)))
   sr=ab(sr)
+  # ab() clears the fitted values, so the residuals are set from the refitted curve.
+  fitted(sr)=predict(sr)
+  residuals(sr)=log(rec(sr) / fitted(sr))
 
   harvest(stk)=harvest(stk) %=% yearMeans(catch.sel(stk)) %*% fbar(stk)
   eql=brp(FLBRP(stk, sr))
@@ -187,7 +189,6 @@ for (id in stockID) {
              fixed = c(s = c(params(srrs[[id]])["s"]), spr0 = spr0(stkMs)),
              control = list(trace = 0)))
   srMs=ab(srMs)
-  # ab() clears the fitted values, so the residuals are set from the refitted curve.
   fitted(srMs)=predict(srMs)
   residuals(srMs)=log(rec(srMs) / fitted(srMs))
   eqlMs=brp(FLBRP(stkMs, srMs))
@@ -249,7 +250,7 @@ for (id in stockID) {
     out=as.data.frame(FLQuants(
       Recruitment = rec(x),
       `Spawning biomass (t)` = ssb(x),
-      `Exploitable biomass (t)` = ebiomass(x),
+      `Exploitable biomass (t)` = FLRebuild::ebiomass(x),
       `Catch (t)` = catch(x),
       `Mean F` = fbar(x)))
     out$series=series

@@ -584,7 +584,6 @@ Value of information, i.e. what would be worth collecting, is worked through in 
 
 ## Research questions {#fl-rq}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 1. **From life history to risk.** How does error in $M$ and $L_\infty$ carry through to the chance of being below an SPR limit?
 2. **Lag.** How many years after $F$ changes does SPR from lengths describe the stock again, and can effort or landings correct it sooner?
@@ -592,7 +591,6 @@ Value of information, i.e. what would be worth collecting, is worked through in 
 
 ## Try it on your stock {#fl-try .try}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 Fit, then read SPR with its interval.
 

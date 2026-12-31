@@ -25,7 +25,7 @@ source("05.0_flicc-sim.R")
 Look at three figures before the fit.
 
 - Selectivity is the mean catch selectivity by age. Maturity is scaled so its maximum is 1. The dashed curve is maturity.
-- Spawning biomass and exploitable biomass are in tonnes. Exploitable biomass is `icesdata::ebiomass`: numbers times catch weight times selectivity. Each ocean keeps its own vertical scale.
+- Spawning biomass and exploitable biomass are in tonnes. Exploitable biomass is `FLRebuild::ebiomass`: numbers times catch weight times selectivity. Each ocean keeps its own vertical scale.
 - Steepness is printed from the SS3 stock-recruit parameters. It is not estimated.
 
 The conditioning step fixes that steepness and the unfished spawners per recruit, and estimates virgin biomass with `fmle` on a Beverton-Holt curve in steepness form (`bevholtSV`). `ab()` rewrites the curve as \(a\) and \(b\). `brp()` fills the equilibrium reference points.
@@ -44,27 +44,21 @@ Each stock is saved as `om/<stock>.rds`, a list of three objects.
 
 ## 2. Simulate lengths and run FLicc
 
-`05` builds one stock with seed 5 and does not open `data/` or `om/`. `09.0_jabba-len.Rmd` uses the same simulation steps.
+`05` simulates length samples from two years, 1985 and 2025, with 200 fish in each. It does not open `data/` or `om/`. The simulator is in the notebook's appendix.
 
-Growth is von Bertalanffy: \(L_\infty = 80\) cm, \(k = 0.25\), \(t_0 = -0.1\). Natural mortality is 0.30. Maturity is logistic at 45 and 52 cm. Weight is \(10^{-5} L^{3}\). Steepness is 0.75. Selectivity is logistic at 35 and 46 cm. Length at age has CV 0.10. Ages run from 0 to 15, with a plus group.
+Growth is von Bertalanffy: \(L_\infty = 60\) cm and \(k = 0.2\). Natural mortality is 0.3, length at 50% maturity is 33 cm, and steepness is 0.75. Selectivity is logistic, with 50% selected at 28 cm. \(F\) is 0.06 in the early year and 0.45 now.
 
-`vonB` gives mean length at age. `invALK` spreads each age across length bins. Selectivity is applied at length, catch at age is Baranov, and recruitment is Beverton-Holt. Apical \(F\) rises from 0.10 to 0.45 over 1990–2004 and then stays at 0.45, so the length samples are an equilibrium catch. Each year 2016–2020 is a multinomial sample of 500 fish.
+FLicc is fitted with life history held at those values and one logistic selectivity for both years. The likelihood is multinomial, and there is no random walk on \(F\).
 
-FLicc is then fitted with life history held at those values. Selectivity is logistic. The observation model is Dirichlet-multinomial. The call is one Newton step and one start (`newton = 1`, `n_restart = 1`).
+| Year | True SPR | Estimated SPR | 95% interval |
+|:---|---:|---:|:---|
+| 1985 | 0.73 | 0.62 | 0.46–0.84 |
+| 2025 | 0.18 | 0.23 | 0.17–0.30 |
 
-The notebook plots the length frequencies, the fitted lengths, and the selectivity curve. The tables set the simulated selectivity, \(F\), and SPR next to the estimates. A run of this script recovered:
-
-| Parameter | Simulated | Estimated |
-|:---|---:|---:|
-| SL50 (cm) | 35 | 34.1 |
-| SL95 (cm) | 46 | 44.3 |
-| \(F\) (2016–2020) | 0.45 | 0.36–0.38 |
-| SPR | 0.22 | 0.24–0.25 |
-
-Life history was not estimated. A miss on \(L_\infty\), \(k\), or \(M\) would move these columns. The blue shark length fit, which uses the SS3 compositions rather than this simulation, is `05.1_flicc-bsh-io.Rmd`.
+The notebook then judges the fit by the three strands: convergence and residuals (internal), predicting the early lengths from the recent fit (external), and changing the assumptions and then the truth (robustness). It ends with the value of extra information. The blue shark length fit, which uses the SS3 compositions rather than this simulation, is `05.1_flicc-bsh-io.Rmd`.
 
 ## 3. What to take away
 
 The operating model is the assessment, rewritten so selectivity is constant and the stock-recruit curve is Beverton-Holt with the assessment steepness. The comparison figure is the check that this rewrite still tracks recruitment, biomass, catch, and \(F\).
 
-The length exercise is the same idea on a population you simulated. FLicc should return a selectivity close to 35 and 46 cm and an SPR close to the equilibrium value. `09.0_jabba-len.Rmd` takes the same length sample, turns it into a logistic selectivity with `jb3_selex()`, and fits a surplus-production model. That fit is on a different scale: it does not use the length composition as a likelihood.
+The length exercise is the same idea on a population you simulated. Both intervals contain the true SPR, but they assume the life history and selectivity are right. The robustness section shows how far the answer moves when they are not. `09.0_jabba-len.Rmd` simulates a different stock, turns its lengths into a logistic selectivity with `jb3_selex()`, and fits a surplus-production model. That fit does not use the length composition as a likelihood.

@@ -372,7 +372,6 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 
 ## Research questions {#cs-rq}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 1. **Diagnostics and advice.** Which diagnostics predict poor advice, not just poor fit? Simulate stocks with known status, then ask which failed test goes with the wrong Kobe quadrant.
 2. **Hindcast length.** How many years must be held out before a hindcast can tell two models apart, given a short and noisy index?
@@ -380,7 +379,6 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 
 ## Try it on your stock {#cs-try .try}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 Check catch, index, lengths and life history before fitting anything.
 

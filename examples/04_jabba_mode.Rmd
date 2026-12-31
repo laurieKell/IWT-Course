@@ -30,7 +30,6 @@ suppressPackageStartupMessages({
   library(JABBA3)
   library(ggplot2)
 })
-suppressWarnings(loadNamespace("icesdata"))
 
 om = readRDS(omFile)
 eql = om$eql
@@ -53,7 +52,7 @@ r = as.numeric(jb3_fmsy2r(msy / ebmsy, BmsyK = BmsyK, shape = "pella"))
 
 stk = FLCore::simplify(om$stk)
 mf = model.frame(
-  FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+  FLQuants(catch = catch(stk), ebiomass = FLRebuild::ebiomass(stk)),
   drop = TRUE)
 B1K = mf$ebiomass[which.min(mf$year)] / K
 

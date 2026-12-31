@@ -636,7 +636,7 @@ $r_{\mathrm{Euler}}/2$ is only a Schaefer fallback for $H_{\mathrm{MSY}}$. JABBA
 
 ### Consistency with JABBA3, SPiCT
 
-| Step | JABBA3 (`C:/work/flr/02_others/JABBA3`) | SPiCT | Rebuild–SPiCT |
+| Step | JABBA3 | SPiCT | Rebuild–SPiCT |
 |:-----------------|:-----------------|:-----------------|:-----------------|
 | Demographic $r$ | `jb3_leslie()` returns $\log\lambda$ | Not the fitted $r$ | Euler–Lotka on the OM `FLBRP`, same $\log\lambda$ |
 | Production $r$ | $r = m H_{\mathrm{MSY}}$; `jb3_asem_prior()` or `jb3_fmsy2r()` | Recovered as $r = (\mathrm{MSY}/K)\, n^{n/(n-1)}$ | `pellatParams()` mean of `logr` |

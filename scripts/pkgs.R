@@ -1,9 +1,9 @@
 # Install every package the notebooks load.
 # R 4.6. Public packages come from CRAN and r-universe.
 #
-# Windows: diags, sstruth, ss3diags2, FLicc, icesdata, FLRebuild, and kobe are
+# Windows: diags, sstruth, ss3diags2, FLicc, FLRebuild, and kobe are
 # the Windows binaries in bin/windows/contrib/4.6, so no Rtools is needed.
-# macOS / Linux: the same seven packages are built from GitHub at the commits
+# macOS / Linux: the same six packages are built from GitHub at the commits
 # pinned in renv.lock. This needs a compiler (Xcode command line tools on
 # macOS; build-essential on Linux) and GSL (brew install gsl; libgsl-dev).
 #
@@ -61,7 +61,7 @@ if (offline) {
     "mvtnorm", "shape", "sem", "ape", "reshape2", "rprojroot",
     "FLCore", "ggplotFL", "FLBRP", "FLasher", "FLife", "ss3om",
     "r4ss", "JABBA3", "rstan", "tmbstan",
-    "diags", "sstruth", "ss3diags2", "FLicc", "icesdata", "FLRebuild",
+    "diags", "sstruth", "ss3diags2", "FLicc", "FLRebuild",
     "kobe", "rfishbase", "GGally", "jsonlite"
   ), repos = repos, type = "binary")
 
@@ -86,7 +86,7 @@ if (offline) {
   need <- c("tidyverse", "plyr", "knitr", "rmarkdown", "FLCore", "ggplotFL",
             "FLBRP", "FLasher", "FLife", "ss3om", "r4ss", "JABBA3",
             "rstan", "tmbstan",
-            "diags", "sstruth", "ss3diags2", "FLicc", "icesdata",
+            "diags", "sstruth", "ss3diags2", "FLicc",
             "FLRebuild", "kobe", "FishLife",
             "GGally", "jsonlite", "SPMpriors", "shiny", "ggplot2", "dplyr")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
@@ -138,7 +138,6 @@ if (offline) {
     sstruth   = "lauriekell/sstruth@99087c30e3327c408ef32a00154ef0abaf60abf8",
     ss3diags2 = "Henning-Winker/ss3diags2@fc23aed6e2c258844bc639c6591c8fced0b4ba5f",
     FLicc     = "Henning-Winker/FLicc@78111a6e95e5e6f9af7911cf99e9b0769c0d3da8",
-    icesdata  = "flr/icesdata@c084fca84e86ec22f580cd747f91b974b18c6e3d",
     FLRebuild = "lauriekell/FLRebuild@ec0cfc9c86a2b23753b815f6118d1c6df8c58c03",
     kobe      = "flr/kobe@f51b82eafb37521cbdc12dcf80642eda299159a1"
   )

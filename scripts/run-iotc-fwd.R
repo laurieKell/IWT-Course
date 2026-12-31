@@ -2,7 +2,7 @@
 #
 # SS3 is not re-fitted: each scenario starts from ss3.par (use_par = 1) and runs
 # `ss3 -maxfn 0`. Forecasts are written under data/bsh-iotc/fwd/.
-# The Kobe II matrix used by sessions/slides/scientists/S4_01_KobeFramework.Rmd is written to
+# The Kobe II matrix used by sessions/slides/scientists/S4_01_Forecasts.Rmd is written to
 # data/bsh-iotc/RData/kobe2iotc.rds.
 #
 # From the project folder:

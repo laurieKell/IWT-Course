@@ -3,7 +3,7 @@
 #   source("../methods/course-style.R")
 #   source("../methods/jabba-om.R")
 #
-# Needs FLCore, FLBRP, icesdata and JABBA3. Used by 04.0, 06.0, 07.0 and 08.0,
+# Needs FLCore, FLBRP, FLRebuild and JABBA3. Used by 04.0, 06.0, 07.0 and 08.0,
 # so a change to a prior here changes all four.
 
 # r, K, Bmsy/K and MSY on the exploitable biomass of the equilibrium.
@@ -36,7 +36,7 @@ omPrior<-function(om, id, cv = list(r = 0.25, K = 1, bk = 0.25)) {
   ref=omRef(om$eql)
   stk=FLCore::simplify(om$stk)
   mf=model.frame(
-    FLQuants(catch = catch(stk), ebiomass = icesdata::ebiomass(stk)),
+    FLQuants(catch = catch(stk), ebiomass = FLRebuild::ebiomass(stk)),
     drop = TRUE)
   B1K=mf$ebiomass[which.min(mf$year)] / ref$K
 

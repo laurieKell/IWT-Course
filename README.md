@@ -1,33 +1,26 @@
 # IWT course
 
-Attendee materials for the IOTC managers and scientists courses. The worked example is blue shark: read a fitted SS3 assessment, condition an operating model, then fit JABBA3 and FLicc and put the result on a Kobe plot.
+Attendee materials for the IOTC managers and scientists courses. The worked example is blue shark: read a fitted SS3 assessment, condition an operating model, then fit JABBA3 and FLicc and put the result on a Kobe plot. Managers use slides and what-if apps. Scientists use slides and notebooks, and can take their own stock through the same steps.
 
 | | |
 |:---|:---|
+| [Install the course](sessions/notes/install.md) | Attendees: install from a USB stick or the internet, then check it works |
+| [Your own stock](mystock/README.md) | What to collect before the course, then six steps from data to advice in one report |
 | [Timetable](sessions/timetable.md) | Sessions that can be slotted into the host course, with one five-day layout |
 | [Tutorial](sessions/notes/tutorial.md) | Operating model, then a simulated length fit |
 | [Running the notebooks](sessions/notes/running-notebooks.md) | Knit, purl, hidden code, and folder paths |
 | [Notebook 01 handout](sessions/notes/ss3-extracts.md) | Run `01`, what it extracts, and which notebooks read each file |
 | [Simple examples](examples/README.md) | Short Rmds that purl to adaptable R scripts |
-| [Your own stock](mystock/README.md) | What to collect before the course, then six steps from data to advice in one report |
 | [References](sessions/references.md) | Software and papers |
 | [`references.bib`](references.bib) | Shared BibTeX file cited by the notebooks |
 | [Case studies](sessions/notes/casestudies-iotc.md) | Stocks used in class |
 | [VoI / VoC framework](sessions/notes/hierarchical-framework-voi-voc.md) | Data tiers, value of information, and value of control |
-| [Install the course](sessions/notes/install.md) | Attendees: install from a USB stick or the internet, then check it works |
 | [Offline bundle](sessions/notes/offline-bundle.md) | Course team: build the USB bundle, and test it on a Windows PC with no internet |
 | [Manager slides](sessions/timetable.md#manager-sessions) | Executive summaries, Kobe, CITES and IUCN, ERA/PSA, risk, MCS |
 | [What-if apps](shiny/README.md) | One Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
 | [Scientist slides](sessions/timetable.md#scientist-sessions) | Kobe framework, stock assessment, life history, operating model, JABBA, FLicc, diagnostics, oceans, forecasts |
 | [Joint cases slides](sessions/slides/joint/D5_01_Joint.Rmd) | Own cases, transfer, and the expectations check |
-| [Kobe framework slides](sessions/slides/scientists/S1_01_KobeFramework.Rmd) | Scientists: introduce the advice problem, then IOTC blue shark Kobe advice |
-| [Stock assessment slides](sessions/slides/scientists/S1_02_StockAssessment.Rmd) | Scientists: data-rich stock assessment, and how the course uses it |
-| [Life history slides](sessions/slides/scientists/S1_03_LifeHistory.Rmd) | Scientists: data-limited life history, traits, priors, ERA/PSA, size limits |
 | [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `data/lhs.RData`; see [what-if apps](shiny/README.md) |
-| [Operating model slides](sessions/slides/scientists/S1_04_OperatingModel.Rmd) | Scientists: condition an SS3 assessment into an OM |
-| [JABBA slides](sessions/slides/scientists/S2_01_JABBA.Rmd) | Scientists: JABBA3 fit, diagnostics, status, and OM check |
-| [FLicc slides](sessions/slides/scientists/S2_02_FLicc.Rmd) | Scientists: length compositions, F, and SPR |
-| [Forecast slides](sessions/slides/scientists/S4_01_Forecasts.Rmd) | Scientists: status uncertainty, projections, and the Kobe II matrix |
 
 ## Getting started
 
@@ -44,7 +37,7 @@ Attendees: follow [Install the course](sessions/notes/install.md). The steps bel
    source("scripts/pkgs.R")
    ```
 
-   It ends with "All course packages are installed." On macOS and Linux it builds seven packages from GitHub, which takes a few minutes. Notebooks only load packages; if one is missing they stop and point back to `source("scripts/pkgs.R")`.
+   It ends with "All course packages are installed." On macOS and Linux it builds six packages from GitHub, which takes a few minutes. Notebooks only load packages; if one is missing they stop and point back to `source("scripts/pkgs.R")`.
 
    No internet (Windows, R 4.6 only): see [Offline bundle](sessions/notes/offline-bundle.md). To build the USB bundle (R, Rtools and RStudio installers, course files and packages, with a one-click `INSTALL.cmd`), double-click `scripts/make-bundle.cmd` (or run `source("scripts/make-offline-bundle.R")`); see the offline-bundle notes.
 4. Run the course in this order, from the project folder.
@@ -117,4 +110,5 @@ Citations use the shared BibTeX file `references.bib`. In a notebook, write `@me
 | [09.0_jabba-len](Rmd/09.0_jabba-len.Rmd) | JABBA3 selectivity from the simulated lengths |
 
 `07.1` uses the Indian Ocean extract, `data/bsh-iotc`.
+There is no `07.2`; it was merged into `07.1`.
 `03.1` reads `data/indonesia/elasmo.csv` and `elasmo_data.csv`, and writes `lh-traits.rds`. `03.3` reads that file and writes `lh-indonesia.rds`.

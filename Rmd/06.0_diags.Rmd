@@ -41,8 +41,6 @@ suppressPackageStartupMessages({
   library(JABBA3)
   library(ggplot2)
 })
-# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
-suppressWarnings(loadNamespace("icesdata"))
 ```
 
 ```{r folders}

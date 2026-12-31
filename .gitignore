@@ -12,6 +12,8 @@
 **/.quarto/
 **/_freeze/
 examples/*.R
+# Notebooks purled into scripts/
+scripts/[0-9]*.R
 *.html
 !sessions/assets/kobe-colors.html
 Rmd/knit-check/
@@ -51,7 +53,6 @@ renv/staging/
 
 # Local / scratch scripts
 scripts/oms-ss.R
-scripts/03_bsh-prior \[conflicted\].R
 scripts/_debug_asem_args.R
 scratch_*.R
 methods/_hess*
@@ -69,7 +70,6 @@ data/**
 !data/**/Report.sso
 !data/**/covar.sso
 !data/**/flicc_inputs.rds
-!data/**/jabba_inputs.rds
 !data/bsh-natl/jabba/
 !data/bsh-natl/jabba/*.csv
 !data/indonesia/elasmo.csv

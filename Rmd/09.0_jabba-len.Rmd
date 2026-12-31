@@ -11,7 +11,7 @@ output:
     toc_depth: 2
 ---
 
-This notebook simulates length compositions, catch and an exploitable-biomass index, uses the lengths to set the JABBA3 selectivity, and then fits the surplus-production model. The same simulation steps are in `05.0_flicc-sim.Rmd`.
+This notebook simulates length compositions, catch and an exploitable-biomass index, uses the lengths to set the JABBA3 selectivity, and then fits the surplus-production model.
 
 The prior \(r\) is the production rate from the age-structured equilibrium at that selectivity. The production rate is the \(r\) of a surplus-production model. The demographic rate is the intrinsic rate from survival and spawning output. The definitions are in `03.0_priors.Rmd`.
 
@@ -49,7 +49,7 @@ source("../methods/course-style.R")
 
 ## Objects
 
-The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population. The same simulation steps are in `05.0_flicc-sim.Rmd`.
+The lengths are simulated. JABBA3 has no length-composition likelihood, so the lengths enter as a logistic selectivity. One stock supplies the lengths, the catch and an exploitable-biomass index, all from the same population.
 
 | Object | Contents |
 |:---|:---|
@@ -82,8 +82,8 @@ logistic=function(x, x50, x95)
   1 / (1 + exp(-log(19) * (x - x50) / (x95 - x50)))
 mat=logistic(L, par["L50"], par["L95"])
 wt=unname(par["a"] * L^par["b"])
-ialk=invALK(lh, model = vonbert, age = ages, cv = unname(par["CVL"]),
-            lmax = unname(par["lmax"]), bin = unname(par["bin"]))
+ialk=FLCore::invALK(lh, model = vonbert, age = ages, cv = unname(par["CVL"]),
+                    lmax = unname(par["lmax"]), bin = unname(par["bin"]))
 A=as(ialk, "array")[, , 1]
 lens=as.numeric(dimnames(ialk)$len)
 Slen=logistic(lens, par["SL50"], par["SL95"])

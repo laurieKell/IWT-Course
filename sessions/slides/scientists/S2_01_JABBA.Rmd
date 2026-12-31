@@ -68,7 +68,6 @@ suppressPackageStartupMessages(suppressWarnings({
   library(patchwork)
   library(kobe)
 }))
-invisible(suppressWarnings(loadNamespace("icesdata")))
 
 omFile = "../../../om/bsh-natl-matsel-rand.rds"
 if (!file.exists(omFile))
@@ -78,7 +77,7 @@ om = readRDS(omFile)
 # Catch and exploitable biomass.
 # The index is exploitable biomass with lognormal observation error.
 stk = FLCore::simplify(om$stk)
-mf = model.frame(FLQuants(catch = catch(stk), index = icesdata::ebiomass(stk)), drop = TRUE)
+mf = model.frame(FLQuants(catch = catch(stk), index = FLRebuild::ebiomass(stk)), drop = TRUE)
 indexSd = 0.2
 set.seed(2026)
 dat = data.frame(
@@ -126,7 +125,7 @@ The conditioned **Operating Model** is the known stock. Each panel is one trajec
 rpOm = refpts(om$eql)
 omMf = model.frame(FLQuants(
   ssb = ssb(stk),
-  eb = icesdata::ebiomass(stk),
+  eb = FLRebuild::ebiomass(stk),
   catch = catch(stk),
   f = fbar(stk)), drop = TRUE)
 omPanels = c("Spawning biomass (t)", "Exploitable biomass (t)", "Catch (t)", "Mean F")
@@ -252,7 +251,7 @@ When fitting, priors are required.
 ::::: columns
 ::: {.column width="62%"}
 ```{r jd-priors-prod, fig.width=10.2, fig.height=5.6}
-ebProd = c(icesdata::ebiomass(om$eql))
+ebProd = c(FLRebuild::ebiomass(om$eql))
 yieldProd = c(catch(om$eql))
 ebProd[!is.finite(ebProd)] = c(par["virgin"])
 Kprod = c(par["virgin"])
@@ -765,7 +764,7 @@ omCatch = function(catchVec) {
     deviances = exp(residuals(om$sr))[, ac(yrs)]))
 }
 omStatus = function(x, run) {
-  mfOm = model.frame(FLQuants(catch = catch(x), eb = icesdata::ebiomass(x)), drop = TRUE)
+  mfOm = model.frame(FLQuants(catch = catch(x), eb = FLRebuild::ebiomass(x)), drop = TRUE)
   rbind(
     data.frame(year = mfOm$year, quant = "B/Bmsy",
                est = mfOm$eb / c(par["bmsy"]), run = run),
@@ -936,7 +935,7 @@ zPriorOf = function(x) {
   hAge = c(harvest(x)[, ac(yrZ)])
   mAge = c(m(x)[, ac(yrZ)])
   mz = mean(mAge[hAge >= 0.5 * max(hAge)])
-  mfS = model.frame(FLQuants(catch = catch(x), eb = icesdata::ebiomass(x)), drop = TRUE)
+  mfS = model.frame(FLQuants(catch = catch(x), eb = FLRebuild::ebiomass(x)), drop = TRUE)
   hz = tail(mfS$catch / mfS$eb, 1)
   zz = -log(1 - hz) + mz
   ff = (1 - exp(-(zz - mz))) / c(par["fmsy"])
@@ -1181,7 +1180,6 @@ Comparing the two shows whether the next investment is better spent on data, on 
 
 ## Research questions {#jd-rq}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 1. **Early data.** When should early data be dropped or down-weighted because selection has changed? See [11](../../../examples/11_jabba_bsh_iotc.Rmd).
 2. **Selectivity in the prior.** The $r$ prior depends on which fish are caught. When does an error in selectivity change the advice more than an error in $M$ or steepness?
@@ -1189,7 +1187,6 @@ Comparing the two shows whether the next investment is better spent on data, on 
 
 ## Try it on your stock {#jd-try .try}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 Fit, then the first test of each strand. Run step 2 first.
 

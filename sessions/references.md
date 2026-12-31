@@ -50,7 +50,7 @@ The notebooks cite the same works from the shared BibTeX file [`references.bib`]
 
 **Methot, R.D. and Wetzel, C.R. (2013).** Stock synthesis: a biological and statistical framework for fish stock assessment and fishery management. *Fisheries Research* 142: 86–99. https://doi.org/10.1016/j.fishres.2012.10.012. See also Stock Synthesis under Software.
 
-**Winker, H., Carvalho, F. and Kapur, M. (2018).** JABBA: Just Another Bayesian Biomass Assessment. *Fisheries Research* 204: 275–288. https://www.sciencedirect.com/science/article/pii/S0165783618300845. The JABBA `README` names Fox, Schaefer, and Pella–Tomlinson as the production functions. A separate bibliographic entry for Pella and Tomlinson was not in the local sources.
+**Winker, H., Carvalho, F. and Kapur, M. (2018).** JABBA: Just Another Bayesian Biomass Assessment. *Fisheries Research* 204: 275–288. https://www.sciencedirect.com/science/article/pii/S0165783618300845. The JABBA `README` names Fox, Schaefer, and Pella–Tomlinson as the production functions.
 
 **Winker, H., Carvalho, F., Thorson, J.T., Kell, L.T., Parker, D., Kapur, M., Sharma, R., Booth, A.J. and Kerwath, S.E. (2020).** JABBA-Select: incorporating life history and fisheries’ selectivity into surplus production models. *Fisheries Research* 222: 105355. Cited in the JABBA3 reference list. No DOI is given there. This is the selectivity form used when lengths enter JABBA3 through an exploitable-biomass curve.
 
@@ -72,7 +72,7 @@ The notebooks cite the same works from the shared BibTeX file [`references.bib`]
 
 **Gislason, H., Pope, J.G., Rice, J.C. and Daan, N. (2008).** Coexistence in North Sea fish communities: implications for growth and natural mortality. *ICES Journal of Marine Science* 65(4): 514–530. The comment in the FLife source (`R/backup/lhPar.R`) gives the pages as “514–30”. No DOI is given there. The priors notebook names this as the Gislason natural-mortality formula. FLife’s default \(M\) option is Gislason.
 
-**Murua et al. (2018).** IOTC–2018–SC21–14. The course outline identifies this document as the 2018 ecological risk assessment (a productivity–susceptibility analysis) cited in the IOTC executive summaries. The full author list, document title, and URL were not in the local course text.
+**Murua et al. (2018).** IOTC–2018–SC21–14. The course outline identifies this document as the 2018 ecological risk assessment (a productivity–susceptibility analysis) cited in the IOTC executive summaries. The full author list, document title and URL are still to be added.
 
 **SPMpriors.** Winker, H. *SPM prior generation with FishLife.* R package. https://github.com/Henning-Winker/SPMpriors. The `README` (Joint Research Centre, 2020) says the \(r\) and shape priors for a Pella–Tomlinson model come from an age-structured equilibrium (Winker et al. 2020, under Stock assessment methods) applied to FishLife draws (Thorson 2020). No journal paper of its own is named.
 
@@ -88,7 +88,7 @@ The notebooks cite the same works from the shared BibTeX file [`references.bib`]
 
 **Indian Ocean Tuna Commission.** Status summaries for tuna and species impacted by IOTC fisheries, including the shark executive summaries used in the course. https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc. Supporting-information PDFs (biology, measures, catch) sit on the same page; species links are in [casestudies-iotc](notes/casestudies-iotc.md).
 
-**Indian Ocean Tuna Commission. Resolution 15/10.** Named in the course outline as the resolution that sets a target and a limit for tunas. Sharks in the same outline have no adopted reference points, so \(B_{MSY}\) and \(F_{MSY}\) are a benchmark. The resolution title and URL were not in the local course text.
+**Indian Ocean Tuna Commission. Resolution 15/10.** Named in the course outline as the resolution that sets a target and a limit for tunas. Sharks in the same outline have no adopted reference points, so \(B_{MSY}\) and \(F_{MSY}\) are a benchmark. The resolution title and URL are still to be added.
 
 **Kell, L., Rice, J., Courtney, D. and Winker, H. (2023).** Approximation of Kobe posteriors from Stock Synthesis for North Atlantic blue shark. *Collective Volume of Scientific Papers ICCAT* 80(4): 837–858 (SCRS/2023/143). Cited in the `ss3diags2` reference list. The `ss3diags2` `README` uses this, with `ss3om::ssmvln()`, for the joint multivariate lognormal approximation of SS3 uncertainty.
 
@@ -104,7 +104,7 @@ The notebooks cite the same works from the shared BibTeX file [`references.bib`]
 
 **Indian Ocean Tuna Commission (2025).** Executive summary: blue shark (*Prionace glauca*). IOTC–2025–SC28–ES17. Appendix 23 of the Scientific Committee report. https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf. SS3 base case, with JABBA as a sensitivity, catch and CPUE 1950–2023. \(F/F_{MSY}\) 0.39 (0.21–0.57), \(SB/SB_{MSY}\) 2.22 (1.76–2.68). The literature cited in this summary does not name the 2025 JABBA working paper.
 
-**Rice, J. (2025).** Stock assessment of blue shark (*Prionace glauca*) in the Indian Ocean using Stock Synthesis. IOTC–2025–WPEB21(AS)–30. 21st Working Party on Ecosystems and Bycatch, 9–13 September 2025, Sète. Joel Rice Consulting. The executive summary cites this document as the base-case model (IOTC–2025–WPEB21(AS)–30). A URL was not printed on the title page of the local copy.
+**Rice, J. (2025).** Stock assessment of blue shark (*Prionace glauca*) in the Indian Ocean using Stock Synthesis. IOTC–2025–WPEB21(AS)–30. 21st Working Party on Ecosystems and Bycatch, 9–13 September 2025, Sète. Joel Rice Consulting. The executive summary cites this document as the base-case model (IOTC–2025–WPEB21(AS)–30).
 
 **Rice, J. (2025).** Catch estimates of blue shark (*Prionace glauca*) in the IOTC area. IOTC–2025–WPEB21(AS)–28. Named in the literature cited of IOTC–2025–SC28–ES17. Venue, volume, and URL were not given in that list.
 
@@ -112,9 +112,9 @@ The notebooks cite the same works from the shared BibTeX file [`references.bib`]
 
 ### North Atlantic (ICCAT)
 
-**ICCAT (2024–2025).** BSH — blue shark (*Prionace glauca*). *ICCAT Report 2024–2025 (II)*, section 13.14. https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf. North and South Atlantic status from the 2023 assessment (data through 2021), SS3 and JABBA combined. North: \(B_{2021}/B_{MSY}\) 1.00 (0.75–1.31), \(F_{2021}/F_{MSY}\) 0.70 (0.50–0.93), MSY 32,689 t. The summary cites the data-preparatory meeting as Anon. (2023c) and the assessment meeting as Anon. (2023d). The full Anon. (2023c) reference was not in the pages of the local executive summary.
+**ICCAT (2024–2025).** BSH — blue shark (*Prionace glauca*). *ICCAT Report 2024–2025 (II)*, section 13.14. https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf. North and South Atlantic status from the 2023 assessment (data through 2021), SS3 and JABBA combined. North: \(B_{2021}/B_{MSY}\) 1.00 (0.75–1.31), \(F_{2021}/F_{MSY}\) 0.70 (0.50–0.93), MSY 32,689 t. The summary cites the data-preparatory meeting as Anon. (2023c) and the assessment meeting as Anon. (2023d).
 
-**Anonymous (2023).** Report of the 2023 ICCAT Blue Shark Stock Assessment Meeting (17–21 July, hybrid, Madrid). Cited as Anon. (2023d) in the executive summary above. Collective Volume volume and pages were not printed on the local copy (`ss3/docs/BSH_SA_ENG.pdf`).
+**Anonymous (2023).** Report of the 2023 ICCAT Blue Shark Stock Assessment Meeting (17–21 July, hybrid, Madrid). Cited as Anon. (2023d) in the executive summary above. Collective Volume number and pages are still to be added.
 
 **Courtney, D., Fernandez, C., Rice, J., Cardoso, L.G. and Kikuchi, E. (2023).** Preliminary Stock Synthesis (SS3) model runs conducted for North Atlantic blue shark (1971–2021). ICCAT SCRS/2023/128. Authors and title as listed in Appendix 3 of the 2023 assessment meeting report. Volume and pages were not in that list.
 

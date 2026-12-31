@@ -31,17 +31,6 @@ Archs: x64
 Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-20 09:50:31 UTC; windows
 File: FLRebuild_0.2.2.zip
 
-Package: icesdata
-Version: 0.2.3
-Depends: R (>= 4.0.0), FLCore, FLBRP, methods
-Imports: dplyr, ggplot2, plyr, reshape, stats, utils, TMB
-LinkingTo: TMB, RcppEigen
-Suggests: testthat (>= 3.0.0), knitr, rmarkdown, tidyr, icesSAG, FLife
-License: MIT + file LICENSE
-Archs: x64
-Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-09 09:14:10 UTC; windows
-File: icesdata_0.2.3.zip
-
 Package: kobe
 Version: 2.2.0
 Depends: R(>= 3.5.1)

@@ -40,7 +40,7 @@ Each blue shark operating model in `om/<stock>.rds` supplies the catch, exploita
 Install the course packages once, from the project folder: `source("scripts/pkgs.R")`. This notebook only loads them.
 
 ```{r libraries, message=FALSE, warning=FALSE, class.source="fold-show"}
-need=c("FLCore", "FLBRP", "JABBA3", "ggplot2", "icesdata")
+need=c("FLCore", "FLBRP", "JABBA3", "ggplot2", "FLRebuild")
 miss=need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss))
   stop("Install ", paste(miss, collapse = ", "),
@@ -52,8 +52,6 @@ suppressPackageStartupMessages({
   library(JABBA3)
   library(ggplot2)
 })
-# icesdata warns on load: replaced FLCore/FLife imports, and a duplicate methods table for properties.
-suppressWarnings(loadNamespace("icesdata"))
 ```
 
 ```{r folders}

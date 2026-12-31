@@ -54,7 +54,6 @@ suppressPackageStartupMessages(suppressWarnings({
   library(ggplot2)
   library(scales)
 }))
-invisible(suppressWarnings(loadNamespace("icesdata")))
 
 stockLab = c(
   "bsh-iotc" = "Indian Ocean",
@@ -236,11 +235,11 @@ ggplot(selY, aes(age, value, colour = series, linetype = series)) +
 
 ## Spawning and exploitable biomass {#spawning-and-exploitable-biomass}
 
-SSB is mature biomass. Exploitable biomass (EB) is numbers $\times$ catch weight $\times$ selectivity (`icesdata::ebiomass`). JABBA later tracks EB, not SSB ([04](../../../Rmd/04.0_jabba.Rmd)).
+SSB is mature biomass. Exploitable biomass (EB) is numbers $\times$ catch weight $\times$ selectivity (`FLRebuild::ebiomass`). JABBA later tracks EB, not SSB ([04](../../../Rmd/04.0_jabba.Rmd)).
 
 ```{r biomass, echo=FALSE, fig.width=8.8, fig.height=4.5}
 bio = as.data.frame(
-  FLQuants(stkIo, SSB = ssb, EB = icesdata::ebiomass),
+  FLQuants(stkIo, SSB = ssb, EB = FLRebuild::ebiomass),
   drop = TRUE)
 bio$series = factor(
   ifelse(bio$qname == "SSB", "Spawning biomass", "Exploitable biomass"),
@@ -262,7 +261,7 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
   themeOm()
 ```
 
-In `r meta$endyr`, SSB is `r fmtT(as.numeric(ssb(stkIo)[, as.character(meta$endyr)]))` t and EB is `r fmtT(as.numeric(icesdata::ebiomass(stkIo)[, as.character(meta$endyr)]))` t.
+In `r meta$endyr`, SSB is `r fmtT(as.numeric(ssb(stkIo)[, as.character(meta$endyr)]))` t and EB is `r fmtT(as.numeric(FLRebuild::ebiomass(stkIo)[, as.character(meta$endyr)]))` t.
 
 ## Steepness held at the SS3 value {#steepness-held-at-the-ss3-value}
 
@@ -425,7 +424,7 @@ natl = lapply(c("bsh-natl", "bsh-natl-matsel-rand"), function(id) {
   om = readRDS(omPath(id))
   stk = FLCore::simplify(om$stk)
   par = FLRebuild::pellatParams(FLRebuild::refsEB(om$eql))
-  eb = c(icesdata::ebiomass(stk))
+  eb = c(FLRebuild::ebiomass(stk))
   n = length(eb)
   c(eb[n] / par["bmsy"], c(catch(stk))[n] / eb[n] / par["fmsy"])
 })
@@ -474,7 +473,6 @@ Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_s
 
 ## Research questions {#om-rq}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 1. **Coverage.** Which uncertainties must the operating models span for advice to be robust, and which can be left out without changing the choice of method or rule?
 2. **Source.** Does the ranking of methods change if the operating model is built from life history alone, and not conditioned on an assessment that shares their assumptions?
@@ -482,7 +480,6 @@ Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_s
 
 ## Try it on your stock {#om-try .try}
 
-<!-- For Nicola: new closing slide, please review. -->
 
 Would the method work on a stock like mine? Treat your fit as the truth, simulate an index, and fit again. Run steps 2 and 3 first.
 
