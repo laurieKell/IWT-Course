@@ -70,6 +70,7 @@ data/**
 !data/**/Report.sso
 !data/**/covar.sso
 !data/**/ss3.par
+!data/**/ss3.exe
 !data/**/flicc_inputs.rds
 !data/bsh-natl/jabba/
 !data/bsh-natl/jabba/*.csv
