@@ -347,7 +347,7 @@ Fitting [JABBA](https://github.com/Henning-Winker/JABBA3) [@winker2018jabba] req
 - **Estimates** `jbplot_runs()`.
 
 ```{r jd-run-fit, echo=TRUE}
-jbd = jb3_data(dat[c("year", "catch")], dat[c("year", "index")],
+jbd = jb3_data(dat[c("year", "catch")], dat[c("year", "index")],  # dat & prior() are created in an earlier chunk
                data.frame(year = dat$year, index = dat$se), stock = "bsh-natl")
 pr = jb3_priors(jbd, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"))
 mod = jb3_model(shape = "pella", BmsyK = prior("BmsyK")[1])
