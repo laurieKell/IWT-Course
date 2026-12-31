@@ -326,6 +326,12 @@ JABBA biomass is exploitable biomass, so every prior is calculated on that scale
 
 ## Run JABBA {#jd-run}
 
+<!--
+Aide memoire
+
+The code won't run on its own: `dat` and `prior()` are built from the OM in the setup chunk. The priors are the OM's own values, except B1/K = 1, so this is a best case for JABBA. A real stock needs independent support for each prior (slide 9). `ndraws = 0` gives the posterior mode only; the Kobe probabilities on slide 18 need draws.
+-->
+
 Fitting [JABBA](https://github.com/Henning-Winker/JABBA3) [@winker2018jabba] requires several steps:
 
 ### Inputs
