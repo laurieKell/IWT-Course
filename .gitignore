@@ -97,3 +97,6 @@ data/**/refit/
 # Offline package bundle (published as a release asset, not committed)
 offline/
 iwt-offline-*.zip
+
+# Browser version of the apps, built by scripts/build-apps-site.R
+apps-site/

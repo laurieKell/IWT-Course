@@ -10,7 +10,7 @@ The course is organised around half-day sessions, each one introduces a concept,
 
 **Notebooks:** numbered under [Rmd/](../Rmd/), starting at [01.0_ss-out](../Rmd/01.0_ss-out.Rmd). Open the project and knit from `Rmd/`, as in the [course README](../README.md#getting-started) and [Running the notebooks](notes/running-notebooks.md). Full list: [README](../README.md).
 
-**What-if apps:** manager sessions use the apps in [shiny/README.md](../shiny/README.md). From the project folder, run e.g. `shiny::runApp("shiny/catch-options")`. Scientists can use [`prior`](../shiny/prior/app.R); it reads `data/lhs.RData`.
+**What-if apps:** manager sessions use the apps in [shiny/README.md](../shiny/README.md). From the project folder, run e.g. `shiny::runApp("shiny/catch-options")`. Scientists can use [`prior`](../shiny/prior/app.R); it reads `shiny/prior/lhs.csv`.
 
 # Aims
 

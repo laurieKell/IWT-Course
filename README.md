@@ -20,7 +20,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [What-if apps](shiny/README.md) | One Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
 | [Scientist slides](sessions/timetable.md#scientist-sessions) | Kobe framework, stock assessment, life history, operating model, JABBA, FLicc, diagnostics, oceans, forecasts |
 | [Joint cases slides](sessions/slides/joint/D5_01_Joint.Rmd) | Own cases, transfer, and the expectations check |
-| [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `data/lhs.RData`; see [what-if apps](shiny/README.md) |
+| [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `shiny/prior/lhs.csv`; see [what-if apps](shiny/README.md) |
 
 ## Getting started
 
@@ -59,6 +59,8 @@ Attendees: follow [Install the course](sessions/notes/install.md). The steps bel
    ```
 
    Or from a terminal: `Rscript scripts/knit-all.R`. Pass notebook basenames to limit the run, e.g. `Rscript scripts/knit-all.R 04.0_jabba 05.0_flicc-sim`. Needs pandoc (RStudio’s bundled copy is fine).
+
+   Then run `scripts/run-iotc-fwd.R` for the Indian Ocean forecasts, and render the slide decks with `source("scripts/slides-all.R")`. HTML goes next to each `.Rmd` in `sessions/slides/`. From a terminal, part of a folder or file name limits the run, e.g. `Rscript scripts/slides-all.R managers`.
 
 `renv.lock` records the exact package versions used to test the course, for anyone who prefers `renv::restore()`.
 

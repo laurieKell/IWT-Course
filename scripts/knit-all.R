@@ -106,5 +106,6 @@ utils::write.csv(results, summary_path, row.names = FALSE)
 message("\n==== summary ====")
 print(results[, c("file", "ok", "seconds", "error")], right = FALSE, row.names = FALSE)
 message("Wrote ", summary_path)
-if (any(!results$ok))
+# Inside RStudio, quit() would end the session, so only do it from Rscript.
+if (any(!results$ok) && !interactive())
   quit(save = "no", status = 1)

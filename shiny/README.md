@@ -30,7 +30,18 @@ The manager apps need only `shiny` and `ggplot2`, which `scripts/pkgs.R` install
 shiny::runApp("shiny/prior")
 ```
 
-It reads `data/lhs.RData` (an object named `lhs` with `Genus`, `Species`, `r` and `fmsy`). That file is in the clone. `.gitignore` keeps `data/**` out of the repo except the listed course files, including `data/lhs.RData`. Scientists now use [03.2_bsh-prior](../Rmd/03.2_bsh-prior.Rmd), which reads FishLife directly and writes `data/bsh-lh-prior.rds`.
+It reads `prior/lhs.csv`, with `Genus`, `Species`, `r` and `fmsy` (ln \(F_{MSY}\)). Scientists now use [03.2_bsh-prior](../Rmd/03.2_bsh-prior.Rmd), which reads FishLife directly and writes `data/bsh-lh-prior.rds`.
+
+## In a browser, without R
+
+`scripts/build-apps-site.R` exports every app with `shinylive`, so that it runs in a web browser, and writes an index page. From the project folder:
+
+```r
+source("scripts/build-apps-site.R")
+httpuv::runStaticServer("apps-site")
+```
+
+`.github/workflows/apps-site.yml` builds the same site and publishes it on GitHub Pages. The first visit downloads R and the packages, so it needs internet and takes longer than later ones. Offline, run the apps from R as above.
 
 ## Questions for class
 

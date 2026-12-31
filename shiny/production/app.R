@@ -69,7 +69,7 @@ production_plot <- function(r, K, m) {
       title = "Production function",
       x = "Biomass (t)",
       y = "Surplus production (t)",
-      subtitle = "Dashed lines: Bmsy and MSY. The peak is the reference point."
+      subtitle = "Dashed lines: BMSY and MSY.\nThe peak is the reference point."
     ) +
     theme_bw(base_size = 13)
 }
@@ -116,7 +116,7 @@ kobe_plot <- function(path) {
       title = "Kobe plot",
       x = "B / BMSY",
       y = "F / FMSY",
-      subtitle = "The path uses BMSY and FMSY from the production curve."
+      subtitle = "The path uses BMSY and FMSY\nfrom the curve."
     ) +
     theme_bw(base_size = 13)
 }
