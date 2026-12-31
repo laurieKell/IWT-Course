@@ -363,14 +363,20 @@ dg = jb3_diags(fit, type = "osa")
 
 ## Run JABBA: Settings {#jd-settings}
 
+<!--
+Aide memoire
+
+Process error: the prior is generic (JABBA3 default, 496 FishLife species), scaled by Hmsy = r/m with recruitment SD 0.5. It is not a blue shark estimate. Index error: total variance = σ²_SE + σ²_fix + σ²_est. The model is given the true σ_SE (0.2), so σ_est should be small, and it is (~0.05). With real CPUE the SE is usually too small, and σ_est has to pick up the rest.
+-->
+
 These choices are part of the assessment, and should be reported with the results.
 
 | Item | Setting in this example |
 |:--|:--|
 | Shape | Pella, with $B_{\mathrm{MSY}}/K$ fixed at `r fmt(prior("BmsyK")[1])` |
 | $r$, $K$, $B_1/K$ | Lognormal priors, CV `r cv` |
-| Process error | JABBA3 default: lognormal prior on the SD, median `r fmt(pr$sdb[["median"]], 3)`, based on life history |
-| Index error | SE `r unique(dat$se)` each year, plus an additional SD estimated in the fit |
+| Process error | JABBA3 default: lognormal prior on the SD, median `r fmt(fit$setup$dat$sdb.pr[["median"]], 3)`, from a generic life-history relationship scaled by $r$ and $m$ |
+| Index error | SE `r unique(dat$se)` each year ($\sigma_{SE}$, the SD used to simulate the index), plus an additional SD estimated in the fit ($\sigma_{est}$) |
 | Catch error | JABBA3 default: log SD `r fmt(pr$sdc[["median"]], 1)`, although this catch is known exactly |
 | Catchability, $q$ | Estimated with a flat prior; it scales the index to biomass |
 | Estimation | Posterior mode; NUTS is used to check convergence |
