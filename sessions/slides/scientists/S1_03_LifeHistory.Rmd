@@ -842,7 +842,7 @@ Blue shark is the test case. It has operating models, so $U$ from overlap can be
 
 Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.3](../../../Rmd/03.3_lh-scores.Rmd). Next session: [S1_04](S1_04_OperatingModel.Rmd), with [03.2](../../../Rmd/03.2_bsh-prior.Rmd). Compare with [Kobe framework](S1_01_KobeFramework.Rmd).
 
-Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It reads `data/lhs.RData`. See [what-if apps](../../../shiny/README.md).
+Scientist what-if: from the project folder, `shiny::runApp("shiny/prior")`. It reads `shiny/prior/lhs.csv`. See [what-if apps](../../../shiny/README.md).
 
 ## Try it on your stock {#lh-try .try}
 
