@@ -580,16 +580,23 @@ The left plot shows the estimated path of $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm
 
 ## External: Hindcast {#jd-external}
 
+<!--
+Aide memoire
+
+The reference is the fit to all the data, not the observations. Peels are labelled by their last index year in JABBA3, but by the year predicted in JABBA. The 2021 observation is low and pulls the reference down, so the 2020 peel ends higher. MASE 0.78: errors are on average 22% smaller than repeating the last observation. Most of the prediction error is noise in the simulated index (SD 0.2), so a perfect model would also miss.
+-->
+
 Can the model predict observations it has not seen?
 
 ```{r jd-external-plot, echo=TRUE, fig.width=10, fig.height=4.4}
 hc = jb3_hindcast(fit, n = 5)
 mase = hc$mase
-jbplot_hcxval(hc) + theme(legend.position = "right")
+jbplot_hcxval(hc, ci = TRUE) +
+  expand_limits(y = 0) + theme(legend.position = "right")
 ```
 
 ::: caption
-The last five index observations are withheld in turn and predicted one year ahead [@kell2016hindcast; @kell2021validation]. MASE is `r fmt(mase$MASE)`. A value below 1 means the prediction is better than repeating the last observation.
+Black is the fit to all the data. Open circles are the observations, with their 95% interval in grey. Each coloured line is a refit without the index after the year in the legend; catch is kept. Its dot predicts the next year's observation [@kell2016hindcast; @kell2021validation]. MASE is `r fmt(mase$MASE)`. A value below 1 means the prediction is better than repeating the last observation.
 :::
 
 ```{r jd-truth-shapes, include=FALSE}
