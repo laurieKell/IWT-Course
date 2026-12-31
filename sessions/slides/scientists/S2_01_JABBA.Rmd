@@ -1213,6 +1213,12 @@ Comparing the two shows whether the next investment is better spent on data, on 
 
 ## Summary {#jd-summary}
 
+<!--
+Aide memoire
+
+One draw = one random seed for the index error (SD 0.2). 200 draws on a rebuilt OM: always green, but B/Bmsy ~19% high and F/Fmsy ~28% low. That is bias, not chance, mostly from B1/K = 1; with the OM's B1/K (~0.69) it is about +3% and −9%.
+-->
+
 - JABBA is fitted to catch and an abundance index from the **Operating Model**. Diagnostics then ask whether that fit is adequate for use.
 
 - **Internal:** the chains mix, the fit to the index and the residuals are acceptable, and the retrospective status estimates stay consistent with the full fit.
@@ -1223,7 +1229,7 @@ Comparing the two shows whether the next investment is better spent on data, on 
 
 - The fit, and the **Operating Model**, both place the stock above $B_{\mathrm{MSY}}$ and below $F_{\mathrm{MSY}}$. The prior predictive run already places the stock in that quadrant, with a wide interval. A fit to $F$ is close to the **Operating Model**. A $Z$ prior keeps $F/F_{\mathrm{MSY}}$ close to that prior.
 
-- This is one realisation of the observation error. Repeating it with other draws would show how stable each result is.
+- The index is one random draw of observation error. Repeating the fit with other draws would separate chance from bias.
 
 ## Research questions {#jd-rq}
 
