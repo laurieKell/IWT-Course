@@ -157,13 +157,13 @@
 }
 
 .reveal #jd-review h3.diag-later,
-.reveal #jd-review ul.diag-later,
-.reveal #jd-review ul.diag-later li {
+.reveal #jd-review div.diag-later,
+.reveal #jd-review div.diag-later li {
   color: #9aa3a8;
 }
 
 .reveal #jd-review h3.diag-later,
-.reveal #jd-review ul.diag-later {
+.reveal #jd-review div.diag-later {
   opacity: 0.45;
 }
 
@@ -269,6 +269,22 @@
 .reveal #jd-fit-f img,
 .reveal #jd-external img {
   max-height: 430px !important;
+}
+
+.reveal #jd-conv img {
+  max-height: 375px !important;
+}
+
+.reveal #jd-fit-f img {
+  max-height: 325px !important;
+}
+
+.reveal #jd-more details.code-fold pre,
+.reveal #jd-more details.code-fold pre code,
+.reveal #jd-more-2 details.code-fold pre,
+.reveal #jd-more-2 details.code-fold pre code {
+  font-size: 15px !important;
+  max-height: 560px;
 }
 
 .reveal #jd-ppm img,

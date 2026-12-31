@@ -206,7 +206,7 @@ JABBA3 is the successor of [JABBA](https://github.com/jabbamodel/JABBA) (Just An
 
 - **Fast:** posterior-mode fits with Laplace-integrated states in well under a second, for simulation testing, sensitivity runs and management strategy evaluation.
 - **Fully Bayesian when you want it:** NUTS through [tmbstan](https://cran.r-project.org/package=tmbstan) on the same model, for final runs and credible intervals.
-- **FLR inside:** inputs and outputs follow [FLR, \@kell2007flr](https://flr-project.org/) conventions (FLQuant, FLIndices, FLPar), so fits plot with ggplotFL, feed `FLRef::plotAdvice()` and plug into mse as an estimator.
+- **FLR inside:** inputs and outputs follow [FLR](https://flr-project.org/) conventions [@kell2007flr] (FLQuant, FLIndices, FLPar), so fits plot with ggplotFL, feed `FLRef::plotAdvice()` and plug into mse as an estimator.
 - **JAGS not required.** Classic JABBA inputs (catch, cpue and se data frames) convert with a helper, so old scripts survive the trip.
 
 Repositories: [JABBA3](https://github.com/Henning-Winker/JABBA3) and [JABBA](https://github.com/jabbamodel/JABBA).
@@ -301,7 +301,7 @@ knitr::kable(data.frame(
 
 - $r$ is the production rate. $K$ is the virgin exploitable biomass.
 - $m$ determines the shape of the curve and hence $B_{\mathrm{MSY}}/K$
-- Each prior mean has CV `r cv`. $B_{\mathrm{MSY}}/K$ is fixed in the Pella model.
+- Each prior mean has CV `r cv`. $B_{\mathrm{MSY}}/K$ is fixed here by choice.
 :::
 :::::
 
@@ -406,13 +406,13 @@ The other slides use the posterior mode, which has no chains. Convergence of the
 
 ```{r jd-conv-fit, include=FALSE}
 fitNuts = jabba3(jbd, pr, mod, engine = "nuts",
-                 nuts = list(chains = 3, iter = 4000, seed = 2026, cores = 3))
+                 nuts = list(chains = 3, iter = 8000, seed = 2026, cores = 3))
 nutsDiag = jb3_nuts_diags(fitNuts)
 ```
 
 ```{r jd-conv-code, echo=TRUE, eval=FALSE}
 fitNuts = jabba3(jbd, pr, mod, engine = "nuts",
-                 nuts = list(chains = 3, iter = 4000, seed = 2026, cores = 3))
+                 nuts = list(chains = 3, iter = 8000, seed = 2026, cores = 3))
 jbplot_nuts(fitNuts, type = "trace", pars = c("logr", "logK", "logq"))
 ```
 
@@ -421,7 +421,7 @@ jbplot_nuts(fitNuts, type = "trace", pars = c("logr", "logK", "logq"))
 ```
 
 ::: caption
-Three chains, 4000 iterations. Maximum $\hat{R}$ is `r fmt(max(nutsDiag$pars$Rhat, na.rm = TRUE), 4)`, minimum bulk effective sample size is `r fmt(min(nutsDiag$pars$ess_bulk, na.rm = TRUE), 0)`, and divergent transitions are `r fitNuts$nuts$divergent`. JABBA3 treats the chains as converged when $\hat{R} < 1.01$, bulk and tail effective sample size exceed 100 per chain, and there are no divergent transitions.
+Three chains, 8000 iterations. Maximum $\hat{R}$ is `r fmt(max(nutsDiag$pars$Rhat, na.rm = TRUE), 4)`, minimum bulk effective sample size is `r fmt(min(nutsDiag$pars$ess_bulk, na.rm = TRUE), 0)`, and divergent transitions are `r fitNuts$nuts$divergent`. JABBA3 treats the chains as converged when $\hat{R} < 1.01$, bulk and tail effective sample size exceed 100 per chain, and there are no divergent transitions.
 :::
 
 ## Internal Diagnostics: Fits to the data {#jd-fit}
@@ -572,9 +572,9 @@ The left plot shows the estimated path of $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm
 
 - Can the model predict index observations it has not seen?
 
-::: diag-later
-### Robustness
+### Robustness {.diag-later}
 
+::: diag-later
 - How close are biomass and fishing mortality to the Operating Model given uncertainty about the stock dynamics?
 :::
 
@@ -1176,7 +1176,7 @@ The example is the base Pella fit to catch and the index, compared with the Fox,
 
 ***Risk equivalence*** requires that advice at each tier carries the same probability of breaching a limit [@fischer2023risk].
 
-- Tiers with less data have more uncertainty, so they need a larger precautionary buffer to keep that probability fixed.
+- Tiers with less data have more uncertainty, so they need a larger precautionary buffer to keep that probability fixed. A more complex model earns a smaller buffer only if it narrows the estimate without adding bias.
 - The SS3 simulation provides a basis for testing risk equivalence across data tiers.
 - For example buffers can be tuned so that each tier meets the same probability of falling below the limit in the **Operating Model**, and the yield forgone measures the value of the missing data.
 
@@ -1264,16 +1264,16 @@ jb3_hindcast(fit, n = 5)$mase           # external
 jabba3(d, pr, jb3_model(shape = "fox")) # robustness: another shape
 ```
 
-Full version: [03_jabba](../../../mystock/03_jabba.Rmd). It also changes $M$, steepness, selectivity and initial biomass. More JABBA3 options are on the last slide.
+Full version: [03_jabba](../../../mystock/03_jabba.Rmd). It also changes $M$, steepness, selectivity and initial biomass. More JABBA3 options are on the last two slides.
 
 ## References {#jd-references}
 
 ::: {#refs}
 :::
 
-## JABBA3
+## JABBA3: more options {#jd-more}
 
-Example: https://github.com/Henning-Winker/JABBA3
+For reference; not covered in the session. Example: https://github.com/Henning-Winker/JABBA3
 
 ::: small
 ```{r, echo=TRUE, eval=FALSE}
@@ -1293,7 +1293,13 @@ jbplot_runs(fit); jbplot_spdiags(fit); jbplot_priorpost(fit)
 # BioProcDyn workflows, automatic or step by step
 wf <- jabba3(d, pr, jb3_model(shape = "fox"), workflow = "tier2", amat = 3)
 jbplot_steps(wf)
+```
+:::
 
+## JABBA3: more options, continued {#jd-more-2}
+
+::: small
+```{r, echo=TRUE, eval=FALSE}
 # BioProcDyn recommended configuration: lag at amat + AR(1) process error (rho = 0.75)
 rec <- jabba3(d, pr, jb3_model(shape = "fox", lag = 3, rho = 0.75))
 
