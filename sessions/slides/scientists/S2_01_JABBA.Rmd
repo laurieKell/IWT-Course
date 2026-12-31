@@ -978,7 +978,13 @@ ppmUpZ = fitPpm(catchUp, zUp$prior)
 
 ## Prior predictive status scenarios, Z prior {#jd-ppm-scen-z}
 
-Each run uses its own catch, and no other data. The last prior is the $Z$ prior in `r yrZ` for that scenario.
+<!--
+Aide memoire
+
+M is the OM's M-at-age (SS3 input), mean ~0.18 over the main fished ages. It's added to F to get Z, then subtracted again, so it cancels and the prior is centred on the true F/Fmsy. With an estimated Z it wouldn't cancel: M is ~2.4 times F, so M 10% too high puts F/Fmsy ~24% too low. A CV of 0.2 would then be too narrow unless it included the uncertainty in M.
+-->
+
+Each run uses its own catch, and no other data. The last prior is the $Z$ prior in `r yrZ` for that scenario. $Z$ is $F + M$ from the **Operating Model**, and the same $M$ is subtracted to obtain $F/F_{\mathrm{MSY}}$, so $M$ has no effect here. With $Z$ estimated from a catch curve or lengths, it would.
 
 ```{r jd-ppm-scen-z-plot, fig.width=10.4, fig.height=5.45}
 stScenZ = rbind(statusOf(ppmZ, "Base"), statusOf(ppmConstZ, "Catch constant"), statusOf(ppmUpZ, "Catch increase"))
