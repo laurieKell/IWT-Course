@@ -69,6 +69,7 @@ data/**
 !data/**/starter.ss
 !data/**/Report.sso
 !data/**/covar.sso
+!data/**/ss3.par
 !data/**/flicc_inputs.rds
 !data/bsh-natl/jabba/
 !data/bsh-natl/jabba/*.csv
