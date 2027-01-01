@@ -693,7 +693,7 @@ ggplot() +
 
 | Question raised by the Kobe framework | Session |
 |:---|:---|
-| What data and models give the status? | [Stock assessment](S1_02_StockAssessment.Rmd) |
+| What data and models give the status? | [Assessment diagnostics](S1_02_AssessmentDiags.Rmd) |
 | What does biology say when data are few, and where do priors come from? | [Life history](S1_03_LifeHistory.Rmd) |
 | How can a method be checked when the truth is not known? | [Operating model](S1_04_OperatingModel.Rmd) |
 | What can be said from catch and an index? | [JABBA](S2_01_JABBA.Rmd) |

@@ -61,7 +61,7 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 | Session | Suggested length | Before this session | Notebooks and slides | Examples |
 |:-----------------|:-----------------|:-----------------|:-----------------|:-----------------|
 | Kobe framework | 75 min | Project setup in the [README](../README.md#getting-started) | [07](../Rmd/07.0_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S1_01_KobeFramework.Rmd) | [01](../examples/01_kobe_status.Rmd), [07](../examples/07_kobe_plot.Rmd) |
-| Stock assessment | 75 min | Kobe framework | [01](../Rmd/01.0_ss-out.Rmd), [slides](slides/scientists/S1_02_StockAssessment.Rmd), [notebook 01 handout](notes/ss3-extracts.md) | [06](../examples/06_cpue_residuals.Rmd) |
+| Stock assessment | 75 min | Kobe framework | [01](../Rmd/01.0_ss-out.Rmd), [slides](slides/scientists/S1_02_AssessmentDiags.Rmd), [notebook 01 handout](notes/ss3-extracts.md) | [06](../examples/06_cpue_residuals.Rmd) |
 | Data-limited life history | 75 min | Stock assessment | [03](../Rmd/03.0_priors.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [03.3](../Rmd/03.3_lh-scores.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) | [03](../examples/03_fishlife_traits.Rmd) |
 | Operating model | 60 min | Stock assessment, and life history | [02](../Rmd/02.0_cond-om.Rmd), [03.2](../Rmd/03.2_bsh-prior.Rmd), [slides](slides/scientists/S1_04_OperatingModel.Rmd) | [02](../examples/02_om_msy.Rmd) |
 | JABBA | 75 min | Life history, and operating model | [04](../Rmd/04.0_jabba.Rmd), [slides](slides/scientists/S2_01_JABBA.Rmd) | [04](../examples/04_jabba_mode.Rmd) |

@@ -77,6 +77,8 @@ data/**
 !data/indonesia/elasmo.csv
 !data/indonesia/elasmo_data.csv
 !data/lhs.RData
+!data/bsh-iotc/diags/ss3diags2.rds
+data/bsh-iotc/diags/*/
 
 # Duplicate IOTC SS3 files dropped at data/ (the stock folder is data/bsh-iotc/)
 /data/BSH_IO_DAT.SS

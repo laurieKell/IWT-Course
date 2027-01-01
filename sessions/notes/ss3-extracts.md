@@ -1,6 +1,6 @@
 # Notebook 01: reading a fitted SS3 assessment
 
-Handout for the stock assessment session ([S1_02](../slides/scientists/S1_02_StockAssessment.Rmd)). It covers how to run [01](../../Rmd/01.0_ss-out.Rmd), what it extracts, and which later notebooks read the files. General instructions are in [Running the notebooks](running-notebooks.md).
+Handout for the stock assessment session ([S1_02](../slides/scientists/S1_02_AssessmentDiags.Rmd)). It covers how to run [01](../../Rmd/01.0_ss-out.Rmd), what it extracts, and which later notebooks read the files. General instructions are in [Running the notebooks](running-notebooks.md).
 
 ## How to run notebook 01
 

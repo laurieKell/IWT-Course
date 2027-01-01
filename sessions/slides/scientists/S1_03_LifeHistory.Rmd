@@ -117,7 +117,7 @@ highRatio = as.character(have$name)[order(-have$lmLmax, as.character(have$name))
 
 ## Aims {#lh-aims}
 
-This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)). Life history is the available record for most of the Indonesian sharks and rays in [03.1](../../../Rmd/03.1_lh-indonesia.Rmd).
+This session follows diagnostics ([S1_02](S1_02_AssessmentDiags.Rmd)). Life history is the available record for most of the Indonesian sharks and rays in [03.1](../../../Rmd/03.1_lh-indonesia.Rmd).
 
 1. **FishLife in ERA and PSA.** Traits and derived rates can inform a productivity ranking.
 2. **Parameters and priors.** The same traits supply surplus-production parameters and a prior.
@@ -711,7 +711,7 @@ The distribution of scores stays on the 1–3 scale. List tertiles move species 
 
 ## Stability of the species order {#lh-robust}
 
-The ranking is stable on this list when a change of method leaves the same reading. This is not the robustness strand, which asks whether the advice holds if the model is wrong ([S1_02](S1_02_StockAssessment.Rmd)). Rank correlation asks whether the species order stays similar. A high correlation means the order stayed similar. The two methods can still give different values.
+The ranking is stable on this list when a change of method leaves the same reading. This is not the robustness strand, which asks whether the advice holds if the model is wrong ([S1_02](S1_02_AssessmentDiags.Rmd)). Rank correlation asks whether the species order stays similar. A high correlation means the order stayed similar. The two methods can still give different values.
 
 ```{r lh-robust-table}
 rateCmp = subset(prod, is.finite(rFishLife) & is.finite(rEuler) & is.finite(rEb))

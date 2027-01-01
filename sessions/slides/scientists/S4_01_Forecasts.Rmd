@@ -50,32 +50,16 @@ suppressPackageStartupMessages({
 })
 
 rd = file.path("..", "..", "..", "data", "bsh-iotc", "RData")
-hasMeta = file.exists(file.path(rd, "metadata.rds"))
-hasPhase = file.exists(file.path(rd, "kobePhase.rds"))
-hasK2j = file.exists(file.path(rd, "kobe2jabba.rds"))
-hasK2i = file.exists(file.path(rd, "kobe2iotc.rds"))
-hasKobe = file.exists(file.path(rd, "kobe.rds"))
-
-meta = if (hasMeta) readRDS(file.path(rd, "metadata.rds")) else NULL
-ph = if (hasPhase) readRDS(file.path(rd, "kobePhase.rds")) else NULL
-k2 = if (hasK2j) readRDS(file.path(rd, "kobe2jabba.rds")) else NULL
-k2i = if (hasK2i) readRDS(file.path(rd, "kobe2iotc.rds")) else NULL
-kb = if (hasKobe) readRDS(file.path(rd, "kobe.rds")) else NULL
+meta = readRDS(file.path(rd, "metadata.rds"))
+k2 = readRDS(file.path(rd, "kobe2jabba.rds"))
+k2i = readRDS(file.path(rd, "kobe2iotc.rds"))
+kb = readRDS(file.path(rd, "kobe.rds"))
+cloud = readRDS(file.path(rd, "kobePhase.rds"))$kobeCloud
 
 fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
 fmtT = function(x) format(round(as.numeric(x)), big.mark = ",", scientific = FALSE, trim = TRUE)
 
-kbEnd = NULL
-if (!is.null(kb) && !is.null(meta)) {
-  kbEnd = kb[kb$year == meta$endyr, ]
-  if (nrow(kbEnd)) kbEnd = kbEnd[nrow(kbEnd), ] else kbEnd = NULL
-}
-
-cloud = NULL
-if (!is.null(ph) && !is.null(ph$kobeCloud)) {
-  cloud = ph$kobeCloud
-  cloud = cloud[is.finite(cloud$stock) & is.finite(cloud$harvest), ]
-}
+kbEnd = kb[kb$year == meta$endyr, ]
 
 plotK2 = function(km, ylab) {
   yrs = setdiff(names(km), "scenario")
@@ -99,15 +83,11 @@ plotK2 = function(km, ylab) {
     theme_minimal(11) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
-
-hasFmat = !is.null(k2) && is.list(k2) && is.data.frame(k2$f) &&
-  all(c("F=0", "F=Fmsy") %in% as.character(k2$f$scenario))
-hasCatch = !is.null(k2i) && is.list(k2i) && is.data.frame(k2i$pooled)
 ```
 
 ## Status first, then the forecast {#fc-status}
 
-A forecast starts from the current Kobe point. Indian Ocean SS3 [@rice2025ss3] in `r if (!is.null(meta)) meta$endyr else "the end year"`: $B/B_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$stock) else "—"`, $F/F_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$harvest) else "—"`.
+A forecast starts from the current Kobe point. Indian Ocean SS3 [@rice2025ss3] in `r meta$endyr`: $B/B_{\mathrm{MSY}}$ `r fmt(kbEnd$stock)`, $F/F_{\mathrm{MSY}}$ `r fmt(kbEnd$harvest)`.
 
 - The phase plot answers where the stock is now [@iotc2014kobe].
 - The strategy matrix answers what happens under a stated catch or $F$.
@@ -142,40 +122,34 @@ knitr::purl("Rmd/07.1_kobe-bsh-io.Rmd", output = "scripts/07.1_kobe-bsh-io.R")
 | Constant-catch advice | Kobe II matrix | `kobe2iotc.rds` `$pooled` |
 | Biomass trajectories | `jbplot_projection` in `07.1` | No trajectory cache. Open the knitted notebook |
 
-If a cache is missing, that plot is omitted. The published advice text still stands.
-
 ## MVLN status cloud from the cache {#fc-mvln}
 
 `kobePhase.rds` stores terminal-year joint draws: `iter`, `year`, `stock` ($B/B_{\mathrm{MSY}}$), `harvest` ($F/F_{\mathrm{MSY}}$). That is the status cloud `07.1` redraws from the SS3 report when covariance is present [@kell2023kobe].
 
 ```{r mvln-plot, echo=FALSE, fig.width=7.2, fig.height=4.6}
-if (is.null(cloud) || !nrow(cloud)) {
-  cat("kobePhase.rds has no Kobe cloud, so the MVLN plot is omitted.\n")
-} else {
-  xmax = max(3, stats::quantile(cloud$stock, 0.995, na.rm = TRUE) * 1.05)
-  ymax = max(2.2, stats::quantile(cloud$harvest, 0.995, na.rm = TRUE) * 1.05)
-  bg = data.frame(
-    xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
-    ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
-    fill = c("#f5b7b1", "#f5cba7", "#f9e79f", "#abebc6"))
-  ggplot() +
-    geom_rect(
-      data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-      fill = bg$fill, colour = NA, alpha = 0.7) +
-    geom_hline(yintercept = 1, linetype = 2, linewidth = 0.4) +
-    geom_vline(xintercept = 1, linetype = 2, linewidth = 0.4) +
-    geom_point(data = cloud, aes(stock, harvest), colour = "#1b4f72", alpha = 0.28, size = 1.1) +
-    coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
-    labs(
-      title = paste("MVLN Kobe cloud,", unique(cloud$year)[1]),
-      x = expression(B / B[MSY]), y = expression(F / F[MSY])) +
-    theme_bw(base_size = 13) +
-    theme(panel.grid.minor = element_blank(), plot.title = element_text(face = "bold"))
-}
+xmax = max(3, stats::quantile(cloud$stock, 0.995, na.rm = TRUE) * 1.05)
+ymax = max(2.2, stats::quantile(cloud$harvest, 0.995, na.rm = TRUE) * 1.05)
+bg = data.frame(
+  xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
+  ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
+  fill = c("#f5b7b1", "#f5cba7", "#f9e79f", "#abebc6"))
+ggplot() +
+  geom_rect(
+    data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+    fill = bg$fill, colour = NA, alpha = 0.7) +
+  geom_hline(yintercept = 1, linetype = 2, linewidth = 0.4) +
+  geom_vline(xintercept = 1, linetype = 2, linewidth = 0.4) +
+  geom_point(data = cloud, aes(stock, harvest), colour = "#1b4f72", alpha = 0.28, size = 1.1) +
+  coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
+  labs(
+    title = paste("MVLN Kobe cloud,", unique(cloud$year)[1]),
+    x = expression(B / B[MSY]), y = expression(F / F[MSY])) +
+  theme_bw(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), plot.title = element_text(face = "bold"))
 ```
 
 ::: caption
-`r if (!is.null(cloud) && nrow(cloud)) paste0(nrow(cloud), " draws. Median B/Bmsy ", fmt(median(cloud$stock)), ", median F/Fmsy ", fmt(median(cloud$harvest)), ". Share in the green cell: ", fmt(100 * mean(cloud$stock >= 1 & cloud$harvest <= 1), 0), "%.") else "Cloud cache missing."`
+`r paste0(nrow(cloud), " draws. Median B/Bmsy ", fmt(median(cloud$stock)), ", median F/Fmsy ", fmt(median(cloud$harvest)), ". Share in the green cell: ", fmt(100 * mean(cloud$stock >= 1 & cloud$harvest <= 1), 0), "%.")`
 :::
 
 ## How to read the cloud {#fc-read-cloud}
@@ -191,14 +165,10 @@ if (is.null(cloud) || !nrow(cloud)) {
 `07.1` plots projected $B/B_{\mathrm{MSY}}$ under $F = 0$ and $F = F_{\mathrm{MSY}}$. No trajectory object is saved. The strategy matrix for those two $F$ scenarios is cached as `kobe2jabba.rds` `$f`, with cells equal to P(green) in percent of draws [@walterwinker2020k2sm].
 
 ```{r f-matrix, echo=FALSE, fig.width=8.6, fig.height=3.6}
-if (!hasFmat) {
-  cat("kobe2jabba.rds does not contain the F=0 / F=Fmsy matrix, so that plot is omitted. Notebook 07.1 produces the projection.\n")
-} else {
-  print(plotK2(k2$f, "F scenario"))
-}
+plotK2(k2$f, "F scenario")
 ```
 
-`r if (hasFmat) paste0("Cached P(green) in ", names(k2$f)[ncol(k2$f)], ": F=0 is ", k2$f[k2$f$scenario == "F=0", ncol(k2$f)], "%; F=Fmsy is ", k2$f[k2$f$scenario == "F=Fmsy", ncol(k2$f)], "%.") else "F-scenario cache missing."`
+`r paste0("Cached P(green) in ", names(k2$f)[ncol(k2$f)], ": F=0 is ", k2$f[k2$f$scenario == "F=0", ncol(k2$f)], "%; F=Fmsy is ", k2$f[k2$f$scenario == "F=Fmsy", ncol(k2$f)], "%.")`
 
 Read the rows as two harvest options, and the columns as years. A high P(green) under $F = F_{\mathrm{MSY}}$ is a statement about that $F$, not about a named TAC.
 
@@ -207,15 +177,11 @@ Read the rows as two harvest options, and the columns as years. A high P(green) 
 Advice to a commission is usually a catch, not an $F$. `kobe2iotc.rds` `$pooled` is a constant-catch matrix: scenarios 0 to 60,000 t, years 2024–2033, cells P(green). SS3 and JABBA enter with equal weights.
 
 ```{r catch-matrix, echo=FALSE, fig.width=8.8, fig.height=4.4}
-if (!hasCatch) {
-  cat("kobe2iotc.rds has no pooled catch matrix, so that plot is omitted.\n")
-} else {
-  print(plotK2(k2i$pooled, "Catch (t)"))
-}
+plotK2(k2i$pooled, "Catch (t)")
 ```
 
 ::: caption
-Cells are P(green): biomass at least $B_{\mathrm{MSY}}$ and $F$ at most $F_{\mathrm{MSY}}$. `r if (hasCatch) paste0("Mean of the slide catch levels stored with the matrix: ", fmtT(k2i$catchMean), " t.") else ""`
+Cells are P(green): biomass at least $B_{\mathrm{MSY}}$ and $F$ at most $F_{\mathrm{MSY}}$. `r paste0("Mean of the slide catch levels stored with the matrix: ", fmtT(k2i$catchMean), " t.")`
 :::
 
 ## How to read a Kobe II cell {#fc-read-k2}

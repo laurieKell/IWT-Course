@@ -38,7 +38,7 @@ Open `IWT-Course.Rproj`. In each notebook change one line, `stockDir = "example"
 
 | Step | Question | Needs | Session |
 |:---|:---|:---|:---|
-| [01_data](01_data.Rmd) | Are the data ready? | Any | [Stock assessment](../sessions/slides/scientists/S1_02_StockAssessment.Rmd) |
+| [01_data](01_data.Rmd) | Are the data ready? | Any | [Stock assessment](../sessions/slides/scientists/S1_02_AssessmentDiags.Rmd) |
 | [02_prior](02_prior.Rmd) | What does life history say about productivity? | `lifehistory.csv` | [Life history](../sessions/slides/scientists/S1_03_LifeHistory.Rmd) |
 | [03_jabba](03_jabba.Rmd) | Where is the stock, from catch and an index? | `catch.csv`, `index.csv` | [JABBA](../sessions/slides/scientists/S2_01_JABBA.Rmd) |
 | [04_flicc](04_flicc.Rmd) | What do the lengths say? | `lengths.csv` | [FLicc](../sessions/slides/scientists/S2_02_FLicc.Rmd) |

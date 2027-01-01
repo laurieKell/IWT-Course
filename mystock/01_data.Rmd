@@ -1,6 +1,6 @@
 ---
 title: "Step 1. Check the data"
-subtitle: "Goes with the stock assessment slides, S1_02"
+subtitle: "Goes with the diagnostics slides, S1_02"
 output:
   html_document:
     math_method: mathml

@@ -26,7 +26,7 @@ execute:
 
 ## Why an operating model
 
-This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)) and data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)).
+This session follows diagnostics ([S1_02](S1_02_AssessmentDiags.Rmd)) and data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)).
 
 An **operating model** (OM) is a population that can be projected. In this course the OM is the blue shark assessment, rewritten so that later notebooks can treat it as known truth [@kell2007flr; @methot2013ss3].
 

@@ -1,0 +1,451 @@
+---
+title: "Assessment Diagnostics"
+subtitle: "Scientists. Stock Assessment"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Aims {#cs-aim}
+
+Stock assessment advice ([S1_01](S1_01_KobeFramework.Rmd)) is mainly based on models fitted to data. Before a model is used for advice, diagnostics are required to check that estimates of stock status and reference points are reliable, and that the advice based on them is robust.
+
+In this session we
+
+1. introduce `ss3diags2` [@ss3diags2], diagnostics for Stock Synthesis assessments, with the SS3 assessment of Indian Ocean blue shark [@methot2013ss3; @rice2025ss3; @iotc2025bsh],
+2. show how three strands of diagnostics extend them, to check that advice is robust, and
+3. apply the same approach to data-moderate and data-limited assessments.
+
+The cookbook of @carvalho2021cookbook was developed for integrated models such as stock synthesis [SS3,@methot2013ss3], and mainly considers the internal strand. The same approach can be applied to data-moderate assessments with JABBA ([S2_01](S2_01_JABBA.Rmd)) [@winker2018jabba], and data-limited assessments with FLicc ([S2_02](S2_02_FLicc.Rmd)) [@flicc].
+
+Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center")
+```
+
+```{r libraries, echo=FALSE}
+suppressPackageStartupMessages(suppressWarnings({
+  library(FLCore)
+  library(ss3diags2)
+  library(ggplot2)
+}))
+
+# SS3 base case, read from the Report.sso and covar.sso in the repository
+ssDir = file.path("..", "..", "..", "data", "bsh-iotc")
+jbRho<-function(q) {
+  m = ss3_mohn(strands$jabbaRetro[["JABBA, Schaefer"]], q)
+  fmt(m$rho[m$peel == "Combined"])
+}
+fitIdx = c("S1_JPN", "S3_EU_ESP", "S4_TWN")
+ss3 = suppressMessages(r4ss::SS_output(
+  ssDir, covar = TRUE, forecast = FALSE, verbose = FALSE, printstats = FALSE, warn = FALSE))
+ss3Stk = ss3stk(ss3, output = "iters", iters = 1000)
+ss3End = attr(ss3Stk, "mle")
+ss3End = ss3End[ss3End$year == ss3$endyr, ]
+
+# hindcast and alternative runs, from scripts/run-ss3-diags.R and run-ss3-ensemble.R
+strands = readRDS(file.path(ssDir, "diags", "ss3diags2.rds"))
+
+fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
+fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+```
+
+## What a data-rich assessment does {#cs-what}
+
+A data-rich assessment estimates the past and present state of a stock from catch, abundance indices and composition data [@methot2013ss3]. For Indian Ocean blue shark this is SS3 [@rice2025ss3; @taylor2021r4ss].
+
+```{r data-plot, echo=FALSE, fig.width=8.8, fig.height=3.5}
+ss3plot_data(ss3_catch(ss3), ss3_indices(ss3), strands$len, text = FALSE) +
+  theme_ss3(11)
+```
+
+The model estimates biomass, fishing mortality, recruitment, and selectivity through time. Status is then read against reference points. Class reads the fitted assessment, and does not rerun it.
+
+::: caption
+Point size: catch, index precision, and length sample size. Seven indices are in the report; the base case is fitted to `S1_JPN`, `S3_EU_ESP` and `S4_TWN`.
+:::
+
+## ss3diags2: from an SS3 report to diagnostics {#cs-pkg}
+
+[`ss3diags2`](https://github.com/Henning-Winker/ss3diags2) succeeds `ss3diags`, the package behind the cookbook [@carvalho2021cookbook]. It takes the report read by `r4ss` [@taylor2021r4ss], and returns FLR objects [@kell2007flr] and plots.
+
+```r
+ss3 = r4ss::SS_output("data/bsh-iotc")                 # the fitted assessment
+
+ss3plot_catch(ss3_catch(ss3))                          # data
+ss3plot_indices(ss3_indices(ss3))
+ss3plot_kobe(ss3stk(ss3, output = "iters"))            # status, with uncertainty
+
+ss3plot_runs(ss3_iresid(ss3))                          # residuals
+
+retro = c(list(ss3), peels)                            # with one to five years removed
+ss3plot_retro(ss3_retro(retro))                        # retrospective
+ss3plot_hcxval(ss3_hindcast(retro))                    # hindcast
+```
+
+- No model is refitted in R. The runs with years removed are made beforehand in SS3.
+- The objects are FLR objects, so several of the same functions work for other models.
+
+## Catch: Indian Ocean blue shark {#cs-catch}
+
+This is the reconstructed catch used in the assessment, which is not the same series as the nominal catch. The difference between them is used later as an External diagnostic, of the scale of the removals [@rice2025catch; @iotc2025bsh].
+
+```{r catch-plot, echo=FALSE, fig.width=8.8, fig.height=3.8}
+ss3plot_catch(ss3_catch(ss3)) +
+  theme_ss3(13)
+```
+
+::: caption
+Catch by fleet. Assessment catch: `r paste0(fmtT(sum(sapply(ss3_catch(ss3), function(x) sum(x[, ac(ss3$endyr)], na.rm = TRUE)))), " t in ", ss3$endyr)`. Nominal catch in the 2025 summary is about 9,500 t [@iotc2025bsh].
+:::
+
+## CPUE: the indices the assessment used {#cs-cpue}
+
+These are the observed indices, before any fit. The later JABBA example uses `S1_JPN`, `S3_EU_ESP` and `S4_TWN` [@iotc2025bsh].
+
+```{r cpue-plot, echo=FALSE, fig.width=8.8, fig.height=3.4}
+ss3plot_indices(ss3_indices(ss3, fleets = fitIdx), ncol = 3) +
+  theme_ss3(13) +
+  theme(legend.position = "none")
+```
+
+Read the figure as data: coverage, gaps, and whether the three series tell the same story. If they conflict, no single model can fit them all well. The runs plots show the residuals from the fit to these series.
+
+::: caption
+Points: observed CPUE. Lines: 95% interval from the input standard errors.
+:::
+
+## Status from the fitted assessment {#cs-status}
+
+The assessment reports a history of biomass and fishing mortality, and status relative to MSY reference points, with its uncertainty [@iotcstatus; @iotc2025bsh].
+
+```{r kobe-plot, echo=FALSE, fig.width=8.8, fig.height=3.5}
+set.seed(1)
+ss3plot_kobe(ss3Stk)
+```
+
+Indian Ocean SS3 in `r ss3$endyr`: $B/B_{\mathrm{MSY}}$ `r fmt(ss3End$stock)`, $F/F_{\mathrm{MSY}}$ `r fmt(ss3End$harvest)`. These match the published summary [@iotc2025bsh]. The Commission has not adopted reference points or a harvest control rule for IOTC sharks.
+
+::: caption
+Line: maximum-likelihood estimates, from the square to the triangle. Points: 1,000 draws for the end year from the multivariate lognormal approximation, with 50, 80 and 95% contours. Legend: share of draws in each quadrant.
+:::
+
+## Three strands of diagnostics {#cs-strands}
+
+An assessment has to be credible, and its conclusions robust. No single diagnostic can show this, and the evidence can be considered under three strands [@kellcardinale2026strands].
+
+- **Internal:** is the model consistent with its own data, without patterns in the residuals, and are its estimates stable as years are added?
+- **External:** does it agree with information it did not use? Can it predict withheld observations, and does it agree with biological and fishery knowledge.
+- **Robustness:** do the management conclusions hold under alternative plausible hypotheses?
+
+A hypothesis is **plausible** if it is supported by evidence, is biologically and logically coherent, and is not contradicted by the data.
+
+## How the strands extend ss3diags2 {#cs-extend}
+
+| Strand | In `ss3diags2` | What the strand adds |
+|:-----------|:-----------------------------|:----------------------------------|
+| **Internal** | Runs tests, length residuals, retrospective | Convergence, jitter and self-tests, which need more SS3 runs |
+| **External** | Hindcast, scored by MASE | Evidence the model did not use: life history, indices left out of the fit, nominal catch |
+| **Robustness** | Scorecards and ensembles of models | Which alternatives are plausible, and whether the advice changes |
+
+The package produces the evidence. The strands show what is missing.
+
+## Internal
+
+Internal diagnostics ask whether the fitted assessment describes its own data.
+
+- Convergence:
+- Residuals: runs tests
+- What the data inform: what was fixed? i.e. steepness ($h$) of the stock recruitment relationship, natural mortality ($M$), selectivity, and catchability ($q$).
+- Retrospective patterns: systematic shifts in spawning biomass and fishing mortality as recent years of data are removed.
+- Process Error: residuals against the predicted production.
+
+## Internal: CPUE residuals {#cs-resid}
+
+The runs test asks whether the residuals are random in sign over time. Fewer changes of sign than expected by chance are evidence of a pattern that the model has not explained. The log residuals are for the three CPUE series used in the later JABBA example, and are read from the fitted assessment.
+
+```{r resid-plot, echo=FALSE, fig.width=8.8, fig.height=3.8}
+ss3plot_runs(ss3_iresid(ss3)[fitIdx], ncol = 3) +
+  theme_ss3(13)
+```
+
+The test detects pattern, not size: a close fit can fail, and a noisy one can pass.
+
+::: caption
+Runs test by index, one-sided for too few runs. Green: p at least 0.05. Red: p below 0.05. The shaded band is the three-sigma limit, and a red point is a residual outside it [@carvalho2021cookbook].
+:::
+
+## Internal: retrospective {#cs-retro}
+
+One to five years of data are removed, and the model is refitted. Mohn's $\rho$ is the mean relative change in the last year of each fit.
+
+```{r retro-plot, echo=FALSE, fig.width=8.8, fig.height=3.5}
+ss3plot_retro(strands$retro, type = c("B/Btgt", "F/Ftgt"), fcast = FALSE) +
+  theme_ss3(13) +
+  guides(colour = guide_legend(nrow = 1))
+```
+
+Both values are within −0.15 to 0.20, the range often used for long-lived species [@hurtadoferro2015retro]. A retrospective compares the model with itself, so a stable estimate can still be wrong.
+
+::: caption
+Black: fit to all years, with its 95% interval. Coloured: fits with years removed, labelled by the last year of data.
+:::
+
+## External {#cs-external}
+
+External diagnostics ask whether the assessment agrees with evidence outside the likelihood.
+
+- Life-history priors: compared with the assessment harvest rate.
+- Model Ensembles: A second method on the same catch and CPUE, such as JABBA beside SS3.
+- Nominal catch: set beside the reconstructed catch used in the assessment.
+- Hindcast: of an index year that was withheld from the fit.
+
+## External: hindcast {#cs-hindcast}
+
+Recent years are removed, the model is refitted, and the next year's CPUE is predicted. MASE is the prediction error relative to a naive forecast, that next year is the same as this year. Below 1, the model has prediction skill [@kell2021validation].
+
+```{r hindcast-plot, echo=FALSE, fig.width=8.8, fig.height=3.1}
+ss3plot_hcxval(strands$hc, ncol = 3, text = FALSE) +
+  labs(y = "CPUE") +
+  theme_ss3(13) +
+  guides(colour = guide_legend(nrow = 1))
+```
+
+Fit and prediction are different tests: S1_JPN passes the runs test, but has the largest MASE.
+
+::: caption
+White points and grey band: observed CPUE and 95% interval. Black line: fit to all years. Coloured lines: fits with one to five years removed, and dashed to the prediction. Large and small coloured points: observed and predicted values for the year ahead.
+:::
+
+## Robustness {#cs-robustness}
+
+Robustness asks whether the advice holds under a stated alternative.
+
+- Does the status cell stay the same when the catch series changes?
+- Do SS3 and JABBA agree on the quadrant?
+- Do the projections stay in the same reading under a catch multiplier?
+- Does a change in growth, maturity, or $M$ move $F_{\mathrm{MSY}}$ or the advice?
+
+For this stock, the catch series is the advice driver. The assessment is in the green cell, and the 2025 advice is still no increase in catch until the catch series is revised [@iotc2025bsh].
+
+## Robustness: alternative assumptions {#cs-alternatives}
+
+One assumption is changed at a time, and then the model itself. The question is whether the conclusion changes, not which run fits best.
+
+```{r robust-plot, echo=FALSE, fig.width=8.8, fig.height=3.9}
+ss3plot_ensemble(
+  strands$ens, type = c("B/Btgt", "F/Ftgt"), joint = FALSE, text = FALSE,
+  colours = c("black", ss3cols(length(strands$ens) - 1))) +
+  theme_ss3(13) +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+The estimates move, but the conclusion holds: every median is above $B_{\mathrm{MSY}}$ and below $F_{\mathrm{MSY}}$. In 2023, only the interval for JABBA with a Schaefer curve reaches $F_{\mathrm{MSY}}$.
+
+::: caption
+Lines: medians, with the SS3 base case in black. Bands: 60 and 90% intervals. The alternatives illustrate the method. For advice, each would first have to be shown to be plausible. "Catch falling to nominal" is hypothetical: the base catch to 1990, then a linear change in the ratio to 9,500 t in 2023.
+:::
+
+## The same approach with less data {#cs-less}
+
+| | Data-rich: SS3 | Data-moderate: JABBA | Data-limited: FLicc |
+|:------------|:---------------------|:---------------------|:---------------------|
+| **Data** | Catch, CPUE, lengths | Catch, CPUE | Lengths |
+| **Internal** | Convergence, runs tests, length residuals, retrospective | Convergence, runs tests, retrospective | Convergence, observed and fitted lengths |
+| **External** | Hindcast of CPUE and lengths | Hindcast of CPUE | Prediction of a period left out |
+| **Robustness** | $M$, steepness, catch, another model | Production function, priors, initial depletion | $M$, $L_\infty$, selectivity, sample size |
+
+The questions are the same. With less data more is assumed, so External and Robustness matter more.
+
+Full examples: JABBA [@winker2018jabba] in [S2_01](S2_01_JABBA.Rmd), and FLicc [@flicc] in [S2_02](S2_02_FLicc.Rmd).
+
+## Data-moderate: JABBA residuals {#cs-jabba}
+
+JABBA is fitted to the same catch and the same three indices, and its residuals go to the same runs test.
+
+```{r jabba-runs, echo=FALSE, fig.width=8.8, fig.height=3.5}
+ss3plot_runs(strands$jabbaRes[["JABBA, Schaefer"]], ncol = 3) +
+  theme_ss3(13)
+```
+
+- S3_EU_ESP fails in both models. That points to the index, or to an assumption they share.
+- Mohn's $\rho$ is `r jbRho("B/Btgt")` for $B/B_{\mathrm{MSY}}$ and `r jbRho("F/Ftgt")` for $F/F_{\mathrm{MSY}}$, closer to zero than for SS3.
+
+::: caption
+Schaefer production function, fitted from 2001. The SS3 residuals for S1_JPN start in 1994, so those two p-values are not for the same years.
+:::
+
+## Data-moderate: JABBA hindcast {#cs-jabba-hc}
+
+The next year's CPUE is predicted after one to five years are removed, as for SS3.
+
+```{r jabba-hindcast, echo=FALSE, fig.width=8.8, fig.height=3.5}
+ss3plot_hcxval(strands$jabbaHc[["JABBA, Schaefer"]], ncol = 3, text = FALSE) +
+  theme_ss3(13) +
+  guides(colour = guide_legend(nrow = 1))
+```
+
+MASE is lower than for SS3, but still above 1. The model with less data predicts these indices no worse, which is not evidence that its status is right.
+
+::: caption
+Symbols as in the SS3 hindcast. The JABBA intervals use its estimated observation error, so they differ from those for SS3.
+:::
+
+## Data-moderate: JABBA, alternative assumptions {#cs-jabba-alt}
+
+One assumption is changed at a time, as for SS3. For JABBA these are the production function, the priors for $r$ and $K$, initial depletion, and catch.
+
+```{r jabba-robust, echo=FALSE, fig.width=8.8, fig.height=3.9}
+ss3plot_ensemble(
+  strands$jabbaEns, type = c("B/Btgt", "F/Ftgt"), joint = FALSE, text = FALSE,
+  colours = c("black", ss3cols(length(strands$jabbaEns) - 1))) +
+  theme_ss3(13) +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+Every median is above $B_{\mathrm{MSY}}$ and below $F_{\mathrm{MSY}}$, as for SS3. The production function changes $B/B_{\mathrm{MSY}}$ most, and it is assumed, not estimated.
+
+::: caption
+Lines: medians, base case in black. Bands: 60 and 90% intervals. Base: $r$ 0.267, $K$ prior 8 x maximum catch, initial depletion 0.9. In SS3, SSB in 2001 is 0.71 of virgin. Catch is the SS3 alternative. Each would first have to be shown to be plausible.
+:::
+
+## Data-limited: FLicc, observed and fitted lengths {#cs-flicc}
+
+FLicc is fitted to female lengths from one longline fleet, 2014 to 2023, with $M$, growth and maturity fixed.
+
+```{r flicc-plot, echo=FALSE, fig.width=8.8, fig.height=2.9}
+ss3plot_comps(strands$fliccLen$obs, fit = strands$fliccLen$exp,
+              type = "annual", ncol = 5, text = FALSE) +
+  labs(x = "Length (cm)") +
+  theme_ss3(13) +
+  theme(legend.position = "none")
+```
+
+- **Internal:** the fit converges, but the fitted lengths barely change while the data shift between years. Sampling, selectivity, or a stock not in equilibrium could cause this, and lengths alone cannot separate them.
+- **External:** the high SPR agrees with SS3, but SS3 uses the same lengths and life history.
+
+::: caption
+Bars: observed. Line: fitted. One-step-ahead residuals [@trijoulet2023osa] are not shown, because their test depends on the assumed sample size: it passes at 50 a year and fails at 500, the value used here.
+:::
+
+## Data-limited: FLicc, alternative assumptions {#cs-flicc-alt}
+
+The fixed inputs, and the assumed sample size, are changed one at a time.
+
+```{r flicc-robust, echo=FALSE, fig.width=8.8, fig.height=2.8}
+p = ss3plot_flqs(strands$fliccSpr, text = FALSE)
+# the line at 1 has no data for SPR, and stops the plot
+p$layers = Filter(function(l) !inherits(l$geom, "GeomHline"), p$layers)
+p + geom_hline(yintercept = 0.4, linetype = 2, colour = "darkgreen") +
+  facet_grid(. ~ quant) +
+  coord_cartesian(ylim = c(0.25, 1)) +
+  labs(y = "SPR") +
+  theme_ss3(12) +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+- SPR stays above 0.4, but its value depends on $M$ and $L_\infty$, which the lengths do not estimate here, and on the sample size. A conclusion far from the target can hold when the estimate does not.
+- With $L_\infty$ 10% lower SPR is close to 1, and the fit gives a convergence warning. With domed selectivity it does not converge.
+
+::: caption
+Lines: medians. Bands: 50 and 90% intervals from the standard error of log SPR, cut at 1. Dashed: SPR of 0.4, a common target. The alternatives illustrate the method, and each would first have to be shown to be plausible.
+:::
+
+## Where the IOTC sharks sit {#cs-iotc-table}
+
+IOTC manages several oceanic sharks. Two have quantitative assessments with $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ [@iotc2025bsh; @iotcstatus].
+
+::: smaller
+| Stock | Assessment now | Status product |
+|:---------------------|:-------------------------|:----------------------|
+| Blue shark | SS3 base case; JABBA sensitivities. Catch and CPUE 1950–2023 | $F/F_{\mathrm{MSY}}$ 0.39; $B/B_{\mathrm{MSY}}$ 2.22 |
+| Shortfin mako | JABBA ensemble, nine models, data to 2022 | $F/F_{\mathrm{MSY}}$ 1.53; $B/B_{\mathrm{MSY}}$ 0.96 |
+| Silky shark | 2018 preliminary assessment, too uncertain to use | Unknown |
+| Oceanic whitetip, hammerhead, threshers, porbeagle | 2018 ecological risk assessment [@murua2018era] | Unknown. Retention bans or cautious reporting |
+:::
+
+Blue shark is the data-rich assessment. Shortfin mako is a biomass assessment. The other stocks stay on ranking or an unused preliminary assessment. An ERA rank is not a Kobe point [@hobday2011eraf; @patrick2009psa].
+
+## How the course uses the fitted assessment {#cs-use}
+
+The scientist sessions fit simpler methods and check them against the data-rich assessment [@kell2021validation].
+
+```         
+SS3 folder  →  01 reads Report.sso  →  flstock, flsr, kobe, cpue, lengths
+                 →  03 life history and priors
+                 →  02 conditions the OM
+                      →  04 JABBA, 05 FLicc, 06 diagnostics, 07–08 advice
+```
+
+- [01](../../../Rmd/01.0_ss-out.Rmd) extracts the catch, indices, lengths, and status, using `ss3om` [@ss3om] and `sstruth` [@sstruth]. See the [notebook 01 handout](../../notes/ss3-extracts.md).
+- [02](../../../Rmd/02.0_cond-om.Rmd) conditions an FLR operating model [@kell2007flr], the known stock that JABBA and FLicc are scored against. JABBA sees its catch and an index, FLicc its lengths.
+- ICCAT blue shark, the same species under another commission, is the methods check [@courtney2023ss3natl; @cardoso2023ss3satl]. North Atlantic status is near the reference point, and South Atlantic status is on the other side of both axes [@iccat2024bsh]. Each ocean has its own advice.
+
+## In class {#cs-class}
+
+1.  Name the three diagnostic strands, and give one Internal, one External, and one Robustness check for blue shark.
+2.  Name what a data-rich assessment uses, and what status product it reports.
+3.  Walk the IOTC table. Name the method and the product for one stock that is not blue shark.
+4.  Open [01](../../../Rmd/01.0_ss-out.Rmd). Confirm that `data/bsh-iotc/Report.sso` is present. If `RData/` is empty, knit `01` first.
+5.  Read catch, CPUE, the residuals, and the Kobe track from the fitted assessment. Say which of those series a JABBA fit would see, and which series is the truth check.
+
+Assisted R is enough. The notebooks hide the code; the objects and the figures are the product.
+
+## Summary {#cs-summary}
+
+- `ss3diags2` turns an SS3 report into residual, retrospective, and hindcast diagnostics.
+- The three strands extend these to independent evidence, and to whether the advice changes under plausible alternatives.
+- For Indian Ocean blue shark the retrospective is acceptable, but no index is predicted better than by a naive forecast. The status quadrant holds under the alternatives shown.
+- The same questions apply to JABBA and FLicc, with different data and checks.
+- Next is data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)), then the operating model ([S1_04](S1_04_OperatingModel.Rmd)).
+
+## Research questions {#cs-rq}
+
+1.  **Diagnostics and advice.** Which diagnostics predict poor advice, not just poor fit? Simulate stocks with known status, then ask which failed test goes with the wrong Kobe quadrant.
+2.  **Hindcast length.** How many years must be held out before a hindcast can tell two models apart, given a short and noisy index?
+3.  **Wrong catch.** If catch is under-reported, and the amount changes over time, which strand shows it first? The Indian Ocean blue shark catch series is a test case.
+
+## Try it on your stock {#cs-try .try}
+
+Check catch, index, lengths and life history before fitting anything.
+
+``` r
+setwd("mystock")                        # from the project folder
+source("../methods/my-stock.R")
+my = readMyStock("example")             # then the name of your own folder
+
+checkMyStock(my)                        # "ok", "look" or "fix" for each check
+plot(catch ~ year, my$catch, type = "h")
+matplot(my$index$year, my$index[-1], type = "b", pch = 1)
+```
+
+Full version: [01_data](../../../mystock/01_data.Rmd). The layout of the files, and what to collect: [mystock](../../../mystock/README.md). Index residuals: [06](../../../examples/06_cpue_residuals.Rmd).
+
+## References {#cs-bibliography}
+
+::: {#refs}
+:::
