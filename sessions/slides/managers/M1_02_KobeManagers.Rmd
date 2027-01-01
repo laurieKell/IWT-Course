@@ -25,7 +25,7 @@ execute:
 
 ## Why a shared picture
 
-The tuna RFMOs use the Kobe framework so that status and the outcome of management can be shown on one page ([@iotc2015kobe]; [@iotc2014kobe]).
+The tuna RFMOs use the Kobe framework so that status and the outcome of management can be shown on one page [@iotc2015kobe; @iotc2014kobe; @restrepo2016strategies].
 
 - Scientists estimate status, run forecasts, and show uncertainty.
 - The Commission chooses reference points and the action.
@@ -65,9 +65,9 @@ if (hasKobe) {
 - **Horizontal:** biomass relative to B~MSY~. Values above 1 mean biomass is at least the MSY level.
 - **Vertical:** fishing mortality relative to F~MSY~. Values below 1 mean fishing is at most the MSY rate.
 
-A point on the plot is the most recent year. A cloud around that point is uncertainty. A track is the history.
+A point on the plot is the most recent year. A cloud around that point is uncertainty [@winker2019kobe]. A track is the history.
 
-Blue shark 2025: cSB/SB~MSY~ 2.22 (1.76–2.68) and F/F~MSY~ 0.39 (0.21–0.57) ([@iotc2025bsh]).
+Blue shark 2025: cSB/SB~MSY~ 2.22 (1.76–2.68) and F/F~MSY~ 0.39 (0.21–0.57) [@iotc2025bsh].
 
 Shortfin mako 2025: B/B~MSY~ 0.96 (0.58–1.41) and F/F~MSY~ 1.53 (0.65–3.71).
 
@@ -174,7 +174,7 @@ The Scientific Committee:
 - Reviews the assessment or the ecological risk assessment.
 - Reports status relative to B~MSY~ and F~MSY~ where those estimates exist.
 - States uncertainty.
-- Writes the advice line on the executive summary.
+- Writes the advice line on the executive summary [@iotcstatus].
 
 For sharks, that advice currently includes catch restraint, catch caps with a probability, retention bans, and requests to reduce mortality after capture. The Committee does not adopt the measure. The Commission does.
 
@@ -187,14 +187,14 @@ The Commission decides:
 - The risk it will accept: for example, 50% for mako, or a higher chance of staying green.
 - The time frame.
 
-IOTC Resolution 15/10 sets a target and limit decision framework for species that have adopted reference points ([@iotcres1510]). Sharks do not yet have those adopted points. Commission choice still sits with the catch, the ban, and the monitoring.
+IOTC Resolution 15/10 sets a target and limit decision framework for species that have adopted reference points [@iotcres1510]. Sharks do not yet have those adopted points. Commission choice still sits with the catch, the ban, and the monitoring.
 
 ## What a quadrant does not decide
 
 - A green quadrant does not set a TAC by itself. Blue shark advice is still no increase in catch.
 - An ERA stock has no quadrant. Oceanic whitetip status is Unknown.
 - IUCN and CITES do not change colour because the Kobe median is green. Blue shark remains Near Threatened and CITES Appendix II.
-- Domestic quotas and protected-species rules still apply at home ([@kepdirjen2026]).
+- Domestic quotas and protected-species rules still apply at home [@kepdirjen2026].
 
 Use Kobe for stocks that have MSY status. Use the ERA and MCS sessions for stocks whose status is Unknown.
 
@@ -220,24 +220,6 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Scientists estimate and forecast. The Commission chooses reference points, risk, time frame, and the measure.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotc2015kobe
-- @iotc2014kobe
-- @iotcstatus
-- @iotc2025bsh
-:::
-
-::: {.column width="50%"}
-- @iotcres1510
-- @restrepo2016strategies
-- @winker2019kobe
-- @kepdirjen2026
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

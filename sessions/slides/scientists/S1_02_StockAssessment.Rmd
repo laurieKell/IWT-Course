@@ -1,6 +1,6 @@
 ---
 title: "Stock Assessment"
-subtitle: "Scientists. Diagnostics first: internal, external, and robustness"
+subtitle: "Scientists. Stock Assessment Diagnostics"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -27,17 +27,17 @@ execute:
 
 ## Aims {#cs-aim}
 
-This session follows the Kobe framework ([S1_01](S1_01_KobeFramework.Rmd)). That session set the advice problem: status against reference points, forecasts, and uncertainty.
+Stock assessment advice ([S1_01](S1_01_KobeFramework.Rmd)) is mainly based on models fitted to data. Before a model is used for advice, diagnostics are required to check that estimates of stock status and reference points are reliable, and that the advice based on them is robust.
 
-The introduction is based on diagnostics ([@kellcardinale2026strands]; [@carvalho2021cookbook]).
+In this session we
 
-1. **Internal.** Is the assessment a self-consistent description of the data in its likelihood?
-2. **External.** Does it agree with information that was not used in the fit?
-3. **Robustness.** Do the management conclusions hold under a stated alternative?
+1. organise diagnostics into three strands,
+2. apply them to a data-rich example, the SS3 assessment of Indian Ocean blue shark [@methot2013ss3; @rice2025ss3; @iotc2025bsh], and
+3. show how diagnostics are used to check that advice is robust.
 
-The rest of the session shows what a data-rich assessment is, and how the course uses the fitted assessments. A fitted model is not yet advice. The JABBA session works through the same three strands ([S2_01](S2_01_JABBA.Rmd)).
+The cookbook of @carvalho2021cookbook was developed for integrated models such as stock synthesis [SS3,@methot2013ss3], and mainly considers the internal strand. The same approach can be applied to data-moderate assessments with JABBA ([S2_01](S2_01_JABBA.Rmd)) [@winker2018jabba], and data-limited assessments with FLicc ([S2_02](S2_02_FLicc.Rmd)) [@flicc].
 
-Indian Ocean blue shark is the data-rich worked example ([@methot2013ss3]; [@rice2025ss3]; [@iotc2025bsh]). Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
+Notes: [casestudies-iotc](../../notes/casestudies-iotc.md).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -82,33 +82,29 @@ fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
 fmtT = function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
 ```
 
-# Introduction: diagnostics
+## Three strands of diagnostics {#cs-strands}
 
-## Three strands {#cs-strands}
+An assessment has to be credible, and its conclusions robust. No single diagnostic can show this, and the evidence can be considered under three strands [@kellcardinale2026strands].
 
-A stock assessment is read through three questions. Walk these before reading a status point.
+- **Internal:** is the model consistent with its own data, without patterns in the residuals, and are its estimates stable as years are added?
+- **External:** does it agree with information it did not use? Can it predict withheld observations, and does it agree with biological and fishery knowledge.
+- **Robustness:** do the management conclusions hold under alternative plausible hypotheses?
 
-| Strand | Question | What it checks |
-|:---|:---|:---|
-| **Internal** | Is the model a self-consistent description of the data in its likelihood? | The fit to the data the assessment used |
-| **External** | Does it agree with information that was not used in the fit? | Evidence outside the likelihood |
-| **Robustness** | Do the management conclusions hold under a stated alternative? | Whether the advice stays the same |
+A hypothesis is **plausible** if it is supported by evidence, is biologically and logically coherent, and is not contradicted by the data.
 
-A residual plot on the years that were fitted is Internal. A comparison with a life-history prior, or with a catch series the assessment did not use, is External. A change of catch series that moves the advice is Robustness.
-
-## Internal {#cs-internal}
+## Internal
 
 Internal diagnostics ask whether the fitted assessment describes its own data.
 
-- Convergence, and the residuals of each index.
-- A runs test: residuals should not stay on one side of zero.
-- What the data inform, and what was fixed: steepness, $M$, selectivity, and catchability.
-- A retrospective pattern in spawning biomass and fishing mortality.
-- Process residuals against the production curve.
+- Convergence:
+- Residuals: runs tests
+- What the data inform: what was fixed? i.e. steepness ($h$) of the stock recruitment relationship, natural mortality ($M$), selectivity, and catchability ($q$).
+- Retrospective patterns: systematic shifts in spawning biomass and fishing mortality as recent years of data are removed.
+- Process Error: residuals against the predicted production.
 
 ## Internal: CPUE residuals {#cs-resid}
 
-The figure is the Internal check on the three CPUE series the later JABBA example uses. The assessment report is already fitted. These residuals are read from `cpue.rds`. A run of residuals on one side of zero is a flag for that index.
+The runs test asks whether the residuals are random in sign over time. Fewer changes of sign than expected by chance are evidence of a pattern that the model has not explained. The log residuals are for the three CPUE series used in the later JABBA example, and are read from the fitted assessment.
 
 ```{r resid-plot, echo=FALSE, fig.width=8.8, fig.height=4.2}
 if (is.null(cpue) || !all(c("year", "name", "residual") %in% names(cpue))) {
@@ -120,30 +116,50 @@ if (is.null(cpue) || !all(c("year", "name", "residual") %in% names(cpue))) {
     cat("The named CPUE residuals are not in the cache, so the plot is omitted.\n")
   } else {
     u$name = factor(as.character(u$name), levels = keep)
+    u = u[order(u$name, u$year), ]
+    runs = do.call(rbind, lapply(split(u, u$name, drop = TRUE), function(d) {
+      rt = JABBA3::jb3_runs(d$residual)
+      data.frame(
+        name = d$name[1], p = rt$p.runs, lo = rt$sig3lim[1], hi = rt$sig3lim[2],
+        xmin = min(d$year) - 0.5, xmax = max(d$year) + 0.5)
+    }))
+    runs$test = factor(ifelse(runs$p < 0.05, "Failed", "Passed"), levels = c("Passed", "Failed"))
+    i = match(u$name, runs$name)
+    u$outside = u$residual < runs$lo[i] | u$residual > runs$hi[i]
+    lab = setNames(sprintf("%s: p = %.3f", runs$name, runs$p), runs$name)
     ggplot(u, aes(year, residual)) +
-      geom_hline(yintercept = 0, colour = "grey50") +
-      geom_line(colour = pal[["navy"]], linewidth = 0.6) +
-      geom_point(colour = pal[["navy"]], size = 1.1) +
-      facet_wrap(~name, nrow = 1) +
-      labs(
-        title = "Indian Ocean blue shark CPUE residuals",
-        subtitle = "Internal check on the fitted SS3 indices",
-        x = "Year", y = "Log residual") +
+      geom_rect(
+        data = runs, inherit.aes = FALSE, alpha = 0.6, show.legend = TRUE,
+        aes(xmin = xmin, xmax = xmax, ymin = lo, ymax = hi, fill = test)) +
+      geom_hline(yintercept = 0, linetype = 2) +
+      geom_segment(aes(xend = year, yend = 0)) +
+      geom_point(aes(colour = outside), size = 2) +
+      geom_point(shape = 21, size = 2) +
+      scale_fill_manual(values = c(Passed = "#cbe368", Failed = "#ef8575"), drop = FALSE) +
+      scale_colour_manual(values = c(`FALSE` = "white", `TRUE` = "#d50102"), guide = "none") +
+      facet_wrap(~name, nrow = 1, labeller = as_labeller(lab)) +
+      labs(x = "Year", y = "Log residual") +
       themeCs()
   }
 }
 ```
 
+The test detects pattern, not size: a close fit can fail, and a noisy one can pass.
+
+::: caption
+Runs test by index, one-sided for too few runs. Green: p at least 0.05. Red: p below 0.05. The shaded band is the three-sigma limit, and a red point is a residual outside it [@carvalho2021cookbook].
+:::
+
 ## External {#cs-external}
 
 External diagnostics ask whether the assessment agrees with evidence outside the likelihood.
 
-- A life-history prior set beside the assessment harvest rate.
-- A second method on the same catch and CPUE, such as JABBA beside SS3.
-- Nominal catch set beside the reconstructed catch used in the assessment.
-- A hindcast of an index year that was withheld from the fit.
+- Life-history priors: compared with the assessment harvest rate.
+- Model Ensembles: A second method on the same catch and CPUE, such as JABBA beside SS3.
+- Nominal catch: set beside the reconstructed catch used in the assessment.
+- Hindcast: of an index year that was withheld from the fit.
 
-For Indian Ocean blue shark, the nominal catch and the assessment catch are different series. That difference is External evidence on the scale of the removals ([@rice2025catch]; [@iotc2025bsh]).
+For Indian Ocean blue shark, the nominal catch and the assessment catch are different series. That difference is External evidence on the scale of the removals [@rice2025catch; @iotc2025bsh].
 
 ## Robustness {#cs-robustness}
 
@@ -154,14 +170,14 @@ Robustness asks whether the advice holds under a stated alternative.
 - Do the projections stay in the same reading under a catch multiplier?
 - Does a change in growth, maturity, or $M$ move $F_{\mathrm{MSY}}$ or the advice?
 
-For this stock, the catch series is the advice driver. The assessment can sit in the green cell, and the advice can still be no increase in catch, because the reconstructed catch and the nominal catch are not the same series ([@iotc2025bsh]).
+For this stock, the catch series is the advice driver. The assessment can sit in the green cell, and the advice can still be no increase in catch, because the reconstructed catch and the nominal catch are not the same series [@iotc2025bsh].
 
 ## Blue shark on the three strands {#cs-bsh-strands}
 
 From the blue-shark example in [06.1](../../../Rmd/06.1_diags-3strands.Rmd):
 
 | Strand | Indian Ocean blue shark |
-|:---|:---|
+|:----------------|:------------------------------------------------------|
 | Internal | Convergence, CPUE residuals, and runs tests. Retrospective pattern. Process residuals against the production curve |
 | External | Life-history prior against assessment $F_{\mathrm{MSY}}$. JABBA on the same catch and CPUE. Nominal catch against reconstructed catch |
 | Robustness | Catch-series sensitivity. SS3 and JABBA on the quadrant. Projections under catch multipliers |
@@ -172,7 +188,7 @@ A green median is not the advice. Record which catch series the advice rests on,
 
 ## What a data-rich assessment does {#cs-what}
 
-A data-rich assessment estimates the past and present state of a stock from the observations a fishery and a survey can supply ([@methot2013ss3]).
+A data-rich assessment estimates the past and present state of a stock from the observations a fishery and a survey can supply [@methot2013ss3].
 
 - **Catch** records the removals.
 - **Abundance indices**, such as CPUE, track relative abundance.
@@ -184,10 +200,10 @@ Stock Synthesis is the data-rich assessment used for the blue shark stocks in th
 
 ## Data a data-rich assessment uses {#cs-data}
 
-Indian Ocean blue shark SS3 uses catch, several CPUE series, and length composition ([@rice2025ss3]; [@taylor2021r4ss]).
+Indian Ocean blue shark SS3 uses catch, several CPUE series, and length composition [@rice2025ss3; @taylor2021r4ss].
 
 | Data | Role in the assessment |
-|:---|:---|
+|:--------------------|:--------------------------------------------------|
 | Catch | Removals by fleet and year |
 | CPUE | Relative abundance, one series per fleet index |
 | Length composition | Size of the catch, and the selectivity that produced it |
@@ -219,12 +235,12 @@ if (!hasStk || is.null(meta)) {
 ```
 
 ::: caption
-Last assessment-year catch in the extract: `r if (hasStk && !is.null(meta)) { stk = readRDS(file.path(rd, "flstock.rds")); cq = as.data.frame(unitSums(catch(stk))); cq = cq[cq$year == meta$endyr, ]; if (nrow(cq)) paste0(fmtT(cq$data[1]), " t in ", meta$endyr) else "not in the cache" } else "cache missing"`. Nominal catch in the 2025 summary is about 9,500 t. The assessment series and the nominal series are different objects ([@rice2025catch]; [@iotc2025bsh]).
+Last assessment-year catch in the extract: `r if (hasStk && !is.null(meta)) { stk = readRDS(file.path(rd, "flstock.rds")); cq = as.data.frame(unitSums(catch(stk))); cq = cq[cq$year == meta$endyr, ]; if (nrow(cq)) paste0(fmtT(cq$data[1]), " t in ", meta$endyr) else "not in the cache" } else "cache missing"`. Nominal catch in the 2025 summary is about 9,500 t. The assessment series and the nominal series are different objects [@rice2025catch; @iotc2025bsh].
 :::
 
 ## Cached CPUE: the indices the assessment used {#cs-cpue}
 
-`cpue.rds` holds observed and fitted CPUE, and the log residual. The later JABBA example uses `S1_JPN`, `S3_EU_ESP` and `S4_TWN` ([@iotc2025bsh]).
+`cpue.rds` holds observed and fitted CPUE, and the log residual. The later JABBA example uses `S1_JPN`, `S3_EU_ESP` and `S4_TWN` [@iotc2025bsh].
 
 ```{r cpue-plot, echo=FALSE, fig.width=8.8, fig.height=3.6}
 if (!hasCpue) {
@@ -256,7 +272,7 @@ Read the figure as data quality: coverage, gaps, and whether the three series te
 
 ## Products of the assessment {#cs-products}
 
-The fitted assessment reports a history and a status ([@iotcstatus]; [@iotc2025bsh]).
+The fitted assessment reports a history and a status [@iotcstatus; @iotc2025bsh].
 
 - Biomass and fishing mortality through the assessment years.
 - Status at the end year: $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$.
@@ -264,7 +280,7 @@ The fitted assessment reports a history and a status ([@iotcstatus]; [@iotc2025b
 - Uncertainty, which later Kobe figures show as a cloud around the end-year point.
 - Advice written from that status. For IOTC blue shark the 2025 advice is no increase in catch until the catch series is revised.
 
-Indian Ocean SS3 in `r if (!is.null(meta)) meta$endyr else "the assessment end year"`: $B/B_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$stock) else "—"`, $F/F_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$harvest) else "—"`. The published summary reports $B/B_{\mathrm{MSY}}$ 2.22 and $F/F_{\mathrm{MSY}}$ 0.39 ([@iotc2025bsh]).
+Indian Ocean SS3 in `r if (!is.null(meta)) meta$endyr else "the assessment end year"`: $B/B_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$stock) else "—"`, $F/F_{\mathrm{MSY}}$ `r if (!is.null(kbEnd)) fmt(kbEnd$harvest) else "—"`. The published summary reports $B/B_{\mathrm{MSY}}$ 2.22 and $F/F_{\mathrm{MSY}}$ 0.39 [@iotc2025bsh].
 
 The Commission has not adopted reference points or a harvest control rule for IOTC sharks. The assessment still reports status on the MSY scale.
 
@@ -296,30 +312,30 @@ if (!hasKobe || is.null(meta)) {
 
 ## Where the IOTC sharks sit {#cs-iotc-table}
 
-IOTC manages several oceanic sharks. Two have quantitative assessments with $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ ([@iotc2025bsh]; [@iotcstatus]).
+IOTC manages several oceanic sharks. Two have quantitative assessments with $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ [@iotc2025bsh; @iotcstatus].
 
 ::: smaller
 | Stock | Assessment now | Status product |
-|:---|:---|:---|
+|:---------------------|:-------------------------|:----------------------|
 | Blue shark | SS3 base case; JABBA sensitivities. Catch and CPUE 1950–2023 | $F/F_{\mathrm{MSY}}$ 0.39; $B/B_{\mathrm{MSY}}$ 2.22 |
 | Shortfin mako | JABBA ensemble, nine models, data to 2022 | $F/F_{\mathrm{MSY}}$ 1.53; $B/B_{\mathrm{MSY}}$ 0.96 |
 | Silky shark | 2018 preliminary assessment, too uncertain to use | Unknown |
-| Oceanic whitetip, hammerhead, threshers, porbeagle | 2018 ecological risk assessment ([@murua2018era]) | Unknown. Retention bans or cautious reporting |
+| Oceanic whitetip, hammerhead, threshers, porbeagle | 2018 ecological risk assessment [@murua2018era] | Unknown. Retention bans or cautious reporting |
 :::
 
-Blue shark is the data-rich assessment. Shortfin mako is a biomass assessment. The other stocks stay on ranking or an unused preliminary assessment. An ERA rank is not a Kobe point ([@hobday2011eraf]; [@patrick2009psa]).
+Blue shark is the data-rich assessment. Shortfin mako is a biomass assessment. The other stocks stay on ranking or an unused preliminary assessment. An ERA rank is not a Kobe point [@hobday2011eraf; @patrick2009psa].
 
 # How the course uses the data-rich assessments
 
 ## The course reads the fitted assessment {#cs-use}
 
-The scientist sessions fit simpler methods and then check them against the data-rich assessment ([@kell2021validation]).
+The scientist sessions fit simpler methods and then check them against the data-rich assessment [@kell2021validation].
 
 - Class reads the fitted SS3 report. The assessment is already on disk.
-- [01](../../../Rmd/01.0_ss-out.Rmd) writes the catch, indices, lengths, and status that later notebooks need.
-- [02](../../../Rmd/02.0_cond-om.Rmd) conditions that extract into an operating model: a stock later notebooks can project.
+- [01](../../../Rmd/01.0_ss-out.Rmd) writes the catch, indices, lengths, and status that later notebooks need, using `ss3om` [@ss3om] and `sstruth` [@sstruth].
+- [02](../../../Rmd/02.0_cond-om.Rmd) conditions that extract into an FLR operating model [@kell2007flr]: a stock later notebooks can project.
 - JABBA sees catch and an index taken from that known stock. FLicc sees lengths. The SS3 status is the series those fits are set beside.
-- ICCAT blue shark is the same species under another commission. It checks that the notebooks travel ([@courtney2023ss3natl]; [@cardoso2023ss3satl]; [@iccat2024bsh]).
+- ICCAT blue shark is the same species under another commission. It checks that the notebooks travel [@courtney2023ss3natl; @cardoso2023ss3satl; @iccat2024bsh].
 
 How to run `01`, what it extracts, and which notebooks read each file are in the [notebook 01 handout](../../notes/ss3-extracts.md).
 
@@ -329,7 +345,7 @@ Bring your own stock if you have one. Blue shark is the template for the worked 
 
 The next session is data-limited life history: [S1_03](S1_03_LifeHistory.Rmd). The operating model follows that session: [S1_04](S1_04_OperatingModel.Rmd) and [02](../../../Rmd/02.0_cond-om.Rmd).
 
-```
+```         
 SS3 folder  →  01 reads Report.sso  →  flstock, flsr, kobe, cpue, lengths
                  →  03 life history and priors
                  →  02 conditions the OM  →  om/<stock>.rds
@@ -346,17 +362,17 @@ The course uses IOTC sharks as the case studies, and ICCAT blue shark as the met
 
 - Same species, another commission, SS3 folders already under `data/bsh-natl` and `data/bsh-satl`.
 - The oceans session compares the three oceans on $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year ([08](../../../Rmd/08.0_scenarios.Rmd)).
-- North Atlantic status is near the reference point. South Atlantic status is on the other side of both axes. One IOTC green cell is an IOTC result for that stock ([@iccat2024bsh]).
+- North Atlantic status is near the reference point. South Atlantic status is on the other side of both axes. One IOTC green cell is an IOTC result for that stock [@iccat2024bsh].
 - The three oceans stay separate advice statements.
 
 ## In class {#cs-class}
 
-1. Name the three diagnostic strands, and give one Internal, one External, and one Robustness check for blue shark.
-2. Name what a data-rich assessment uses, and what status product it reports.
-3. Walk the IOTC table. Name the method and the product for one stock that is not blue shark.
-4. Open [01](../../../Rmd/01.0_ss-out.Rmd). Confirm that `data/bsh-iotc/Report.sso` is present. If `RData/` is empty, knit `01` first.
-5. Read catch, CPUE, the residuals, and the Kobe track from the cache. Say which of those series a JABBA fit would see, and which series is the truth check.
-6. Continue with data-limited life history: [S1_03](S1_03_LifeHistory.Rmd). Leave the operating-model conditioning for [S1_04](S1_04_OperatingModel.Rmd).
+1.  Name the three diagnostic strands, and give one Internal, one External, and one Robustness check for blue shark.
+2.  Name what a data-rich assessment uses, and what status product it reports.
+3.  Walk the IOTC table. Name the method and the product for one stock that is not blue shark.
+4.  Open [01](../../../Rmd/01.0_ss-out.Rmd). Confirm that `data/bsh-iotc/Report.sso` is present. If `RData/` is empty, knit `01` first.
+5.  Read catch, CPUE, the residuals, and the Kobe track from the cache. Say which of those series a JABBA fit would see, and which series is the truth check.
+6.  Continue with data-limited life history: [S1_03](S1_03_LifeHistory.Rmd). Leave the operating-model conditioning for [S1_04](S1_04_OperatingModel.Rmd).
 
 Assisted R is enough. The notebooks hide the code; the objects and the figures are the product.
 
@@ -372,17 +388,15 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 
 ## Research questions {#cs-rq}
 
-
-1. **Diagnostics and advice.** Which diagnostics predict poor advice, not just poor fit? Simulate stocks with known status, then ask which failed test goes with the wrong Kobe quadrant.
-2. **Hindcast length.** How many years must be held out before a hindcast can tell two models apart, given a short and noisy index?
-3. **Wrong catch.** If catch is under-reported, and the amount changes over time, which strand shows it first? The Indian Ocean blue shark catch series is a test case.
+1.  **Diagnostics and advice.** Which diagnostics predict poor advice, not just poor fit? Simulate stocks with known status, then ask which failed test goes with the wrong Kobe quadrant.
+2.  **Hindcast length.** How many years must be held out before a hindcast can tell two models apart, given a short and noisy index?
+3.  **Wrong catch.** If catch is under-reported, and the amount changes over time, which strand shows it first? The Indian Ocean blue shark catch series is a test case.
 
 ## Try it on your stock {#cs-try .try}
 
-
 Check catch, index, lengths and life history before fitting anything.
 
-```r
+``` r
 setwd("mystock")                        # from the project folder
 source("../methods/my-stock.R")
 my = readMyStock("example")             # then the name of your own folder
@@ -394,37 +408,7 @@ matplot(my$index$year, my$index[-1], type = "b", pch = 1)
 
 Full version: [01_data](../../../mystock/01_data.Rmd). The layout of the files, and what to collect: [mystock](../../../mystock/README.md). Index residuals: [06](../../../examples/06_cpue_residuals.Rmd).
 
-## References {#cs-references}
-
-::::: columns
-::: {.column width="50%"}
-- @methot2013ss3
-- @taylor2021r4ss
-- @ss3om
-- @sstruth
-- @kell2007flr
-- @rice2025ss3
-- @rice2025catch
-- @iotc2025bsh
-:::
-
-::: {.column width="50%"}
-- @iotcstatus
-- @winker2018jabba
-- @flicc
-- @murua2018era
-- @hobday2011eraf
-- @patrick2009psa
-- @kell2021validation
-- @kellcardinale2026strands
-- @carvalho2021cookbook
-- @courtney2023ss3natl
-- @cardoso2023ss3satl
-- @iccat2024bsh
-:::
-:::::
-
-## Bibliography {#cs-bibliography}
+## References {#cs-bibliography}
 
 ::: {#refs}
 :::

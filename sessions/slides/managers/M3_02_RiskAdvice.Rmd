@@ -108,12 +108,12 @@ ggplot(dots, aes(x, y, fill = ok)) +
 
 - A **50%** chance means that about half of the simulated futures meet the objective and half do not. It is not a safe choice.
 - A probability needs four parts: the outcome, the chance, the years, and what is counted as catch.
-- For shortfin mako the advice gives all four: green quadrant, 50%, 10 years, and 1,217 t including dead discards and post-release deaths. The Commission still chooses whether 50% in 10 years is the risk it wants.
+- For shortfin mako the advice gives all four: green quadrant [@iotc2015kobe], 50%, 10 years, and 1,217 t including dead discards and post-release deaths. The Commission still chooses whether 50% in 10 years is the risk it wants.
 - **Ask:** what catch would give 60% or 70%, and what would it give in fewer years?
 
 ## Targets and limits {#rk-limits}
 
-- A **target** is where you aim to be: biomass at least B~MSY~, and F at most F~MSY~. Falling a little short does little harm.
+- A **target** is where you aim to be: biomass at least B~MSY~, and F at most F~MSY~ [@restrepo2016strategies]. Falling a little short does little harm.
 - A **limit** is a line you do not want to cross, because recovery may be slow or uncertain. It needs a much smaller chance.
 
 IOTC Resolution 15/10 asks for harvest control rules that meet targets on average and avoid limits with a high probability [@iotcres1510]. IOTC has not adopted those reference points for sharks.
@@ -289,11 +289,11 @@ The science is the same in all four. What differs is the risk accepted and the e
 
 Precaution means: when the evidence is weak, choose the control that still protects the stock if the best estimate is wrong.
 
-| Stock | What is weak | Advice |
+| Stock | What is weak | Advice [@iotcstatus] |
 |:---|:---|:---|
 | Blue shark | The status is green, but the catch series is unresolved | No increase in catch until it is revised [@iotc2025bsh] |
 | Shortfin mako | Wide intervals | Catch at or below 1,217 t |
-| Oceanic whitetip | Status is Unknown | Retention prohibited |
+| Oceanic whitetip | Status is Unknown [@murua2018era] | Retention prohibited |
 
 Mako advice names a probability. Blue shark advice does not yet. Ask the Scientific Committee what chance of remaining green is implied by "no increase".
 
@@ -348,24 +348,6 @@ If any line is blank, the advice is not yet a complete decision.
 - **Value of control:** a limit works only if it is followed.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @fischer2023risk
-- @iotc2025bsh
-- @iotcstatus
-- @iotcres1510
-- @murua2018era
-:::
-
-::: {.column width="50%"}
-- @iotc2015kobe
-- @restrepo2016strategies
-- @pons2017tuna
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

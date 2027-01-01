@@ -25,13 +25,13 @@ execute:
 
 ## Ranking is a different product
 
-Ecological risk assessment ranks species by the risk that fishing will deplete them ([@hobday2011eraf]; [@patrick2009psa]).
+Ecological risk assessment ranks species by the risk that fishing will deplete them [@hobday2011eraf; @patrick2009psa].
 
 - A **rank** says which stocks need attention first.
 - An **MSY reference point** says where biomass and F sit relative to B~MSY~ and F~MSY~.
 - A rank is not a Kobe quadrant.
 
-IOTC used a 2018 ecological risk assessment for oceanic whitetip, scalloped hammerhead, the threshers and porbeagle ([@murua2018era]). Those summaries print status as Unknown.
+IOTC used a 2018 ecological risk assessment for oceanic whitetip, scalloped hammerhead, the threshers and porbeagle [@murua2018era]. Those summaries print status as Unknown.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -74,7 +74,7 @@ Move to a higher level when the decision needs a number that Level 2 cannot give
 
 ## Patrick P and S
 
-A Level 2 score uses two capital letters ([@patrick2009psa]).
+A Level 2 score uses two capital letters [@patrick2009psa].
 
 - **Productivity P:** 1 = low, 3 = high. Mean of scored life-history attributes such as growth rate, maximum age, maximum length, growth coefficient, natural mortality, and age at maturity.
 - **Susceptibility S:** how much the fishery can affect the stock: overlap, selectivity, and mortality after release.
@@ -96,7 +96,7 @@ The same biology that scores P can later support F~MSY~ and rebuilding time. The
 
 ## What IOTC ERA summaries actually print
 
-For oceanic whitetip, hammerhead, threshers and porbeagle, the 2025 summaries say:
+For oceanic whitetip, hammerhead, threshers and porbeagle, the 2025 summaries say [@iotcstatus]:
 
 - Status: Unknown.
 - Method: 2018 ecological risk assessment, or no assessment.
@@ -171,7 +171,7 @@ if (isTRUE(hasIndo) && !is.null(sizeLim) && nrow(sizeLim) && "ratio" %in% names(
 }
 ```
 
-The 2026 list sets length or weight rules for CITES Appendix II species, including blue shark ([@kepdirjen2026]).
+The 2026 list sets length or weight rules for CITES Appendix II species, including blue shark [@kepdirjen2026].
 
 ## How to use a rank in a decision
 
@@ -184,7 +184,7 @@ Risk equivalence: thin data means stronger control. A low P does not raise the a
 
 ## Further reading
 
-Notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) builds the Indonesia trait table, and [03.3](../../../Rmd/03.3_lh-scores.Rmd) adds Patrick **P** and the size-limit ratios. This deck stands alone for managers. Scientists use the notebooks for the trait steps.
+Notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) builds the Indonesia trait table from FishLife [@thorson2023fishlife], and [03.3](../../../Rmd/03.3_lh-scores.Rmd) adds Patrick **P** and the size-limit ratios. This deck stands alone for managers. Scientists use the notebooks for the trait steps.
 
 Life-history material for assessment priors is a scientist session. Managers need the rank, the size rule, and the monitoring that follows.
 
@@ -209,23 +209,6 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Thin data: stronger control, same risk tolerance.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @hobday2011eraf
-- @patrick2009psa
-- @murua2018era
-- @iotcstatus
-:::
-
-::: {.column width="50%"}
-- @thorson2023fishlife
-- @kepdirjen2026
-- @iotc2025bsh
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

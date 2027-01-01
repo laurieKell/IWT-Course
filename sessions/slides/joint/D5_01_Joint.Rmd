@@ -73,24 +73,24 @@ A ranking, a length proxy, and a Kobe cell are different products. Match the sen
 
 ## Worked IOTC stories {#d5-iotc}
 
-Use these as the pattern, then replace them with the team case ([casestudies-iotc](../../notes/casestudies-iotc.md); [@iotcstatus]; [@iotc2025bsh]).
+Use these as the pattern, then replace them with the team case ([casestudies-iotc](../../notes/casestudies-iotc.md)) [@iotcstatus; @iotc2025bsh].
 
 ::: {.smaller}
 | Case | Status story | Measure / MCS implication |
 |:---|:---|:---|
 | Blue shark | SS3 green cell: B/Bmsy 2.22, F/Fmsy 0.39. Catch series still under revision | No increase in catch until catch is revised. Verify catch and effort on the fleets that carry the index |
 | Shortfin mako | Median near Bmsy, F above Fmsy, wide ensemble | Catch at or below 1,217 t, including dead discards and post-release mortality. Monitor total deaths, not only landings |
-| Oceanic whitetip | Unknown. 2018 ERA. Retention already prohibited | Keep the ban. Monitor haulback mortality, landings despite the ban, and trade. Value of control dominates |
+| Oceanic whitetip | Unknown. 2018 ERA [@murua2018era]. Retention already prohibited | Keep the ban. Monitor haulback mortality, landings despite the ban, and trade. Value of control dominates |
 :::
 
 ## What transfers from IOTC blue shark {#d5-transfer}
 
-The blue shark path is: extract a rich assessment, fit JABBA or FLicc, check diagnostics, write Kobe status and a forecast.
+The blue shark path is: extract a rich assessment, fit JABBA or FLicc, check diagnostics [@kellcardinale2026strands], write Kobe status and a forecast.
 
 What travels to Indonesian multi-gear fisheries:
 
 - Name the data you actually have: species, lengths, catch, index, composition.
-- Keep life history as biology for $r$, $M$, and size limits ([@thorson2020fishlife]; [03.1](../../../Rmd/03.1_lh-indonesia.Rmd); [@kepdirjen2026]).
+- Keep life history as biology for $r$, $M$, and size limits ([03.1](../../../Rmd/03.1_lh-indonesia.Rmd)) [@thorson2020fishlife; @kepdirjen2026].
 - Treat reconstructed or mixed-gear catch as a first-order uncertainty, as with IOTC blue shark.
 - Write status in the strongest language the tier supports, then name the MCS that keeps risk from rising.
 
@@ -98,12 +98,12 @@ What does not travel unchanged: one oceanic longline index, a single SS3 truth s
 
 ## Tier honesty {#d5-tiers}
 
-Match method and advice to the data. Lower tiers stay legitimate ([hierarchical framework](../../notes/hierarchical-framework-voi-voc.md); [@hobday2011eraf]).
+Match method and advice to the data. Lower tiers stay legitimate ([hierarchical framework](../../notes/hierarchical-framework-voi-voc.md)) [@hobday2011eraf].
 
 ::: {.smaller}
 | Tier | Information | Product you may claim |
 |:---|:---|:---|
-| 0 | Species, life history, overlap | ERA/PSA rank, retention or gear measures |
+| 0 | Species, life history, overlap | ERA/PSA rank [@patrick2009psa], retention or gear measures |
 | 1 | Length samples | SPR or $F$ proxy, size or gear rules |
 | 2 | Catch series | MSY-style status that still leans on priors |
 | 3 | Catch and an index | $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$, forecasts |
@@ -121,7 +121,7 @@ Two questions for the team, after the status story:
 
 Often the choice is a mix. Assessment without MCS fails risk equivalence. MCS without a status story can still be the right product at Tier 0, as with oceanic whitetip.
 
-NDF and CITES questions sit beside the RFMO summary. They ask about trade and non-detriment, which a Kobe cell alone does not answer ([@rigby2019bsh]; [@citescop20inf14]).
+NDF and CITES questions sit beside the RFMO summary. They ask about trade and non-detriment, which a Kobe cell alone does not answer [@rigby2019bsh; @citescop20inf14].
 
 ## Team output {#d5-output}
 
@@ -143,21 +143,7 @@ If the team cannot fill line 2 in Kobe language, that is an honest result. Switc
 
 Thank you. Scientists and managers leave with the same two sentences: what we can say about status, and what we will do about it.
 
-## References {#d5-references}
-
-- @iotc2025bsh
-- @iotcstatus
-- @hobday2011eraf
-- @patrick2009psa
-- @murua2018era
-- @thorson2020fishlife
-- @kepdirjen2026
-- @rigby2019bsh
-- @citescop20inf14
-- @kellcardinale2026strands
-- @iotcres1510
-
-## Bibliography {#d5-bibliography}
+## References {#d5-bibliography}
 
 ::: {#refs}
 :::

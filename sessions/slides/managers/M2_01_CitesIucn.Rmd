@@ -25,13 +25,13 @@ execute:
 
 ## Same stock, different question
 
-An IOTC executive summary prints three lines that look related and answer different questions.
+An IOTC executive summary [@iotcstatus] prints three lines that look related and answer different questions.
 
 - **IOTC status:** is the stock above or below MSY benchmarks, if an assessment exists?
 - **IUCN:** what is the species' risk of extinction in the wild?
 - **CITES:** may the species be traded internationally, and under what permits?
 
-Blue shark can sit in the green Kobe quadrant and still be Near Threatened and CITES Appendix II ([@iotc2025bsh]; [@rigby2019bsh]).
+Blue shark can sit in the green Kobe quadrant and still be Near Threatened and CITES Appendix II [@iotc2025bsh; @rigby2019bsh].
 
 ## IUCN: what the category is
 
@@ -88,7 +88,7 @@ A manager asks:
 - Does the finding cover the quantity proposed for export?
 - What monitoring would show that later exports remain non-detrimental?
 
-For a stock with IOTC MSY status, the NDF can draw on that status. For an ERA stock, the NDF cannot invent a Kobe quadrant.
+For a stock with IOTC MSY status, the NDF can draw on that status. For an ERA stock [@murua2018era], the NDF cannot invent a Kobe quadrant.
 
 ## Introduction from the sea
 
@@ -129,10 +129,10 @@ Use each line for the decision it was written for. The next session compares the
 
 ## Transfer at home
 
-Indonesian notes in this course treat CITES Appendix II quotas and size rules as a domestic layer on top of RFMO advice ([@kepdirjen2026]; [@citescop20inf14]).
+Indonesian notes in this course treat CITES Appendix II quotas and size rules as a domestic layer on top of RFMO advice [@kepdirjen2026; @citescop20inf14].
 
 - A CITES permit still needs a non-detriment finding.
-- A protected-species decree can prohibit capture even when IOTC status is green or Unknown ([@kepmen2021protected]; [@kepmen2025protected]).
+- A protected-species decree can prohibit capture even when IOTC status is green or Unknown [@kepmen2021protected; @kepmen2025protected].
 - Monitoring for an NDF needs catch, and often trade records, not only an RFMO colour.
 
 The framework comparison session puts IOTC, CITES, IUCN and domestic rules on one page.
@@ -158,24 +158,6 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Blue shark can be green on the Kobe plot, Near Threatened, and Appendix II.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotcstatus
-- @iotc2025bsh
-- @rigby2019bsh
-- @murua2018era
-:::
-
-::: {.column width="50%"}
-- @citescop20inf14
-- @kepdirjen2026
-- @kepmen2021protected
-- @kepmen2025protected
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

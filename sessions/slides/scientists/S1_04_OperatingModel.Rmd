@@ -28,13 +28,13 @@ execute:
 
 This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)) and data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)).
 
-An **operating model** (OM) is a population that can be projected. In this course the OM is the blue shark assessment, rewritten so that later notebooks can treat it as known truth ([@kell2007flr]; [@methot2013ss3]).
+An **operating model** (OM) is a population that can be projected. In this course the OM is the blue shark assessment, rewritten so that later notebooks can treat it as known truth [@kell2007flr; @methot2013ss3].
 
 - **Assessment:** estimates history and status from catch, indices, and composition.
 - **Operating model:** keeps that biology and fishery history, then removes pieces that a projection cannot replay cleanly.
 - **Use:** priors, simulated observations, and a check of simpler methods against a known stock.
 
-The Commission has not adopted reference points for IOTC sharks. The OM still needs equilibrium benchmarks so projections and simpler models have a common scale ([@iotc2025bsh]).
+The Commission has not adopted reference points for IOTC sharks. The OM still needs equilibrium benchmarks so projections and simpler models have a common scale [@iotc2025bsh].
 
 Notebooks: [02](../../../Rmd/02.0_cond-om.Rmd), then [03.2](../../../Rmd/03.2_bsh-prior.Rmd), which compares its rates with life history. Read the assessment first: [01](../../../Rmd/01.0_ss-out.Rmd).
 
@@ -122,10 +122,10 @@ SS3 folder  →  01 reads Report.sso  →  flstock, flsr
 ```
 
 - Class does **not** re-run SS3. The fitted folders are already under `data/`.
-- `01` writes the FLR stock and the SS3 stock-recruit object.
+- `01` reads the SS3 report with `r4ss` [@taylor2021r4ss], and writes the FLR stock and the SS3 stock-recruit object.
 - `02` writes the conditioned OM. Later notebooks read `om/<stock>.rds`, not the SS3 folder.
 
-Worked example: Indian Ocean blue shark, `bsh-iotc`, years `r meta$startyr`–`r meta$endyr` ([@rice2025ss3]; [@ss3om]).
+Worked example: Indian Ocean blue shark, `bsh-iotc`, years `r meta$startyr`–`r meta$endyr` [@rice2025ss3; @ss3om].
 
 ## What “conditioning” means
 
@@ -155,7 +155,7 @@ Stationary here means the projection pieces do not keep the assessment’s year-
 
 Indian Ocean SS3 stock-recruit parameters in the cache: $s$ = `r fmt(steepS[["bsh-iotc"]], 2)`, $R_0$ = `r fmtT(as.numeric(params(srSs3[["bsh-iotc"]])["R0"]))`.
 
-Three stocks are conditioned: Indian Ocean, North Atlantic, and South Atlantic ([@courtney2023ss3natl]; [@cardoso2023ss3satl]).
+Three stocks are conditioned: Indian Ocean, North Atlantic, and South Atlantic [@courtney2023ss3natl; @cardoso2023ss3satl].
 
 ## Conditioning steps {#conditioning-steps}
 
@@ -164,9 +164,9 @@ These are the steps in `02`, in order. The notebook hides the code; the sequence
 1. Read `flstock.rds` and `flsr.rds` for each blue shark stock.
 2. Look at mean catch selectivity, maturity, spawning biomass, and exploitable biomass.
 3. Fix steepness $s$ and unfished spawners per recruit. Estimate virgin biomass with `fmle` on Beverton-Holt in steepness form (`bevholtSV`).
-4. Rewrite the fit as $a$ and $b$ (`ab()`), then fill equilibrium reference points (`brp()`).
+4. Rewrite the fit as $a$ and $b$ (`ab()`), then fill equilibrium reference points (`brp()`) [@flbrp].
 5. Replace harvest at age by **mean catch selectivity $\times$ annual mean $F$**.
-6. Replay that $F$ with `ffwd`, using recruitment multipliers $\exp(\mathrm{residuals})$.
+6. Replay that $F$ with `ffwd` [@flasher], using recruitment multipliers $\exp(\mathrm{residuals})$.
 7. Save `list(stk, eql, sr)` to `om/<stock>.rds`.
 
 ## Selectivity and maturity {#selectivity-and-maturity}
@@ -410,11 +410,11 @@ The replay stock is **not** saved. Catch, SSB, and recruits on `stk` still match
 | [07](../../../Rmd/07.0_advice.Rmd) | `eql` | MSY next to recent catch; status still from `kobe.rds` |
 | [08](../../../Rmd/08.0_scenarios.Rmd) | `eql` | Three-ocean OM vs JABBA table |
 
-This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule ([@iotcres1510]). These notebooks stop at conditioning, simpler fits, and scenarios.
+This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule [@iotcres1510]. These notebooks stop at conditioning, simpler fits, and scenarios.
 
 ## The North Atlantic test stock {#test-stock}
 
-JABBA ([S2_01](S2_01_JABBA.Rmd)) and FLicc ([S2_02](S2_02_FLicc.Rmd)) are tested on a simplified North Atlantic OM, `om/bsh-natl-matsel-rand.rds`. [02](../../../Rmd/02.0_cond-om.Rmd) makes two further changes to the conditioned stock:
+JABBA ([S2_01](S2_01_JABBA.Rmd)) [@winker2018jabba; @jabba3] and FLicc ([S2_02](S2_02_FLicc.Rmd)) are tested on a simplified North Atlantic OM, `om/bsh-natl-matsel-rand.rds`. [02](../../../Rmd/02.0_cond-om.Rmd) makes two further changes to the conditioned stock:
 
 - **Maturity is set equal to selectivity**, so spawning and exploitable biomass are on the same scale.
 - **Recruitment residuals are put in random order**, which removes their autocorrelation. The values, and so their SD, stay the same.
@@ -459,7 +459,7 @@ The test stock has a different status because its recruitment history is differe
 - Process or observation error beyond the recruitment residuals already on `sr`.
 - A tested harvest rule. No closed-loop MSE is run in `02`.
 
-Validation of simpler methods against this OM is the next step ([@kell2021validation]).
+Validation of simpler methods against this OM is the next step [@kell2021validation].
 
 ## Summary
 
@@ -495,30 +495,6 @@ source("05_selftest.R", print.eval = TRUE)
 Full version: [05_selftest](../../../mystock/05_selftest.Rmd). This is the easiest test, because the truth has the structure of the model. Reference points from the course operating model: [02](../../../examples/02_om_msy.Rmd).
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @kell2007flr
-- @methot2013ss3
-- @ss3om
-- @taylor2021r4ss
-- @flbrp
-- @flasher
-- @rice2025ss3
-:::
-
-::: {.column width="50%"}
-- @iotc2025bsh
-- @courtney2023ss3natl
-- @cardoso2023ss3satl
-- @winker2018jabba
-- @jabba3
-- @kell2021validation
-- @iotcres1510
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

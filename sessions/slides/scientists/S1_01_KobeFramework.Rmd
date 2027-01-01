@@ -44,12 +44,12 @@ Conduct ***stock assessments*** to
 
 ### Kobe framework
 
-Tuna RFMOs present scientific advice in a common framework to summarise current status and the outcome of management, considering estimation error and model uncertainty. See [IOTC executive summaries](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc).
+Tuna RFMOs present scientific advice in a common framework to summarise current status and the outcome of management, considering estimation error and model uncertainty. See [IOTC executive summaries](https://iotc.org/science/status-summary-species-tuna-and-tuna-species-under-iotc-mandate-well-other-species-impacted-iotc) [@iotcstatus].
 
 - **Main Tools**
 
-  - **Phase Plot:** summarises historical and current status
-  - **Strategy Matrix:** compares outcomes under alternative management actions, TACs, ...
+  - **Phase Plot:** summarises historical and current status [@iotc2014kobe; @restrepo2016strategies]
+  - **Strategy Matrix:** compares outcomes under alternative management actions, TACs, ... [@iotc2015kobe; @maunder2011kobe; @maunder2012kobe]
 
 
 ```{r setup, include=FALSE}
@@ -169,10 +169,10 @@ plotK2 = function(km, ylab) {
 
 ### Blue Shark
 
-- [IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) 
+- [IOTC Blue Shark](https://iotc.org/sites/default/files/content/Stock_status/2025/English/IOTC-2025-SC28-ES17_BSHE.pdf) [@iotc2025bsh]
    - Maximum sustainable yield (MSY) is about 31,000 t. 
    - Advice is no increase in fishing pressure until catch uncertainties are resolved.
-- [ICCAT Blue Shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf): 
+- [ICCAT Blue Shark](https://www.iccat.int/Documents/SCRS/ExecSum/BSH_ENG.pdf) [@iccat2024bsh]: 
    - North Atlantic MSY 32,689 t, TAC 30,000 t. 
    - South Atlantic MSY 27,711 t, TAC 27,711 t.
 
@@ -561,14 +561,14 @@ Cells are P(green): biomass at least B~MSY~ and F at most F~MSY~.
 
 ::::: columns
 ::: {.column width="50%"}
-- **IOTC**
+- **IOTC** [@iotcres1510]
   - **Targets:** B~MSY~, F~MSY~
   - **Limits (interim):** albacore, yellowfin and swordfish 0.4 B~MSY~, 1.4 F~MSY~; bigeye 0.5, 1.3; skipjack 0.4, 1.5
   - **Default** if MSY estimates are not robust: 0.2 B~0~, F~0.2B0~
   - **Probability:** targets on average; limits, and staying green, with high probability
   - **Time frame:** as short as possible. No year in Res. 15/10
   - **Sharks:** none of these adopted
-- **ICCAT**
+- **ICCAT** [@iccatrec1113]
   - **Targets:** green quadrant
   - **Limits:** stock-specific
   - **Probability:** high. 60% is common; not set in Rec. 11-13
@@ -576,12 +576,12 @@ Cells are P(green): biomass at least B~MSY~ and F at most F~MSY~.
 :::
 
 ::: {.column width="50%"}
-- **IATTC**
+- **IATTC** [@iattcres2306]
   - **Targets:** S~MSY~, F~MSY~, or a proxy
   - **Limits:** S~0.5R0~, F~0.5R0~, h = 0.75
   - **Probability:** act if limit risk exceeds 10%. Then at least 50% to the target, and limit risk below 10%
   - **Time frame:** 2 generations or 5 years, whichever is longer
-- **WCPFC**
+- **WCPFC** [@wcpfccmm202502]
   - **Targets:** bigeye, 0.94 of its 2012–15 average depletion ([adopted December 2026](https://meetings.wcpfc.int/file/23385/download)); yellowfin, none agreed, interim objective is that average or above; skipjack, MP target
   - **Limits:** 20% SB~F=0~
   - **Probability:** skipjack on average at the target; limit risk at most 20%
@@ -621,8 +621,8 @@ Sources: IOTC Resolution 15/10, paragraphs 1, 2 and 6, and Annex 1; ICCAT Rec. 1
 ## Has the Kobe Framework been a Success?
 
 - Provides a common language for status and projections.
-- Pons et al. (2017): showed that current status depended mostly on biology, price and exploitation history; while enforcement TACs did most to rebuild stocks.
-- ISSF (November 2026): of the 23 major tuna stocks, 70% are at healthy abundance, 30% are intermediate and none is overfished; 96% are not experiencing overfishing and 4% are intermediate.
+- @pons2017tuna showed that current status depended mostly on biology, price and exploitation history; while enforcement TACs did most to rebuild stocks.
+- ISSF, November 2026 [@issf2026status]: of the 23 major tuna stocks, 70% are at healthy abundance, 30% are intermediate and none is overfished; 96% are not experiencing overfishing and 4% are intermediate.
 - Setting catches requires a harvest control rule.
 
 ## Recommendations
@@ -722,40 +722,6 @@ jb3_kobematrix(proj, what = "B")        # Kobe II: chance of B at or above Bmsy
 Full version: [06_advice](../../../mystock/06_advice.Rmd). It adds the three strands and the advice in words. Short examples: [01](../../../examples/01_kobe_status.Rmd), [07](../../../examples/07_kobe_plot.Rmd).
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotc2015kobe
-- @iotc2014kobe
-- @restrepo2016strategies
-- @iotcres1510
-- @iccatrec1113
-- @iccatcompendium2017
-- @iattcres1602
-- @iattcres2306
-- @wcpfccmm202502
-- @wcpfcbigeye
-- @wcpfcstatus
-:::
-
-::: {.column width="50%"}
-- @nzmpi2024yft
-- @nzmpi2024skj
-- @maunder2011kobe
-- @maunder2012kobe
-- @wangrevisionensemble
-- @iccat2026scrs009
-- @iccat2026scrs178
-- @issf2026status
-- @pons2017tuna
-- @iotcstatus
-- @iotc2025bsh
-- @iccat2024bsh
-- @punt2016mse
-:::
-:::::
-
-## Bibliography
 
 ::: {style="columns: 2; column-gap: 2em; font-size: 0.8em; overflow-wrap: anywhere;"}
 ::: {#refs}

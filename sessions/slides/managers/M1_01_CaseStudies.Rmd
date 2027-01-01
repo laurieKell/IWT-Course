@@ -33,11 +33,11 @@ You read advice. You then choose a **measure** and the **monitoring** that makes
 - The method line tells you how strong the evidence is.
 - IUCN and CITES sit on the same page. They answer different questions.
 
-This session walks three 2025 IOTC shark summaries: blue shark, shortfin mako, and oceanic whitetip ([@iotcstatus]; [@iotc2025bsh]).
+This session walks three 2025 IOTC shark summaries: blue shark, shortfin mako, and oceanic whitetip [@iotcstatus; @iotc2025bsh].
 
 ## Where to find the summaries
 
-IOTC publishes a status page for tuna and for species impacted by IOTC fisheries ([@iotcstatus]).
+IOTC publishes a status page for tuna and for species impacted by IOTC fisheries [@iotcstatus].
 
 Each shark summary has four working columns:
 
@@ -58,7 +58,7 @@ IOTC manages blue shark, shortfin mako, oceanic whitetip, scalloped hammerhead, 
 - **Silky shark** has a 2018 preliminary assessment that was too uncertain to use.
 - Whitetip, hammerhead, the threshers and porbeagle have a 2018 ecological risk assessment.
 
-The Commission has not adopted reference points or a harvest control rule for any shark. Retention is banned for threshers and oceanic whitetip.
+The Commission has not adopted reference points or a harvest control rule for any shark [@iotcres1510]. Retention is banned for threshers and oceanic whitetip.
 
 ## Blue shark: status and advice
 
@@ -67,11 +67,11 @@ The Commission has not adopted reference points or a harvest control rule for an
 - F/F~MSY~ **0.39** (0.21–0.57)
 - cSB/SB~MSY~ **2.22** (1.76–2.68)
 - MSY about **30,800 t**
-- IUCN Near Threatened. CITES Appendix II.
+- IUCN Near Threatened [@rigby2019bsh]. CITES Appendix II.
 
 **Advice:** no increase in catch until the catch series is revised.
 
-The median sits in the green quadrant: biomass above B~MSY~, and fishing mortality below F~MSY~. The advice still asks for no increase in catch.
+The median sits in the green quadrant [@iotc2015kobe]: biomass above B~MSY~, and fishing mortality below F~MSY~. The advice still asks for no increase in catch.
 
 ## Blue shark: fishery and method
 
@@ -111,7 +111,7 @@ The biomass interval crosses B~MSY~. The fishing-mortality interval crosses F~MS
 - IUCN Critically Endangered. CITES Appendix I.
 - Advice: retention prohibited (Resolution 13/06). Landings continue. Reduce haulback mortality (about 50% on longline).
 - Fishery: bycatch; retention prohibited, but landings continue. Purse seine 60%, line 34%. Indonesia 62%, Mozambique 27%.
-- Method: no assessment. 2018 ecological risk assessment ([@murua2018era]).
+- Method: no assessment. 2018 ecological risk assessment [@murua2018era].
 
 There is no B/B~MSY~ and no F/F~MSY~ on this page.
 
@@ -187,23 +187,6 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Match the decision to the kind of summary. An ERA page does not give a Kobe quadrant.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotcstatus
-- @iotc2025bsh
-- @murua2018era
-- @iotcres1510
-:::
-
-::: {.column width="50%"}
-- @rigby2019bsh
-- @iotc2015kobe
-- @citescop20inf14
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

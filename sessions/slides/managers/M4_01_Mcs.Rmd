@@ -44,7 +44,7 @@ From the course tier table ([hierarchical framework](../../notes/hierarchical-fr
 | 2 | Catch-based status, prior-heavy | Catch verification; port sampling; catch or effort caps |
 | 3–4 | Kobe status and forecasts | Catch and effort verification; observers on index fleets |
 
-Blue shark sits near the top of that table. Oceanic whitetip and the threshers sit at Tier 0–1. The monitoring list changes with the tier.
+Blue shark sits near the top of that table. Oceanic whitetip and the threshers sit at Tier 0–1 [@murua2018era]. The monitoring list changes with the tier.
 
 ## Value of control
 
@@ -70,7 +70,7 @@ A retention ban with almost no observation cannot show that landings have stoppe
 
 ## Catch verification
 
-Blue shark advice is no increase in catch until the catch series is revised. Nominal catch is about 9,500 t. MSY is about 30,800 t.
+Blue shark advice is no increase in catch until the catch series is revised. Nominal catch is about 9,500 t. MSY is about 30,800 t [@iotc2025bsh].
 
 Catch verification asks:
 
@@ -110,13 +110,13 @@ MCS for trade:
 
 - Permit matches the species and the quantity.
 - Introduction from the sea has the required finding.
-- Domestic quotas, where they exist, are counted in animals ([@kepdirjen2026]; [@citescop20inf14]).
+- Domestic quotas, where they exist, are counted in animals [@kepdirjen2026; @citescop20inf14].
 
 Trade records do not replace observer records of discards. They close a different leak.
 
 ## Unreported landings
 
-Several 2025 summaries point to reporting gaps.
+Several 2025 summaries point to reporting gaps [@iotcstatus].
 
 - Oceanic whitetip: landings continue despite the retention ban.
 - Porbeagle: catch not reported since 2019. Advice: improve reporting.
@@ -160,23 +160,6 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Unreported catch, aggregated codes, and missing years are MCS findings that change what a manager can claim.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotcstatus
-- @iotc2025bsh
-- @murua2018era
-- @iotcres1510
-:::
-
-::: {.column width="50%"}
-- @kepdirjen2026
-- @citescop20inf14
-- @kepmen2025protected
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

@@ -27,7 +27,7 @@ execute:
 
 Each IOTC shark summary already names status, advice, fishery and method. This session turns those lines into a **measure** and a **monitoring** requirement.
 
-Facts below are taken from the 2025 executive-summary notes ([@iotcstatus]). Catch shares are mean retained catch for 2020–2024.
+Facts below are taken from the 2025 executive-summary notes [@iotcstatus]. Catch shares are mean retained catch for 2020–2024.
 
 The last row is blank. Fill it for a stock from your own fishery.
 
@@ -37,7 +37,7 @@ The last row is blank. Fill it for a stock from your own fishery.
 
 | Stock | Status type | Current advice | Measure | Monitoring |
 |:---|:---|:---|:---|:---|
-| Blue shark | Quantitative. F/F~MSY~ 0.39 (0.21–0.57); cSB/SB~MSY~ 2.22 (1.76–2.68). IUCN Near Threatened. CITES Appendix II. | No increase in catch until the catch series is revised. | Hold catch. Revise the catch series before any increase. | Catch verification on longline and line fleets. Indonesia is 18% of nominal catch. |
+| Blue shark | Quantitative. F/F~MSY~ 0.39 (0.21–0.57); cSB/SB~MSY~ 2.22 (1.76–2.68) [@iotc2025bsh]. IUCN Near Threatened [@rigby2019bsh]. CITES Appendix II. | No increase in catch until the catch series is revised. | Hold catch. Revise the catch series before any increase. | Catch verification on longline and line fleets. Indonesia is 18% of nominal catch. |
 | Shortfin mako | Quantitative. F/F~MSY~ 1.53 (0.65–3.71); B/B~MSY~ 0.96 (0.58–1.41). IUCN Endangered. CITES Appendix II. | Catch at or below 1,217 t for a 50% chance of green in 10 years, including dead discards and post-release mortality. | Catch cap at 1,217 t, with discards and post-release deaths inside the cap. | Landings, discards, and post-release mortality. Longline 62%, gillnet 27%. |
 
 :::
@@ -50,7 +50,7 @@ Blue shark method: SS3 base case, JABBA sensitivities, catch and CPUE 1950–202
 
 | Stock | Status type | Current advice | Measure | Monitoring |
 |:---|:---|:---|:---|:---|
-| Oceanic whitetip | Unknown. 2018 ERA. IUCN Critically Endangered. CITES Appendix I. | Retention prohibited (Resolution 13/06). Landings continue. Reduce haulback mortality (about 50% on longline). | Keep the retention ban. Cut haulback mortality. | Observers or EMS; port and trade checks. Indonesia 62% of catch shares. Purse seine 60%, line 34%. |
+| Oceanic whitetip | Unknown. 2018 ERA [@murua2018era]. IUCN Critically Endangered. CITES Appendix I. | Retention prohibited (Resolution 13/06). Landings continue. Reduce haulback mortality (about 50% on longline). | Keep the retention ban. Cut haulback mortality. | Observers or EMS; port and trade checks. Indonesia 62% of catch shares. Purse seine 60%, line 34%. |
 | Silky shark | Unknown. 2018 preliminary assessment too uncertain to use. IUCN Vulnerable. CITES Appendix II. | Cautious approach. No catch level. Reduce at-vessel and post-release mortality. | Cautious control. No catch level on the summary. | At-vessel and post-release mortality. Gillnet 33%, line 29%, longline 21%. Indonesia 26%. |
 
 :::
@@ -147,7 +147,7 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Reading advice: read the summary; read Kobe; separate CITES and IUCN; compare frameworks.
 - Status to a measure: use ERA where status is Unknown; set risk; match MCS to the measure; fill the stock table.
 - Scientists fit length and biomass methods. Managers use the advice products those methods support.
-- Joint cases: own cases, and what transfers to domestic rules.
+- Joint cases: own cases, and what transfers to domestic rules [@kepdirjen2026; @citescop20inf14].
 
 ## Summary
 
@@ -158,23 +158,6 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - Use the blank row for a domestic stock, with status type, advice, measure and monitoring.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotcstatus
-- @iotc2025bsh
-- @murua2018era
-- @iotcres1510
-:::
-
-::: {.column width="50%"}
-- @rigby2019bsh
-- @kepdirjen2026
-- @citescop20inf14
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

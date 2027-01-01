@@ -127,7 +127,7 @@ This session follows stock assessment ([S1_02](S1_02_StockAssessment.Rmd)). Life
 6. **Value of information.** Better data help when they change the product used for advice.
 7. **Research questions.** Susceptibility as swept area times habitat.
 
-Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.3](../../../Rmd/03.3_lh-scores.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd). The operating model is the next session ([S1_04](S1_04_OperatingModel.Rmd)); `03.2` reads it, so it is run there. The priors are used in JABBA ([S2_01](S2_01_JABBA.Rmd)), and growth, $M$ and maturity in FLicc ([S2_02](S2_02_FLicc.Rmd)).
+Notebooks: [03](../../../Rmd/03.0_priors.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd), [03.3](../../../Rmd/03.3_lh-scores.Rmd), [03.2](../../../Rmd/03.2_bsh-prior.Rmd), [04](../../../Rmd/04.0_jabba.Rmd). The operating model is the next session ([S1_04](S1_04_OperatingModel.Rmd)); `03.2` reads it, so it is run there. The priors are used in JABBA ([S2_01](S2_01_JABBA.Rmd)) [@winker2018jabba], and growth, $M$ and maturity in FLicc ([S2_02](S2_02_FLicc.Rmd)).
 
 ## Indonesian sharks and rays {#lh-list}
 
@@ -192,7 +192,7 @@ Definitions of the two rates are in [03](../../../Rmd/03.0_priors.Rmd).
 
 ## What FishLife supplies for ERA {#lh-era}
 
-Ecological risk assessment ranks species by the risk that fishing will deplete them. Level 2 is a productivity–susceptibility analysis ([@hobday2011eraf]; [@patrick2009psa]). FishLife predicts the life-history traits that a productivity reading can use ([@thorson2020fishlife]; [@thorson2023fishlife]).
+Ecological risk assessment ranks species by the risk that fishing will deplete them. Level 2 is a productivity–susceptibility analysis [@hobday2011eraf; @patrick2009psa]. FishLife predicts the life-history traits that a productivity reading can use [@thorson2020fishlife; @thorson2023fishlife].
 
 | FishLife output | ERA / PSA use |
 |:---|:---|
@@ -202,7 +202,7 @@ Ecological risk assessment ranks species by the risk that fishing will deplete t
 | $L_{50}$, $F_{\mathrm{MSY}}$ | Maturity and a harvest reading beside the rank |
 | Taxon match | Data quality of the prediction |
 
-FishBase maximum length can supply the size attribute when the recorded length is total length. Susceptibility needs fishery overlap, selectivity, and survival after release. [03.3](../../../Rmd/03.3_lh-scores.Rmd) leaves susceptibility unscored.
+FishBase [@fishbase] maximum length can supply the size attribute when the recorded length is total length. Susceptibility needs fishery overlap, selectivity, and survival after release. [03.3](../../../Rmd/03.3_lh-scores.Rmd) leaves susceptibility unscored.
 
 ## Taxon matching {#lh-match}
 
@@ -248,7 +248,7 @@ $P$ uses FishLife $r$, maximum age, $k$, $M$, and age at maturity, plus FishBase
 
 ## Length at maturity over maximum length {#lh-ratio}
 
-The ratio $L_m / L_{\max}$ has no length unit, so sharks and rays can sit on one scale when both lengths use the recorded length type, including disc width ([@arrizabalaga2011psa]). A higher ratio means maturity is closer to maximum length.
+The ratio $L_m / L_{\max}$ has no length unit, so sharks and rays can sit on one scale when both lengths use the recorded length type, including disc width [@arrizabalaga2011psa]. A higher ratio means maturity is closer to maximum length.
 
 ```{r lh-ratio-plot, fig.width=8.8, fig.height=3.6}
 ggplot(have, aes(lmLmax, P, colour = group, shape = length_type)) +
@@ -307,7 +307,7 @@ Blue shark shows the consequence of the trait source. The FishLife rate of `r fm
 
 ## Traits to surplus-production parameters {#lh-spm-map}
 
-JABBA3 and SPiCT track exploitable biomass. The production rate is read from an equilibrium on that biomass. With traits only, [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) builds that equilibrium from the FishLife means. Indonesia has no conditioned **Operating Model** in this course. [03.2](../../../Rmd/03.2_bsh-prior.Rmd) applies the same map to a conditioned **Operating Model**.
+JABBA3 [@jabba3] and SPiCT track exploitable biomass. The production rate is read from an equilibrium on that biomass. With traits only, [03.1](../../../Rmd/03.1_lh-indonesia.Rmd) builds that equilibrium from the FishLife means. Indonesia has no conditioned **Operating Model** in this course. [03.2](../../../Rmd/03.2_bsh-prior.Rmd) applies the same map to a conditioned **Operating Model**.
 
 | Parameter | Source in 03.1 | Fitter slot |
 |:---|:---|:---|
@@ -398,7 +398,7 @@ The rates cross at a steepness of `r fmt(rates$hCross)`. Below it the demographi
 
 ## Harvest rates {#lh-harvest}
 
-FishLife stores a predictive $F_{\mathrm{MSY}}$. The trait equilibrium gives FLBRP $F_{\mathrm{MSY}}$. Mangel $F_{\mathrm{MSY}} = M(\sqrt{4h/(1-h)} - 1)$ uses $M$ and steepness ([@mangel2013steepness]). $H_{\mathrm{MSY}}$ is catch divided by biomass at MSY.
+FishLife stores a predictive $F_{\mathrm{MSY}}$. The trait equilibrium gives FLBRP $F_{\mathrm{MSY}}$. Mangel $F_{\mathrm{MSY}} = M(\sqrt{4h/(1-h)} - 1)$ uses $M$ and steepness [@mangel2013steepness]. $H_{\mathrm{MSY}}$ is catch divided by biomass at MSY.
 
 ```{r lh-harvest-plot, fig.width=8.8, fig.height=3.6}
 boxRates(stackCols(prod, c(
@@ -512,12 +512,12 @@ boxRates(stackCols(prod, c(
 ```
 
 ::: caption
-Medians: FishLife $r$ `r fmt(median(prod$rFishLife), 3)`, $\exp(\ln r)$ `r fmt(median(prod$rExpLn), 3)`, SPMpriors Leslie `r fmt(median(prod$rSpm), 3)`, JABBA3 Leslie `r fmt(median(prod$rEuler), 3)`. Rank correlation of FishLife $r$ and JABBA3 Leslie $r$ is `r fmt(sp(prod$rFishLife, prod$rEuler))`. The species order stays similar. The value of $r$ still changes with the calculation.
+Medians: FishLife $r$ `r fmt(median(prod$rFishLife), 3)`, $\exp(\ln r)$ `r fmt(median(prod$rExpLn), 3)`, SPMpriors [@spmpriors] Leslie `r fmt(median(prod$rSpm), 3)`, JABBA3 Leslie `r fmt(median(prod$rEuler), 3)`. Rank correlation of FishLife $r$ and JABBA3 Leslie $r$ is `r fmt(sp(prod$rFishLife, prod$rEuler))`. The species order stays similar. The value of $r$ still changes with the calculation.
 :::
 
 ## Production rates {#lh-prod}
 
-Production $r$ follows from the harvest rate at MSY and $B_{\mathrm{MSY}}/K$. FLife reads that rate from the trait equilibrium. The asem rates are age-structured equilibria on exploitable biomass, with selectivity at maturity.
+Production $r$ follows from the harvest rate at MSY and $B_{\mathrm{MSY}}/K$. FLife [@flife] reads that rate from the trait equilibrium. The asem rates are age-structured equilibria on exploitable biomass, with selectivity at maturity.
 
 ```{r lh-prod-plot, fig.width=8.8, fig.height=3.6}
 boxRates(stackCols(prod, c(
@@ -535,7 +535,7 @@ The traits stay the same when a scoring choice changes. [03.3](../../../Rmd/03.3
 
 | Choice | Worked score in 03.3 | Other recorded choices |
 |:---|:---|:---|
-| Attributes | $r$, maximum age, length, $k$, $M$, age at maturity | Fecundity, $L_{50}$, $L_{50}/L_{\max}$ ([@lucenafredou2017psa]) |
+| Attributes | $r$, maximum age, length, $k$, $M$, age at maturity | Fecundity, $L_{50}$, $L_{50}/L_{\max}$ [@lucenafredou2017psa] |
 | Rate entered as $r$ | FishLife demographic $r$ | Leslie $r$ at the same trait means |
 | Length | Total length scored | Disc width scored on the same bins |
 | Bins | Fixed cut-points | Tertiles of this species-list |
@@ -865,37 +865,7 @@ jb3_asem_prior(my$lh, c(SL50 = 200, SL95 = 221), state = "EB", nsim = 300)$r  # 
 
 Full version: [02_prior](../../../mystock/02_prior.Rmd). Traits from FishLife: [03](../../../examples/03_fishlife_traits.Rmd).
 
-## References {#lh-references}
-
-::::: columns
-::: {.column width="50%"}
-- @thorson2020fishlife
-- @thorson2023fishlife
-- @fishbase
-- @flife
-- @spmpriors
-- @jabba3
-- @mangel2013steepness
-- @cortes2023vital
-- @edwards2026qra
-- @zhou2008safe
-- @zhou2016psasafe
-:::
-
-::: {.column width="50%"}
-- @hobday2011eraf
-- @patrick2009psa
-- @lucenafredou2017psa
-- @arrizabalaga2011psa
-- @winker2018jabba
-- @murua2018era
-- @cortes2010era
-- @griffiths2019easifish
-- @hordyk2018psa
-:::
-:::::
-
-## Bibliography {#lh-bibliography}
+## References {#lh-bibliography}
 
 ::: {#refs}
 :::

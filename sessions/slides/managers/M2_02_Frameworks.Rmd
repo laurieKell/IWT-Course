@@ -41,7 +41,7 @@ Same evidence can feed more than one product. The products still do not substitu
 - Used where a quantitative assessment exists: blue shark and shortfin mako on the 2025 summaries.
 - Status is biomass and F relative to MSY benchmarks, with intervals.
 - Advice can be a catch statement, as for mako, or no increase in catch, as for blue shark.
-- The Commission has not adopted reference points or a harvest control rule for any shark ([@iotcstatus]; [@iotcres1510]).
+- The Commission has not adopted reference points or a harvest control rule for any shark [@iotcstatus; @iotcres1510].
 
 Kobe does not list a species on CITES, and does not assign an IUCN category.
 
@@ -51,7 +51,7 @@ Kobe does not list a species on CITES, and does not assign an IUCN category.
 - Appendix II: export permit and a non-detriment finding; most other IOTC sharks on those summaries.
 - Introduction from the sea needs the same finding as an export.
 
-CITES does not set the IOTC catch. An NDF can use IOTC status where it exists. An NDF still needs trade and catch monitoring ([@citescop20inf14]).
+CITES does not set the IOTC catch. An NDF can use IOTC status where it exists. An NDF still needs trade and catch monitoring [@citescop20inf14].
 
 ## IUCN
 
@@ -63,12 +63,12 @@ IUCN does not set a TAC, a retention ban, or a CITES permit. A high category is 
 
 ## Domestic rules in Indonesia
 
-Course notes for the Indonesia list ([@kepdirjen2026]; notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd)):
+Course notes for the Indonesia list [@kepdirjen2026] (notebook [03.1](../../../Rmd/03.1_lh-indonesia.Rmd)):
 
 - Keputusan Direktur Jenderal Pengelolaan Kelautan No. 3 Tahun 2026 sets national taking quotas and size rules for listed fish, including CITES Appendix II species.
 - Quotas are numbers of animals. Size limits are a minimum length or a minimum weight.
 - The 2026 quotas cover 28 of 55 sharks and rays on the course list.
-- Remaining species are fully protected, under zero catch, or CITES-listed with no 2026 quota ([@kepmen2021protected]; [@kepmen2025protected]; [@citescop20inf14]).
+- Remaining species are fully protected, under zero catch, or CITES-listed with no 2026 quota [@kepmen2021protected; @kepmen2025protected; @citescop20inf14].
 
 Domestic rules can be tighter than an RFMO colour.
 
@@ -76,10 +76,10 @@ Domestic rules can be tighter than an RFMO colour.
 
 | Frame | Blue shark |
 |:---|:---|
-| IOTC | Green median; MSY about 30,800 t; no increase in catch until the catch series is revised; Indonesia 18% of nominal catch |
+| IOTC | Green median; MSY about 30,800 t; no increase in catch until the catch series is revised; Indonesia 18% of nominal catch [@iotc2025bsh] |
 | CITES | Appendix II |
-| IUCN | Near Threatened ([@rigby2019bsh]) |
-| Domestic | 2026 quota and size rule on the Indonesia Appendix II list ([@kepdirjen2026]) |
+| IUCN | Near Threatened [@rigby2019bsh] |
+| Domestic | 2026 quota and size rule on the Indonesia Appendix II list [@kepdirjen2026] |
 
 A manager at home still needs the RFMO advice, the NDF, and the domestic quota. One green cell does not close the other three files.
 
@@ -87,7 +87,7 @@ A manager at home still needs the RFMO advice, the NDF, and the domestic quota. 
 
 | Frame | Oceanic whitetip |
 |:---|:---|
-| IOTC | Status Unknown; 2018 ERA; retention prohibited; landings continue; Indonesia 62% of catch shares |
+| IOTC | Status Unknown; 2018 ERA [@murua2018era]; retention prohibited; landings continue; Indonesia 62% of catch shares |
 | CITES | Appendix I |
 | IUCN | Critically Endangered |
 | Domestic | Quota of zero on the Indonesia list used in this course (notebook 03.1) |
@@ -109,7 +109,7 @@ From the course notes, these pieces transfer:
 
 - Read IOTC summaries for pelagic stocks that Indonesian fleets catch: blue shark, oceanic whitetip, silky shark.
 - Use Kobe language where MSY status exists. Use ERA ranking where status is Unknown.
-- Pair Appendix II trade with an NDF and with domestic quotas and size rules ([@kepdirjen2026]).
+- Pair Appendix II trade with an NDF and with domestic quotas and size rules [@kepdirjen2026].
 - Pair Appendix I and fully protected species with capture and trade prohibitions, plus monitoring.
 
 What does not transfer unchanged: an RFMO TAC process for a coastal, multi-gear stock that has no assessment.
@@ -142,29 +142,10 @@ Class notes: [what-if apps](../../../shiny/README.md).
 - IOTC, CITES, IUCN and domestic rules ask different questions of the same shark.
 - Kobe is for MSY status. ERA summaries have Unknown status and still carry advice.
 - CITES controls trade. IUCN scores extinction risk. Neither replaces a fishery measure.
-- Indonesian 2026 quotas, size rules and protected decrees are a further layer ([@kepdirjen2026]; [@kepmen2025protected]).
+- Indonesian 2026 quotas, size rules and protected decrees are a further layer [@kepdirjen2026; @kepmen2025protected].
 - Blue shark can be green, Near Threatened, Appendix II, and still under a domestic quota.
 
 ## References
-
-::::: columns
-::: {.column width="50%"}
-- @iotcstatus
-- @iotc2025bsh
-- @iotcres1510
-- @murua2018era
-- @rigby2019bsh
-:::
-
-::: {.column width="50%"}
-- @kepdirjen2026
-- @kepmen2021protected
-- @kepmen2025protected
-- @citescop20inf14
-:::
-:::::
-
-## Bibliography
 
 ::: {#refs}
 :::

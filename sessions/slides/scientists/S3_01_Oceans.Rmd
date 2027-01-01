@@ -27,9 +27,9 @@ execute:
 
 ## What this session compares {#oc-aim}
 
-After diagnostics, compare Indian Ocean, North Atlantic, and South Atlantic blue shark ([@iotc2025bsh]; [@courtney2023ss3natl]; [@cardoso2023ss3satl]).
+After diagnostics, compare Indian Ocean, North Atlantic, and South Atlantic blue shark [@iotc2025bsh; @courtney2023ss3natl; @cardoso2023ss3satl].
 
-- Notebook [08](../../../Rmd/08.0_scenarios.Rmd) reads the conditioned operating models and the SS3 status series.
+- Notebook [08](../../../Rmd/08.0_scenarios.Rmd) reads the conditioned FLR operating models [@kell2007flr] and the SS3 [@methot2013ss3] status series.
 - Status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year.
 - OM productivity is $r$ and the Pella–Tomlinson shape $p$, on the exploitable-biomass scale.
 - Notebook [09](../../../Rmd/09.0_jabba-len.Rmd) shows that lengths can set JABBA selectivity.
@@ -122,9 +122,9 @@ if (file.exists(priorPath)) {
 
 | Ocean | Assessment years in the cache | Source |
 |:---|:---|:---|
-| Indian Ocean | `r status$Year[status$stock == "bsh-iotc"]` end year | IOTC SS3 ([@rice2025ss3]; [@iotc2025bsh]) |
-| North Atlantic | `r status$Year[status$stock == "bsh-natl"]` end year | ICCAT SS3 ([@courtney2023ss3natl]; [@iccat2024bsh]) |
-| South Atlantic | `r status$Year[status$stock == "bsh-satl"]` end year | ICCAT SS3 ([@cardoso2023ss3satl]) |
+| Indian Ocean | `r status$Year[status$stock == "bsh-iotc"]` end year | IOTC SS3 [@rice2025ss3; @iotc2025bsh] |
+| North Atlantic | `r status$Year[status$stock == "bsh-natl"]` end year | ICCAT SS3 [@courtney2023ss3natl; @iccat2024bsh] |
+| South Atlantic | `r status$Year[status$stock == "bsh-satl"]` end year | ICCAT SS3 [@cardoso2023ss3satl; @iccat2023bshsa] |
 
 The three folders are the scenarios in `08`. Shortfin mako is left out of that comparison. ICCAT is the methods check named in the timetable, not a second IOTC advice.
 
@@ -204,8 +204,8 @@ The Indian Ocean point sits well inside the green cell. The North Atlantic point
 
 ## How to read the three cells {#oc-read}
 
-- **Indian Ocean:** high $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$ well below 1. Advice still waits on the catch series ([@iotc2025bsh]).
-- **North Atlantic:** $B/B_{\mathrm{MSY}}$ just above 1 and $F/F_{\mathrm{MSY}}$ below 1. Small changes in either axis can change the cell ([@iccat2024bsh]).
+- **Indian Ocean:** high $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$ well below 1. Advice still waits on the catch series [@iotc2025bsh].
+- **North Atlantic:** $B/B_{\mathrm{MSY}}$ just above 1 and $F/F_{\mathrm{MSY}}$ below 1. Small changes in either axis can change the cell [@iccat2024bsh].
 - **South Atlantic:** $B/B_{\mathrm{MSY}}$ below 1 and $F/F_{\mathrm{MSY}}$ above 1. The same notebooks, a different Kobe cell.
 - Report the year with the point. Indian Ocean ends in 2023. The Atlantic assessments end in 2021.
 
@@ -247,7 +247,7 @@ Keep the scales apart when you compare oceans or methods.
 
 ## Notebook 09: lengths can set JABBA selectivity {#oc-len}
 
-[09](../../../Rmd/09.0_jabba-len.Rmd) is part of this session. JABBA3 has no length-composition likelihood. Lengths enter as a logistic selectivity, then as an EB/SB curve ([@winker2020jabbselect]; [@winker2018jabba]).
+[09](../../../Rmd/09.0_jabba-len.Rmd) is part of this session. JABBA3 [@jabba3] has no length-composition likelihood. Lengths enter as a logistic selectivity, then as an EB/SB curve [@winker2020jabbselect; @winker2018jabba].
 
 - The notebook simulates one stock: growth, maturity, $M$, catch, an index, and length samples. It reads and writes no files.
 - Pooled lengths give $SL_{50}$ and $SL_{95}$. `jb3_selex()` turns that ogive, plus growth, maturity and weight, into the curve JABBA uses.
@@ -301,29 +301,7 @@ Notebooks: [08](../../../Rmd/08.0_scenarios.Rmd), [09](../../../Rmd/09.0_jabba-l
 2. **Shared error.** If several stocks share a prior, an error in it affects them all. How should that be shown in advice given stock by stock?
 3. **Real differences.** How different must two assessments be before the difference is in the stocks, and not in the data or the settings?
 
-## References {#oc-references}
-
-::::: columns
-::: {.column width="50%"}
-- @iotc2025bsh
-- @rice2025ss3
-- @courtney2023ss3natl
-- @cardoso2023ss3satl
-- @iccat2024bsh
-- @iccat2023bshsa
-:::
-
-::: {.column width="50%"}
-- @winker2018jabba
-- @jabba3
-- @winker2020jabbselect
-- @kell2007flr
-- @methot2013ss3
-- @thorson2020fishlife
-:::
-:::::
-
-## Bibliography {#oc-bibliography}
+## References {#oc-bibliography}
 
 ::: {#refs}
 :::
