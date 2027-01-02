@@ -1,7 +1,13 @@
-stock,prior,data,n,converged,error,accepted,realised,modelBuffer,neededBuffer,catchGivenUp
-bsh-natl-matsel-rand,Prior centred on the truth,"Index, 30 years",50,1,0.291612709061706,0.3,0.56,0.704610229340135,0.583443257022835,-0.0486238963611769
-bsh-natl-matsel-rand,Prior centred on the truth,"Index, 10 years",50,1,0.239211949060925,0.3,0.38,0.674346643940881,0.666272812714139,0.0661583390938789
-bsh-natl-matsel-rand,Prior centred on the truth,Catch only,50,0.92,0.0864799691043392,0.3,0.02,0.635484891578423,0.750937077829668,0.241351521810578
-bsh-natl-matsel-rand,r prior 1.5 times too high,"Index, 30 years",50,1,0.434387855393483,0.3,0.84,0.664909807990332,0.408327265638769,-0.345534474555077
-bsh-natl-matsel-rand,r prior 1.5 times too high,"Index, 10 years",50,1,0.335937185187589,0.3,0.66,0.639968567395608,0.534739811835624,-0.100274092836176
-bsh-natl-matsel-rand,r prior 1.5 times too high,Catch only,50,0.96,0.136220357408652,0.3,0.44,0.665748543035213,0.649934416400857,0.0134707829813165
+stock,process,prior,data,n,converged,error,accepted,realised,modelBuffer,neededBuffer,catchGivenUp
+bsh-natl-matsel-rand,Process error: JABBA3 default,Prior centred on the truth,"Index, 30 years",50,1,0.62627897300634,0.3,0.82,0.667434930592554,0.425396448751977,-0.309603403019135
+bsh-natl-matsel-rand,Process error: JABBA3 default,Prior centred on the truth,"Index, 10 years",50,1,0.698889969550995,0.3,0.96,0.660960126451123,0.420585519027974,-0.480112281525764
+bsh-natl-matsel-rand,Process error: JABBA3 default,Prior centred on the truth,Catch only,50,0.94,0.550544211852141,0.3,0.92,0.656455199433483,0.439460697168294,-0.35200658012808
+bsh-natl-matsel-rand,Process error: JABBA3 default,r prior 1.5 times too high,"Index, 30 years",50,1,0.955142375462685,0.3,1,0.644300567427672,0.237977024251345,-1.14244321581606
+bsh-natl-matsel-rand,Process error: JABBA3 default,r prior 1.5 times too high,"Index, 10 years",50,1,0.878786053634651,0.3,1,0.62744648913321,0.328282713010351,-0.775019662934083
+bsh-natl-matsel-rand,Process error: JABBA3 default,r prior 1.5 times too high,Catch only,50,0.94,0.670656699501468,0.3,1,0.686092823917083,0.38131286348865,-0.77303457844772
+bsh-natl-matsel-rand,Process error: from the truth,Prior centred on the truth,"Index, 30 years",50,1,0.268862853840975,0.3,0.56,0.82821080757194,0.735329516337486,-0.0236415322620778
+bsh-natl-matsel-rand,Process error: from the truth,Prior centred on the truth,"Index, 10 years",50,1,0.531815481400805,0.3,0.86,0.69378415609517,0.491992548596592,-0.267286972573276
+bsh-natl-matsel-rand,Process error: from the truth,Prior centred on the truth,Catch only,50,0.78,0.65946729724769,0.3,0.98,0.665901551420536,0.398363185088807,-0.499337880834905
+bsh-natl-matsel-rand,Process error: from the truth,r prior 1.5 times too high,"Index, 30 years",50,1,0.42857119474482,0.3,0.44,0.84569998162181,0.777841326896711,0.0207319320967152
+bsh-natl-matsel-rand,Process error: from the truth,r prior 1.5 times too high,"Index, 10 years",50,1,0.667151182297585,0.3,0.92,0.644468165689868,0.39795701447199,-0.43218676975785
+bsh-natl-matsel-rand,Process error: from the truth,r prior 1.5 times too high,Catch only,50,0.66,0.866587701718229,0.3,1,0.680988024328882,0.294028556865785,-1.01858713723895

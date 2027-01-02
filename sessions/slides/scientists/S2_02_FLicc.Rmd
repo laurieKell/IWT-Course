@@ -30,7 +30,6 @@ execute:
 
 Many stocks have no reliable catch series or index of abundance. Length compositions and life history can still give a reading of spawning potential.
 
-- **Tier:** the example in [S2_01](S2_01_JABBA.Rmd) uses catch and an index, and is Tier 3. Lengths and life history are Tier 1: they give SPR, a proxy for fishing pressure, and not $B/B_{\mathrm{MSY}}$ ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)).
 - **Assumptions:** with less data more is assumed, so the diagnostics matter more.
 
 ### Diagnostics
@@ -58,6 +57,48 @@ themeFl = function() theme_bw(base_size = 16) +
   theme(legend.position = "bottom", legend.title = element_blank(), panel.grid.minor = element_blank())
 ```
 
+## Tiered assessment frameworks {#fl-tiers}
+
+The example in [S2_01](S2_01_JABBA.Rmd) uses catch and an index, and is Tier 3. Lengths and life history are Tier 1: they give SPR, a proxy for fishing pressure, and not $B/B_{\mathrm{MSY}}$ ([overview](S0_01_Overview.Rmd#ov-tiers)).
+
+```{=html}
+<div class="tier-figure">
+  <div class="tier-axis">
+    <div><strong>Data-limited</strong><span>Lower complexity</span></div>
+    <div class="tier-arrow" aria-hidden="true"></div>
+    <div><strong>Data-rich</strong><span>Increased complexity</span></div>
+  </div>
+  <div class="tier-boxes">
+    <div class="tier tier-0">
+      <h3>Tier 0</h3>
+      <p>Life history and overlap. Ranks, from ERA and PSA.</p>
+    </div>
+    <div class="tier tier-1 tier-here">
+      <h3>Tier 1</h3>
+      <p>Length samples. SPR, from FLicc.</p>
+    </div>
+    <div class="tier tier-2">
+      <h3>Tier 2</h3>
+      <p>Catch only. Surplus production with strong priors.</p>
+    </div>
+    <div class="tier tier-3">
+      <h3>Tier 3</h3>
+      <p>Catch and an index of abundance. Surplus production, such as JABBA.</p>
+    </div>
+    <div class="tier tier-4">
+      <h3>Tier 4</h3>
+      <p>Size or age composition. Integrated assessment, such as SS3.</p>
+    </div>
+  </div>
+</div>
+```
+
+::: caption
+Course tiers; the outline marks this session. FAO numbers its tiers the other way, with 1 as the most complex [@fao2025sowf].
+:::
+
+The accepted risk is the same at every tier, so less data means a larger buffer, a stronger measure, or both ([risk equivalence](S2_01_JABBA.Rmd#jd-risk)).
+
 ## FLicc {#fl-flicc}
 
 FLicc is a length-interval catch-curve model [@flicc]. It generalises length-based catch-curve and SPR methods [@hordyk2015lbspr; @hordyk2016lbspr; @medley2025fishblicc] and is built on TMB [@kristensen2016tmb]. Life history is held fixed, and the fit returns selectivity, fishing mortality $F$, and the spawning potential ratio (SPR).
@@ -74,6 +115,7 @@ SPR is seldom observed, so FLicc is fitted to lengths simulated from an **Operat
 ```{r fl-bsh-run, include=FALSE}
 suppressPackageStartupMessages(suppressWarnings({
   library(ggplotFL)
+  library(FLBRP)
   library(FLife)
   library(data.table)
 }))
@@ -182,6 +224,11 @@ aicBsh  = sapply(fits, function(x) AIC(LLflicc(x)))
 at = function(d, col, y) fmt(d[[col]][d$year == y])
 dome = sprBsh[sel == "Dome"]
 sprMat = decade(sprTrue(stk, c(apply(mat(stk), 1, mean))))   # maturity stored in this OM
+
+# SPR at Fmsy, with the same maturity as the true SPR
+stkMsy = stk
+harvest(stkMsy) = harvest(stk) %*% (c(refpts(readRDS(bshFile)$eql)["msy", "harvest"])/fbar(stk))
+sprMsy = mean(sprTrue(stkMsy, 1/(1 + exp(-log(19)*(vb(age) - L50)/(L95 - L50)))))
 ```
 
 - **Lengths:** `r nLen` fish a year, drawn at random from the catch at age with an inverse age–length key, then pooled by decade in `r bin` cm bins.
@@ -427,14 +474,14 @@ Bars are 95% intervals for sampling error. The observed value is inside in `r su
 - **Where it works:** in 2000–09 and 2010–19 $F$ had been steady for some time, and the prediction is within `r fmt(max(extBsh[year %in% c(2000, 2010), abs(pred - obs)]), 1)` cm.
 - **At the start** (1971–79), the fish were smaller than predicted. The **Operating Model** begins with fewer old fish than its 1971 $F$ would give at equilibrium.
 - **While $F$ was rising** (1980–99), the fish were larger than predicted. Older fish had lived through the lower $F$.
-- **After $F$ fell** (2020–21), the fish were smaller than predicted. The older ages had not yet built up.
+- **After $F$ fell** (2020–21), the fish were smaller than predicted. The older ages had not yet built up. With only two years of lengths, this difference is within sampling error.
 - **Selectivity** is constant in this **Operating Model**, so a change in selectivity is not the cause.
 
 FLicc reads each period as if its $F$ had always applied, and year classes also move the mean length.
 
 ### Consequence for advice
 
-The 2020–21 lengths describe the $F$ of the years before as well as current $F$. SPR in the last period should not be read as current status when $F$ has just changed. The residuals passed; the held-out period shows the problem.
+The 2020–21 lengths describe the $F$ of the years before as well as current $F$. SPR in the last period should not be read as current status when $F$ has just changed. The residuals passed; the periods held out while $F$ was rising show the problem.
 
 ## Robustness: alternative assumptions {#fl-bsh-sens}
 
@@ -463,8 +510,8 @@ p + geom_hline(yintercept = 0.4, linetype = 2, colour = "darkgreen") +
 Black: FLicc, with 50 and 90% intervals from the standard error of log SPR, cut at 1. Red: **Operating Model**. Dashed: SPR 40%. The stronger dome fixes the right-hand spread at 150 cm. The alternatives illustrate the method, and each would first have to be shown to be plausible ([S1_02](S1_02_AssessmentDiags.Rmd)).
 :::
 
-- SPR in 2010–19 runs from `r fmt(min(sensBsh$spr[sensBsh$year == 2010]))` to `r fmt(max(sensBsh$spr[sensBsh$year == 2010]))`, so the reading against 40% depends on $M$, $L_\infty$ and the dome.
-- Sample size matters little here, where the lengths are a random sample of the catch. With lengths from a fishery it changed SPR ([S1_02](S1_02_AssessmentDiags.Rmd)).
+- SPR in 2010–19 runs from `r fmt(min(sensBsh$spr[sensBsh$year == 2010]))` to `r fmt(max(sensBsh$spr[sensBsh$year == 2010]))`, all below 40%. The level depends on $M$, $L_\infty$ and the dome; the reading against 40% does not.
+- Sample size matters little here, as the lengths are a random sample. With fishery lengths it changed SPR ([S1_02](S1_02_AssessmentDiags.Rmd)).
 
 ## Robustness: what can the strands rule out? {#fl-bsh-rule}
 
@@ -483,7 +530,7 @@ Difference in AIC is internal evidence; prediction error is external, the mean a
 
 - **AIC prefers `r ruleBsh[which.min(AIC), run]`**, although the base $M$ is the **Operating Model** value.
 - **Prediction error** is largest for `r ruleBsh[which.max(mae), run]`, and lowest for `r ruleBsh[which.min(mae), run]`. The rest are within `r fmt(diff(range(ruleBsh[!run %in% c("Linf -10%", "Linf +10%"), mae])), 1)` cm of each other.
-- **The reading changes** with $M$, $L_\infty$ and the dome. AIC ranks a wrong $M$ first, so it should not be used to drop the others. The range belongs in the advice.
+- **The reading does not change:** every run is below 40%. The level of SPR does, and with it how far $F$ would have to fall. AIC ranks a wrong $M$ first, so it should not be used to drop the others. The range belongs in the advice.
 
 ```{r fl-bsh-truth-run, include=FALSE, cache=TRUE, cache.extra=list(c(lfd), c(lhBsh), c(harvest(stk)))}
 set.seed(1234)
@@ -557,9 +604,11 @@ With $M$ and growth right (As conditioned), the median ratio is `r fmt(rb("As co
 |:---|:---|:---|
 | **Internal** | Passes. Convergence, fits and residuals are acceptable; the dome is not recovered | The fit is usable. It is not evidence for $M$ or for the selectivity of large fish |
 | **External** | Good when $F$ is steady, poor after a change; error `r fmt(extMae$model, 1)` cm against `r fmt(extMae$naive, 1)` cm for the naive prediction | Read SPR as an average over past $F$, not as current status |
-| **Robustness: assumptions** | SPR in 2010–19 from `r fmt(min(ruleBsh$now))` to `r fmt(max(ruleBsh$now))` | "Below 40%" depends on $M$, $L_\infty$ and the dome. Report the range |
+| **Robustness: assumptions** | SPR in 2010–19 from `r fmt(min(ruleBsh$now))` to `r fmt(max(ruleBsh$now))` | "Below 40%" holds in every run. How far below depends on $M$, $L_\infty$ and the dome. Report the range |
 | **Robustness: truth** | 2020–21 ratio `r fmt(rb("As conditioned", 2020))` even with the right $M$ | A better $M$ does not remove the lag. Catch and an index are needed |
 :::
+
+**SPR 40% is not $F_{\mathrm{MSY}}$.** In this **Operating Model** SPR at $F_{\mathrm{MSY}}$ is `r fmt(sprMsy)`, so 40% is the stricter benchmark. FLicc can read below 40% while JABBA's base run places the same stock in the green quadrant ([S2_01](S2_01_JABBA.Rmd)), and the two do not conflict.
 
 A failed strand belongs in the advice. Tuning until the strand passes spends the evidence that the failure provided.
 
@@ -616,7 +665,7 @@ Age-structured prior on exploitable biomass, 300 draws, from the life history, t
 
 - Whether FLicc, given the right growth and $M$, recovers the SPR of a known stock.
 - Which strand shows that a change in $F$ has been missed.
-- Which assumptions change the reading against SPR 40% when the model converges and fits.
+- How far the assumptions move SPR, and whether the reading against 40% changes, when the model converges and fits.
 
 **It cannot say**
 
@@ -643,7 +692,7 @@ Age-structured prior on exploitable biomass, 300 draws, from the life history, t
 - FLicc is fitted to lengths from the **Operating Model**, with life history held fixed. Diagnostics then ask whether that fit is adequate for use.
 - **Internal:** the model converges and follows the lengths, and nothing in the fit warns that SPR is wrong in 2020–21.
 - **External:** predicting a period left out is good while $F$ is steady and poor after it changes, because the lengths still reflect the earlier $F$.
-- **Robustness:** the reading against SPR 40% depends on $M$, $L_\infty$ and the dome, so the range belongs in the advice.
+- **Robustness:** SPR is below 40% under every assumption tested, but its level depends on $M$, $L_\infty$ and the dome, so the range belongs in the advice.
 - SPR in 2010–19 is `r at(dome, "spr", 2010)`, against `r at(dome, "true", 2010)` in the **Operating Model**. In 2020–21 it is `r at(dome, "spr", 2020)`, against `r at(dome, "true", 2020)`.
 - The questions are the same as for SS3 and JABBA. With less data, more weight falls on External and Robustness.
 

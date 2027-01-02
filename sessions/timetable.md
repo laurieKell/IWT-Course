@@ -60,6 +60,7 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 
 | Session | Suggested length | Before this session | Notebooks and slides | Examples |
 |:-----------------|:-----------------|:-----------------|:-----------------|:-----------------|
+| Course overview | 15 min | — | [slides](slides/scientists/S0_01_Overview.Rmd) | — |
 | Kobe framework | 75 min | Project setup in the [README](../README.md#getting-started) | [07](../Rmd/07.0_advice.Rmd), [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S1_01_KobeFramework.Rmd) | [01](../examples/01_kobe_status.Rmd), [07](../examples/07_kobe_plot.Rmd) |
 | Stock assessment | 75 min | Kobe framework | [01](../Rmd/01.0_ss-out.Rmd), [slides](slides/scientists/S1_02_AssessmentDiags.Rmd), [notebook 01 handout](notes/ss3-extracts.md) | [06](../examples/06_cpue_residuals.Rmd) |
 | Data-limited life history | 75 min | Stock assessment | [03](../Rmd/03.0_priors.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [03.3](../Rmd/03.3_lh-scores.Rmd), [slides](slides/scientists/S1_03_LifeHistory.Rmd), [`prior` app](../shiny/prior/app.R) | [03](../examples/03_fishlife_traits.Rmd) |
@@ -70,7 +71,7 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 | Compare the three oceans | 60 min | Operating model, and JABBA for the length bridge | [08](../Rmd/08.0_scenarios.Rmd), [09](../Rmd/09.0_jabba-len.Rmd), [slides](slides/scientists/S3_01_Oceans.Rmd) | — |
 | Forecasts and rebuilding | 60 min | Kobe framework, life history, and JABBA | [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [slides](slides/scientists/S4_01_Forecasts.Rmd) | [08](../examples/08_catch_options.Rmd), [12](../examples/12_rebuild_time.Rmd) |
 
-The Kobe slides open the scientist track. Notebooks `07` and `07.1` read files written by `01` and `02`, so run them once those files exist. The JABBA and FLicc slides already work through the three strands, so the diagnostics session is for the notebooks.
+The course overview opens the scientist track in the welcome, and the Kobe slides follow. Notebooks `07` and `07.1` read files written by `01` and `02`, so run them once those files exist. The JABBA and FLicc slides already work through the three strands, so the diagnostics session is for the notebooks.
 
 Attendees who bring a stock work through [`mystock/`](../mystock/README.md) alongside the sessions: [data](../mystock/01_data.Rmd) with stock assessment, [prior](../mystock/02_prior.Rmd) with life history, [JABBA](../mystock/03_jabba.Rmd) and its [self-test](../mystock/05_selftest.Rmd) with the JABBA session, [FLicc](../mystock/04_flicc.Rmd) with FLicc, and [advice](../mystock/06_advice.Rmd) and [rebuilding](../mystock/08_rebuild.Rmd) with forecasts and rebuilding. [Value of information](../mystock/07_information.Rmd) goes with the research case studies. [`assessment`](../mystock/assessment.Rmd) joins them for the joint cases, and [`casestudy.R`](../mystock/casestudy.R) runs every step as one script. Send attendees [what to collect](../mystock/README.md#before-the-course) well before the course.
 
@@ -123,7 +124,7 @@ This five-day layout places the sessions in the suggested order. Each day runs 0
 
 | Time        | Session                   |
 |:------------|:--------------------------|
-| 09:00–09:15 | Welcome                   |
+| 09:00–09:15 | Welcome, course overview  |
 | 09:15–10:30 | Kobe framework            |
 | 10:30–10:45 | Coffee                    |
 | 10:45–12:00 | Stock assessment          |

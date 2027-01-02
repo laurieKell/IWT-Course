@@ -219,11 +219,11 @@
 .reveal #jd-tiers .tier-arrow::before {
   content: "";
   position: absolute;
-  left: -2px;
+  right: -2px;
   top: -8px;
   border-top: 7px solid transparent;
   border-bottom: 7px solid transparent;
-  border-right: 12px solid #1a9a90;
+  border-left: 12px solid #1a9a90;
 }
 
 .reveal #jd-tiers .tier-boxes {
@@ -250,6 +250,7 @@
 }
 
 .reveal #jd-tiers .tier-4 { background: #1f8f86; color: #ffffff; }
+.reveal #jd-tiers .tier-4 h3 { color: #ffffff; }
 .reveal #jd-tiers .tier-3 { background: #8fd0cb; }
 .reveal #jd-tiers .tier-2 { background: #b3e0dc; }
 .reveal #jd-tiers .tier-1 { background: #d7efed; }

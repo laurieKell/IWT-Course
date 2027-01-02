@@ -99,7 +99,7 @@ exRow = prod[prod$name == ex, ]
 
 ## Life history in two uses {#lh-aims}
 
-Traits are the evidence that every tier shares, and at Tier 0 they are all there is ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)). This session follows diagnostics ([S1_02](S1_02_AssessmentDiags.Rmd)) and takes the traits to two uses.
+Traits are the evidence that every tier shares, and at Tier 0 they are all there is ([overview](S0_01_Overview.Rmd#ov-tiers)). This session follows diagnostics ([S1_02](S1_02_AssessmentDiags.Rmd)) and takes the traits to two uses.
 
 1. **Ecological risk assessment (ERA) and productivity–susceptibility analysis (PSA).** Traits rank species by productivity, before there is an assessment.
 2. **Priors.** Traits supply the prior for $r$ and $B_{\mathrm{MSY}}/K$ in JABBA [@winker2018jabba; @jabba3], and the growth, $M$ and maturity that FLicc holds fixed [@flicc].

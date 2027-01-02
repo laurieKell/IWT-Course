@@ -113,3 +113,73 @@
 .reveal #fl-jabba li {
   line-height: 1.32;
 }
+
+/* Tier figure, as in jabba-diags-slides.css */
+.reveal #fl-tiers .tier-figure {
+  margin-top: 0.4em;
+}
+
+.reveal #fl-tiers .tier-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0.2em 0.45em;
+  color: #1a7a72;
+  font-size: 0.95em;
+}
+
+.reveal #fl-tiers .tier-axis span {
+  display: block;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reveal #fl-tiers .tier-arrow {
+  flex: 1;
+  height: 0;
+  margin: 0 1.2em;
+  border-top: 3px solid #1a9a90;
+  position: relative;
+}
+
+.reveal #fl-tiers .tier-arrow::before {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -8px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 12px solid #1a9a90;
+}
+
+.reveal #fl-tiers .tier-boxes {
+  display: flex;
+  gap: 0.7em;
+}
+
+.reveal #fl-tiers .tier {
+  flex: 1;
+  min-height: 250px;
+  padding: 0.7em 0.75em 0.6em;
+  color: #12343a;
+}
+
+.reveal #fl-tiers .tier h3 {
+  margin: 0 0 0.4em;
+  font-size: 1.65em;
+}
+
+.reveal #fl-tiers .tier p {
+  margin: 0;
+  font-size: 1.22em;
+  line-height: 1.32;
+}
+
+.reveal #fl-tiers .tier-4 { background: #1f8f86; color: #ffffff; }
+.reveal #fl-tiers .tier-4 h3 { color: #ffffff; }
+.reveal #fl-tiers .tier-3 { background: #8fd0cb; }
+.reveal #fl-tiers .tier-2 { background: #b3e0dc; }
+.reveal #fl-tiers .tier-1 { background: #d7efed; }
+.reveal #fl-tiers .tier-0 { background: #ebf7f6; }
+.reveal #fl-tiers .tier-here { outline: 4px solid #12343a; }

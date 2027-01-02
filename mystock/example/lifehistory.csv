@@ -2,7 +2,7 @@
 "linf",333.4,"0.05","Asymptotic length (cm)","Course operating model"
 "k",0.109,"","Growth rate (per year)","Course operating model"
 "t0",-2.18,"","Age at length zero (years)","Course operating model"
-"M",0.199,"0.2","Natural mortality (per year)","Course operating model"
+"M",0.2,"0.2","Natural mortality (per year)","Course operating model"
 "L50",200,"","Length at 50% maturity (cm)","Course operating model"
 "L95",221,"","Length at 95% maturity (cm)","Course operating model"
 "a",3.1841e-06,"","Weight (kg) = a L^b","Kohler et al. 1995"

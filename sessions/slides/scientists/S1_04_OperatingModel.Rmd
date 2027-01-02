@@ -24,11 +24,12 @@ execute:
   message: false
 ---
 
-## Why an operating model
+## Why an Operating Model?
+
+An **Operating Model** (OM) is a simulation model of a resource (i.e. stock and fishery) that can be projected under alternative hypotheses about dynamics and for different management measures. In this course the OM is conditioned on the blue shark assessment, and later notebooks treat it as known truth [@kell2007flr; @methot2013ss3].
+
 
 This session follows diagnostics ([S1_02](S1_02_AssessmentDiags.Rmd)) and data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)).
-
-An **operating model** (OM) is a population that can be projected. In this course the OM is the blue shark assessment, rewritten so that later notebooks can treat it as known truth [@kell2007flr; @methot2013ss3].
 
 - **Assessment:** estimates history and status from catch, indices, and composition.
 - **Operating model:** keeps that biology and fishery history, then removes pieces that a projection cannot replay cleanly.
@@ -130,7 +131,7 @@ Worked example: Indian Ocean blue shark, `bsh-iotc`, years `r meta$startyr`–`r
 
 ## What “conditioning” means
 
-Conditioning is **not** a new fit to the data. It takes the assessment stock and makes a projection model whose equilibrium matches the stock-recruit curve used later.
+Conditioning is **not** a new fit to the data. It takes the assessment stock and makes a projection model whose equilibrium matches the stock-recruit curve used later. The joint tuna RFMO [glossary](https://www.tuna-org.org/Documents/MSEGlossary_tRFMO_MSEWG2018.pdf) [-@trfmo2018glossary] uses the term for fitting the OM to the data. Here that step is the SS3 assessment.
 
 In [02](../../../Rmd/02.0_cond-om.Rmd) that means:
 
@@ -304,7 +305,7 @@ ggplot(mf, aes(ssb, rec)) +
 
 ## Assessment $F$ and OM $F$ {#assessment-f-and-om-f}
 
-After the rewrite, harvest at age is mean selectivity times the assessment mean $F$. Mean $F$ on the saved OM is then an average over ages `r range(stkIo, "minfbar")`–`r range(stkIo, "maxfbar")`, so the **level** of mean $F$ changes even though catch on the stock object is unchanged.
+After the rewrite, harvest at age is mean selectivity times the assessment mean $F$. Selectivity is scaled to average 1 over ages `r range(stkIo, "minfbar")`–`r range(stkIo, "maxfbar")`, the ages used for mean $F$, so the two series are the same. The rewrite changes the **pattern** of $F$ at age, not its level.
 
 ```{r f-compare, echo=FALSE, fig.width=8.8, fig.height=4.5}
 yrs = as.numeric(dimnames(stkIo@m)$year)
@@ -314,9 +315,9 @@ fDf = rbind(
 fDf$series = factor(fDf$series, levels = c("Assessment", "OM"))
 
 ggplot(fDf, aes(year, F, colour = series, linetype = series)) +
-  geom_line(linewidth = 0.85) +
+  geom_line(linewidth = 1.1) +
   scale_colour_manual(values = c(Assessment = pal[["navy"]], OM = pal[["orange"]])) +
-  scale_linetype_manual(values = c(Assessment = "solid", OM = "solid")) +
+  scale_linetype_manual(values = c(Assessment = "solid", OM = "dashed")) +
   expand_limits(y = 0) +
   labs(
     title = "Indian Ocean mean F: assessment and conditioned OM",
@@ -328,7 +329,7 @@ ggplot(fDf, aes(year, F, colour = series, linetype = series)) +
 
 `02` projects the rewritten stock from the second year, with the same mean $F$ and the stock-recruit residuals. **Assessment** is the saved OM stock. **Operating Model** is that projection. The projection is not written to disk; this slide rebuilds it from `om/bsh-iotc.rds`.
 
-```{r replay, echo=FALSE, fig.width=10.4, fig.height=4.4}
+```{r replay, echo=FALSE, fig.width=8.4, fig.height=4}
 oneSeries = function(obj, series) {
   df = as.data.frame(FLQuants(
     obj,
@@ -340,14 +341,14 @@ oneSeries = function(obj, series) {
   df
 }
 metricLab = c(
-  Rec = "Recruits", SSB = "SSB (t)", Catch = "Catch (t)", F = "Mean F")
+  F = "Mean F", Rec = "Recruits", SSB = "SSB (t)", Catch = "Catch (t)")
 df = rbind(oneSeries(stkIo, "Assessment"), oneSeries(stkReplay, "Operating Model"))
 df$qname = factor(df$qname, levels = names(metricLab))
 df$series = factor(df$series, levels = c("Assessment", "Operating Model"))
 
 ggplot(df, aes(year, data, colour = series, linetype = series)) +
   geom_line(linewidth = 0.7) +
-  facet_wrap(~qname, nrow = 1, scales = "free_y",
+  facet_wrap(~qname, nrow = 2, scales = "free_y",
              labeller = as_labeller(metricLab)) +
   scale_colour_manual(values = c(
     "Assessment" = pal[["navy"]], "Operating Model" = pal[["orange"]])) +
@@ -362,7 +363,7 @@ ggplot(df, aes(year, data, colour = series, linetype = series)) +
   themeOm()
 ```
 
-Mean $F$ matches by construction. Recruits stay close. SSB and catch drift: flattening selectivity changes who is removed, even at the same mean $F$. That drift is the cost of the rewrite.
+Mean $F$ matches by construction, and recruits stay close. Summed catch is `r fmt(sum(catch(stkReplay)[, -1]) / sum(catch(stkIo)[, -1]))` times the assessment, and SSB in `r meta$endyr` is `r fmt(c(ssb(stkReplay)[, ac(meta$endyr)]) / c(ssb(stkIo)[, ac(meta$endyr)]))` times. That difference is the cost of constant selectivity.
 
 ## Equilibrium reference points {#equilibrium-reference-points}
 
@@ -399,7 +400,7 @@ Each stock is one file, `om/<stock>.rds`.
 | `eql` | `FLBRP` after `brp()`: virgin, MSY, and related equilibria |
 | `sr` | Beverton-Holt `FLSR` in $a$, $b$ form, with $\mathrm{spr}_0$ |
 
-The replay stock is **not** saved. Catch, SSB, and recruits on `stk` still match the `01` extract. Harvest and mean $F$ do not, because selectivity was flattened.
+The replay stock is **not** saved. Catch, SSB, recruits and mean $F$ on `stk` match the `01` extract. Harvest at age does not, because selectivity is held constant.
 
 ## How the OM feeds later notebooks {#how-the-om-feeds-later-notebooks}
 
@@ -411,7 +412,7 @@ The replay stock is **not** saved. Catch, SSB, and recruits on `stk` still match
 | [07](../../../Rmd/07.0_advice.Rmd) | `eql` | MSY next to recent catch; status still from `kobe.rds` |
 | [08](../../../Rmd/08.0_scenarios.Rmd) | `eql` | Three-ocean OM vs JABBA table |
 
-This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule [@iotcres1510]. These notebooks stop at conditioning, simpler fits, and scenarios.
+This is also how the course checks assessment behaviour: JABBA is fitted to OM catch and EB, then set next to the SS3 Kobe track. MSE in the Resolution 15/10 sense would close the loop with a harvest rule [@iotcres1510] ([optional slides](#om-hcr)). These notebooks stop at conditioning, simpler fits, and scenarios.
 
 ## The North Atlantic test stock {#test-stock}
 
@@ -499,3 +500,59 @@ Then ask which assumption you would change to make a second truth, as plausible 
 
 ::: {#refs}
 :::
+
+## Optional: harvest control rules {#om-hcr}
+
+The phase plot and the strategy matrix present status and forecasts. They do not choose the catch.
+
+- IOTC has not adopted reference points or a harvest control rule for sharks.
+- For blue shark, the examples presented here are for status and catch options.
+- Resolution 15/10 asks for harvest control rules (HCRs) that meet the targets on average and avoid the limits with a high probability. HCRs are evaluated by management strategy evaluation (MSE).
+- **Harvest Control Rules** should be agreed before the assessment is used.
+  - Data or an assessment go in. A catch or a fishing mortality comes out.
+  - The rule requires definition of targets, limits, probabilities and the time frame.
+- Testing includes the chance that the catch taken differs from the catch advised.
+
+::: caption
+IOTC Resolution 15/10, paragraph 6, asks the Scientific Committee to recommend harvest control rules for IOTC species in relation to agreed reference points. Annex 1 asks for those rules to be assessed by management strategy evaluation, to meet target reference points on average and avoid limit reference points with a high probability. IOTC has not adopted reference points or a harvest control rule for any shark. A Kobe matrix compares catch options. A harvest control rule specifies which option is taken. For harvest control rule and harvest strategy, see the joint tuna RFMO [glossary](https://www.tuna-org.org/Documents/MSEGlossary_tRFMO_MSEWG2018.pdf) [-@trfmo2018glossary].
+:::
+
+## Optional: Management Strategy Evaluation {#om-mse}
+
+Test the rule by simulation before using it. The simulated truth is known, so performance can be measured. Terms are defined in the joint tuna RFMO [glossary](https://www.tuna-org.org/Documents/MSEGlossary_tRFMO_MSEWG2018.pdf) [-@trfmo2018glossary].
+
+:::: {.columns}
+::: {.column width="62%"}
+```{r mse-loop, echo=FALSE, fig.width=8, fig.height=5.6, out.width="100%"}
+panel = data.frame(x = c(1.6, 6.4, 1.6), y = c(4.1, 4.1, 0.55), w = 3, h = c(4.6, 4.6, 0.9),
+                   fill = c("om", "ms", "om"))
+box = data.frame(
+  x = c(1.6, 1.6, 1.6, 6.4, 6.4), y = c(5.2, 3.8, 2.4, 5.2, 2.4),
+  lab = c("Implementation\nmodel", "Biological and\nfishery model", "Data\ngeneration",
+          "Harvest control\nrule", "Estimation\nmethod"))
+txt = data.frame(
+  x = c(1.6, 6.4, 1.6, 4, 4, 5.75), y = c(6.05, 6.05, 0.55, 4.7, 2.9, 0.55),
+  lab = c("Operating model", "Management strategy", "Performance statistics",
+          "Management\nregulations", "Monitoring\ndata", "Agree and specify the\nconceptual objectives"),
+  face = rep(c("bold", "plain"), each = 3))
+arr = data.frame(
+  x = c(5.2, 1.6, 1.6, 2.8, 6.4, 1.6, 4.35), xend = c(2.8, 1.6, 1.6, 5.2, 6.4, 1.6, 3.15),
+  y = c(5.2, 4.75, 3.35, 2.4, 2.85, 1.8, 0.55), yend = c(5.2, 4.25, 2.85, 2.4, 4.75, 1, 0.55))
+ggplot() +
+  geom_tile(data = panel, aes(x, y, width = w, height = h, fill = fill), colour = "grey40") +
+  geom_tile(data = box, aes(x, y), width = 2.4, height = 0.9, fill = "white", colour = "grey40") +
+  geom_segment(data = arr, aes(x, y, xend = xend, yend = yend), linewidth = 0.9,
+               arrow = arrow(length = unit(0.25, "cm"), type = "closed")) +
+  geom_text(data = box, aes(x, y, label = lab), size = 5, lineheight = 0.95) +
+  geom_text(data = txt, aes(x, y, label = lab, fontface = face), size = 5, lineheight = 0.95) +
+  scale_fill_manual(values = c(om = "#d6e4ee", ms = "#fdebd0"), guide = "none") +
+  coord_cartesian(xlim = c(0, 8), ylim = c(0, 6.5), expand = FALSE) +
+  theme_void()
+```
+:::
+::: {.column width="38%"}
+- **Operating models** span the main uncertainties, often as a grid. The rule should work across them.
+- **Performance** is measured on the simulated truth: the chance of passing a limit, average catch and how much catch varies.
+- **Commissions** choose the objectives and acceptable risk; scientists test which rules meet them [@punt2016mse].
+:::
+::::

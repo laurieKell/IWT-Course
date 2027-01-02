@@ -178,7 +178,7 @@ The package produces the evidence. The strands show what is missing.
 
 Internal diagnostics ask whether the fitted assessment describes its own data.
 
-- Convergence:
+- Convergence: a small final gradient, a Hessian that inverts, and the same minimum from jittered starts.
 - Residuals: runs tests
 - What the data inform: what was fixed? i.e. steepness ($h$) of the stock recruitment relationship, natural mortality ($M$), selectivity, and catchability ($q$).
 - Retrospective patterns: systematic shifts in spawning biomass and fishing mortality as recent years of data are removed.
@@ -220,7 +220,6 @@ Black: fit to all years, with its 95% interval. Coloured: fits with years remove
 External diagnostics ask whether the assessment agrees with evidence outside the likelihood.
 
 - Life-history priors: compared with the assessment harvest rate.
-- Model Ensembles: A second method on the same catch and CPUE, such as JABBA beside SS3.
 - Nominal catch: set beside the reconstructed catch used in the assessment.
 - Hindcast: of an index year that was withheld from the fit.
 
@@ -246,7 +245,7 @@ White points and grey band: observed CPUE and 95% interval. Black line: fit to a
 Robustness asks whether the advice holds under a stated alternative.
 
 - Does the status cell stay the same when the catch series changes?
-- Do SS3 and JABBA agree on the quadrant?
+- Model Ensembles: A second method on the same catch and CPUE, such as JABBA beside SS3. Do they agree on the quadrant?
 - Do the projections stay in the same reading under a catch multiplier?
 - Does a change in growth, maturity, or $M$ move $F_{\mathrm{MSY}}$ or the advice?
 
@@ -282,7 +281,7 @@ Lines: medians, with the SS3 base case in black. Bands: 60 and 90% intervals. Th
 
 The questions are the same. With less data more is assumed, so External and Robustness matter more.
 
-Diagnostics decide whether a fit supports the claim of its tier ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)). If it does not, the advice uses a lower tier or carries a larger buffer.
+Diagnostics decide whether a fit supports the claim of its tier ([overview](S0_01_Overview.Rmd#ov-tiers)). If it does not, the advice uses a lower tier or carries a larger buffer.
 
 Full examples: JABBA [@winker2018jabba] in [S2_01](S2_01_JABBA.Rmd), and FLicc [@flicc] in [S2_02](S2_02_FLicc.Rmd).
 

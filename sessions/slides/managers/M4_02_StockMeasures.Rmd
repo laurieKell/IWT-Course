@@ -111,7 +111,7 @@ Porbeagle is often released. The first management task on the summary is reporti
 
 :::
 
-The tier is that of the current advice: 0 is an ERA, 3 is catch and an index, 4 is a full assessment ([S1_01](../scientists/S1_01_KobeFramework.Rmd#kf-tiers)).
+The tier is that of the current advice: 0 is an ERA, 3 is catch and an index, 4 is a full assessment ([overview](../scientists/S0_01_Overview.Rmd#ov-tiers)).
 
 ## Fill a row for your stock
 

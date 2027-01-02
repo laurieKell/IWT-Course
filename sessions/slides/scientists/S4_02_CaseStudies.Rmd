@@ -53,10 +53,11 @@ A buffer that covers only the model's own uncertainty is too small if the model 
 
 ## How the questions build {#cs2-chain}
 
-::: {style="font-size: 1.6em;"}
+::: {style="font-size: 1.45em;"}
 | Session | Tier | Lead question | What it passes on |
 |:---------------|:--:|:-----------------------------|:--------------------|
-| [Kobe framework](S1_01_KobeFramework.Rmd) | All | Is the risk the same at every tier? | The aim |
+| [Course overview](S0_01_Overview.Rmd) | All | Is the risk the same at every tier? | The aim |
+| [Kobe framework](S1_01_KobeFramework.Rmd) | 3, 4 | How should candidate models be selected, rejected and weighted? | One probability from several models |
 | [Assessment diagnostics](S1_02_AssessmentDiags.Rmd) | 4 | Which diagnostics predict poor advice, not just poor fit? | A test for each model |
 | [Life history](S1_03_LifeHistory.Rmd) | 0 | For which species would better data change the advice? | Priors, and their error |
 | [Operating model](S1_04_OperatingModel.Rmd) | Tests all | Which uncertainties must the truth span? | A known answer |
@@ -108,7 +109,7 @@ knitr::kable(info, digits = c(0, 2, 2, 2, 0, 0, 2), format.args = list(big.mark 
              col.names = c("Data", "B/Bmsy", "lower", "upper", "Catch at Fmsy (t)", "Catch limit (t)", "Limit / best estimate"))
 ```
 
-- With no index the interval is widest, so the limit is the smallest share of the best estimate. That share is the buffer.
+- With no index the interval is widest in proportion to the estimate, so the limit is the smallest share of the best estimate. That share is the buffer.
 - The best estimate moves too. More data can lower the limit as well as raise it.
 - This buffer covers the model's own uncertainty only. Whether it is enough is a question for a study.
 
@@ -117,7 +118,7 @@ knitr::kable(info, digits = c(0, 2, 2, 2, 0, 0, 2), format.args = list(big.mark 
 [`study.R`](../../../mystock/study.R) asks whether the advice carries the risk it claims. The operating model is the truth.
 
 1. Simulate an index from the operating model. Draw the prior for $r$ with error.
-2. Fit JABBA with a long index, a short index, and catch only.
+2. Fit JABBA with a long index, a short index, and catch only. Use the default process-error prior, then the operating model's.
 3. Set the catch limit at the accepted risk.
 4. Count how often the limit is above the true catch at $F_{\mathrm{MSY}}$. This is the **realised risk**.
 5. Find the buffer that would have given the accepted risk.
@@ -132,20 +133,21 @@ Realised risk above the accepted risk means that the model is too sure, biased, 
 
 ## Pilot: accepted and realised risk {#cs2-pilot}
 
-```{r cs2-pilot-fig, fig.width=11, fig.height=3.1}
+```{r cs2-pilot-fig, fig.width=11, fig.height=3.3}
 library(ggplot2)
 pilot = read.csv("../../assets/casestudy/study.csv")
 pilot$data = factor(pilot$data, unique(pilot$data)); pilot$prior = factor(pilot$prior, unique(pilot$prior))
+pilot$process = factor(sub("Process error: ", "", pilot$process), c("JABBA3 default", "from the truth"), c("Default\nprocess error", "True\nprocess error"))
 ggplot(pilot, aes(data, realised)) + geom_col(width = 0.6, fill = "#2f6f8f") +
-  geom_hline(yintercept = pilot$accepted[1], linetype = 2) + facet_grid(. ~ prior) +
-  scale_y_continuous(limits = c(0, 1)) + theme_bw(base_size = 17) + labs(x = NULL, y = "Realised risk")
+  geom_hline(yintercept = pilot$accepted[1], linetype = 2) + facet_grid(process ~ prior) +
+  scale_y_continuous(limits = c(0, 1)) + theme_bw(base_size = 15) + labs(x = NULL, y = "Realised risk")
 ```
 
-Bars show how often the limit was above the true catch at $F_{\mathrm{MSY}}$. The dashed line is the accepted risk. With 50 simulations and one operating model, this checks the code. It is not a result.
+How often the limit was above the true catch at $F_{\mathrm{MSY}}$. Dashed: accepted risk. With 50 simulations this checks the code. It is not a result.
 
-- **An index did not bring the risk down to 30%.** Even a nearly exact index gave $r$ of 0.15, not 0.12. One possible reason is that the truth has age structure and JABBA does not.
-- **Catch only looks safest here**, but its starting biomass and shape were set from the truth, and the catch has no error. A real stock has no such help.
-- **A prior that is too high raises the risk in every case.** The model's own interval is not enough to set the buffer.
+- **With the default process-error prior the risk is above 80% in every case.** Its median is about 0.04; the operating model has 0.02.
+- **The prior matters most with a long index.** Set to the truth, the risk with 30 years falls to about half, still above 30%. With 10 years or catch only it stays above 80%, and about a quarter of the catch-only fits did not converge.
+- **All simulations share one stock history.** Only the index and the prior for $r$ vary, so a real study needs more operating models.
 
 ## Candidate case studies {#cs2-cases}
 

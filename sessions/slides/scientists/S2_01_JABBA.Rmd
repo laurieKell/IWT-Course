@@ -70,8 +70,6 @@ suppressPackageStartupMessages(suppressWarnings({
 }))
 
 omFile = "../../../om/bsh-natl-matsel-rand.rds"
-if (!file.exists(omFile))
-  stop("Missing ", omFile, ". Knit Rmd/02.0_cond-om.Rmd first.")
 om = readRDS(omFile)
 
 # Catch and exploitable biomass.
@@ -96,9 +94,11 @@ datF = data.frame(
 rfs = refsEB(om$eql)
 par = pellatParams(rfs)
 cv = 0.2
+# SD of the process error in the Operating Model, on exploitable biomass as in JABBA.
+sdProc = sd(c(FLBRP::procerr(om[[1]], om[[2]], metric = FLRebuild::ebiomass)), na.rm = TRUE)
 priors = data.frame(
-  param = c("r", "K", "bkinit", "BmsyK"),
-  value = c(par["r"], par["virgin"], 1, par["bmsy"] / par["virgin"]),
+  param = c("r", "K", "bkinit", "BmsyK", "sdb"),
+  value = c(par["r"], par["virgin"], 1, par["bmsy"] / par["virgin"], sdProc),
   cv = cv,
   logSd = sqrt(log(1 + cv^2)))
 prior = function(k) unlist(priors[priors$param == k, c("value", "logSd")], use.names = FALSE)
@@ -166,35 +166,35 @@ The solid lines are the **Operating Model**. The dashed lines are $\mathrm{SSB}_
 
 ## Tiered assessment frameworks {#jd-tiers}
 
-In many situations the data available for stock assessment or the capacity to conduct them are limited, so advice frameworks are often tiered or hierarchical [@mildenberger2026dls]. Each tier adds data to the one below, from Tier 0 to Tier 4 ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)).
+In many situations the data available for stock assessment or the capacity to conduct them are limited, so advice frameworks are often tiered or hierarchical [@mildenberger2026dls]. Each tier adds data to the one before, from Tier 0 to Tier 4 ([overview](S0_01_Overview.Rmd#ov-tiers)).
 
 ```{=html}
 <div class="tier-figure">
   <div class="tier-axis">
-    <div><strong>Data-rich</strong><span>Increased complexity</span></div>
-    <div class="tier-arrow" aria-hidden="true"></div>
     <div><strong>Data-limited</strong><span>Lower complexity</span></div>
+    <div class="tier-arrow" aria-hidden="true"></div>
+    <div><strong>Data-rich</strong><span>Increased complexity</span></div>
   </div>
   <div class="tier-boxes">
-    <div class="tier tier-4">
-      <h3>Tier 4</h3>
-      <p>Size or age composition. Integrated assessment, such as SS3.</p>
-    </div>
-    <div class="tier tier-3 tier-here">
-      <h3>Tier 3</h3>
-      <p>Catch and an index of abundance. Surplus production, such as JABBA.</p>
-    </div>
-    <div class="tier tier-2">
-      <h3>Tier 2</h3>
-      <p>Catch only. Surplus production with strong priors.</p>
+    <div class="tier tier-0">
+      <h3>Tier 0</h3>
+      <p>Life history and overlap. Ranks, from ERA and PSA.</p>
     </div>
     <div class="tier tier-1">
       <h3>Tier 1</h3>
       <p>Length samples. SPR, from FLicc.</p>
     </div>
-    <div class="tier tier-0">
-      <h3>Tier 0</h3>
-      <p>Life history and overlap. Ranks, from ERA and PSA.</p>
+    <div class="tier tier-2">
+      <h3>Tier 2</h3>
+      <p>Catch only. Surplus production with strong priors.</p>
+    </div>
+    <div class="tier tier-3 tier-here">
+      <h3>Tier 3</h3>
+      <p>Catch and an index of abundance. Surplus production, such as JABBA.</p>
+    </div>
+    <div class="tier tier-4">
+      <h3>Tier 4</h3>
+      <p>Size or age composition. Integrated assessment, such as SS3.</p>
     </div>
   </div>
 </div>
@@ -204,7 +204,7 @@ In many situations the data available for stock assessment or the capacity to co
 Course tiers; the outline marks this session. FAO numbers its tiers the other way, with 1 as the most complex [@fao2025sowf].
 :::
 
-This example uses catch and an index of abundance, and fits JABBA, a Tier 3 surplus-production assessment.
+This example uses catch and an index of abundance, and fits JABBA, a Tier 3 surplus-production assessment. The accepted risk is the same at every tier ([risk equivalence](#jd-risk)).
 
 ## JABBA3 {#jd-jabba3}
 
@@ -328,6 +328,7 @@ JABBA biomass is exploitable biomass, so every prior is calculated on that scale
 | $m$ | Solves $B_{\mathrm{MSY}}/K = m^{-1/(m-1)}$ |
 | $r$ | $m \, F_{\mathrm{MSY}}$, where $F_{\mathrm{MSY}} = \mathrm{MSY}/B_{\mathrm{MSY}}$ |
 | $B_1/K$ | Set to 1, i.e. unfished in `r min(truth$year)`. The **Operating Model** has `r fmt(truth$eb[1] / c(par["virgin"]))` |
+| Process error | SD of the log ratio of expected to actual exploitable biomass, where expected is last year's biomass plus surplus production minus catch |
 
 - SS3 reports status as spawning biomass and JABBA as exploitable biomass, each relative to its own $B_{\mathrm{MSY}}$. The comparisons here use exploitable biomass for both.
 - For a real stock there is no **Operating Model** to supply these values, so each prior needs its own support. [S1_03](S1_03_LifeHistory.Rmd) derives $r$ and $B_{\mathrm{MSY}}/K$ from life history.
@@ -357,7 +358,7 @@ Fitting [JABBA](https://github.com/Henning-Winker/JABBA3) [@winker2018jabba] req
 ```{r jd-run-fit, echo=TRUE}
 jbd = jb3_data(dat[c("year", "catch")], dat[c("year", "index")],  # dat & prior() are created in an earlier chunk
                data.frame(year = dat$year, index = dat$se), stock = "bsh-natl")
-pr = jb3_priors(jbd, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"))
+pr = jb3_priors(jbd, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"))
 mod = jb3_model(shape = "pella", BmsyK = prior("BmsyK")[1])
 fit = jabba3(jbd, pr, mod, ndraws = 0, osa = TRUE)
 ```
@@ -374,7 +375,7 @@ dg = jb3_diags(fit, type = "osa")
 <!--
 Aide memoire
 
-Process error: the prior is generic (JABBA3 default, 496 FishLife species), scaled by Hmsy = r/m with recruitment SD 0.5. It is not a blue shark estimate. Index error: total variance = σ²_SE + σ²_fix + σ²_est. The model is given the true σ_SE (0.2), so σ_est should be small, and it is (~0.05). With real CPUE the SE is usually too small, and σ_est has to pick up the rest.
+Process error: the prior is the SD of the Operating Model's process error on exploitable biomass (FLBRP::procerr), ~0.021, so it comes from the same place as the priors for r, K and Bmsy/K. The JABBA3 default is generic (496 FishLife species, scaled by Hmsy = r/m) and gives ~0.125. Index error: total variance = σ²_SE + σ²_fix + σ²_est. The model is given the true σ_SE (0.2), so σ_est should be small, and it is (~0.06). With real CPUE the SE is usually too small, and σ_est has to pick up the rest.
 -->
 
 These choices are part of the assessment, and should be reported with the results.
@@ -383,7 +384,7 @@ These choices are part of the assessment, and should be reported with the result
 |:--|:--|
 | Shape | Pella, with $B_{\mathrm{MSY}}/K$ fixed at `r fmt(prior("BmsyK")[1])` |
 | $r$, $K$, $B_1/K$ | Lognormal priors, CV `r cv` |
-| Process error | JABBA3 default: lognormal prior on the SD, median `r fmt(fit$setup$dat$sdb.pr[["median"]], 3)`, from a generic life-history relationship scaled by $r$ and $m$ |
+| Process error | Lognormal prior on the SD, median `r fmt(prior("sdb")[1], 3)` and CV `r cv`, from the **Operating Model** process error |
 | Index error | SE `r unique(dat$se)` each year ($\sigma_{SE}$, the SD used to simulate the index), plus an additional SD estimated in the fit ($\sigma_{est}$) |
 | Catch error | JABBA3 default: log SD `r fmt(pr$sdc[["median"]], 1)`, although this catch is known exactly |
 | Catchability, $q$ | Estimated with a flat prior; it scales the index to biomass |
@@ -591,7 +592,7 @@ The left plot shows the estimated path of $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm
 <!--
 Aide memoire
 
-The reference is the fit to all the data, not the observations. Peels are labelled by their last index year in JABBA3, but by the year predicted in JABBA. The 2021 observation is low and pulls the reference down, so the 2020 peel ends higher. MASE 0.78: errors are on average 22% smaller than repeating the last observation. Most of the prediction error is noise in the simulated index (SD 0.2), so a perfect model would also miss.
+The reference is the fit to all the data, not the observations. Peels are labelled by their last index year in JABBA3, but by the year predicted in JABBA. The 2021 observation is low and pulls the reference down, so the 2020 peel ends higher. MASE 0.83: errors are on average 17% smaller than repeating the last observation. Most of the prediction error is noise in the simulated index (SD 0.2), so a perfect model would also miss.
 -->
 
 Can the model predict observations it has not seen?
@@ -613,7 +614,7 @@ fitShape = function(shape) {
                   data.frame(year = dat$year, index = dat$se), stock = "bsh-natl")
   prS = jb3_priors(jbdS,
                    r = c(jb3_fmsy2r(c(par["fmsy"]), shape = shape), prior("r")[2]),
-                   K = prior("K"), bkinit = prior("bkinit"))
+                   K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"))
   jabba3(jbdS, prS, jb3_model(shape = shape), ndraws = 0, osa = FALSE)
 }
 fitFox = fitShape("fox")
@@ -747,7 +748,7 @@ The base run assumes the stock was unfished in the first year ($B_1/K$ = 1). In 
 ```{r jd-robust-b1-table}
 fitB1 = jabba3(jbd,
                jb3_priors(jbd, r = prior("r"), K = prior("K"),
-                          bkinit = c(truth$eb[1] / c(par["virgin"]), prior("bkinit")[2])),
+                          sdb = prior("sdb"), bkinit = c(truth$eb[1] / c(par["virgin"]), prior("bkinit")[2])),
                mod, ndraws = 0, osa = TRUE)
 parOf = function(f, p) { d = jb3_partable(f); d$est[d$par == p] }
 modeOf = function(f) c(
@@ -769,7 +770,7 @@ knitr::kable(data.frame(
 ```{r jd-ppm-setup, include=FALSE}
 fitPpm = function(catch, status = NULL) {
   d = jb3_data(data.frame(year = dat$year, catch = catch), NULL, stock = "bsh-natl")
-  pr = jb3_priors(d, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), status = status)
+  pr = jb3_priors(d, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"), status = status)
   jabba3(d, pr, mod, engine = "rtmb", ndraws = 0, osa = FALSE, prior.only = TRUE)
 }
 ppm0 = fitPpm(dat$catch)
@@ -815,14 +816,14 @@ stkUp = omCatch(catchUp)
 <!--
 Aide memoire
 
-Like a catch-only model. Close to the OM because the catch is the same and r, K and Bmsy/K come from its production function; not evidence of skill. With r 25% too low the same catch gives B/Bmsy ~0.6 and F/Fmsy ~1.6. With increasing catch the fixed B/K prior holds F/Fmsy at ~1.3, OM ~1.8. The B/K prior is itself the output of a first run with the same catch and priors, so it adds no new information. Compare with the fit: if they look alike, the index has added little.
+Like a catch-only model. Close to the OM because the catch is the same and r, K and Bmsy/K come from its production function; not evidence of skill. With r 25% too low the same catch runs the stock down to B/Bmsy ~0.1 and the run does not converge. With increasing catch the fixed B/K prior holds F/Fmsy at ~1.8, OM ~3.9, and B/Bmsy at ~1.1, OM ~0.6. The B/K prior is itself the output of a first run with the same catch and priors, so it adds no new information. Compare with the fit: if they look alike, the index has added little.
 -->
 
 The prior predictive run uses the catch and the priors. The abundance index is left out, so the run shows what the catch and the priors imply [@kell2025transforming]. The last prior is on depletion in `r max(dat$year)`.
 
 ```{r jd-ppm-plot, echo=TRUE, fig.width=10, fig.height=3.3}
 jbd0 = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl")
-pr0 = jb3_priors(jbd0, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"),
+pr0 = jb3_priors(jbd0, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"),
                  status = stLast)
 ppm = jabba3(jbd0, pr0, mod, engine = "rtmb", ndraws = 0, prior.only = TRUE)
 jbplot_trj(ppm, type = c("B/Bmsy", "F/Fmsy"), bthr = NULL, blim = NULL)
@@ -925,7 +926,7 @@ Each row is a catch scenario. In each panel the solid line is that JABBA run and
 
 ## Prior predictive terminal status {#jd-ppm-term}
 
-The terminal year is `r max(dat$year)`. Each scenario compares the JABBA estimate with the **Operating Model** under that scenario's catch. Agreement is expected, not evidence of skill: JABBA has the same catch, and its priors come from the **Operating Model**'s production function.
+The terminal year is `r max(dat$year)`. Each scenario compares the JABBA estimate with the **Operating Model** under that scenario's catch. In the base run agreement is expected, and is not evidence of skill: JABBA has the same catch, and its priors come from the **Operating Model**'s production function. When catch is higher, the $B/K$ prior keeps JABBA near the base status, and it misses most of the decline in the **Operating Model**.
 
 ```{r jd-ppm-term-plot, fig.width=10.2, fig.height=4.8}
 yrT = max(dat$year)
@@ -995,7 +996,7 @@ ppmUpZ = fitPpm(catchUp, zUp$prior)
 <!--
 Aide memoire
 
-M is the OM's M-at-age (SS3 input), mean ~0.18 over the main fished ages. It's added to F to get Z, then subtracted again, so it cancels and the prior is centred on the true F/Fmsy. With an estimated Z it wouldn't cancel: M is ~2.4 times F, so M 10% too high puts F/Fmsy ~24% too low. A CV of 0.2 would then be too narrow unless it included the uncertainty in M.
+M is the OM's M-at-age (SS3 input), mean ~0.18 over the main fished ages. It's added to F to get Z, then subtracted again, so it cancels and the prior is centred on the true F/Fmsy. With an estimated Z it wouldn't cancel: M is ~1.6 times F, so M 10% too high puts F/Fmsy ~15% too low. A CV of 0.2 would then be too narrow unless it included the uncertainty in M.
 -->
 
 Each run uses its own catch, and no other data. The last prior is the $Z$ prior in `r yrZ` for that scenario. $Z$ is $F + M$ from the **Operating Model**, and the same $M$ is subtracted to obtain $F/F_{\mathrm{MSY}}$, so $M$ has no effect here. With $Z$ estimated from a catch curve or lengths, it would.
@@ -1099,7 +1100,7 @@ Zz = -log(1 - Hz) + Mz
 ffZ = (1 - exp(-(Zz - Mz))) / c(par["fmsy"])
 stZ = jb3_bprior(ffZ, cv = cv, year = yrZ, type = "ffmsy")
 jbdZ = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl")
-prZ = jb3_priors(jbdZ, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"),
+prZ = jb3_priors(jbdZ, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"),
                  status = stZ)
 fitZ = jabba3(jbdZ, prZ, mod, engine = "rtmb", ndraws = 0)
 ```
@@ -1110,7 +1111,7 @@ A companion run uses the catch and a prior on $Z$ in `r max(dat$year)`. The abun
 
 ```{r jd-fit-z-plot, echo=TRUE, fig.width=10, fig.height=3.3}
 jbdZ = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl")
-prZ = jb3_priors(jbdZ, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"),
+prZ = jb3_priors(jbdZ, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"),
                  status = stZ)
 fitZ = jabba3(jbdZ, prZ, mod, engine = "rtmb", ndraws = 0)
 jbplot_bprior(fitZ)
@@ -1139,7 +1140,7 @@ jbdF = jb3_data(dat[c("year", "catch")], NULL, stock = "bsh-natl",
                 auxiliary = datF[c("year", "f")],
                 auxiliary.se = data.frame(year = datF$year, se = datF$se),
                 auxiliary.type = "f")
-prF = jb3_priors(jbdF, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"))
+prF = jb3_priors(jbdF, r = prior("r"), K = prior("K"), bkinit = prior("bkinit"), sdb = prior("sdb"))
 fitF = jabba3(jbdF, prF, mod, engine = "rtmb", ndraws = 0)
 jbplot_auxfits(fitF)
 ```
@@ -1184,7 +1185,8 @@ The example is the base Pella fit to catch and the index, compared with the Fox,
 
 ***Risk equivalence*** requires that advice at each tier carries the same probability of breaching a limit [@fischer2023risk].
 
-- Tiers with less data have more uncertainty, so they need a larger precautionary buffer to keep that probability fixed. A more complex model earns a smaller buffer only if it narrows the estimate without adding bias.
+- Tiers with less data have more uncertainty, so they need a larger precautionary buffer to keep that probability fixed. Little data is not a reason to accept more risk. A more complex model earns a smaller buffer only if it narrows the estimate without adding bias.
+- **Sensitivity** shows which assumptions change the advice. At the lower tiers more is assumed.
 - The SS3 simulation provides a basis for testing risk equivalence across data tiers.
 - For example buffers can be tuned so that each tier meets the same probability of falling below the limit in the **Operating Model**, and the yield forgone measures the value of the missing data.
 
@@ -1236,7 +1238,7 @@ Comparing the two shows whether the next investment is better spent on data, on 
 <!--
 Aide memoire
 
-One draw = one random seed for the index error (SD 0.2). 200 draws on a rebuilt OM: always green, but B/Bmsy ~19% high and F/Fmsy ~28% low. That is bias, not chance, mostly from B1/K = 1; with the OM's B1/K (~0.69) it is about +3% and −9%.
+One draw = one random seed for the index error (SD 0.2). 200 draws: green in ~97%, and on average B/Bmsy is ~3% high and F/Fmsy ~2% low, so the difference in this draw is mostly chance. With the JABBA3 default process error, B/Bmsy is ~25% high and F/Fmsy ~24% low. With the OM's process error and its B1/K (~0.68), B/Bmsy is ~9% low, F/Fmsy ~12% high and 70% of draws are green, so B1/K = 1 offsets another error.
 -->
 
 - JABBA is fitted to catch and an abundance index from the **Operating Model**. Diagnostics then ask whether that fit is adequate for use.
@@ -1245,7 +1247,7 @@ One draw = one random seed for the index error (SD 0.2). 200 draws on a rebuilt 
 
 - **External:** the model predicts withheld index observations better than repeating the last observation.
 
-- **Robustness:** Fox and Schaefer still place the stock in the green quadrant. JABBA estimates a higher biomass ratio and a lower fishing-mortality ratio than the **Operating Model**.
+- **Robustness:** status depends on the shape. The base run and Fox place the stock in the green quadrant; Schaefer puts it just below $B_{\mathrm{MSY}}$. The base run estimates a higher biomass ratio and a lower fishing-mortality ratio than the **Operating Model**, and Schaefer the opposite.
 
 - The fit, and the **Operating Model**, both place the stock above $B_{\mathrm{MSY}}$ and below $F_{\mathrm{MSY}}$. The prior predictive run already places the stock in that quadrant, with a wide interval. A fit to $F$ is close to the **Operating Model**. A $Z$ prior keeps $F/F_{\mathrm{MSY}}$ close to that prior.
 

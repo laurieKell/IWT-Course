@@ -18,7 +18,7 @@ Attendee materials for the IOTC managers and scientists courses. The worked exam
 | [Offline bundle](sessions/notes/offline-bundle.md) | Course team: build the USB bundle, and test it on a Windows PC with no internet |
 | [Manager slides](sessions/timetable.md#manager-sessions) | Executive summaries, Kobe, CITES and IUCN, ERA/PSA, risk, MCS |
 | [What-if apps](shiny/README.md) | One Shiny app per manager question. From the project folder, `shiny::runApp("shiny/catch-options")` |
-| [Scientist slides](sessions/timetable.md#scientist-sessions) | Kobe framework, stock assessment, life history, operating model, JABBA, FLicc, diagnostics, oceans, forecasts |
+| [Scientist slides](sessions/timetable.md#scientist-sessions) | Course overview, Kobe framework, stock assessment, life history, operating model, JABBA, FLicc, diagnostics, oceans, forecasts |
 | [Joint cases slides](sessions/slides/joint/D5_01_Joint.Rmd) | Own cases, transfer, and the expectations check |
 | [Prior app](shiny/prior/app.R) | Scientists: FishLife \(r\) and \(F_{MSY}\) interval. Reads `shiny/prior/lhs.csv`; see [what-if apps](shiny/README.md) |
 

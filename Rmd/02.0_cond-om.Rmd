@@ -65,7 +65,7 @@ stockID
 | Object | Contents |
 |:---|:---|
 | `stks`, `srrs` | Assessment `FLStock` and SS3 `FLSR` objects read from `data/<stock>/RData/` |
-| `stk` | Conditioned stock, with harvest set to mean catch selectivity times annual mean F |
+| `stk` | Conditioned stock, with harvest set to mean catch selectivity, scaled to average 1 over the F ages, times annual mean F |
 | `eql` | Equilibrium reference points (`FLBRP`, after `brp()`) |
 | `sr` | Beverton-Holt `FLSR` in $a$, $b$ form |
 | `om/<stock>.rds` | Saved list(`stk`, `eql`, `sr`) for later notebooks |
@@ -151,7 +151,7 @@ ggplot(bio, aes(year, data, colour = series, linetype = series)) +
 
 Beverton-Holt stock recruitment relationships were fitted parameterised in terms of steepness and virgin biomass. Steepness `s` was fixed at the SS3 value, and `spr0` at the stock's spawners per recruit with no fishing, and virgin biomass was estimated. 
 
-The estimates of selectivity-at-age by year is replaced by the mean catch selectivity, scaled by the annual mean F over the fished ages, so the selection pattern is the same in every year. That stock keeps the assessment maturity. A second operating model sets maturity equal to that constant selectivity, and its Beverton-Holt curve is fitted again with the same steepness.
+The estimates of selectivity-at-age by year is replaced by the mean catch selectivity, scaled so that its average over the F ages is 1, and multiplied by the annual mean F. The selection pattern is then the same in every year, and mean F is the assessment value. That stock keeps the assessment maturity. A second operating model sets maturity equal to that constant selectivity, and its Beverton-Holt curve is fitted again with the same steepness.
 
 The assessment recruitment residuals are strongly autocorrelated. For each of those two operating models, the residuals from the second year onward are permuted. The residual values, and so their standard deviation, stay the same, and the permutation is kept when its lag-1 autocorrelation is below 0.1. `ffwd` then replays the same fishing mortality with those recruitment multipliers. The first year is left as the starting year. Equilibrium reference points are unchanged, because selectivity, maturity and the stock-recruit parameters are unchanged.
 
@@ -180,7 +180,10 @@ for (id in stockID) {
   fitted(sr)=predict(sr)
   residuals(sr)=log(rec(sr) / fitted(sr))
 
-  harvest(stk)=harvest(stk) %=% yearMeans(catch.sel(stk)) %*% fbar(stk)
+  # Selectivity is scaled to average 1 over the F ages, so mean F is the assessment value.
+  sel=yearMeans(catch.sel(stk))
+  sel=sel %/% quantMeans(sel[ac(range(stk, "minfbar"):range(stk, "maxfbar"))])
+  harvest(stk)=harvest(stk) %=% sel %*% fbar(stk)
   eql=brp(FLBRP(stk, sr))
 
   stkMs=stk

@@ -1,0 +1,92 @@
+---
+title: "Course Overview"
+subtitle: "Scientists. Advice matched to the data"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## What the course does {#ov-aim}
+
+Develop scientific advice that carries the same risk of breaching a limit, whatever data the stock has. This is ***risk equivalence*** [@fischer2023risk].
+
+1. **Status.** Estimate the state of a stock relative to reference points, and evaluate the impact of management measures.
+2. **Methods.** Fit data-moderate (biomass, JABBA3) and data-limited (length, FLicc) models, check them with diagnostics, and validate them against a data-rich assessment.
+3. **Advice.** Summarise status and forecasts with the Kobe advice framework.
+
+Each session has a concept, a worked example and time for your own stock.
+
+### Questions for every session
+
+- What tier is it, and what can it claim?
+- How could it be wrong?
+- Which new data would change the advice?
+- Which measure keeps the risk the same?
+
+The research questions at the end of each deck take these further. [Case studies](S4_02_CaseStudies.Rmd) joins them.
+
+Terms for harvest strategies, management procedures and management strategy evaluation are defined in the joint tuna RFMO [glossary](https://www.tuna-org.org/Documents/MSEGlossary_tRFMO_MSEWG2018.pdf) [-@trfmo2018glossary].
+
+## Tiers: match the advice to the data {#ov-tiers}
+
+Many stocks may not have sufficient data to estimate MSY-based reference points, so advice frameworks are often tiered [@fao2025sowf; @mildenberger2026dls]. Each tier adds data to the one before.
+
+::: {style="font-size: 1.3em;"}
+| Tier | Data | Method in the course | What it can claim | Measures that suit it |
+|:--:|:-----------------|:-----------------|:-----------------------|:-----------------------|
+| **0** | Life history, overlap with the fishery | ERA, PSA | A rank, not status | Non-retention, gear rules, closures |
+| **1** | + length samples | FLicc | SPR, a proxy for $F$ | Size and gear rules |
+| **2** | + catch series | JABBA, strong priors | MSY; status depends on the priors | Catch or effort caps, with verified catch |
+| **3** | + index of abundance | JABBA | $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$, forecasts | Catch or effort limits |
+| **4** | + size or age composition | SS3 | Status, reference points, forecasts | Catch or effort limits, harvest control rule |
+:::
+
+- A lower tier is a valid basis for advice. Claiming more than the tier supports is not.
+- Diagnostics decide whether a fit supports the claim of its tier. If it does not, the advice uses a lower tier or a larger buffer.
+
+::: caption
+Tiers from the course notes, [hierarchical framework](../../notes/hierarchical-framework-voi-voc.md). FAO numbers its tiers the other way: 1 is a formal assessment accepted as reliable, 2 is status inferred from a surplus-production model, and 3 is weight of evidence [@fao2025sowf]. FAO tiers also depend on who did the assessment, so the two do not match one to one.
+:::
+
+## Where the sessions fit {#ov-sessions}
+
+::: {style="font-size: 1.5em;"}
+| Question | Tier | Session |
+|:---|:--:|:---|
+| How are status and forecasts presented to managers? | 3, 4 | [Kobe framework](S1_01_KobeFramework.Rmd) |
+| What data and models give the status, and can it be trusted? | 4 | [Assessment diagnostics](S1_02_AssessmentDiags.Rmd) |
+| What does biology say when data are few, and where do priors come from? | 0 | [Life history](S1_03_LifeHistory.Rmd) |
+| How can a method be checked when the truth is not known? | Tests all | [Operating model](S1_04_OperatingModel.Rmd) |
+| What can be said from catch and an index? | 3 | [JABBA](S2_01_JABBA.Rmd) |
+| What can be said from lengths alone? | 1 | [FLicc](S2_02_FLicc.Rmd) |
+| Does status differ among oceans, and what can be borrowed? | 3, 4 | [Three oceans](S3_01_Oceans.Rmd) |
+| What happens under a given catch? | All | [Forecasts](S4_01_Forecasts.Rmd) |
+| How do the questions become a study of your own stock? | All | [Case studies](S4_02_CaseStudies.Rmd) |
+:::
+
+- A model should pass diagnostics before it enters a grid or the advice. The sessions use three strands: **internal**, **external** and **robustness**.
+- JABBA and FLicc are tested on a simulated stock based on North Atlantic blue shark. Its status is known, and differs from the ICCAT status shown in [Kobe framework](S1_01_KobeFramework.Rmd).
+
+## References {#ov-references}
+
+::: {#refs}
+:::

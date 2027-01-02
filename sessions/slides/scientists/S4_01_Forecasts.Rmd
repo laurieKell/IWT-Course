@@ -275,10 +275,10 @@ A Kobe II matrix needs status and a forecast. Below Tier 3 something else has to
 ::: {style="font-size: 1.3em;"}
 | Tier | Basis for the advice | Measure | What keeps the risk the same |
 |:--:|:-----------------------|:-----------------------|:-----------------------|
-| **4, 3** | Kobe II matrix, or a tested harvest control rule | Catch or effort limit | Probability chosen by the Commission; catch and effort verified |
-| **2** | Forecast that depends on the priors | Catch or effort cap | Forecasts repeated over plausible priors; larger buffer; catch verified |
-| **1** | SPR against a reference level | Size and gear rules | The range of SPR over plausible $M$ and selectivity; sampling of landings and discards |
 | **0** | Rank | Non-retention, gear rules, closures | A measure that works whatever the status; observers or electronic monitoring |
+| **1** | SPR against a reference level | Size and gear rules | The range of SPR over plausible $M$ and selectivity; sampling of landings and discards |
+| **2** | Forecast that depends on the priors | Catch or effort cap | Forecasts repeated over plausible priors; larger buffer; catch verified |
+| **3, 4** | Kobe II matrix, or a tested harvest control rule | Catch or effort limit | Probability chosen by the Commission; catch and effort verified |
 :::
 
 - **A rule can replace the forecast.** ICES multiplies the last advice by an index trend, a length indicator, a biomass safeguard and a precautionary multiplier. The rule was tested by simulation [@fischer2023risk; @mildenberger2026dls].
@@ -300,6 +300,7 @@ Then stop. Choosing the measure is a Commission decision. MCS decides whether th
 ## Summary {#fc-summary}
 
 - A Kobe II matrix gives the chance of reaching a target under a stated catch. It is not a harvest control rule.
+- A harvest control rule chooses the catch, and management strategy evaluation tests the rule before it is used ([optional slides](S1_04_OperatingModel.Rmd#om-hcr)).
 - $B_{\mathrm{rebuild}}$ turns an agreed time and chance into a limit. It can be calculated before a stock is depleted.
 - A fixed fraction of $B_0$ or $B_{\mathrm{MSY}}$ gives different risks to different species.
 - Production and age-based models can disagree on a stock even when their medians agree, so no common multiplier corrects one to the other.
