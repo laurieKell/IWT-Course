@@ -127,3 +127,15 @@ readStep<-function(my, step, from) {
   if (!file.exists(f)) stop("Run ", from, " first.", call. = FALSE)
   readRDS(f)
 }
+
+#' Status and the catch at Fmsy in the last year, one row per posterior draw
+#'
+#' Uses the draws stored with the fit, so a catch-only fit keeps its NUTS sample.
+#' jb3_draws() would replace it with a normal approximation.
+#' @param fit a `jabba3()` fit made with `ndraws` above zero, or by NUTS
+catchAtFmsy = function(fit) {
+  d = fit$draws
+  if (is.null(d)) stop("This fit has no posterior draws. Refit with ndraws = 1000.")
+  y = ncol(d$B)
+  data.frame(BBmsy = d[["B/Bmsy"]][, y], cmsy = d$B[, y] * d$F[, y] / d[["F/Fmsy"]][, y])
+}

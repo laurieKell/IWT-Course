@@ -1,6 +1,6 @@
 ---
 title: "Step 6. Status, catch options and advice"
-subtitle: "Goes with the Kobe and forecast slides, S1_01 and S4_01"
+subtitle: "Goes with the forecast slides, S4_01"
 output:
   html_document:
     math_method: mathml

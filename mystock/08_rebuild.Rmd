@@ -1,0 +1,87 @@
+---
+title: "Step 8. Could the stock rebuild in time?"
+subtitle: "Goes with the forecast slides, S4_01"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s8-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+$B_{rebuild}$ is the lowest biomass from which a stock can rebuild to its target in an agreed time under a stated fishing scenario. $T_{rebuild}$ is the time it takes ([Kell et al. 2026](https://doi.org/10.1111/faf.70117)). Both can be calculated for a stock that is not depleted, so they can set a limit before it is needed.
+
+```{r s8-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages({library(JABBA3); library(FLRebuild)})
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+prior = readStep(my, "prior", "02_prior.Rmd")$prior
+```
+
+## Change this block
+
+```{r s8-inputs}
+horizon = 10                       # years allowed to reach Bmsy
+prob = 0.9                         # chance of reaching it that managers ask for
+start = seq(0.05, 0.95, 0.05)      # starting B/Bmsy
+Fs = c(0, 0.5, 0.75)               # F/Fmsy while rebuilding, for a stock below Bmsy
+```
+
+## Time to rebuild with no fishing
+
+Two sources of $r$ are compared: the life history prior from step 2, and the JABBA posterior from step 3 if you have one.
+
+```{r s8-curve}
+set.seed(1)
+n = 1000
+rs = list("Life history only" = rlnorm(n, log(prior$r[[1]]), prior$r[[2]]))
+shape = prior$BmsyK
+if (my$can[["jabba"]]) {
+  fit = readStep(my, "jabba", "03_jabba.Rmd")
+  rs[["Catch and index"]] = jb3_draws(fit, n)$pars$r
+}
+m = uniroot(function(m) m^(-1 / (m - 1)) - shape, c(0.05, 0.999))$root       # shape of the production function
+if (shape > exp(-1)) m = uniroot(function(m) m^(-1 / (m - 1)) - shape, c(1.001, 20))$root
+
+reb = do.call(rbind, lapply(names(rs), function(i) do.call(rbind, lapply(start, function(b) {
+  yrs = trebuild_from_bbmsy(rs[[i]], m - 1, shape, b)
+  data.frame(Source = i, start = b, mid = median(yrs), lo = quantile(yrs, 0.05), hi = quantile(yrs, 0.95), P = mean(yrs <= horizon))
+}))))
+ggplot(reb, aes(start, mid, colour = Source, fill = Source)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) + geom_line(linewidth = 1) +
+  geom_hline(yintercept = horizon, linetype = 2) +
+  labs(x = "B/Bmsy when fishing stops", y = "Years to reach Bmsy", colour = NULL, fill = NULL, caption = "Band: 90% of draws. Dashed: years allowed")
+```
+
+## The biomass that still rebuilds in time
+
+```{r s8-brebuild}
+brebuild = do.call(rbind, lapply(split(reb, reb$Source), function(x)
+  data.frame(Source = x$Source[1], years = horizon, chance = prob, Brebuild = if (any(x$P >= prob)) min(x$start[x$P >= prob]) else NA)))
+saveStep(list(curve = reb, brebuild = brebuild), my, "rebuild")
+knitr::kable(brebuild, row.names = FALSE, digits = 2, col.names = c("Source of r", "Years allowed", "Chance", "Brebuild / Bmsy"))
+```
+
+The bands show uncertainty in $r$ only. There is no process error and no age structure, so an age-based model can give a different answer. [Example 12](../examples/12_rebuild_time.Rmd) compares the two for a stock with known truth.
+
+## If the stock is below Bmsy now
+
+```{r s8-now}
+if (!my$can[["jabba"]]) cat("Left out: needs the JABBA fit from step 3.\n") else {
+  now = tail(fit$ts$est[fit$ts$quant == "B/Bmsy"], 1)
+  if (now >= 1) cat(sprintf("B/Bmsy is %.2f, so no rebuilding is needed.\n", now)) else {
+    k2 = jb3_kobematrix(jb3_project(fit, fmsy = Fs, nyears = horizon, ndraws = 1000), what = "B")
+    print(knitr::kable(k2, caption = "Chance that B is at or above Bmsy"))
+  }
+}
+```
+
+## Write down
+
+1. Who chooses the years allowed and the chance, and who calculates the biomass?
+2. Is $B_{rebuild}$ above or below the limit now in use? What would it cost in catch?
+3. How much does $B_{rebuild}$ change between the two sources of $r$?

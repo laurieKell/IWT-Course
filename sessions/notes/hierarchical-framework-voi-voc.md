@@ -49,6 +49,8 @@ Each row adds data to the row above. **VoI** = what to invest in to climb or shr
 | **4** | \+ size/age composition | SS3,  integrated model | Status relative to, reference points,  forecasts | Size compostion sampling | Fleet catch and effort | **Kobe framework** |
 :::
 
+The course uses these numbers throughout. FAO numbers its tiers the other way: 1 is a formal assessment accepted as reliable, 2 is status inferred from a surplus-production model, and 3 is weight of evidence ([FAO 2025](https://doi.org/10.4060/cd5538en)). FAO tiers also depend on who did the assessment, so the two do not match one to one.
+
 ------------------------------------------------------------------------
 
 ### 1. Value of information (column VoI)

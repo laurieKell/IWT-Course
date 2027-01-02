@@ -1,0 +1,90 @@
+---
+title: "Step 7. What is better information worth?"
+subtitle: "Goes with the three oceans slides, S3_01, and the case study slides, S4_02"
+output:
+  html_document:
+    math_method: mathml
+---
+
+```{r s7-setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
+The same stock is assessed with less and less data. The chance of overfishing that managers accept stays the same, so the catch has to change.
+
+```{r s7-data}
+if (!exists("stockDir")) stockDir = "example"  # your folder in mystock/
+source("../methods/my-stock.R")
+suppressPackageStartupMessages(library(JABBA3))
+library(ggplot2)
+theme_set(theme_bw(base_size = 12))
+my = readMyStock(stockDir)
+needData(my, "jabba")
+p = readStep(my, "prior", "02_prior.Rmd")$prior
+base = readStep(my, "jabba", "03_jabba.Rmd")
+```
+
+## Change this block
+
+```{r s7-inputs}
+risk = 0.3          # chance of F above Fmsy that managers accept
+nShort = 10         # years kept in the short index
+best = names(my$index)[2]   # the index you would keep if you could keep one
+```
+
+## Take the data away
+
+```{r s7-levels}
+keep = function(cols = names(my$index)[-1], last = Inf) {
+  yr = my$index$year
+  ok = yr > max(yr) - last
+  list(index = my$index[ok, c("year", cols)], se = if (!is.null(my$se)) my$se[ok, c("year", cols)])
+}
+levels7 = list("All indices" = keep(),
+               "One index" = keep(best),
+               "One short index" = keep(best, nShort),
+               "Catch only" = list(index = NULL, se = NULL))
+if (ncol(my$index) == 2) levels7[["All indices"]] = NULL   # only one index
+
+fit7 = lapply(levels7, function(x) {
+  d = jb3_data(my$catch[c("year", "catch")], x$index, x$se, stock = my$name)
+  jabba3(d, jb3_priors(d, r = p$r, bkinit = base$priors$bkinit), jb3_model(shape = "pella", BmsyK = p$BmsyK), ndraws = 1000)
+})
+```
+
+With no index only the priors say where the stock is (Tier 2). JABBA3 then samples the posterior, and takes longer.
+
+## Catch at the same risk
+
+The catch at $F_{MSY}$ is $F_{MSY}$ times the biomass in the last year. Each draw gives one value, and the catch limit is the quantile at the accepted risk.
+
+```{r s7-limit}
+draw7 = do.call(rbind, lapply(names(fit7), function(i) {
+  d = catchAtFmsy(fit7[[i]])
+  data.frame(Data = factor(i, names(fit7)), B = d$BBmsy, cmsy = d$cmsy)
+}))
+info = do.call(rbind, lapply(split(draw7, draw7$Data), function(x) data.frame(
+  Data = x$Data[1], B = median(x$B), lo = quantile(x$B, 0.025), hi = quantile(x$B, 0.975),
+  best = median(x$cmsy), limit = quantile(x$cmsy, risk))))
+info$buffer = info$limit / info$best
+info$relative = info$limit / info$limit[1]
+saveStep(list(info = info, draws = draw7, risk = risk), my, "information")
+knitr::kable(info, digits = c(0, 2, 2, 2, 0, 0, 2, 2), row.names = FALSE,
+             col.names = c("Data", "B/Bmsy", "lower", "upper", "Catch at Fmsy", "Catch limit", "Limit / best estimate", "Limit / limit with most data"),
+             caption = sprintf("Catch limit for a %.0f%% chance of overfishing", 100 * risk))
+```
+
+```{r s7-plot, fig.height=3.2}
+ggplot(draw7, aes(cmsy, Data)) + geom_boxplot(outlier.shape = NA, fill = "grey90") +
+  geom_point(data = info, aes(limit, Data), colour = "#b03a2e", size = 3, shape = 18) +
+  coord_cartesian(xlim = c(0, quantile(draw7$cmsy, 0.95))) + scale_y_discrete(limits = rev) +
+  labs(x = "Catch at Fmsy", y = NULL, caption = "Diamond: catch limit at the accepted risk")
+```
+
+`Limit / best estimate` is the buffer that the model's own uncertainty asks for. It is correct only if that uncertainty is correct. [`study.R`](study.R) tests this, because there the truth is known.
+
+## Write down
+
+1. Which data set changes the catch limit most? Is that the one you would pay for?
+2. Does the best estimate move as well as the limit? Then the data changed the answer, not only its precision.
+3. What does the model's interval leave out, such as error in the catch or in the prior?

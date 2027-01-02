@@ -165,6 +165,7 @@ Made-up example. The best estimate is 10,000 t for both (dashed). The uncertaint
 :::
 
 - Thin data is a reason for stronger control. It is not a reason to accept a higher chance of harm.
+- **Tiers** describe the data, from 0 (life history only) to 4 (full assessment). The accepted risk is the same at every tier.
 - **If ignored:** the stocks we know least about carry the most risk, and nobody decided that they should.
 - **Ask:** is the chance of harm here the same as for the stocks we know well?
 

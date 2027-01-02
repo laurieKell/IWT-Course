@@ -1,0 +1,7 @@
+stock,prior,data,n,converged,error,accepted,realised,modelBuffer,neededBuffer,catchGivenUp
+bsh-natl-matsel-rand,Prior centred on the truth,"Index, 30 years",50,1,0.291612709061706,0.3,0.56,0.704610229340135,0.583443257022835,-0.0486238963611769
+bsh-natl-matsel-rand,Prior centred on the truth,"Index, 10 years",50,1,0.239211949060925,0.3,0.38,0.674346643940881,0.666272812714139,0.0661583390938789
+bsh-natl-matsel-rand,Prior centred on the truth,Catch only,50,0.92,0.0864799691043392,0.3,0.02,0.635484891578423,0.750937077829668,0.241351521810578
+bsh-natl-matsel-rand,r prior 1.5 times too high,"Index, 30 years",50,1,0.434387855393483,0.3,0.84,0.664909807990332,0.408327265638769,-0.345534474555077
+bsh-natl-matsel-rand,r prior 1.5 times too high,"Index, 10 years",50,1,0.335937185187589,0.3,0.66,0.639968567395608,0.534739811835624,-0.100274092836176
+bsh-natl-matsel-rand,r prior 1.5 times too high,Catch only,50,0.96,0.136220357408652,0.3,0.44,0.665748543035213,0.649934416400857,0.0134707829813165

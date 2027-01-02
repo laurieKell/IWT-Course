@@ -249,9 +249,12 @@
   line-height: 1.32;
 }
 
-.reveal #jd-tiers .tier-1 { background: #1f8f86; color: #ffffff; }
-.reveal #jd-tiers .tier-2 { background: #8fd0cb; }
-.reveal #jd-tiers .tier-3 { background: #d7efed; }
+.reveal #jd-tiers .tier-4 { background: #1f8f86; color: #ffffff; }
+.reveal #jd-tiers .tier-3 { background: #8fd0cb; }
+.reveal #jd-tiers .tier-2 { background: #b3e0dc; }
+.reveal #jd-tiers .tier-1 { background: #d7efed; }
+.reveal #jd-tiers .tier-0 { background: #ebf7f6; }
+.reveal #jd-tiers .tier-here { outline: 4px solid #12343a; }
 
 .reveal #jd-robust img {
   max-height: 380px !important;

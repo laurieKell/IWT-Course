@@ -274,12 +274,15 @@ Lines: medians, with the SS3 base case in black. Bands: 60 and 90% intervals. Th
 
 | | Data-rich: SS3 | Data-moderate: JABBA | Data-limited: FLicc |
 |:------------|:---------------------|:---------------------|:---------------------|
+| **Tier** | 4 | 3 | 1 |
 | **Data** | Catch, CPUE, lengths | Catch, CPUE | Lengths |
 | **Internal** | Convergence, runs tests, length residuals, retrospective | Convergence, runs tests, retrospective | Convergence, observed and fitted lengths |
 | **External** | Hindcast of CPUE and lengths | Hindcast of CPUE | Prediction of a period left out |
 | **Robustness** | $M$, steepness, catch, another model | Production function, priors, initial depletion | $M$, $L_\infty$, selectivity, sample size |
 
 The questions are the same. With less data more is assumed, so External and Robustness matter more.
+
+Diagnostics decide whether a fit supports the claim of its tier ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)). If it does not, the advice uses a lower tier or carries a larger buffer.
 
 Full examples: JABBA [@winker2018jabba] in [S2_01](S2_01_JABBA.Rmd), and FLicc [@flicc] in [S2_02](S2_02_FLicc.Rmd).
 
@@ -380,15 +383,15 @@ Lines: medians. Bands: 50 and 90% intervals from the standard error of log SPR, 
 IOTC manages several oceanic sharks. Two have quantitative assessments with $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ [@iotc2025bsh; @iotcstatus].
 
 ::: smaller
-| Stock | Assessment now | Status product |
-|:---------------------|:-------------------------|:----------------------|
-| Blue shark | SS3 base case; JABBA sensitivities. Catch and CPUE 1950–2023 | $F/F_{\mathrm{MSY}}$ 0.39; $B/B_{\mathrm{MSY}}$ 2.22 |
-| Shortfin mako | JABBA ensemble, nine models, data to 2022 | $F/F_{\mathrm{MSY}}$ 1.53; $B/B_{\mathrm{MSY}}$ 0.96 |
-| Silky shark | 2018 preliminary assessment, too uncertain to use | Unknown |
-| Oceanic whitetip, hammerhead, threshers, porbeagle | 2018 ecological risk assessment [@murua2018era] | Unknown. Retention bans or cautious reporting |
+| Stock | Tier | Assessment now | Status product |
+|:---------------------|:--:|:-------------------------|:----------------------|
+| Blue shark | 4 | SS3 base case; JABBA sensitivities. Catch and CPUE 1950–2023 | $F/F_{\mathrm{MSY}}$ 0.39; $B/B_{\mathrm{MSY}}$ 2.22 |
+| Shortfin mako | 3 | JABBA ensemble, nine models, data to 2022 | $F/F_{\mathrm{MSY}}$ 1.53; $B/B_{\mathrm{MSY}}$ 0.96 |
+| Silky shark | 0 | 2018 preliminary assessment, too uncertain to use | Unknown |
+| Oceanic whitetip, hammerhead, threshers, porbeagle | 0 | 2018 ecological risk assessment [@murua2018era] | Unknown. Retention bans or cautious reporting |
 :::
 
-Blue shark is the data-rich assessment. Shortfin mako is a biomass assessment. The other stocks stay on ranking or an unused preliminary assessment. An ERA rank is not a Kobe point [@hobday2011eraf; @patrick2009psa].
+Blue shark is the data-rich assessment. Shortfin mako is a biomass assessment. The other stocks stay on ranking or an unused preliminary assessment. The tier is that of the current advice, not of all the data that exist. An ERA rank is not a Kobe point [@hobday2011eraf; @patrick2009psa].
 
 ## How the course uses the fitted assessment {#cs-use}
 
@@ -420,7 +423,7 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 - `ss3diags2` turns an SS3 report into residual, retrospective, and hindcast diagnostics.
 - The three strands extend these to independent evidence, and to whether the advice changes under plausible alternatives.
 - For Indian Ocean blue shark the retrospective is acceptable, but no index is predicted better than by a naive forecast. The status quadrant holds under the alternatives shown.
-- The same questions apply to JABBA and FLicc, with different data and checks.
+- The same questions apply to JABBA and FLicc, with different data and checks. A fit that fails them does not support the claim of its tier.
 - Next is data-limited life history ([S1_03](S1_03_LifeHistory.Rmd)), then the operating model ([S1_04](S1_04_OperatingModel.Rmd)).
 
 ## Research questions {#cs-rq}
@@ -428,6 +431,8 @@ Assisted R is enough. The notebooks hide the code; the objects and the figures a
 1.  **Diagnostics and advice.** Which diagnostics predict poor advice, not just poor fit? Simulate stocks with known status, then ask which failed test goes with the wrong Kobe quadrant.
 2.  **Hindcast length.** How many years must be held out before a hindcast can tell two models apart, given a short and noisy index?
 3.  **Wrong catch.** If catch is under-reported, and the amount changes over time, which strand shows it first? The Indian Ocean blue shark catch series is a test case.
+
+**Leads to:** a test that each model has to pass before its advice is used. The [operating model](S1_04_OperatingModel.Rmd) supplies the known status.
 
 ## Try it on your stock {#cs-try .try}
 

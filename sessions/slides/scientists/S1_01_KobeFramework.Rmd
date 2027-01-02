@@ -28,7 +28,7 @@ execute:
 
 ## Scientific Advice Frameworks
 
-This session introduces advice frameworks.
+This session introduces advice frameworks, and then **tiers**, which match the advice to the data.
 
 ### Commissions
 
@@ -689,37 +689,76 @@ ggplot() +
 :::
 ::::
 
+## Tiers: match the advice to the data {#kf-tiers}
+
+Many stocks have too few data for a Kobe plot, so advice frameworks are often tiered [@mildenberger2026dls]. Each tier adds data to the one below.
+
+::: {style="font-size: 1.3em;"}
+| Tier | Data | Method in the course | What it can claim | Measures that suit it |
+|:--:|:-----------------|:-----------------|:-----------------------|:-----------------------|
+| **4** | + size or age composition | SS3 | Status, reference points, forecasts | Catch or effort limits, harvest control rule |
+| **3** | + index of abundance | JABBA | $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$, forecasts | Catch or effort limits |
+| **2** | + catch series | JABBA, strong priors | MSY; status depends on the priors | Catch or effort caps, with verified catch |
+| **1** | + length samples | FLicc | SPR, a proxy for $F$ | Size and gear rules |
+| **0** | Life history, overlap with the fishery | ERA, PSA | A rank, not status | Non-retention, gear rules, closures |
+:::
+
+- A lower tier is a valid basis for advice. Claiming more than the tier supports is not.
+- Diagnostics decide whether a fit supports the claim of its tier. If it does not, the advice uses a lower tier or a larger buffer.
+
+::: caption
+Tiers from the course notes, [hierarchical framework](../../notes/hierarchical-framework-voi-voc.md). FAO numbers its tiers the other way: 1 is a formal assessment accepted as reliable, 2 is status inferred from a surplus-production model, and 3 is weight of evidence [@fao2025sowf]. FAO tiers also depend on who did the assessment, so the two do not match one to one.
+:::
+
+## The same risk at every tier {#kf-risk}
+
+***Risk equivalence:*** advice carries the same probability of breaching a limit, whatever the data [@fischer2023risk].
+
+- **Uncertainty** is larger at the lower tiers, so they need a larger buffer, a stronger measure, or both. Little data is not a reason to accept more risk.
+- **Sensitivity** shows which assumptions change the advice. At the lower tiers more is assumed.
+- **Value of information:** better data are worth their cost when they would change the measure, or allow a smaller buffer at the same risk.
+- **Value of control:** better monitoring and compliance can hold the risk when status stays uncertain.
+
+### Questions for every session
+
+What tier is it, and what can it claim? How could it be wrong? Which new data would change the advice? Which measure keeps the risk the same?
+
+The research questions at the end of each deck take these further. [Case studies](S4_02_CaseStudies.Rmd) joins them.
+
 ## Where the scientist sessions fit
 
-| Question raised by the Kobe framework | Session |
-|:---|:---|
-| What data and models give the status? | [Assessment diagnostics](S1_02_AssessmentDiags.Rmd) |
-| What does biology say when data are few, and where do priors come from? | [Life history](S1_03_LifeHistory.Rmd) |
-| How can a method be checked when the truth is not known? | [Operating model](S1_04_OperatingModel.Rmd) |
-| What can be said from catch and an index? | [JABBA](S2_01_JABBA.Rmd) |
-| What can be said from lengths alone? | [FLicc](S2_02_FLicc.Rmd) |
-| Does status differ among oceans? | [Three oceans](S3_01_Oceans.Rmd) |
-| What happens under a given catch? | [Forecasts](S4_01_Forecasts.Rmd) |
+::: {style="font-size: 1.3em;"}
+| Question raised by the Kobe framework | Tier | Session |
+|:---|:--:|:---|
+| What data and models give the status, and can it be trusted? | 4 | [Assessment diagnostics](S1_02_AssessmentDiags.Rmd) |
+| What does biology say when data are few, and where do priors come from? | 0 | [Life history](S1_03_LifeHistory.Rmd) |
+| How can a method be checked when the truth is not known? | Tests all | [Operating model](S1_04_OperatingModel.Rmd) |
+| What can be said from catch and an index? | 3 | [JABBA](S2_01_JABBA.Rmd) |
+| What can be said from lengths alone? | 1 | [FLicc](S2_02_FLicc.Rmd) |
+| Does status differ among oceans, and what can be borrowed? | 4 to 3 | [Three oceans](S3_01_Oceans.Rmd) |
+| What happens under a given catch, and what if there is no forecast? | All | [Forecasts](S4_01_Forecasts.Rmd) |
+:::
 
 - A model should pass diagnostics before it enters a grid or the advice. The sessions use three strands: **internal**, **external** and **robustness**.
 - JABBA and FLicc are tested on a simulated stock based on North Atlantic blue shark. Its status is known, and differs from the ICCAT status shown here.
 
-## Try it on your stock {#kf-try .try}
+## Try it {#kf-try .try}
 
-
-Where is the stock, and how sure are you? Run steps 1 to 3 first, then:
+Where is the stock, and how sure are you? This uses the Indian Ocean blue shark assessment. Run [notebook 01](../../../Rmd/01.0_ss-out.Rmd) once first.
 
 ```r
-library(JABBA3)
-setwd("mystock")                        # from the project folder
-fit = readRDS("example/results/jabba.rds")
-jbplot_kobe(fit)                        # status, with its uncertainty
+library(ggplot2)
+ph = readRDS("data/bsh-iotc/RData/kobePhase.rds")     # from the project folder
+now = ph$kobeCloud                                    # draws for the last year
 
-proj = jb3_project(fit, catch = c(10000, 20000, 30000), nyears = 10)
-jb3_kobematrix(proj, what = "B")        # Kobe II: chance of B at or above Bmsy
+mean(now$stock >= 1 & now$harvest <= 1)               # chance of the green quadrant
+ggplot(ph$kobe, aes(stock, harvest)) + geom_path() +
+  geom_point(data = now, alpha = 0.2, colour = "steelblue") +
+  geom_hline(yintercept = 1) + geom_vline(xintercept = 1) +
+  labs(x = "B/Bmsy", y = "F/Fmsy")
 ```
 
-Full version: [06_advice](../../../mystock/06_advice.Rmd). It adds the three strands and the advice in words. Short examples: [01](../../../examples/01_kobe_status.Rmd), [07](../../../examples/07_kobe_plot.Rmd).
+What is left out of this cloud? Short examples: [01](../../../examples/01_kobe_status.Rmd), [07](../../../examples/07_kobe_plot.Rmd). You make the same plot for your own stock in the [JABBA](S2_01_JABBA.Rmd) and [forecast](S4_01_Forecasts.Rmd) sessions.
 
 ## References
 

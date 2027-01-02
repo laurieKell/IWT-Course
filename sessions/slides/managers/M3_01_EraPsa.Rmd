@@ -175,7 +175,7 @@ The 2026 list sets length or weight rules for CITES Appendix II species, includi
 
 ## How to use a rank in a decision
 
-1. Name the tier: ERA, length sample, catch series, or full assessment.
+1. Name the tier: ERA (0), length samples (1), catch series (2), catch and an index (3), or full assessment (4).
 2. If the product is a rank, choose a robust measure: retention ban, gear rule, or size rule.
 3. Pair the measure with monitoring that can see compliance and mortality after release.
 4. If MSY status later exists, switch the status language to Kobe. Keep the life-history story.

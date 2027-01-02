@@ -1,0 +1,67 @@
+---
+title: "Time to rebuild"
+subtitle: "An age-based and a production model of the same stock, with no fishing"
+output:
+  html_document:
+    math_method: mathml
+    toc: false
+---
+
+This example reads `om/<stock>.rds` written by `02.0_cond-om.Rmd`. It asks how long the stock takes to reach $B_{MSY}$ when fishing stops, from different starting levels. The same curve read the other way gives $B_{rebuild}$, the lowest biomass that rebuilds in a given time. For your own stock, with uncertainty, use [step 8](../mystock/08_rebuild.Rmd).
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+iFig=0
+```
+
+## Change this block
+
+```{r inputs}
+stockId = "bsh-natl-matsel-rand"
+start = c(0.01, seq(0.1, 0.8, 0.1))  # B/Bmsy when fishing stops
+```
+
+## Age-based model
+
+`rebuild()` puts the stock in equilibrium at each starting level, then projects it with $F = 0$. Biomass is spawning biomass. The numbers at age depend on the fishing that came before, so young fish already in the stock can speed up the first years. The start is read from the result, because `rebuild()` sets biomass at the end of the year.
+
+```{r age}
+suppressPackageStartupMessages({library(FLCore); library(FLBRP); library(FLRebuild)})
+om = readRDS(file.path("..", "om", paste0(stockId, ".rds")))
+target = c(refpts(om$eql)["msy", "ssb"])
+
+# First year at or above the target, interpolated within the year
+yearsTo = function(b) {
+  i = which(b >= 1)[1]
+  if (is.na(i)) NA else if (i == 1) 0 else i - 2 + (1 - b[i - 1]) / (b[i] - b[i - 1])
+}
+paths = lapply(start, function(b) c(ssb(rebuild(om$eql, initial = b))) / target)
+age = data.frame(model = "Age-based", start = sapply(paths, head, 1), years = sapply(paths, yearsTo))
+```
+
+## Production model
+
+The production function has the same $r$ and $B_{MSY}/K$ as the operating model. Biomass is exploitable biomass, and there is no age structure.
+
+```{r production}
+par = pellatParams(refsEB(om$eql))
+prod = data.frame(model = "Production", start = start,
+                  years = trebuild_from_bbmsy(c(par["r"]), c(par["p"]), c(par["bmsy"] / par["k"]), start))
+```
+
+## Compare
+
+```{r plot}
+library(ggplot2)
+curve = rbind(age, prod)
+ggplot(curve, aes(start, years, colour = model)) + geom_line(linewidth = 1) + geom_point() +
+  labs(x = "B/Bmsy when fishing stops", y = "Years to reach Bmsy", colour = NULL) + theme_bw()
+```
+
+**Figure 12.**`r iFig=iFig+1; iFig` Years to reach $B_{MSY}$ with no fishing, by starting level. Each model uses its own biomass: spawning for the age-based model, exploitable for the production model.
+
+```{r table}
+at = function(m, x) with(curve[curve$model == m, ], approx(start, years, x)$y)
+knitr::kable(data.frame(Start = c(0.3, 0.5), Age.based = at("Age-based", c(0.3, 0.5)), Production = at("Production", c(0.3, 0.5))),
+             digits = 1, caption = "Years to reach Bmsy")
+```

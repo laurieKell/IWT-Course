@@ -98,18 +98,20 @@ Porbeagle is often released. The first management task on the summary is reporti
 
 ::: {.smaller}
 
-| Stock | Status type | Advice in one line | Monitoring that matches |
-|:---|:---|:---|:---|
-| Blue shark | Kobe / MSY | No increase in catch until the catch series is revised | Catch verification |
-| Shortfin mako | Kobe / MSY | 1,217 t; 50% green in 10 years; include dead discards | Landings plus discards and post-release deaths |
-| Oceanic whitetip | ERA, Unknown | Keep retention ban; cut haulback mortality | Observers or EMS; landings and trade |
-| Silky shark | Preliminary, too uncertain | Cautious approach; no catch level | At-vessel and post-release mortality |
-| Scalloped hammerhead | ERA, Unknown | Cautious approach; coastal mortality unmonitored | Coastal catch monitoring |
-| Bigeye thresher | ERA, Unknown | Keep retention ban | Species versus aggregated thresher code |
-| Pelagic thresher | ERA, Unknown | Keep retention ban | Retained catch by fleet, including gillnet |
-| Porbeagle | ERA, Unknown | Improve reporting | Restore catch reporting |
+| Stock | Tier | Status type | Advice in one line | Monitoring that matches |
+|:---|:--:|:---|:---|:---|
+| Blue shark | 4 | Kobe / MSY | No increase in catch until the catch series is revised | Catch verification |
+| Shortfin mako | 3 | Kobe / MSY | 1,217 t; 50% green in 10 years; include dead discards | Landings plus discards and post-release deaths |
+| Oceanic whitetip | 0 | ERA, Unknown | Keep retention ban; cut haulback mortality | Observers or EMS; landings and trade |
+| Silky shark | 0 | Preliminary, too uncertain | Cautious approach; no catch level | At-vessel and post-release mortality |
+| Scalloped hammerhead | 0 | ERA, Unknown | Cautious approach; coastal mortality unmonitored | Coastal catch monitoring |
+| Bigeye thresher | 0 | ERA, Unknown | Keep retention ban | Species versus aggregated thresher code |
+| Pelagic thresher | 0 | ERA, Unknown | Keep retention ban | Retained catch by fleet, including gillnet |
+| Porbeagle | 0 | ERA, Unknown | Improve reporting | Restore catch reporting |
 
 :::
+
+The tier is that of the current advice: 0 is an ERA, 3 is catch and an index, 4 is a full assessment ([S1_01](../scientists/S1_01_KobeFramework.Rmd#kf-tiers)).
 
 ## Fill a row for your stock
 
@@ -123,7 +125,7 @@ Porbeagle is often released. The first management task on the summary is reporti
 
 Prompts:
 
-1. Is status a Kobe number, an ERA rank, or Unknown?
+1. What is the tier, and is status a Kobe number, an ERA rank, or Unknown?
 2. What does the advice ask for?
 3. Which measure follows: hold, cap, ban, size rule, or reporting?
 4. What record would show that the measure is working?

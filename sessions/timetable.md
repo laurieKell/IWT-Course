@@ -68,11 +68,11 @@ Scientist notebooks that read `01.0_ss-out` or the operating models need those f
 | FLicc | 60 min | Life history, and operating model | [05](../Rmd/05.0_flicc-sim.Rmd), [05.1](../Rmd/05.1_flicc-bsh-io.Rmd), [slides](slides/scientists/S2_02_FLicc.Rmd) | [05](../examples/05_flicc_lengths.Rmd), [09](../examples/09_lengths_z.Rmd), [10](../examples/10_flicc_om.Rmd) |
 | Sensitivities and diagnostics | 45 min | JABBA | [06](../Rmd/06.0_diags.Rmd), [06.1](../Rmd/06.1_diags-3strands.Rmd) | [06](../examples/06_cpue_residuals.Rmd) |
 | Compare the three oceans | 60 min | Operating model, and JABBA for the length bridge | [08](../Rmd/08.0_scenarios.Rmd), [09](../Rmd/09.0_jabba-len.Rmd), [slides](slides/scientists/S3_01_Oceans.Rmd) | — |
-| Forecasts and advice | 60 min | Kobe framework, and JABBA | [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [slides](slides/scientists/S4_01_Forecasts.Rmd) | [08](../examples/08_catch_options.Rmd) |
+| Forecasts and rebuilding | 60 min | Kobe framework, life history, and JABBA | [07.1](../Rmd/07.1_kobe-bsh-io.Rmd), [03.1](../Rmd/03.1_lh-indonesia.Rmd), [slides](slides/scientists/S4_01_Forecasts.Rmd) | [08](../examples/08_catch_options.Rmd), [12](../examples/12_rebuild_time.Rmd) |
 
 The Kobe slides open the scientist track. Notebooks `07` and `07.1` read files written by `01` and `02`, so run them once those files exist. The JABBA and FLicc slides already work through the three strands, so the diagnostics session is for the notebooks.
 
-Attendees who bring a stock work through [`mystock/`](../mystock/README.md) alongside the sessions: [data](../mystock/01_data.Rmd) with stock assessment, [prior](../mystock/02_prior.Rmd) with life history, [JABBA](../mystock/03_jabba.Rmd), [FLicc](../mystock/04_flicc.Rmd), the [self-test](../mystock/05_selftest.Rmd) with sensitivities and diagnostics, and [advice](../mystock/06_advice.Rmd) with forecasts. [`assessment`](../mystock/assessment.Rmd) joins them for the joint cases. Send attendees [what to collect](../mystock/README.md#before-the-course) well before the course.
+Attendees who bring a stock work through [`mystock/`](../mystock/README.md) alongside the sessions: [data](../mystock/01_data.Rmd) with stock assessment, [prior](../mystock/02_prior.Rmd) with life history, [JABBA](../mystock/03_jabba.Rmd) and its [self-test](../mystock/05_selftest.Rmd) with the JABBA session, [FLicc](../mystock/04_flicc.Rmd) with FLicc, and [advice](../mystock/06_advice.Rmd) and [rebuilding](../mystock/08_rebuild.Rmd) with forecasts and rebuilding. [Value of information](../mystock/07_information.Rmd) goes with the research case studies. [`assessment`](../mystock/assessment.Rmd) joins them for the joint cases, and [`casestudy.R`](../mystock/casestudy.R) runs every step as one script. Send attendees [what to collect](../mystock/README.md#before-the-course) well before the course.
 
 The examples are short notebooks for questions that come up in discussion. The [examples README](../examples/README.md) lists the question each one answers.
 
@@ -82,9 +82,10 @@ The examples are short notebooks for questions that come up in discussion. The [
 
 | Session | Suggested length | Before this session | Slides |
 |:-----------------|:-----------------|:-----------------|:-----------------|
-| Cases, transfer, and expectations | One working day, or the time the host course has | Manager advice sessions and scientist status sessions that the cases will use | [slides](slides/joint/D5_01_Joint.Rmd) |
+| Research case studies | 45 min | Scientist sessions; managers need risk tolerance | [slides](slides/scientists/S4_02_CaseStudies.Rmd) |
+| Cases, transfer, and expectations | One working day, or the time the host course has | Research case studies, manager advice sessions and scientist status sessions that the cases will use | [slides](slides/joint/D5_01_Joint.Rmd) |
 
-Other prepared stocks, participant cases, and discussion of what transfers to domestic assessments. Managers and scientists work together.
+Research case studies opens the day. It joins the questions and the R examples from all the sessions, and shows how to turn a stock into a study. Then other prepared stocks, participant cases, and discussion of what transfers to domestic assessments. Managers and scientists work together.
 
 # One layout
 
@@ -144,9 +145,9 @@ This five-day layout places the sessions in the suggested order. Each day runs 0
 | 12:30–13:30 | Lunch                         |
 | 13:30–14:30 | Compare the three oceans      |
 | 14:30–14:45 | Coffee                        |
-| 14:45–15:45 | Forecasts and advice          |
+| 14:45–15:45 | Forecasts and rebuilding      |
 | 15:45–16:00 | Close                         |
 
 ## Joint cases
 
-Managers and scientists together. [Slides](slides/joint/D5_01_Joint.Rmd).
+Managers and scientists together. Open with [research case studies](slides/scientists/S4_02_CaseStudies.Rmd) (45 min), then the cases. [Slides](slides/joint/D5_01_Joint.Rmd).

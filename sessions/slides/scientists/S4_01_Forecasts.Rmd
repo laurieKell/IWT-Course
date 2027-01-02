@@ -1,6 +1,6 @@
 ---
-title: "Forecasts and Advice"
-subtitle: "Scientists. Forecasts and advice"
+title: "Forecasts and Rebuilding"
+subtitle: "Scientists. How low is too low, and how long to rebuild?"
 author: "Laurie Kell & Nicola Walker"
 date: "2027"
 date-format: "YYYY"
@@ -25,16 +25,16 @@ execute:
   message: false
 ---
 
-## What this session adds {#fc-aim}
+## What this session does {#fc-aim}
 
-The Kobe framework introduced the advice problem at the start: [Kobe framework](S1_01_KobeFramework.Rmd) and [07](../../../Rmd/07.0_advice.Rmd). This hour is forecasts and advice [@iotc2025bsh; @walterwinker2020k2sm]. A model should pass its diagnostics before it is projected ([S2_01](S2_01_JABBA.Rmd)).
+A forecast can be used in two directions.
 
-- Notebook [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) projects Indian Ocean blue shark at $F = 0$ and $F = F_{\mathrm{MSY}}$, and draws the MVLN status cloud from SS3.
-- A Kobe II matrix is advice under constant catch or constant $F$: the probability of staying in the green cell [@iotc2015kobe; @maunder2011kobe].
-- These slides use objects already in `data/bsh-iotc/RData/`.
-- Forecast numbers below are read from those files. None are invented.
+1. **Forward.** From the stock as it is now, which catch meets the chance that managers ask for? This is the Kobe II matrix [@iotc2015kobe; @maunder2011kobe].
+2. **Backward.** From how low could the stock still rebuild in the time agreed? This gives a limit that depends on rebuilding, $B_{\mathrm{rebuild}}$ [@kell2026rebuildage].
 
-Class does not re-run SS3 or a JABBA NUTS fit for this deck.
+The second matters for sharks. Many grow slowly, and a limit set as a fixed fraction of $B_0$ or $B_{\mathrm{MSY}}$ does not carry the same risk for all of them.
+
+A model should pass its diagnostics before it is projected ([S2_01](S2_01_JABBA.Rmd)).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
@@ -54,7 +54,11 @@ meta = readRDS(file.path(rd, "metadata.rds"))
 k2 = readRDS(file.path(rd, "kobe2jabba.rds"))
 k2i = readRDS(file.path(rd, "kobe2iotc.rds"))
 kb = readRDS(file.path(rd, "kobe.rds"))
-cloud = readRDS(file.path(rd, "kobePhase.rds"))$kobeCloud
+
+cs = file.path("..", "..", "assets", "casestudy")
+rebEx = read.csv(file.path(cs, "rebuild-example.csv"))
+rebBsh = read.csv(file.path(cs, "rebuild-bsh.csv"))
+indo = readRDS(file.path("..", "..", "..", "data", "indonesia", "lh-indonesia.rds"))$rebuild
 
 fmt = function(x, d = 2) sprintf(paste0("%.", d, "f"), x)
 fmtT = function(x) format(round(as.numeric(x)), big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -75,12 +79,12 @@ plotK2 = function(km, ylab) {
   long$scenario = factor(long$scenario, levels = rev(unique(lab)))
   ggplot(long, aes(year, scenario, fill = pct)) +
     geom_tile(colour = "white") +
-    geom_text(aes(label = pct), size = 2.5) +
+    geom_text(aes(label = pct), size = 3.2) +
     scale_fill_gradientn(
       colours = c("#de2d26", "#fd8d3c", "#fee391", "#2ca25f"),
       limits = c(0, 100), name = "P(green) %") +
     labs(x = NULL, y = ylab) +
-    theme_minimal(11) +
+    theme_minimal(14) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 ```
@@ -94,106 +98,154 @@ A forecast starts from the current Kobe point. Indian Ocean SS3 [@rice2025ss3] i
 - Uncertainty on status is a cloud. Uncertainty on a measure is a probability in a matrix cell.
 - IOTC has not adopted reference points or a harvest control rule for sharks [@iotcres1510]. The matrix compares options. It does not choose the catch.
 
-Current-state figures stay on [S1_01_KobeFramework](S1_01_KobeFramework.Rmd).
+## Forward: stop fishing, or fish at Fmsy {#fc-f}
 
-## What notebook 07.1 actually computes {#fc-071}
+Indian Ocean blue shark, JABBA. Cells are P(green), the percent of draws in the green quadrant [@walterwinker2020k2sm].
 
-[07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) is the worked forecast notebook.
-
-1. Read catch from `flstock.rds` and CPUE from `cpue.rds` for `S1_JPN`, `S3_EU_ESP` and `S4_TWN`.
-2. Fit JABBA3 [@jabba3; @winker2018jabba] with the marked Schaefer priors, `ndraws = 400`.
-3. Project 10 years at $F = 0$ and $F = F_{\mathrm{MSY}}$, with process error.
-4. If `Report.sso` has a covariance matrix, draw an MVLN status cloud [@kell2023kobe; @winker2019kobe].
-5. SS3 is not re-fitted. The notebook writes `kobe2jabba.rds` and `kobeJabba.rds`.
-
-The marked block can be changed for another stock. The default stock is `bsh-iotc`.
-
-## How to run 07.1, and what these slides use instead {#fc-run}
-
-```r
-# working directory: the project folder
-knitr::purl("Rmd/07.1_kobe-bsh-io.Rmd", output = "scripts/07.1_kobe-bsh-io.R")
-```
-
-| Product | Live source | Cache used on these slides |
-|:---|:---|:---|
-| MVLN status cloud | `07.1`, from `Report.sso` | `kobePhase.rds` from `01` |
-| $F = 0$ and $F = F_{\mathrm{MSY}}$ | `07.1` trajectories | `kobe2jabba.rds` `$f`, written by `07.1` |
-| Constant-catch advice | Kobe II matrix | `kobe2iotc.rds` `$pooled` |
-| Biomass trajectories | `jbplot_projection` in `07.1` | No trajectory cache. Open the knitted notebook |
-
-## MVLN status cloud from the cache {#fc-mvln}
-
-`kobePhase.rds` stores terminal-year joint draws: `iter`, `year`, `stock` ($B/B_{\mathrm{MSY}}$), `harvest` ($F/F_{\mathrm{MSY}}$). That is the status cloud `07.1` redraws from the SS3 report when covariance is present [@kell2023kobe].
-
-```{r mvln-plot, echo=FALSE, fig.width=7.2, fig.height=4.6}
-xmax = max(3, stats::quantile(cloud$stock, 0.995, na.rm = TRUE) * 1.05)
-ymax = max(2.2, stats::quantile(cloud$harvest, 0.995, na.rm = TRUE) * 1.05)
-bg = data.frame(
-  xmin = c(0, 1, 0, 1), xmax = c(1, xmax, 1, xmax),
-  ymin = c(1, 1, 0, 0), ymax = c(ymax, ymax, 1, 1),
-  fill = c("#f5b7b1", "#f5cba7", "#f9e79f", "#abebc6"))
-ggplot() +
-  geom_rect(
-    data = bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-    fill = bg$fill, colour = NA, alpha = 0.7) +
-  geom_hline(yintercept = 1, linetype = 2, linewidth = 0.4) +
-  geom_vline(xintercept = 1, linetype = 2, linewidth = 0.4) +
-  geom_point(data = cloud, aes(stock, harvest), colour = "#1b4f72", alpha = 0.28, size = 1.1) +
-  coord_cartesian(xlim = c(0, xmax), ylim = c(0, ymax), expand = FALSE) +
-  labs(
-    title = paste("MVLN Kobe cloud,", unique(cloud$year)[1]),
-    x = expression(B / B[MSY]), y = expression(F / F[MSY])) +
-  theme_bw(base_size = 13) +
-  theme(panel.grid.minor = element_blank(), plot.title = element_text(face = "bold"))
-```
-
-::: caption
-`r paste0(nrow(cloud), " draws. Median B/Bmsy ", fmt(median(cloud$stock)), ", median F/Fmsy ", fmt(median(cloud$harvest)), ". Share in the green cell: ", fmt(100 * mean(cloud$stock >= 1 & cloud$harvest <= 1), 0), "%.")`
-:::
-
-## How to read the cloud {#fc-read-cloud}
-
-- Each point is one joint draw of status in the assessment end year.
-- The median should sit near the SS3 Kobe point from `kobe.rds`.
-- A cloud that stays inside one cell supports a point-status sentence. A cloud that crosses an axis does not.
-- This Indian Ocean cloud is the SS3 approximation already saved by `01`. It is not a JABBA posterior.
-- `07.1` uses the same idea after reading `CoVar` from the report. If covariance is absent, that live block is skipped and the saved cloud remains the figure to read.
-
-## F = 0 and F = Fmsy {#fc-f}
-
-`07.1` plots projected $B/B_{\mathrm{MSY}}$ under $F = 0$ and $F = F_{\mathrm{MSY}}$. No trajectory object is saved. The strategy matrix for those two $F$ scenarios is cached as `kobe2jabba.rds` `$f`, with cells equal to P(green) in percent of draws [@walterwinker2020k2sm].
-
-```{r f-matrix, echo=FALSE, fig.width=8.6, fig.height=3.6}
+```{r f-matrix, echo=FALSE, fig.width=9.5, fig.height=3.6}
 plotK2(k2$f, "F scenario")
 ```
 
-`r paste0("Cached P(green) in ", names(k2$f)[ncol(k2$f)], ": F=0 is ", k2$f[k2$f$scenario == "F=0", ncol(k2$f)], "%; F=Fmsy is ", k2$f[k2$f$scenario == "F=Fmsy", ncol(k2$f)], "%.")`
+`r paste0("In ", names(k2$f)[ncol(k2$f)], ", P(green) is ", k2$f[k2$f$scenario == "F=0", ncol(k2$f)], "% with no fishing and ", k2$f[k2$f$scenario == "F=Fmsy", ncol(k2$f)], "% at $F_{\\mathrm{MSY}}$.")`
 
-Read the rows as two harvest options, and the columns as years. A high P(green) under $F = F_{\mathrm{MSY}}$ is a statement about that $F$, not about a named TAC.
+No fishing is the fastest the stock can change, so it is the reference for rebuilding. [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) makes the projections.
 
-## Constant catch: the Kobe II matrix {#fc-catch}
+## Forward: constant catch, the Kobe II matrix {#fc-catch}
 
-Advice to a commission is usually a catch, not an $F$. `kobe2iotc.rds` `$pooled` is a constant-catch matrix: scenarios 0 to 60,000 t, years 2024–2033, cells P(green). SS3 and JABBA enter with equal weights.
+Advice to a commission is usually a catch, not an $F$. SS3 and JABBA enter with equal weights.
 
 ```{r catch-matrix, echo=FALSE, fig.width=8.8, fig.height=4.4}
 plotK2(k2i$pooled, "Catch (t)")
 ```
 
 ::: caption
-Cells are P(green): biomass at least $B_{\mathrm{MSY}}$ and $F$ at most $F_{\mathrm{MSY}}$. `r paste0("Mean of the slide catch levels stored with the matrix: ", fmtT(k2i$catchMean), " t.")`
+Cells are P(green): biomass at least $B_{\mathrm{MSY}}$ and $F$ at most $F_{\mathrm{MSY}}$. 
 :::
 
 ## How to read a Kobe II cell {#fc-read-k2}
 
-- Pick a catch row and a year column. The number is the percent of draws in the green cell.
-- A decision needs a probability and a time frame, for example 10 years and 50% or 70%.
-- Low catch rows stay green for longer. High catch rows lose P(green) as the projection runs.
-- Compare the same catch on the SS3 matrix, the JABBA matrix, and the pooled matrix in `kobe2iotc.rds`. Pooling is a presentation choice, not proof that the tails are calibrated.
-- These course matrices report P(green). The published IOTC strategy figure on the Kobe deck reports the chance of violating a reference point. Read the caption before comparing a cell.
-- `07.1` also writes a finer JABBA catch grid in `kobe2jabba.rds` `$catch`. Open that file if you need steps between 0 and the JABBA MSY scale.
+- Pick a catch row and a year column. The number is the percent of draws in the green quadrant.
+- A decision needs a probability and a time frame, for example 50% or 70% within 10 years.
+- Pooling models is a choice about presentation. It does not show that the probabilities are right.
+- These matrices report P(green). The published IOTC figure reports the chance of violating a reference point. Read the caption before comparing cells.
 
-The matrix is the forecast product. The trajectory plot in `07.1` shows the same idea as biomass paths.
+**What the matrix does not say:** how low the stock could go before it could no longer rebuild in the same 10 years.
+
+## Backward: how low is too low? {#fc-rebuild}
+
+- $T_{\mathrm{rebuild}}$ is the time a stock takes to reach its target. It is uncertain, so it is a distribution and not one number.
+- $B_{\mathrm{rebuild}}$ is the lowest biomass from which the stock can reach the target within an agreed time, under a stated fishing scenario [@kell2026rebuildage].
+
+$$B_{\mathrm{rebuild}}(t^*, p^*) = \min\{B : P(T_{\mathrm{rebuild}}(B) \le t^*) \ge p^*\}$$
+
+Three choices have to be agreed first:
+
+::: {style="font-size: 1.3em;"}
+| Choice | Example | Why it matters |
+|:---------------|:-----------------|:-----------------------|
+| **Target** | $B_{\mathrm{MSY}}$ | A higher target takes longer to reach |
+| **Horizon** $t^*$ and chance $p^*$ | 10 years, or one generation; 50% or 90% | Years suit managers, generations suit the biology |
+| **$F$ while rebuilding** | 0, or bycatch that cannot be avoided | With bycatch, $F = 0$ may not be possible |
+:::
+
+## The same fraction is not the same risk {#fc-fraction}
+
+Time to rebuild from $0.2 B_0$ to $B_{\mathrm{MSY}}$ with no fishing, for `r nrow(indo)` Indonesian sharks and rays. Life history only.
+
+```{r indo-rebuild, echo=FALSE, fig.width=10, fig.height=4.2}
+ggplot(indo, aes(GT, Trec_F0)) + geom_abline(slope = c(1, 2), linetype = 2:3, colour = "grey50") +
+  geom_point(size = 3, alpha = 0.5, colour = "#1b4f72") +
+  labs(x = "Generation time (years)", y = "Years to rebuild") + theme_bw(base_size = 17)
+```
+
+- The same limit means `r min(indo$Trec_F0)` years for one species and `r max(indo$Trec_F0)` for another. In generations the range is `r fmt(min(indo$Trec_F0_GT), 1)` to `r fmt(max(indo$Trec_F0_GT), 1)`.
+- A limit with the same risk has to be higher for the slower species, or the horizon longer.
+
+::: caption
+Dashed line: one generation. Dotted line: two. Points overlap where species share FishLife traits. Method: [03.1](../../../Rmd/03.1_lh-indonesia.Rmd).
+:::
+
+## From rebuilding time to a limit {#fc-brebuild}
+
+The example stock from `mystock/`. Each line is the production function with uncertainty in $r$ only.
+
+```{r brebuild-plot, echo=FALSE, fig.width=10.5, fig.height=4.4}
+br = do.call(rbind, lapply(split(rebEx, rebEx$Source), function(x) data.frame(Source = x$Source[1], b = min(x$start[x$P >= 0.9]))))
+ggplot(rebEx, aes(start, P, colour = Source)) + geom_line(linewidth = 1.2) +
+  geom_hline(yintercept = 0.9, linetype = 2) + geom_vline(data = br, aes(xintercept = b, colour = Source), linetype = 3, linewidth = 1) +
+  labs(x = "B/Bmsy when fishing stops", y = "Chance of Bmsy within 10 years", colour = "Source of r") + theme_bw(base_size = 17)
+```
+
+- For a 90% chance in 10 years, $B_{\mathrm{rebuild}}$ is `r paste(fmt(br$b), " of $B_{\\mathrm{MSY}}$ with ", tolower(br$Source), sep = "", collapse = ", and ")`.
+- Less information on $r$ gives a flatter curve, and so a higher limit. This is the buffer, expressed as biomass.
+- The chances leave out process error and the choice of model, so the true limit is likely to be higher.
+
+## What sets the speed {#fc-speed}
+
+From 82 Northeast Atlantic stocks [@kell2026rebuildage]:
+
+- **Productivity.** Steeper stock–recruitment and more spawners per recruit without fishing both gave faster rebuilding. The form of the curve, Beverton–Holt or Ricker, added little.
+- **Ages in the stock now.** A forecast from the actual numbers at age was usually shorter than one from equilibrium. The two moved apart when rebuilding took more than about 10 years. For golden redfish it was 14 years from the actual ages and 46 from equilibrium.
+
+Two more follow from theory:
+
+- **Fishing while rebuilding.** Any $F$ adds time. At $F_{\mathrm{MSY}}$ the stock only approaches $B_{\mathrm{MSY}}$ slowly.
+- **Late maturity and few pups** mean a low $r$. The Indonesian list shows what that does to time.
+
+## Age-based or production model? {#fc-models}
+
+Blue shark operating model. Both curves come from the same stock, with no fishing.
+
+```{r bsh-rebuild, echo=FALSE, fig.width=10, fig.height=4}
+ggplot(rebBsh, aes(start, years, colour = model)) + geom_line(linewidth = 1.2) + geom_point(size = 2) +
+  labs(x = "B/Bmsy when fishing stops", y = "Years to reach Bmsy", colour = NULL) + theme_bw(base_size = 17)
+```
+
+```{r bsh-at, echo=FALSE}
+at = function(m, x) with(rebBsh[rebBsh$model == m, ], approx(start, years, x)$y)
+```
+
+- From $0.3 B_{\mathrm{MSY}}$: `r fmt(at("Age-based", 0.3), 1)` years with ages, `r fmt(at("Production", 0.3), 1)` with a production function.
+- Here the model with ages is faster. For another stock it can be slower, because young fish have to grow and mature first.
+
+::: caption
+Each model uses its own biomass: spawning for age-based, exploitable for production. Code: [example 12](../../../examples/12_rebuild_time.Rmd).
+:::
+
+## Does one buffer correct the difference? {#fc-buffer}
+
+SPiCT and age-structured assessments of the same Northeast Atlantic stocks, both with no fishing [@kell2026riskequivalence].
+
+::: {style="font-size: 1.4em;"}
+| Horizon | Stocks | Ratio of limits, SPiCT / age-based: median | Middle half of stocks |
+|:---|:--:|:--:|:--:|
+| Half a generation | 76 | 0.95 | 0.47 to 1.30 |
+| One generation | 72 | 0.83 | 0.16 to 1.83 |
+| 10 years | 70 | 0.65 | 0.14 to 2.11 |
+:::
+
+- At half a generation the medians are close, but the stocks are far apart. At 10 years SPiCT also gives lower limits on average.
+- One multiplier for all stocks would be too cautious for some and not cautious enough for others.
+- The differences went with the shape of the production function and with $r$. Both are often fixed by assumption, so test them stock by stock.
+
+::: caption
+The paper is in review, so the numbers may change.
+:::
+
+## Who supplies what {#fc-roles}
+
+::: {style="font-size: 1.35em;"}
+| Scientists supply | Managers choose |
+|:-----------------------------|:-----------------------------|
+| $T_{\mathrm{rebuild}}$ as a distribution, from plausible models | The target and the horizon |
+| $B_{\mathrm{rebuild}}$ for each horizon and chance | The chance that is acceptable |
+| The catch given up under each option | $F$ or catch while rebuilding |
+| What the probability leaves out | How catch and discards are verified |
+:::
+
+- A faster plan costs more catch now. Show the cost beside the chance.
+- US rules give 10 years at most if the stock can rebuild in that time without fishing, and longer if it cannot ([50 CFR 600.310](https://www.ecfr.gov/current/title-50/chapter-VI/part-600/subpart-D/section-600.310)). Near 10 years, a small change in biology can change the plan a lot [@kell2026rebuildage].
+- Shortfin mako is an IOTC example: 1,217 t or less for a 50% chance of the green quadrant in 10 years, with dead discards and post-release mortality included [@iotcstatus].
 
 ## Published advice, without a new projection {#fc-published}
 
@@ -205,39 +257,55 @@ From the 2025 IOTC blue shark summary [@iotc2025bsh]:
 
 The notebook produces the projection. The summary is the advice text. A green status cloud and a no-increase sentence can sit together when catch scale is uncertain [@rice2025catch].
 
-Shortfin mako is the contrasting forecast: catch at or below 1,217 t for a 50% chance of the green quadrant in 10 years, with dead discards and post-release mortality in the catch. That number comes from the mako summary [@iotcstatus], not from the blue shark cache.
-
 ## Catch series is part of the forecast {#fc-catch-series}
 
 A projection inherits the catch history.
 
-- Nominal recent catch in the summary is much lower than the assessment series used in the extract.
+- Nominal recent catch in the summary is much lower than the series used in the assessment.
 - If projections use the reconstructed series, a green cell can still support "no increase".
 - Record which series entered the fit, which series entered the forecast, and whether discards are included.
 - External evidence on catch scale belongs with the forecast, not only with the residual plot [@kellcardinale2026strands].
 
 Do not quote a TAC from a matrix row unless the catch currency matches the advice.
 
-## From the notebook to an advice sentence {#fc-sentence}
+## From tier to measure {#fc-tier}
 
-In class, write one sentence with four parts:
+A Kobe II matrix needs status and a forecast. Below Tier 3 something else has to carry the advice.
 
-1. Current cell and year, from `kobe.rds`.
-2. Cloud: does status uncertainty stay in that cell?
-3. Matrix: under which constant catch or $F$ does P(green) stay above the stated tolerance, and in which year?
-4. Caveat: catch series, model, and the fact that IOTC has not adopted the reference points.
+::: {style="font-size: 1.3em;"}
+| Tier | Basis for the advice | Measure | What keeps the risk the same |
+|:--:|:-----------------------|:-----------------------|:-----------------------|
+| **4, 3** | Kobe II matrix, or a tested harvest control rule | Catch or effort limit | Probability chosen by the Commission; catch and effort verified |
+| **2** | Forecast that depends on the priors | Catch or effort cap | Forecasts repeated over plausible priors; larger buffer; catch verified |
+| **1** | SPR against a reference level | Size and gear rules | The range of SPR over plausible $M$ and selectivity; sampling of landings and discards |
+| **0** | Rank | Non-retention, gear rules, closures | A measure that works whatever the status; observers or electronic monitoring |
+:::
 
-Then stop. Choosing the measure is a Commission decision. MCS is whether that measure can be implemented.
+- **A rule can replace the forecast.** ICES multiplies the last advice by an index trend, a length indicator, a biomass safeguard and a precautionary multiplier. The rule was tested by simulation [@fischer2023risk; @mildenberger2026dls].
+- **Rebuilding below Tier 3.** Life history gives $T_{\mathrm{rebuild}}$ from a stated depletion, but not the depletion. Use it to rank species by how long a mistake would last.
+- **Value of information:** data that move a stock up a tier pay when they allow a smaller buffer or change the measure.
+- **Value of control:** if the catch taken is not the catch advised, a better forecast does not reduce the risk.
+
+## From the forecast to an advice sentence {#fc-sentence}
+
+Write one sentence for each:
+
+1. **Status.** The tier, the quadrant and the year. Does the uncertainty stay in that quadrant?
+2. **Forward.** Which constant catch or $F$ meets the chance asked for, and by when?
+3. **Backward.** Is the stock above $B_{\mathrm{rebuild}}$, and for which horizon, chance and $F$?
+4. **Caveat.** The catch series, the model, and that IOTC has not adopted the reference points.
+
+Then stop. Choosing the measure is a Commission decision. MCS decides whether the measure can work.
 
 ## Summary {#fc-summary}
 
-- [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd) projects $F = 0$ and $F = F_{\mathrm{MSY}}$, draws an MVLN cloud, and writes the JABBA matrices.
-- These slides read `kobePhase.rds` for the status cloud and `kobe2jabba.rds` / `kobe2iotc.rds` for P(green) matrices.
-- Trajectory plots are left to the knitted `07.1` page, so that no JABBA NUTS run is repeated here.
-- Published IOTC advice remains: no increase in catch until the catch series is revised [@iotc2025bsh].
-- A Kobe II matrix is advice under constant catch or $F$. It is not a harvest control rule.
+- A Kobe II matrix gives the chance of reaching a target under a stated catch. It is not a harvest control rule.
+- $B_{\mathrm{rebuild}}$ turns an agreed time and chance into a limit. It can be calculated before a stock is depleted.
+- A fixed fraction of $B_0$ or $B_{\mathrm{MSY}}$ gives different risks to different species.
+- Production and age-based models can disagree on a stock even when their medians agree, so no common multiplier corrects one to the other.
+- Below Tier 3 a rule, a size limit or a ban takes the place of the matrix. The accepted risk stays the same.
 
-Notebook: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd). Related: [S1_01_KobeFramework](S1_01_KobeFramework.Rmd).
+Notebooks: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd), [03.1](../../../Rmd/03.1_lh-indonesia.Rmd). Next: [case studies](S4_02_CaseStudies.Rmd).
 
 ## Research questions {#fc-rq}
 
@@ -245,26 +313,31 @@ Notebook: [07.1](../../../Rmd/07.1_kobe-bsh-io.Rmd). Related: [S1_01_KobeFramewo
 1. **Calibration.** When a Kobe II matrix says 60%, does it happen 60% of the time? Test past forecasts against later assessments, and against a simulated truth.
 2. **Horizon.** After how many years does the forecast reflect the prior and not the data?
 3. **Catch error.** If catch is under-reported by a constant fraction, does advice relative to recent catch still hold? What if the fraction changes?
+4. **Rebuilding.** From how low can a stock still rebuild in the time agreed, and does the answer depend more on the biology or on the model? [@kell2026rebuildage]
+
+**Leads to:** what each buffer costs in catch and in time. [Case studies](S4_02_CaseStudies.Rmd) joins the questions from all sessions.
 
 ## Try it on your stock {#fc-try .try}
 
-
-What catch meets the chance that managers ask for? Run steps 1 to 3 first.
+What catch meets the chance that managers ask for, and from how low could the stock rebuild? Run steps 1 to 3 first.
 
 ```r
+setwd("mystock")                        # from the project folder
+source("../methods/my-stock.R")
 library(JABBA3)
-source("methods/my-stock.R")            # from the project folder
-my  = readMyStock("mystock/example")    # then your own folder
-fit = readRDS("mystock/example/results/jabba.rds")
+stockDir = "example"                    # then the name of your own folder
+my  = readMyStock(stockDir)
+fit = readStep(my, "jabba", "03_jabba.Rmd")
 
 recent = mean(tail(my$catch$catch, 3))
 proj   = jb3_project(fit, catch = round(recent * c(0, 0.5, 1, 1.5, 2)), nyears = 10)
 jb3_kobematrix(proj, what = "B")        # chance of B at or above Bmsy
-jb3_kobematrix(proj, what = "F")        # chance of F at or below Fmsy
-jbplot_projection(proj)
+
+knitr::purl("08_rebuild.Rmd")           # lowest biomass that rebuilds in time
+source("08_rebuild.R", print.eval = TRUE)
 ```
 
-Full version: [06_advice](../../../mystock/06_advice.Rmd). With published numbers: [08](../../../examples/08_catch_options.Rmd). All six steps in one report: [assessment](../../../mystock/assessment.Rmd).
+Full versions: [06_advice](../../../mystock/06_advice.Rmd), [08_rebuild](../../../mystock/08_rebuild.Rmd). Published numbers: [08](../../../examples/08_catch_options.Rmd). Every step at once: [casestudy.R](../../../mystock/casestudy.R).
 
 ## References {#fc-bibliography}
 

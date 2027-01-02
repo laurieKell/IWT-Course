@@ -166,7 +166,7 @@ The solid lines are the **Operating Model**. The dashed lines are $\mathrm{SSB}_
 
 ## Tiered assessment frameworks {#jd-tiers}
 
-In many situations the data available for stock assessment or the capacity to conduct them are limited, so advice frameworks are often tiered or hierarchical [@mildenberger2026dls]. For example, the FAO places each stock in the highest tier the available data support. Complexity increases from Tier 3 to Tier 1 [@fao2025sowf].
+In many situations the data available for stock assessment or the capacity to conduct them are limited, so advice frameworks are often tiered or hierarchical [@mildenberger2026dls]. Each tier adds data to the one below, from Tier 0 to Tier 4 ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)).
 
 ```{=html}
 <div class="tier-figure">
@@ -176,27 +176,35 @@ In many situations the data available for stock assessment or the capacity to co
     <div><strong>Data-limited</strong><span>Lower complexity</span></div>
   </div>
   <div class="tier-boxes">
-    <div class="tier tier-1">
-      <h3>Tier 1</h3>
-      <p>Stocks with a formal assessment considered scientifically sound and reliable. Status is derived directly from assessment bodies.</p>
+    <div class="tier tier-4">
+      <h3>Tier 4</h3>
+      <p>Size or age composition. Integrated assessment, such as SS3.</p>
+    </div>
+    <div class="tier tier-3 tier-here">
+      <h3>Tier 3</h3>
+      <p>Catch and an index of abundance. Surplus production, such as JABBA.</p>
     </div>
     <div class="tier tier-2">
       <h3>Tier 2</h3>
-      <p>Stocks with catch data and other supporting information, such as an index of abundance or effort. Status is inferred by surplus-production type models.</p>
+      <p>Catch only. Surplus production with strong priors.</p>
     </div>
-    <div class="tier tier-3">
-      <h3>Tier 3</h3>
-      <p>Stocks with some data, knowledge, and information, combined with a peer-review process. Status is determined using a weight-of-evidence approach.</p>
+    <div class="tier tier-1">
+      <h3>Tier 1</h3>
+      <p>Length samples. SPR, from FLicc.</p>
+    </div>
+    <div class="tier tier-0">
+      <h3>Tier 0</h3>
+      <p>Life history and overlap. Ranks, from ERA and PSA.</p>
     </div>
   </div>
 </div>
 ```
 
 ::: caption
-Figure B.3, tiers in stock assessments, from the FAO review of the state of world marine fishery resources.
+Course tiers; the outline marks this session. FAO numbers its tiers the other way, with 1 as the most complex [@fao2025sowf].
 :::
 
-This example uses catch and an index of abundance, and fits JABBA, a Tier 2 surplus-production assessment.
+This example uses catch and an index of abundance, and fits JABBA, a Tier 3 surplus-production assessment.
 
 ## JABBA3 {#jd-jabba3}
 
@@ -1211,6 +1219,18 @@ The benefit of better monitoring, control and surveillance.
 
 Comparing the two shows whether the next investment is better spent on data, on control, or on a mix of both. Course notes: [VoI / VoC framework](../../notes/hierarchical-framework-voi-voc.md).
 
+## Tier 3: from claim to measure {#jd-tier}
+
+::: {style="font-size: 1.3em;"}
+|  |  |
+|:---|:---|
+| **Tier** | 3. Catch and an index of abundance |
+| **Claim** | $B/B_{\mathrm{MSY}}$, $F/F_{\mathrm{MSY}}$ and forecasts, with uncertainty |
+| **How it could be wrong** | The priors for $r$ and initial depletion, the production function, and an index that does not follow biomass |
+| **Most valuable new data** | Evidence on depletion before the first year, such as earlier catches, and a better index. Size or age composition would allow Tier 4 |
+| **Measure** | A catch or effort limit with verified catch, and a buffer set to the accepted risk |
+:::
+
 ## Summary {#jd-summary}
 
 <!--
@@ -1240,7 +1260,9 @@ Main direction: question 3, buffers and value of information. Same risk across t
 -->
 
 
-- **Buffers.** What buffer gives advice based on JABBA the same risk as a data-rich assessment, and does one buffer work for fast and slow growing stocks? see @mildenberger2022implementing
+- **Buffers.** What buffer gives advice based on JABBA the same risk as a data-rich assessment, and does one buffer work for fast and slow growing stocks? See @mildenberger2022implementing.
+
+**Leads to:** a buffer for catch advice, tested with [`study.R`](../../../mystock/study.R) in [case studies](S4_02_CaseStudies.Rmd).
 
 ## Try it on your stock {#jd-try .try}
 
@@ -1263,7 +1285,7 @@ jb3_hindcast(fit, n = 5)$mase           # external
 jabba3(d, pr, jb3_model(shape = "fox")) # robustness: another shape
 ```
 
-Full version: [03_jabba](../../../mystock/03_jabba.Rmd). It also changes $M$, steepness, selectivity and initial biomass. More JABBA3 options are on the last two slides.
+Full version: [03_jabba](../../../mystock/03_jabba.Rmd). It also changes $M$, steepness, selectivity and initial biomass. Then [05_selftest](../../../mystock/05_selftest.Rmd): would the method work on a stock like yours? More JABBA3 options are on the last two slides.
 
 ## References {#jd-references}
 

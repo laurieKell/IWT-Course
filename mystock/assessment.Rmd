@@ -10,7 +10,7 @@ params:
   stock: example
 ---
 
-This joins the six steps into one report. A step with no data is left out. Set the folder at the top, or from the project folder:
+This joins the eight steps into one report. A step with no data is left out. Set the folder at the top, or from the project folder:
 
 `rmarkdown::render("mystock/assessment.Rmd", params = list(stock = "silky_wio"), output_file = "silky_wio.html")`
 
@@ -55,4 +55,16 @@ knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.heigh
 # 6. Advice
 
 ```{r, child="06_advice.Rmd"}
+```
+
+# 7. Information
+
+`r if (!can[["jabba"]]) "Left out: no data for this step."`
+
+```{r, child=if (can[["jabba"]]) "07_information.Rmd"}
+```
+
+# 8. Rebuilding
+
+```{r, child="08_rebuild.Rmd"}
 ```

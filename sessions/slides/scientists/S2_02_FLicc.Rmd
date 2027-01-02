@@ -30,7 +30,7 @@ execute:
 
 Many stocks have no reliable catch series or index of abundance. Length compositions and life history can still give a reading of spawning potential.
 
-- **Tier:** the example in [S2_01](S2_01_JABBA.Rmd) uses catch and an index, and is Tier 2. Lengths and life history are at the data-limited end, Tier 3, where status is determined using a weight-of-evidence approach [@fao2025sowf].
+- **Tier:** the example in [S2_01](S2_01_JABBA.Rmd) uses catch and an index, and is Tier 3. Lengths and life history are Tier 1: they give SPR, a proxy for fishing pressure, and not $B/B_{\mathrm{MSY}}$ ([S1_01](S1_01_KobeFramework.Rmd#kf-tiers)).
 - **Assumptions:** with less data more is assumed, so the diagnostics matter more.
 
 ### Diagnostics
@@ -596,6 +596,20 @@ knitr::kable(data.frame(
 Age-structured prior on exploitable biomass, 300 draws, from the life history, the FLicc selectivity and the **Operating Model** steepness (`r fmt(c(lhJb["s"]))`). With real data steepness has to come from elsewhere. FLicc and JABBA3 then share $M$, growth, maturity and selectivity, so agreement between them reflects those shared assumptions. The JABBA3 fit to this stock is in the previous session ([S2_01](S2_01_JABBA.Rmd)).
 :::
 
+## Length-based methods used for advice {#fl-advice}
+
+::: {style="font-size: 1.3em;"}
+| Stock | Role of the lengths | Result for advice |
+|:-----------------|:-----------------------------|:-----------------------------|
+| Lesser-spotted dogfish, ICES | One multiplier in a catch rule: mean length over its length at $F = M$, beside a survey index | 1.04 from lengths, 1.32 from the index. Increase capped at 20%: 4,781 t a year for 2026 and 2027 [@ices2025syc] |
+| Indo-Pacific sailfish, IOTC | Annual SPR used as the index of abundance in JABBA | Status reported, but the 2022 advice was kept for a year because of model uncertainty [@iotcstatus] |
+| Frigate tuna, IOTC | SPR from two methods, read against 40% | LB-SPR above and fishblicc below. Status unknown [@iotc2024sc27] |
+| Silver warehou, New Zealand | SPR from a series of lengths | Rejected for status. Strong recruitment had probably been read as fishing [@holmes2026warehou] |
+:::
+
+- Here lengths support a catch limit when they are one part of a rule that has an index and a buffer [@mildenberger2026dls].
+- The other three turn on an assumption: that SPR follows biomass, the shape of selectivity, and constant recruitment. Those are questions for External and Robustness.
+
 ## What this example can and cannot say {#fl-limits}
 
 **It can say**
@@ -612,6 +626,18 @@ Age-structured prior on exploitable biomass, 300 draws, from the life history, t
 
 **Risk:** with lengths alone the uncertainty is larger, so the advice needs a larger precautionary buffer to carry the same probability of breaching a limit [@fischer2023risk]. Risk equivalence is covered in [S2_01](S2_01_JABBA.Rmd#jd-risk), and the value of collecting more data in [05](../../../Rmd/05.0_flicc-sim.Rmd).
 
+## Tier 1: from claim to measure {#fl-tier}
+
+::: {style="font-size: 1.3em;"}
+|  |  |
+|:---|:---|
+| **Tier** | 1. Length samples and life history |
+| **Claim** | SPR and $F/M$, as an average over past years. Not stock size or a catch limit |
+| **How it could be wrong** | $M$, $L_\infty$ and the dome; a recent change in $F$ or recruitment that the lengths do not show yet |
+| **Most valuable new data** | Ages or tags for $M$ and growth. Catch and an index would allow Tier 3, and remove the dependence on the lag |
+| **Measure** | Size and gear rules, which act on the lengths caught, with sampling of landings and discards. The buffer covers the range of SPR, not one interval |
+:::
+
 ## Summary {#fl-summary}
 
 - FLicc is fitted to lengths from the **Operating Model**, with life history held fixed. Diagnostics then ask whether that fit is adequate for use.
@@ -627,6 +653,8 @@ Age-structured prior on exploitable biomass, 300 draws, from the life history, t
 1. **From life history to risk.** How does error in $M$ and $L_\infty$ carry through to the chance of being below an SPR limit?
 2. **Lag.** How many years after $F$ changes does SPR from lengths describe the stock again, and can effort or landings correct it sooner?
 3. **Dome or high $F$.** Which extra data separate a dome in selectivity from high $F$: a second gear, tags, or ages?
+
+**Leads to:** a buffer for SPR, so that size and gear rules carry the same risk as a catch limit.
 
 ## Try it on your stock {#fl-try .try}
 

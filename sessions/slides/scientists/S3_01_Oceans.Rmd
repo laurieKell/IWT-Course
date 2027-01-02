@@ -27,7 +27,7 @@ execute:
 
 ## What this session compares {#oc-aim}
 
-After diagnostics, compare Indian Ocean, North Atlantic, and South Atlantic blue shark [@iotc2025bsh; @courtney2023ss3natl; @cardoso2023ss3satl].
+All three oceans have a Tier 4 assessment, so they show how far stocks of one species differ, and what a stock at a lower tier could borrow. Compare Indian Ocean, North Atlantic, and South Atlantic blue shark [@iotc2025bsh; @courtney2023ss3natl; @cardoso2023ss3satl].
 
 - Notebook [08](../../../Rmd/08.0_scenarios.Rmd) reads the conditioned FLR operating models [@kell2007flr] and the SS3 [@methot2013ss3] status series.
 - Status is $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at each assessment end year.
@@ -196,6 +196,16 @@ knitr::kable(
 
 These are exploitable-biomass equilibria after conditioning. They are not the executive-summary MSY, and they are not a JABBA posterior. Flattening selectivity in `02` moves the OM equilibrium relative to the assessment.
 
+## What a lower tier can borrow {#oc-borrow}
+
+A stock with little data often takes its traits or its prior from a better-known stock. These three show what that involves.
+
+- **Biology is similar here.** $r$ runs from `r fmt3(min(omEb$r))` to `r fmt3(max(omEb$r))` in the three operating models, and $B_{\mathrm{MSY}}/K$ from `r fmt(min(omEb$BmsyK))` to `r fmt(max(omEb$BmsyK))`. Three stocks show only part of the spread, so a borrowed prior should be wider than that.
+- **Status cannot be borrowed.** It depends on the history of the fishery as well as on biology.
+- **A borrowed error is shared.** If several stocks use one prior, their results agree for that reason, and the agreement is not evidence.
+- **Consequence for advice.** Run the alternatives, carry the range, and use a larger buffer, so that the risk is the same as for the stock that was borrowed from.
+- **Value of information.** Local data are worth most where the borrowed value moves the measure.
+
 ## Two biomass scales {#oc-scales}
 
 Keep the scales apart when you compare oceans or methods.
@@ -250,6 +260,7 @@ Use `08` to see whether the three truth stocks occupy the same region of the Kob
 
 - The three blue shark stocks are the scenarios. Status is SS3 $B/B_{\mathrm{MSY}}$ and $F/F_{\mathrm{MSY}}$ at `metadata$endyr`.
 - Cached end points: Indian Ocean green and far from the axes; North Atlantic near the axes; South Atlantic in the red cell.
+- A lower tier can borrow biology, with a wider prior, but not status.
 - OM $r$ and $p$ come from the cached productivity table. They describe the conditioned equilibrium.
 - [09](../../../Rmd/09.0_jabba-len.Rmd) shows that lengths can set JABBA selectivity through growth and maturity.
 - The Kobe framework was introduced first, in [S1_01](S1_01_KobeFramework.Rmd). Forecasts follow in [S4_01](S4_01_Forecasts.Rmd).
@@ -262,6 +273,23 @@ Notebooks: [08](../../../Rmd/08.0_scenarios.Rmd), [09](../../../Rmd/09.0_jabba-l
 1. **Borrowing.** What can be borrowed from another stock of the same species, such as $M$, steepness, selectivity or $r$, and when does it mislead?
 2. **Shared error.** If several stocks share a prior, an error in it affects them all. How should that be shown in advice given stock by stock?
 3. **Real differences.** How different must two assessments be before the difference is in the stocks, and not in the data or the settings?
+
+**Leads to:** what a stock with few data can take from one with many, and how much wider its buffer has to be.
+
+## Try it on your stock {#oc-try .try}
+
+What would you lose with less data? Run steps 1 to 3 first.
+
+```r
+setwd("mystock")                        # from the project folder
+stockDir = "example"                    # then the name of your own folder
+knitr::purl("07_information.Rmd")       # writes 07_information.R
+source("07_information.R", print.eval = TRUE)
+
+# Then change risk, nShort and best in the marked block
+```
+
+It fits all indices, one index, a short index and catch only, and sets the catch limit at the same risk each time. Catch only takes about a minute. Full version: [07_information](../../../mystock/07_information.Rmd).
 
 ## References {#oc-bibliography}
 

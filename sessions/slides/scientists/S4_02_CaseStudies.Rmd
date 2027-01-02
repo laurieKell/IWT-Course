@@ -1,0 +1,226 @@
+---
+title: "From Questions to Case Studies"
+subtitle: "Scientists. Research questions, R examples and your own stock"
+author: "Laurie Kell & Nicola Walker"
+date: "2027"
+date-format: "YYYY"
+bibliography: ../../../references.bib
+link-citations: true
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+    margin: 0.08
+    auto-stretch: false
+    css:
+      - ../../assets/kobe-slides.css
+      - ../../assets/scientist-slides.css
+    include-after-body: ../../assets/kobe-colors.html
+    code-fold: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## What this session does {#cs2-aim}
+
+Each deck ended with research questions and an R example. This session joins them.
+
+1. **Questions.** How the questions build from one session to the next, and where they lead.
+2. **Examples.** Which R code goes with which session, and what it needs.
+3. **Case studies.** One place for the code, [`mystock/`](../../../mystock/README.md), with one path for an assessment of your stock and one for a study.
+
+The joint session comes next. There each team takes a stock to one status story and one measure.
+
+## One question, asked at every tier {#cs2-question}
+
+***Can advice carry the same risk, whatever data the stock has?***
+
+Three things are needed to answer it, and each session gives part of one.
+
+::: {style="font-size: 1.55em;"}
+| | Question | Sessions |
+|:---|:-------------------------|:-------------------|
+| **Bias** | How wrong can the advice be, and would the diagnostics show it? | Assessment diagnostics, life history, operating model |
+| **Buffer** | How much caution does each tier need to carry the same risk? | JABBA, FLicc, three oceans |
+| **Decision** | What does the buffer cost, and would better data or better control be worth more? | Forecasts, joint cases |
+:::
+
+A buffer that covers only the model's own uncertainty is too small if the model is biased. That is why diagnostics come before advice.
+
+## How the questions build {#cs2-chain}
+
+::: {style="font-size: 1.6em;"}
+| Session | Tier | Lead question | What it passes on |
+|:---------------|:--:|:-----------------------------|:--------------------|
+| [Kobe framework](S1_01_KobeFramework.Rmd) | All | Is the risk the same at every tier? | The aim |
+| [Assessment diagnostics](S1_02_AssessmentDiags.Rmd) | 4 | Which diagnostics predict poor advice, not just poor fit? | A test for each model |
+| [Life history](S1_03_LifeHistory.Rmd) | 0 | For which species would better data change the advice? | Priors, and their error |
+| [Operating model](S1_04_OperatingModel.Rmd) | Tests all | Which uncertainties must the truth span? | A known answer |
+| [JABBA](S2_01_JABBA.Rmd) | 3, 2 | What buffer gives the same risk as a data-rich assessment? | A buffer for catch |
+| [FLicc](S2_02_FLicc.Rmd) | 1 | How does error in $M$ and $L_\infty$ become risk? | A buffer for SPR |
+| [Three oceans](S3_01_Oceans.Rmd) | 4 to 3 | What can be borrowed, and when does it mislead? | Priors shared among stocks |
+| [Forecasts](S4_01_Forecasts.Rmd) | All | When a forecast says 60%, does it happen 60% of the time? | Advice, and its cost |
+:::
+
+## R examples by session {#cs2-examples}
+
+Each example needs only what earlier sessions covered. `mystock/` is the same code for your stock.
+
+::: {style="font-size: 1.6em;"}
+| Session | Short example | Step in `mystock/` | What you need first |
+|:---------------|:------------------|:-----------------------|:----------------------|
+| Kobe framework | [01](../../../examples/01_kobe_status.Rmd), [07](../../../examples/07_kobe_plot.Rmd) | | Notebook 01 |
+| Assessment diagnostics | [06](../../../examples/06_cpue_residuals.Rmd) | [1. Data](../../../mystock/01_data.Rmd) | Your data files |
+| Life history | [03](../../../examples/03_fishlife_traits.Rmd) | [2. Prior](../../../mystock/02_prior.Rmd) | Life history |
+| Operating model | [02](../../../examples/02_om_msy.Rmd) | | Notebook 02 |
+| JABBA | [04](../../../examples/04_jabba_mode.Rmd), [11](../../../examples/11_jabba_bsh_iotc.Rmd) | [3. JABBA](../../../mystock/03_jabba.Rmd), [5. Self-test](../../../mystock/05_selftest.Rmd) | Catch, an index, step 2 |
+| FLicc | [05](../../../examples/05_flicc_lengths.Rmd), [09](../../../examples/09_lengths_z.Rmd), [10](../../../examples/10_flicc_om.Rmd) | [4. FLicc](../../../mystock/04_flicc.Rmd) | Lengths |
+| Three oceans | | [7. Information](../../../mystock/07_information.Rmd) | Step 3 |
+| Forecasts | [08](../../../examples/08_catch_options.Rmd), [12](../../../examples/12_rebuild_time.Rmd) | [6. Advice](../../../mystock/06_advice.Rmd), [8. Rebuild](../../../mystock/08_rebuild.Rmd) | Step 3 or 4 |
+:::
+
+## One stock: run every step {#cs2-stock}
+
+Copy `mystock/example`, rename it, and replace the numbers. Then, from the project folder:
+
+```r
+stock = "silky_wio"                              # your folder in mystock/
+source("mystock/casestudy.R", chdir = TRUE)      # runs every step your data allow
+```
+
+- It leaves out the steps that have no data. Results and figures go to `mystock/silky_wio/results/`.
+- Each step is a notebook with a **Change this block** section. Change the settings there, then run the script again.
+- [`assessment.Rmd`](../../../mystock/assessment.Rmd) makes the same steps into one page to read.
+
+The script gives results, not conclusions. Each step ends with what to write down.
+
+## What better information is worth {#cs2-info}
+
+[Step 7](../../../mystock/07_information.Rmd) takes data away from one stock and keeps the accepted risk the same. The example stock is simulated, and the accepted risk is a 30% chance of $F$ above $F_{\mathrm{MSY}}$.
+
+```{r cs2-info-tab}
+info = read.csv("../../assets/casestudy/information.csv")
+knitr::kable(info, digits = c(0, 2, 2, 2, 0, 0, 2), format.args = list(big.mark = ","),
+             col.names = c("Data", "B/Bmsy", "lower", "upper", "Catch at Fmsy (t)", "Catch limit (t)", "Limit / best estimate"))
+```
+
+- With no index the interval is widest, so the limit is the smallest share of the best estimate. That share is the buffer.
+- The best estimate moves too. More data can lower the limit as well as raise it.
+- This buffer covers the model's own uncertainty only. Whether it is enough is a question for a study.
+
+## From one stock to a study {#cs2-study}
+
+[`study.R`](../../../mystock/study.R) asks whether the advice carries the risk it claims. The operating model is the truth.
+
+1. Simulate an index from the operating model. Draw the prior for $r$ with error.
+2. Fit JABBA with a long index, a short index, and catch only.
+3. Set the catch limit at the accepted risk.
+4. Count how often the limit is above the true catch at $F_{\mathrm{MSY}}$. This is the **realised risk**.
+5. Find the buffer that would have given the accepted risk.
+
+```r
+setwd("mystock")
+nsim = 50                 # 200 or more for results to report
+source("study.R")         # writes results/study.csv
+```
+
+Realised risk above the accepted risk means that the model is too sure, biased, or both.
+
+## Pilot: accepted and realised risk {#cs2-pilot}
+
+```{r cs2-pilot-fig, fig.width=11, fig.height=3.1}
+library(ggplot2)
+pilot = read.csv("../../assets/casestudy/study.csv")
+pilot$data = factor(pilot$data, unique(pilot$data)); pilot$prior = factor(pilot$prior, unique(pilot$prior))
+ggplot(pilot, aes(data, realised)) + geom_col(width = 0.6, fill = "#2f6f8f") +
+  geom_hline(yintercept = pilot$accepted[1], linetype = 2) + facet_grid(. ~ prior) +
+  scale_y_continuous(limits = c(0, 1)) + theme_bw(base_size = 17) + labs(x = NULL, y = "Realised risk")
+```
+
+Bars show how often the limit was above the true catch at $F_{\mathrm{MSY}}$. The dashed line is the accepted risk. With 50 simulations and one operating model, this checks the code. It is not a result.
+
+- **An index did not bring the risk down to 30%.** Even a nearly exact index gave $r$ of 0.15, not 0.12. One possible reason is that the truth has age structure and JABBA does not.
+- **Catch only looks safest here**, but its starting biomass and shape were set from the truth, and the catch has no error. A real stock has no such help.
+- **A prior that is too high raises the risk in every case.** The model's own interval is not enough to set the buffer.
+
+## Candidate case studies {#cs2-cases}
+
+::: {style="font-size: 1.3em;"}
+| Study | Question from | Start from | What is missing |
+|:---------------------|:---------------|:-------------------|:--------------------------|
+| Buffers by tier | JABBA | `study.R` | An age-based assessment fitted to the same data, as the reference |
+| Diagnostics that predict poor advice | Assessment diagnostics | `study.R`, strands from step 3 | Diagnostics saved for each simulated fit |
+| Under-reported catch | Diagnostics, forecasts | `study.R` | A catch series with bias that changes over time |
+| SPR as a basis for risk | FLicc | Example 10, step 4 | A risk measure for SPR, and a lag after $F$ changes |
+| Borrowed priors | Three oceans | `study.R` with three operating models | One prior shared by all stocks |
+| Rebuilding limits | Forecasts | Step 8, example 12 | Process error, and fishing while rebuilding |
+| Habitat overlap for ERA | Life history | Notebook 03.3 | Swept area and habitat maps; blue shark as the check |
+| Calibrated forecasts | Forecasts | Step 6, `study.R` | Past forecasts compared with later assessments |
+:::
+
+Each study can end in the same two numbers: the buffer needed for equal risk, and the catch given up to have it.
+
+## Two ways to use the code {#cs2-paths}
+
+::: columns
+::: {.column width="48%"}
+### An assessment of your stock
+
+1. Fill in the data files and the source of each value.
+2. Run `casestudy.R`. Fix what step 1 marks.
+3. Decide the tier from the data and the diagnostics.
+4. Change one assumption at a time, and note which change moves the advice.
+5. Write the advice, the buffer, and the data that would change it.
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+### A PhD study
+
+1. Choose one question and one performance measure.
+2. Choose the truths: a set of plausible operating models, not one.
+3. Run `study.R` with few simulations to check it, then with enough.
+4. Add one source of error at a time.
+5. Add feedback with an MSE, because a buffer set once can act differently when advice is repeated.
+:::
+:::
+
+## Agree before you start {#cs2-agree}
+
+- **Risk.** Which limit, what chance of breaching it, and over how many years? Managers choose these, not the analyst.
+- **Truth.** A hypothesis is plausible if it is supported by evidence, is biologically and logically coherent, and is not contradicted by the data [@punt2016mse].
+- **Shared assumptions.** If the truth and the method share a production function, the test is too easy. Say so.
+- **Success.** What result would change the advice? If none would, choose another question.
+- **Data.** Who owns them, and may the results be shared?
+
+## Summary {#cs2-summary}
+
+- The questions make one chain: how wrong can advice be, what buffer does that need, and what would it cost to do better?
+- The examples follow the order of the sessions. None needs a method before it is taught.
+- All code for a case study is in `mystock/`: `casestudy.R` for one stock, `study.R` for a study.
+- The same risk at every tier is an aim to test, not a property of the framework.
+
+## Try it on your stock {#cs2-try .try}
+
+Write four lines before the joint session.
+
+```r
+stock = "example"                                # then the name of your own folder
+source("mystock/casestudy.R", chdir = TRUE)      # from the project folder
+```
+
+1. My stock is at tier ..., because ...
+2. The assumption that moves the advice most is ...
+3. The data that would change the measure are ...
+4. The research question I would take further is ...
+
+## References {#cs2-bibliography}
+
+::: {#refs}
+:::

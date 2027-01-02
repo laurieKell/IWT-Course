@@ -110,4 +110,4 @@ If the early years do not fit, or selectivity has changed, also try `fitJabba(fr
 
 1. Does it fit, and is there a run of residuals of one sign?
 2. Does it beat the naive forecast for the index you trust most?
-3. Which change moves the status across a line? Is that change credible for your stock?
+3. Which change moves the status across a line? Is that change plausible for your stock?

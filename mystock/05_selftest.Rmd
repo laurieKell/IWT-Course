@@ -1,6 +1,6 @@
 ---
 title: "Step 5. Would the method work on a stock like mine?"
-subtitle: "Goes with the operating model slides, S1_04"
+subtitle: "Goes with the JABBA slides, S2_01"
 output:
   html_document:
     math_method: mathml

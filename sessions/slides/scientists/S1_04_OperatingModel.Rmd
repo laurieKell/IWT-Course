@@ -33,6 +33,7 @@ An **operating model** (OM) is a population that can be projected. In this cours
 - **Assessment:** estimates history and status from catch, indices, and composition.
 - **Operating model:** keeps that biology and fishery history, then removes pieces that a projection cannot replay cleanly.
 - **Use:** priors, simulated observations, and a check of simpler methods against a known stock.
+- **Tiers:** the OM comes from a Tier 4 assessment. Data sampled from it can be cut back to an index and catch (Tier 3) or lengths (Tier 1), so each tier is scored against the same truth. That is how risk equivalence can be tested ([S2_01](S2_01_JABBA.Rmd#jd-risk)).
 
 The Commission has not adopted reference points for IOTC sharks. The OM still needs equilibrium benchmarks so projections and simpler models have a common scale [@iotc2025bsh].
 
@@ -478,21 +479,21 @@ Notebook: [02](../../../Rmd/02.0_cond-om.Rmd). Related: [01](../../../Rmd/01.0_s
 2. **Source.** Does the ranking of methods change if the operating model is built from life history alone, and not conditioned on an assessment that shares their assumptions?
 3. **Change over time.** How large must a trend in productivity or selectivity be before a method that assumes neither gives the wrong advice?
 
-## Try it on your stock {#om-try .try}
+**Leads to:** a known answer, against which [JABBA](S2_01_JABBA.Rmd) and [FLicc](S2_02_FLicc.Rmd) can be tested.
 
+## Try it {#om-try .try}
 
-Would the method work on a stock like mine? Treat your fit as the truth, simulate an index, and fit again. Run steps 2 and 3 first.
+What is the truth in this operating model? Run [notebook 02](../../../Rmd/02.0_cond-om.Rmd) once first.
 
 ```r
-setwd("mystock")                        # from the project folder
-stockDir = "example"                    # then the name of your own folder
-knitr::purl("05_selftest.Rmd")          # writes 05_selftest.R
-source("05_selftest.R", print.eval = TRUE)
+library(FLCore)
+om = readRDS("om/bsh-natl-matsel-rand.rds")           # from the project folder
 
-# Then change nsim, sdIndex and wrongR in the marked block
+refpts(om$eql)["msy", c("harvest", "yield", "ssb")]   # the true reference points
+c(ssb(om$stk)[, ac(2021)]) / c(refpts(om$eql)["msy", "ssb"])   # the true status
 ```
 
-Full version: [05_selftest](../../../mystock/05_selftest.Rmd). This is the easiest test, because the truth has the structure of the model. Reference points from the course operating model: [02](../../../examples/02_om_msy.Rmd).
+Then ask which assumption you would change to make a second truth, as plausible as this one. Short example: [02](../../../examples/02_om_msy.Rmd). Testing a method on your own stock comes after [JABBA](S2_01_JABBA.Rmd), in [05_selftest](../../../mystock/05_selftest.Rmd).
 
 ## References
 
